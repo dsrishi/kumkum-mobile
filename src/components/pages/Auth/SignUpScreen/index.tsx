@@ -1,0 +1,150 @@
+import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
+import { Image, ScrollView, Text, View } from "react-native";
+import React, { FC, useEffect, useState } from "react";
+
+import { Colors } from "../../../../../globalStyles";
+import DButton from "../../../ui/atoms/DButton";
+import DTextInput from "../../../ui/atoms/DTextInput";
+import PasswordValidationSection from "../../../ui/molecules/PasswordValidationSection";
+import SocialLoginSection from "../../../ui/molecules/SocialLoginSection";
+import styles from "./styles";
+import { useNavigation } from "@react-navigation/native";
+
+const SignUpScreen: FC = () => {
+  const navigation =
+    useNavigation<
+      AuthStackScreenProps<ScreenNames.SignUpScreen>["navigation"]
+    >();
+
+  const [passwordVisibility, setPasswordVisibility] = useState<boolean>(true);
+  const [confirmPasswordVisibility, setConfirmPasswordVisibility] =
+    useState<boolean>(true);
+  const [password, setPassword] = useState<string>("");
+
+  const [passwordValidation, setPasswordValidation] = useState({
+    lowercase: false,
+    uppercase: false,
+    number: false,
+    length: false,
+  });
+
+  const validatePassword = (password: string) => {
+    const results = {
+      lowercase: /[a-z]/.test(password),
+      uppercase: /[A-Z]/.test(password),
+      number: /\d/.test(password),
+      length: password.length >= 8,
+    };
+    setPasswordValidation(results);
+  };
+
+  useEffect(() => {
+    validatePassword(password);
+  }, [password]);
+
+  const onPressVisibleIcon = () => {
+    setPasswordVisibility(!passwordVisibility);
+  };
+
+  const onPressConfirmPasswordVisibleIcon = () => {
+    setConfirmPasswordVisibility(!confirmPasswordVisibility);
+  };
+
+  const navigateToLogInScreen = () => {
+    navigation.navigate(ScreenNames.LogInScreen);
+  };
+
+  const {
+    container,
+    gradientView,
+    innerGradientView,
+    topGradientView,
+    heading,
+    socialLoginSection,
+    dividerWrapper,
+    filterDivider,
+    orText,
+    inputWrapper,
+    forgotPasswordText,
+    dontHaveAccountTextWrapper,
+    signUpText,
+  } = styles();
+  return (
+    <View style={container}>
+      <View style={gradientView}>
+        <Image
+          style={innerGradientView}
+          resizeMode="cover"
+          source={require("../../../../assets/splash_gradient.png")}
+        />
+      </View>
+      <ScrollView style={topGradientView}>
+        <View style={{ flex: 8 }}>
+          <Text style={heading}>Sign Up to Everfound</Text>
+          <View style={socialLoginSection}>
+            <SocialLoginSection />
+          </View>
+          <View style={dividerWrapper}>
+            <View style={filterDivider} />
+            <Text style={orText}>Or</Text>
+            <View style={filterDivider} />
+          </View>
+        </View>
+        <View style={{ paddingTop: 60, flex: 6 }}>
+          <View style={inputWrapper}>
+            <DTextInput
+              placeholder="Phone number or Email"
+              placeholderTextColor={Colors.primary600}
+            />
+          </View>
+          <View style={inputWrapper}>
+            <DTextInput
+              placeholder="Password"
+              secureTextEntry={passwordVisibility}
+              placeholderTextColor={Colors.primary600}
+              enableIcon
+              iconName={passwordVisibility ? "eye-off" : "eye"}
+              onPressIcon={onPressVisibleIcon}
+              onChangeText={(text) => setPassword(text)}
+            />
+            <View>
+              <PasswordValidationSection
+                passwordValidation={passwordValidation}
+              />
+            </View>
+          </View>
+          <View style={inputWrapper}>
+            <DTextInput
+              placeholder="Confirm Password"
+              secureTextEntry={confirmPasswordVisibility}
+              placeholderTextColor={Colors.primary600}
+              enableIcon
+              iconName={confirmPasswordVisibility ? "eye-off" : "eye"}
+              onPressIcon={onPressConfirmPasswordVisibleIcon}
+            />
+          </View>
+        </View>
+        <View style={{ marginTop: 40, flex: 4, bottom: 0 }}>
+          <View>
+            <DButton
+              title="Sign Up"
+              isPrimary
+              onPress={() => {
+                validatePassword(password);
+              }}
+            />
+          </View>
+          <View style={dontHaveAccountTextWrapper}>
+            <Text style={forgotPasswordText}>Already have an account?</Text>
+            <Text style={signUpText} onPress={navigateToLogInScreen}>
+              {" "}
+              Log In
+            </Text>
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+};
+
+export default SignUpScreen;

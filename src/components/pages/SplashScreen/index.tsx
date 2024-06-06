@@ -15,12 +15,11 @@ const SplashScreen: FC = () => {
     >();
 
   useEffect(() => {
-    // Redirect to home screen after 3 seconds if token is not in async storage to login screen
     const timer = setTimeout(async () => {
       navigation.navigate(ScreenNames.GetStartScreen);
     }, 3000);
 
-    return () => clearTimeout(timer); // Cleanup timer on unmount
+    return () => clearTimeout(timer);
   }, [navigation]);
   return (
     <View style={container}>

@@ -1,7 +1,9 @@
+import { AuthStackScreenProps, ScreenNames } from "../../../navigationTypes";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { FC } from "react";
 import styles from "./styles";
+import { useNavigation } from "@react-navigation/native";
 
 const GetStartScreen: FC = () => {
   const {
@@ -19,6 +21,20 @@ const GetStartScreen: FC = () => {
     disabledButton,
     disabledButtonText,
   } = styles();
+
+  const navigation =
+    useNavigation<
+      AuthStackScreenProps<ScreenNames.GetStartScreen>["navigation"]
+    >();
+
+  const onPressLogIn = () => {
+    navigation.navigate(ScreenNames.LogInScreen);
+  };
+
+  const onPressSignUp = () => {
+    navigation.navigate(ScreenNames.SignUpScreen);
+  };
+
   return (
     <View style={container}>
       <View style={innerContainer}>
@@ -37,10 +53,10 @@ const GetStartScreen: FC = () => {
         </View>
         <View style={buttonSetOuterView}>
           <View style={buttonSetInnerView}>
-            <TouchableOpacity style={ActiveButton}>
+            <TouchableOpacity style={ActiveButton} onPress={onPressSignUp}>
               <Text style={ActiveButtonText}>Sign Up</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={disabledButton}>
+            <TouchableOpacity style={disabledButton} onPress={onPressLogIn}>
               <Text style={disabledButtonText}>Log In</Text>
             </TouchableOpacity>
           </View>
