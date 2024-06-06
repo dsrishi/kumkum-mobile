@@ -42,6 +42,7 @@ export default (): Styles =>
       alignItems: "center",
     },
     heading: {
+      paddingTop: 10,
       fontSize: FontSize.size50XL,
       color: Colors.primary000,
       lineHeight: 56,
