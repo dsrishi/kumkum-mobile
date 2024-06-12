@@ -7,8 +7,10 @@ import { NavigationContainer } from "@react-navigation/native";
 import RequestCodeScreen from "./src/components/pages/Auth/ForgotPassword/RequestCodeScreen";
 import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/ResetPasswordScreen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import SelectEmailScreen from "./src/components/pages/Verification/EmailVerification/SelectEmailScreen";
 import SignUpScreen from "./src/components/pages/Auth/SignUpScreen";
 import SplashScreen from "./src/components/pages/SplashScreen";
+import VerifyEmailScreen from "./src/components/pages/Verification/EmailVerification/VerifyEmailScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 const Stack = createNativeStackNavigator();
@@ -54,6 +56,16 @@ const App: FC = () => {
           <Stack.Screen
             name="ResetPasswordScreen"
             component={ResetPasswordScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="SelectEmailScreen"
+            component={SelectEmailScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="VerifyEmailScreen"
+            component={VerifyEmailScreen}
             options={{ headerShown: false }}
           />
         </Stack.Navigator>

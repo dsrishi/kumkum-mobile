@@ -9,6 +9,8 @@ export enum ScreenNames {
   RequestCodeScreen = "RequestCodeScreen",
   EnterOtpScreen = "EnterOtpScreen",
   ResetPasswordScreen = "ResetPasswordScreen",
+  SelectEmailScreen = "SelectEmailScreen",
+  VerifyEmailScreen = "VerifyEmailScreen",
 }
 
 export type AuthStackParamList = {
@@ -27,7 +29,22 @@ export type AuthStackParamList = {
       }
     | undefined;
   [ScreenNames.ResetPasswordScreen]: undefined;
+  [ScreenNames.SelectEmailScreen]: undefined;
+};
+
+export type EmailVerificationStackParamList = {
+  [ScreenNames.SignUpScreen]: undefined;
+  [ScreenNames.SelectEmailScreen]: undefined;
+  [ScreenNames.VerifyEmailScreen]:
+    | {
+        selectedEmail: string | undefined;
+      }
+    | undefined;
 };
 
 export type AuthStackScreenProps<T extends keyof AuthStackParamList> =
   NativeStackScreenProps<AuthStackParamList, T>;
+
+export type EmailVerificationScreenProps<
+  T extends keyof EmailVerificationStackParamList
+> = NativeStackScreenProps<EmailVerificationStackParamList, T>;

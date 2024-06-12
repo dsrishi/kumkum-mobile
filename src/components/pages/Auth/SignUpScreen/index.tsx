@@ -54,6 +54,10 @@ const SignUpScreen: FC = () => {
     navigation.navigate(ScreenNames.LogInScreen);
   };
 
+  const navigateToEmailVerificationScreen = () => {
+    navigation.navigate(ScreenNames.SelectEmailScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -131,6 +135,7 @@ const SignUpScreen: FC = () => {
               isPrimary
               onPress={() => {
                 validatePassword(password);
+                navigateToEmailVerificationScreen();
               }}
             />
           </View>
