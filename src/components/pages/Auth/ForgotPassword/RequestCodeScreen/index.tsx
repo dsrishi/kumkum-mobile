@@ -1,0 +1,106 @@
+import {
+  AuthStackScreenProps,
+  ScreenNames,
+} from "../../../../../navigationTypes";
+import { Image, Text, View } from "react-native";
+import React, { FC, useState } from "react";
+import { useNavigation, useRoute } from "@react-navigation/native";
+
+import { Colors } from "../../../../../../globalStyles";
+import DButton from "../../../../ui/atoms/DButton";
+import DTextInput from "../../../../ui/atoms/DTextInput";
+import styles from "./styles";
+
+const RequestCodeScreen: FC = () => {
+  const navigation =
+    useNavigation<
+      AuthStackScreenProps<ScreenNames.RequestCodeScreen>["navigation"]
+    >();
+
+  const route =
+    useRoute<AuthStackScreenProps<ScreenNames.RequestCodeScreen>["route"]>();
+
+  const [requestingEmail, setRequestingEmail] = useState<string>(
+    route.params?.selectedEmail ?? ""
+  );
+
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  const navigateToLogIn = () => {
+    navigation.navigate(ScreenNames.LogInScreen);
+  };
+
+  const navigateToOtpScreen = () => {
+    navigation.navigate(ScreenNames.EnterOtpScreen, {
+      requestedEmail: requestingEmail,
+    });
+  };
+
+  const {
+    container,
+    gradientView,
+    innerGradientView,
+    topGradientView,
+    heading,
+    signUpText,
+    subHeading,
+  } = styles();
+  return (
+    <View style={container}>
+      <View style={gradientView}>
+        <Image
+          style={innerGradientView}
+          resizeMode="cover"
+          source={require("../../../../../assets/splash_gradient.png")}
+        />
+      </View>
+      <View style={topGradientView}>
+        <View style={{ flex: 1 }}>
+          <Text style={heading}>Forgot Password?</Text>
+          <Text style={subHeading}>
+            No worries! We will send you a verification code.
+          </Text>
+        </View>
+        <View
+          style={{
+            flex: 5,
+          }}
+        >
+          <View>
+            <DTextInput
+              placeholder="Phone number or Email"
+              placeholderTextColor={Colors.primary600}
+              value={requestingEmail}
+              onChangeText={setRequestingEmail}
+            />
+          </View>
+        </View>
+        <View
+          style={{
+            bottom: 0,
+            position: "absolute",
+            width: "100%",
+            alignSelf: "center",
+          }}
+        >
+          <View>
+            <DButton
+              title="Request Code"
+              onPress={navigateToOtpScreen}
+              isPrimary
+              isDisabled={!validateEmail(requestingEmail)}
+            />
+            <Text style={signUpText} onPress={navigateToLogIn}>
+              Back to Log In
+            </Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default RequestCodeScreen;
