@@ -1,8 +1,11 @@
 import React, { FC } from "react";
 
+import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpScreen";
 import GetStartScreen from "./src/components/pages/GetStartScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import { NavigationContainer } from "@react-navigation/native";
+import RequestCodeScreen from "./src/components/pages/Auth/ForgotPassword/RequestCodeScreen";
+import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/ResetPasswordScreen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import SignUpScreen from "./src/components/pages/Auth/SignUpScreen";
 import SplashScreen from "./src/components/pages/SplashScreen";
@@ -36,6 +39,21 @@ const App: FC = () => {
           <Stack.Screen
             name="SignUpScreen"
             component={SignUpScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="RequestCodeScreen"
+            component={RequestCodeScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="EnterOtpScreen"
+            component={EnterOtpScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="ResetPasswordScreen"
+            component={ResetPasswordScreen}
             options={{ headerShown: false }}
           />
         </Stack.Navigator>

@@ -1,0 +1,61 @@
+import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+
+interface Styles {
+  container: ViewStyle;
+  gradientView: ViewStyle;
+  innerGradientView: ImageStyle;
+  topGradientView: ViewStyle;
+  heading: TextStyle;
+  subHeading: TextStyle;
+  signUpText: TextStyle;
+}
+
+export default (): Styles =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: Colors.primary900,
+      flex: 1,
+    },
+    gradientView: {
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    innerGradientView: {
+      width: "100%",
+      height: "100%",
+    },
+    topGradientView: {
+      flex: 1,
+      position: "absolute",
+      top: 90,
+      width: "100%",
+      bottom: 50,
+      paddingHorizontal: 20,
+    },
+    heading: {
+      fontFamily: FontFamily.interRegular,
+      fontWeight: "600",
+      fontSize: FontSize.sizeLarge,
+      lineHeight: 40,
+      color: Colors.primary300,
+    },
+    subHeading: {
+      paddingTop: 20,
+      fontFamily: FontFamily.interRegular,
+      fontWeight: "400",
+      fontSize: FontSize.sizeSmall,
+      lineHeight: 20,
+      color: Colors.primary300,
+    },
+    signUpText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXS,
+      color: Colors.primary300,
+      fontWeight: "400",
+      textAlign: "center",
+      marginTop: 15,
+      lineHeight: 24,
+      textDecorationLine: "underline",
+    },
+  });

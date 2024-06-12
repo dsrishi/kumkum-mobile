@@ -16,6 +16,8 @@ const LogInScreen: FC = () => {
     >();
 
   const [passwordVisibility, setPasswordVisibility] = useState<boolean>(true);
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
 
   const onPressVisibleIcon = () => {
     setPasswordVisibility(!passwordVisibility);
@@ -23,6 +25,12 @@ const LogInScreen: FC = () => {
 
   const navigateToSignUpScreen = () => {
     navigation.navigate(ScreenNames.SignUpScreen);
+  };
+
+  const navigateToForgetPasswordSection = () => {
+    navigation.navigate(ScreenNames.RequestCodeScreen, {
+      selectedEmail: email ? email : "",
+    });
   };
 
   const {
@@ -66,6 +74,7 @@ const LogInScreen: FC = () => {
             <DTextInput
               placeholder="Phone number or Email"
               placeholderTextColor={Colors.primary600}
+              onChangeText={(text) => setEmail(text)}
             />
           </View>
           <View style={inputWrapper}>
@@ -76,6 +85,7 @@ const LogInScreen: FC = () => {
               enableIcon
               iconName={passwordVisibility ? "eye-off" : "eye"}
               onPressIcon={onPressVisibleIcon}
+              onChangeText={(text) => setPassword(text)}
             />
           </View>
         </View>
@@ -84,7 +94,12 @@ const LogInScreen: FC = () => {
             <DButton title="Log In" isPrimary />
           </View>
           <View>
-            <Text style={forgotPasswordText}>Forgot Password?</Text>
+            <Text
+              style={forgotPasswordText}
+              onPress={navigateToForgetPasswordSection}
+            >
+              Forgot Password?
+            </Text>
           </View>
           <View style={dontHaveAccountTextWrapper}>
             <Text style={forgotPasswordText}>Don't have an account?</Text>

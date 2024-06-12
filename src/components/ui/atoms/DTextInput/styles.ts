@@ -12,7 +12,6 @@ export default (): Styles =>
   StyleSheet.create({
     inputWrapper: {
       flexDirection: "row",
-      flex: 1,
     },
     textInputView: {
       borderBottomWidth: 1,

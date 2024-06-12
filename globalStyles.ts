@@ -22,6 +22,7 @@ export const FontSize = {
   sizeXS: 12,
   sizeSmall: 14,
   sizeMedium: 16,
+  sizeMediumLarge: 20,
   sizeLarge: 24,
   size50XL: 62,
 };
