@@ -1,0 +1,120 @@
+import { Image, Text, View } from "react-native";
+import React, { FC, useRef, useState } from "react";
+import {
+  ScreenNames,
+  VerificationScreenProps,
+} from "../../../../../navigationTypes";
+
+import DButton from "../../../../ui/atoms/DButton";
+import PhoneInput from "react-native-phone-number-input";
+import styles from "./styles";
+import { useNavigation } from "@react-navigation/native";
+
+const SelectNumberScreen: FC = () => {
+  const navigation =
+    useNavigation<
+      VerificationScreenProps<ScreenNames.SelectNumberScreen>["navigation"]
+    >();
+
+  const [value, setValue] = useState("");
+  const [formattedValue, setFormattedValue] = useState("");
+  const phoneInput = useRef<PhoneInput>(null);
+
+  const getNumberWithoutLeadingZero = (number: string) => {
+    const formattedNumber = number.replace(/^0+/, "");
+    setValue(formattedNumber);
+  };
+
+  const navigateToVerifyPhoneScreen = () => {
+    navigation.navigate(ScreenNames.VerifyPhoneScreen, {
+      selectedNumber: formattedValue,
+    });
+  };
+
+  const {
+    container,
+    gradientView,
+    innerGradientView,
+    topGradientView,
+    heading,
+    supportText,
+    textInputView,
+    numberContainer,
+    skipText,
+  } = styles();
+  return (
+    <View style={container}>
+      <View style={gradientView}>
+        <Image
+          style={innerGradientView}
+          resizeMode="cover"
+          source={require("../../../../../assets/splash_gradient.png")}
+        />
+      </View>
+      <View style={topGradientView}>
+        <View style={{ flex: 2 }}>
+          <Text style={heading}>
+            Verify your phone to help us fight fake profiles and build trust.
+          </Text>
+        </View>
+        <View
+          style={{
+            flex: 7,
+          }}
+        >
+          <View>
+            <PhoneInput
+              ref={phoneInput}
+              defaultValue={value}
+              defaultCode="LK"
+              layout="second"
+              onChangeText={(text) => {
+                getNumberWithoutLeadingZero(text);
+              }}
+              onChangeFormattedText={(text) => {
+                setFormattedValue(text);
+              }}
+              withDarkTheme
+              withShadow
+              autoFocus
+              placeholder="Phone Number"
+              textInputStyle={textInputView}
+              codeTextStyle={textInputView}
+              containerStyle={{
+                backgroundColor: "transparent",
+                alignSelf: "center",
+                width: "100%",
+              }}
+              textContainerStyle={numberContainer}
+            />
+            <Text style={supportText}>
+              We'll send a 4-digit verification code to the number you provide
+              here.
+            </Text>
+          </View>
+        </View>
+        <View
+          style={{
+            bottom: 0,
+            position: "absolute",
+            width: "100%",
+            alignSelf: "center",
+          }}
+        >
+          <View>
+            <DButton
+              title="Next"
+              onPress={() => {
+                navigateToVerifyPhoneScreen();
+              }}
+              isPrimary
+            />
+            <Text style={skipText}>I'll do this later</Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default SelectNumberScreen;
