@@ -8,6 +8,7 @@ interface Styles {
   topGradientView: ViewStyle;
   heading: TextStyle;
   supportText: TextStyle;
+  skipText: TextStyle;
 }
 
 export default (): Styles =>
@@ -47,5 +48,14 @@ export default (): Styles =>
       fontWeight: "200",
       lineHeight: 20,
       paddingTop: 20,
+    },
+    skipText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary1000,
+      fontWeight: "600",
+      lineHeight: 20,
+      paddingTop: 10,
+      alignSelf: "center",
     },
   });

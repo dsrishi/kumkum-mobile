@@ -1,10 +1,9 @@
-import {
-  AuthStackScreenProps,
-  EmailVerificationScreenProps,
-  ScreenNames,
-} from "../../../../../navigationTypes";
 import { Image, Text, View } from "react-native";
 import React, { FC, useState } from "react";
+import {
+  ScreenNames,
+  VerificationScreenProps,
+} from "../../../../../navigationTypes";
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
@@ -15,7 +14,7 @@ import { useNavigation } from "@react-navigation/native";
 const SelectEmailScreen: FC = () => {
   const navigation =
     useNavigation<
-      EmailVerificationScreenProps<ScreenNames.SelectEmailScreen>["navigation"]
+      VerificationScreenProps<ScreenNames.SelectEmailScreen>["navigation"]
     >();
 
   const [email, setEmail] = useState<string>("");
@@ -38,6 +37,7 @@ const SelectEmailScreen: FC = () => {
     topGradientView,
     heading,
     supportText,
+    skipText,
   } = styles();
   return (
     <View style={container}>
@@ -87,6 +87,7 @@ const SelectEmailScreen: FC = () => {
               }}
               isPrimary
             />
+            <Text style={skipText}>I'll do this later</Text>
           </View>
         </View>
       </View>

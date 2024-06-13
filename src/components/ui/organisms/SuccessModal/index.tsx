@@ -6,11 +6,22 @@ import Modal from "react-native-modal";
 import styles from "./styles";
 
 interface Props {
+  title: string;
+  subTitle: string;
+  buttonText: string;
   isVisible: boolean;
   onClose: () => void;
+  onPress: () => void;
 }
 
-const SuccessModal: FC<Props> = ({ isVisible, onClose }) => {
+const SuccessModal: FC<Props> = ({
+  title,
+  subTitle,
+  buttonText,
+  isVisible,
+  onClose,
+  onPress,
+}) => {
   const {
     modalContainer,
     modalInnerContainer,
@@ -34,11 +45,17 @@ const SuccessModal: FC<Props> = ({ isVisible, onClose }) => {
               style={imageLayout}
               source={require("../../../../assets/success.png")}
             />
-            <Text style={supportText}>Email Address</Text>
-            <Text style={supportText}>Verified successfully!</Text>
+            <Text style={supportText}>{title}</Text>
+            <Text style={supportText}>{subTitle}</Text>
           </View>
           <View style={buttonWrapper}>
-            <DButton title="Continue" isPrimary onPress={() => {}} />
+            <DButton
+              title={buttonText}
+              isPrimary
+              onPress={() => {
+                onPress();
+              }}
+            />
           </View>
         </View>
       </Modal>

@@ -4,12 +4,12 @@ import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from "react-native-confirmation-code-field";
-import {
-  EmailVerificationScreenProps,
-  ScreenNames,
-} from "../../../../../navigationTypes";
 import { Image, Text, Touchable, TouchableOpacity, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
+import {
+  ScreenNames,
+  VerificationScreenProps,
+} from "../../../../../navigationTypes";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
 import { Colors } from "../../../../../../globalStyles";
@@ -21,13 +21,11 @@ import styles from "./styles";
 const VerifyEmailScreen: FC = () => {
   const navigation =
     useNavigation<
-      EmailVerificationScreenProps<ScreenNames.VerifyEmailScreen>["navigation"]
+      VerificationScreenProps<ScreenNames.VerifyEmailScreen>["navigation"]
     >();
 
   const route =
-    useRoute<
-      EmailVerificationScreenProps<ScreenNames.VerifyEmailScreen>["route"]
-    >();
+    useRoute<VerificationScreenProps<ScreenNames.VerifyEmailScreen>["route"]>();
   const CELL_COUNT = 4;
 
   const [secondsLeft, setSecondsLeft] = useState(60);
@@ -65,6 +63,11 @@ const VerifyEmailScreen: FC = () => {
 
   const navigateToEmailScreen = () => {
     navigation.navigate(ScreenNames.SelectEmailScreen);
+  };
+
+  const navigateToSelectNumberScreen = () => {
+    setSuccessModalVisible(false);
+    navigation.navigate(ScreenNames.SelectNumberScreen);
   };
 
   const {
@@ -187,8 +190,12 @@ const VerifyEmailScreen: FC = () => {
         </View>
       </View>
       <SuccessModal
+        title="Email Address"
+        subTitle="Verified Successfully"
+        buttonText={"Continue"}
         isVisible={successModalVisible}
         onClose={onCloseSuccessModal}
+        onPress={navigateToSelectNumberScreen}
       />
     </View>
   );

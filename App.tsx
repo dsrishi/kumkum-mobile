@@ -8,9 +8,11 @@ import RequestCodeScreen from "./src/components/pages/Auth/ForgotPassword/Reques
 import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/ResetPasswordScreen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import SelectEmailScreen from "./src/components/pages/Verification/EmailVerification/SelectEmailScreen";
+import SelectNumberScreen from "./src/components/pages/Verification/PhoneNumberVerification/SelectNumberScreen";
 import SignUpScreen from "./src/components/pages/Auth/SignUpScreen";
 import SplashScreen from "./src/components/pages/SplashScreen";
 import VerifyEmailScreen from "./src/components/pages/Verification/EmailVerification/VerifyEmailScreen";
+import VerifyPhoneScreen from "./src/components/pages/Verification/PhoneNumberVerification/VerifyPhoneScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 const Stack = createNativeStackNavigator();
@@ -66,6 +68,16 @@ const App: FC = () => {
           <Stack.Screen
             name="VerifyEmailScreen"
             component={VerifyEmailScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="SelectNumberScreen"
+            component={SelectNumberScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="VerifyPhoneScreen"
+            component={VerifyPhoneScreen}
             options={{ headerShown: false }}
           />
         </Stack.Navigator>
