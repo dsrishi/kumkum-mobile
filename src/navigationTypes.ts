@@ -13,7 +13,10 @@ export enum ScreenNames {
   VerifyEmailScreen = "VerifyEmailScreen",
   SelectNumberScreen = "SelectNumberScreen",
   VerifyPhoneScreen = "VerifyPhoneScreen",
+  SummaryScreen = "SummaryScreen",
 }
+
+//Stack Parameter Lists
 
 export type AuthStackParamList = {
   [ScreenNames.SplashScreen]: undefined;
@@ -48,7 +51,14 @@ export type VerificationStackParamList = {
         selectedNumber: string | undefined;
       }
     | undefined;
+  [ScreenNames.SummaryScreen]: undefined;
 };
+
+export type CreateProfileStackParamList = {
+  [ScreenNames.SummaryScreen]: undefined;
+};
+
+//Screen Props
 
 export type AuthStackScreenProps<T extends keyof AuthStackParamList> =
   NativeStackScreenProps<AuthStackParamList, T>;
@@ -56,3 +66,7 @@ export type AuthStackScreenProps<T extends keyof AuthStackParamList> =
 export type VerificationScreenProps<
   T extends keyof VerificationStackParamList
 > = NativeStackScreenProps<VerificationStackParamList, T>;
+
+export type CreateProfileScreenProps<
+  T extends keyof CreateProfileStackParamList
+> = NativeStackScreenProps<CreateProfileStackParamList, T>;
