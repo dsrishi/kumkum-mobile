@@ -1,0 +1,83 @@
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+
+interface Styles {
+  container: ViewStyle;
+  gradientView: ViewStyle;
+  innerGradientView: ImageStyle;
+  topGradientView: ViewStyle;
+  heading: TextStyle;
+  subHeading: TextStyle;
+  headingWrapper: ViewStyle;
+  radioButtonWrapper: ViewStyle;
+  radioButtonItemWrapper: ViewStyle;
+  radioButtonText: TextStyle;
+  footerView: ViewStyle;
+}
+
+export default (): Styles =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: Colors.primary900,
+      flex: 1,
+    },
+    gradientView: {
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    innerGradientView: {
+      width: "100%",
+      height: "100%",
+    },
+    topGradientView: {
+      flex: 1,
+      position: "absolute",
+      top: 90,
+      width: "100%",
+      bottom: 50,
+      paddingHorizontal: 20,
+    },
+    headingWrapper: {
+      flex: 1,
+      marginTop: 90,
+      marginHorizontal: 10,
+    },
+    heading: {
+      fontFamily: FontFamily.interRegular,
+      fontWeight: "600",
+      fontSize: FontSize.sizeLarge,
+      lineHeight: 40,
+      color: Colors.primary300,
+      paddingRight: 20,
+    },
+    subHeading: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary300,
+      fontWeight: "400",
+      paddingTop: 20,
+    },
+    radioButtonWrapper: {
+      flex: 4,
+      paddingTop: 20,
+      paddingLeft: 40,
+    },
+    radioButtonItemWrapper: {
+      flexDirection: "row",
+      marginBottom: 20,
+    },
+    radioButtonText: {
+      color: Colors.primary300,
+      fontSize: FontSize.sizeSmall,
+      fontFamily: FontFamily.interRegular,
+      fontWeight: "400",
+      paddingLeft: 10,
+      alignSelf: "center",
+    },
+    footerView: {
+      bottom: 0,
+      position: "absolute",
+      width: "100%",
+      alignSelf: "center",
+    },
+  });

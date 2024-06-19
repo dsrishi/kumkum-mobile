@@ -15,6 +15,10 @@ const SummaryScreen: FC = () => {
     useNavigation<
       CreateProfileScreenProps<ScreenNames.SummaryScreen>["navigation"]
     >();
+
+  const navigateToSelectRole = () => {
+    navigation.navigate(ScreenNames.SelectRoleScreen);
+  };
   const { container, footerView, skipText, carouselContainer, innerContainer } =
     styles();
   return (
@@ -27,9 +31,7 @@ const SummaryScreen: FC = () => {
           <View>
             <DButton
               title="Create my profile"
-              onPress={() => {
-                navigation.goBack();
-              }}
+              onPress={() => navigateToSelectRole()}
               isPrimary
             />
             <Text style={skipText}>See how it works!</Text>

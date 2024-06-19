@@ -21,6 +21,7 @@ export const FontFamily = {
 
 /* font sizes */
 export const FontSize = {
+  sizeXXS: 10,
   sizeXS: 12,
   sizeSmall: 14,
   sizeMedium: 16,
