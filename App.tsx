@@ -11,6 +11,7 @@ import SelectEmailScreen from "./src/components/pages/Verification/EmailVerifica
 import SelectNumberScreen from "./src/components/pages/Verification/PhoneNumberVerification/SelectNumberScreen";
 import SignUpScreen from "./src/components/pages/Auth/SignUpScreen";
 import SplashScreen from "./src/components/pages/SplashScreen";
+import SummaryScreen from "./src/components/pages/SummaryScreen";
 import VerifyEmailScreen from "./src/components/pages/Verification/EmailVerification/VerifyEmailScreen";
 import VerifyPhoneScreen from "./src/components/pages/Verification/PhoneNumberVerification/VerifyPhoneScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -78,6 +79,11 @@ const App: FC = () => {
           <Stack.Screen
             name="VerifyPhoneScreen"
             component={VerifyPhoneScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="SummaryScreen"
+            component={SummaryScreen}
             options={{ headerShown: false }}
           />
         </Stack.Navigator>

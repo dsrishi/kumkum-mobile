@@ -63,7 +63,7 @@ const VerifyPhoneScreen: FC = () => {
 
   const navigateToSelectNumberScreen = () => {
     setSuccessModalVisible(false);
-    navigation.navigate(ScreenNames.SelectNumberScreen);
+    navigation.navigate(ScreenNames.SummaryScreen);
   };
 
   const {

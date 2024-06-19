@@ -1,4 +1,4 @@
-import { Image, Text, View } from "react-native";
+import { Image, Keyboard, Text, View } from "react-native";
 import React, { FC, useRef, useState } from "react";
 import {
   ScreenNames,
@@ -21,6 +21,9 @@ const SelectNumberScreen: FC = () => {
   const phoneInput = useRef<PhoneInput>(null);
 
   const getNumberWithoutLeadingZero = (number: string) => {
+    if (number.length === 9) {
+      Keyboard.dismiss();
+    }
     const formattedNumber = number.replace(/^0+/, "");
     setValue(formattedNumber);
   };
