@@ -85,7 +85,7 @@ const SelectRoleScreen: FC = () => {
         <View style={footerView}>
           <View>
             <DButton
-              title="Create my profile"
+              title="Next"
               onPress={() => navigateToShareLocationScreen()}
               isPrimary
             />
