@@ -5,6 +5,7 @@ import GetStartScreen from "./src/components/pages/GetStartScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import { NavigationContainer } from "@react-navigation/native";
 import { PaperProvider } from "react-native-paper";
+import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
 import RequestCodeScreen from "./src/components/pages/Auth/ForgotPassword/RequestCodeScreen";
 import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/ResetPasswordScreen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -98,6 +99,11 @@ const App: FC = () => {
             <Stack.Screen
               name="ShareLocationScreen"
               component={ShareLocationScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ProfileNameScreen"
+              component={ProfileNameScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>

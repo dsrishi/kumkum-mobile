@@ -16,6 +16,7 @@ export enum ScreenNames {
   SummaryScreen = "SummaryScreen",
   SelectRoleScreen = "SelectRoleScreen",
   ShareLocationScreen = "ShareLocationScreen",
+  ProfileNameScreen = "ProfileNameScreen",
 }
 
 //Stack Parameter Lists
@@ -60,6 +61,7 @@ export type CreateProfileStackParamList = {
   [ScreenNames.SummaryScreen]: undefined;
   [ScreenNames.SelectRoleScreen]: undefined;
   [ScreenNames.ShareLocationScreen]: undefined;
+  [ScreenNames.ProfileNameScreen]: undefined;
 };
 
 //Screen Props

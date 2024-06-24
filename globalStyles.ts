@@ -12,6 +12,8 @@ export const Colors = {
 
   secondary000: "#00FF19",
   secondary100: "#1c1c1c",
+  secondary200: "#ffcc00",
+  secondary300: "#ff3300",
 };
 
 /* fonts */

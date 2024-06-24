@@ -21,6 +21,10 @@ const ShareLocationScreen: FC = () => {
 
   const [infoModalVisible, setInfoModalVisible] = useState<boolean>(false);
 
+  const navigateToProfileName = () => {
+    navigation.navigate(ScreenNames.ProfileNameScreen);
+  };
+
   const hideInfoModal = () => {
     setInfoModalVisible(false);
   };
@@ -101,7 +105,11 @@ const ShareLocationScreen: FC = () => {
             <Text style={skipText}>No Thanks!</Text>
           </View>
         </View>
-        <InfoModal visible={infoModalVisible} hideModal={hideInfoModal} />
+        <InfoModal
+          visible={infoModalVisible}
+          hideModal={hideInfoModal}
+          onPressButton={navigateToProfileName}
+        />
       </View>
     </View>
   );

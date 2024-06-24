@@ -10,9 +10,10 @@ import styles from "./styles";
 interface Props {
   visible: boolean;
   hideModal: () => void;
+  onPressButton: () => void;
 }
 
-const InfoModal: FC<Props> = ({ visible, hideModal }) => {
+const InfoModal: FC<Props> = ({ visible, hideModal, onPressButton }) => {
   const { modalContainer, closeIcon, headingText, description } = styles();
   return (
     <Portal>
@@ -38,7 +39,14 @@ const InfoModal: FC<Props> = ({ visible, hideModal }) => {
           </Text>
         </View>
         <View style={{ paddingHorizontal: 50, paddingBottom: 50 }}>
-          <DButton title="Got it" onPress={() => {}} isPrimary />
+          <DButton
+            title="Got it"
+            onPress={() => {
+              onPressButton();
+              hideModal();
+            }}
+            isPrimary
+          />
         </View>
       </Modal>
     </Portal>
