@@ -13,13 +13,13 @@ import {
 } from "../../../../navigationTypes";
 import { FC, useState } from "react";
 
-import AgeWarningModal from "../../../ui/organisms/AgeWarningModal";
 import { Checkbox } from "react-native-paper";
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import DatePicker from "react-native-date-picker";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
+import WarningModal from "../../../ui/organisms/WarningModal";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
@@ -79,7 +79,7 @@ const BirthDayScreen: FC = () => {
 
   const onPressNext = () => {
     if (isOlderThan18(date)) {
-      console.log("Success");
+      navigation.navigate(ScreenNames.ProfilePictureMainScreen);
     } else {
       setWarningModalVisible(true);
     }
@@ -201,10 +201,18 @@ const BirthDayScreen: FC = () => {
             <DButton title="Next" onPress={onPressNext} isPrimary />
           </View>
         </View>
-        <AgeWarningModal
+        <WarningModal
           visible={warningModalVisible}
           hideModal={hideWarningModal}
           onPressButton={() => {}}
+          title={"Hey there!"}
+          descriptionValue={
+            "Looks like you're not quite ready to join us yet. Our app is for users 18 and over. How about join the fun when you're 18+?"
+          }
+          buttonTitle={"Got it, I will leave"}
+          skipTextEnabled={true}
+          skipTextValue={"Let me fix my age"}
+          onPressSkip={hideWarningModal}
         />
       </View>
     </View>

@@ -11,9 +11,25 @@ interface Props {
   visible: boolean;
   hideModal: () => void;
   onPressButton: () => void;
+  title: string;
+  descriptionValue: string;
+  buttonTitle: string;
+  skipTextEnabled?: boolean;
+  skipTextValue?: string;
+  onPressSkip?: () => void;
 }
 
-const AgeWarningModal: FC<Props> = ({ visible, hideModal, onPressButton }) => {
+const WarningModal: FC<Props> = ({
+  visible,
+  hideModal,
+  onPressButton,
+  title,
+  descriptionValue,
+  buttonTitle,
+  skipTextValue,
+  skipTextEnabled,
+  onPressSkip,
+}) => {
   const { modalContainer, closeIcon, headingText, description, skipText } =
     styles();
   return (
@@ -33,28 +49,27 @@ const AgeWarningModal: FC<Props> = ({ visible, hideModal, onPressButton }) => {
           />
         </View>
         <View style={{ paddingBottom: 10 }}>
-          <Text style={headingText}>Hey there!</Text>
-          <Text style={description}>
-            Looks like you're not quite ready to join us yet. Our app is for
-            users 18 and over. How about join the fun when you're 18+?
-          </Text>
+          <Text style={headingText}>{title}</Text>
+          <Text style={description}>{descriptionValue}</Text>
         </View>
         <View style={{ paddingHorizontal: 50, paddingBottom: 50 }}>
           <DButton
-            title="Got it, I will leave"
+            title={buttonTitle}
             onPress={() => {
               onPressButton();
               hideModal();
             }}
             isPrimary
           />
-          <Text style={skipText} onPress={hideModal}>
-            Let me fix my age
-          </Text>
+          {skipTextEnabled ? (
+            <Text style={skipText} onPress={onPressSkip}>
+              {skipTextValue}
+            </Text>
+          ) : null}
         </View>
       </Modal>
     </Portal>
   );
 };
 
-export default AgeWarningModal;
+export default WarningModal;

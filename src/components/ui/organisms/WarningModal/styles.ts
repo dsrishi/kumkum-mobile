@@ -30,6 +30,8 @@ export default (): Styles =>
       lineHeight: 20,
       alignSelf: "center",
       paddingTop: 40,
+      textAlign: "center",
+      paddingHorizontal: 20,
     },
     description: {
       fontFamily: FontFamily.interRegular,

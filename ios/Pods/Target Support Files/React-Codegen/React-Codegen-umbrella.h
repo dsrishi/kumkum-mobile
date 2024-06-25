@@ -33,6 +33,8 @@
 #import "react/renderer/components/safeareacontext/States.h"
 #import "RNDatePickerSpecs/RNDatePickerSpecs.h"
 #import "RNDatePickerSpecsJSI.h"
+#import "RNPermissionsSpec/RNPermissionsSpec.h"
+#import "RNPermissionsSpecJSI.h"
 #import "rnscreens/rnscreens.h"
 #import "rnscreensJSI.h"
 #import "RNVectorIconsSpec/RNVectorIconsSpec.h"

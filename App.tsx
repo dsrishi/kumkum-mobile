@@ -9,6 +9,7 @@ import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import { NavigationContainer } from "@react-navigation/native";
 import { PaperProvider } from "react-native-paper";
 import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
+import ProfilePictureMainScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureMainScreen";
 import RequestCodeScreen from "./src/components/pages/Auth/ForgotPassword/RequestCodeScreen";
 import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/ResetPasswordScreen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -122,6 +123,11 @@ const App: FC = () => {
             <Stack.Screen
               name="BirthDayScreen"
               component={BirthDayScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ProfilePictureMainScreen"
+              component={ProfilePictureMainScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>

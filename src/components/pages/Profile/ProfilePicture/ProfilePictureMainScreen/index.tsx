@@ -1,0 +1,171 @@
+import {
+  CreateProfileScreenProps,
+  ScreenNames,
+} from "../../../../../navigationTypes";
+import { FC, useState } from "react";
+import { Image, Text, TouchableOpacity, View } from "react-native";
+
+import { Colors } from "../../../../../../globalStyles";
+import IconA from "react-native-vector-icons/AntDesign";
+import IconF from "react-native-vector-icons/Feather";
+import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
+import WarningModal from "../../../../ui/organisms/WarningModal";
+import styles from "./styles";
+import { useNavigation } from "@react-navigation/native";
+
+const ProfilePictureMainScreen: FC = () => {
+  const navigation =
+    useNavigation<
+      CreateProfileScreenProps<ScreenNames.ProfilePictureMainScreen>["navigation"]
+    >();
+
+  const [warningModalVisible, setWarningModalVisible] =
+    useState<boolean>(false);
+
+  const [permissionModalVisible, setPermissionModalVisible] =
+    useState<boolean>(false);
+
+  const hideWarningModal = () => {
+    setWarningModalVisible(false);
+  };
+  const hidePermissionModal = () => {
+    setPermissionModalVisible(false);
+  };
+  const {
+    container,
+    gradientView,
+    innerGradientView,
+    topGradientView,
+    headingWrapper,
+    heading,
+    subHeading,
+    navigationWrapper,
+    navigationText,
+    iconView,
+    contentIconView,
+    contentPointsWrapper,
+    contentPoint,
+    contentText,
+    skipText,
+    addImageIconView,
+    addImageIconWrapper,
+    addImageWrapper,
+    addImageInnerWrapper,
+  } = styles();
+  return (
+    <View style={container}>
+      <View style={gradientView}>
+        <Image
+          style={innerGradientView}
+          resizeMode="cover"
+          source={require("../../../../../assets/splash_gradient.png")}
+        />
+      </View>
+      <View style={topGradientView}>
+        <View style={{ flex: 1 }}>
+          <ProfileProgressBarSection />
+          <TouchableOpacity
+            style={navigationWrapper}
+            onPress={() => navigation.goBack()}
+          >
+            <IconF
+              style={iconView}
+              name={"chevron-left"}
+              size={20}
+              color={Colors.primary600}
+            />
+            <Text style={navigationText}>Back</Text>
+          </TouchableOpacity>
+        </View>
+        <View style={headingWrapper}>
+          <Text style={heading}>Great job!</Text>
+          <Text style={heading}>Set your profile picture.</Text>
+          <Text style={subHeading}>Here are some quick tips:</Text>
+        </View>
+        <View style={contentPointsWrapper}>
+          <View style={contentPoint}>
+            <IconF
+              style={contentIconView}
+              name={"check"}
+              size={18}
+              color={Colors.secondary000}
+            />
+            <Text style={contentText}>
+              Profile pics help you Stand out, get seen & make genuine
+              connections.
+            </Text>
+          </View>
+          <View style={contentPoint}>
+            <Text>🙅</Text>
+            <Text style={contentText}>Avoid group shots.</Text>
+          </View>
+          <View style={contentPoint}>
+            <Text>🦹</Text>
+            <Text style={contentText}>Avoid sunglasses and face covers.</Text>
+          </View>
+        </View>
+        <View style={addImageWrapper}>
+          <TouchableOpacity
+            style={addImageInnerWrapper}
+            onPress={() => {
+              setPermissionModalVisible(true);
+            }}
+          >
+            <View style={addImageIconWrapper}>
+              <IconA
+                style={addImageIconView}
+                name={"plus"}
+                size={18}
+                color={Colors.primary300}
+              />
+            </View>
+          </TouchableOpacity>
+        </View>
+        <View
+          style={{
+            bottom: 0,
+            position: "absolute",
+            width: "100%",
+            alignSelf: "center",
+          }}
+        >
+          <View>
+            <Text
+              style={skipText}
+              onPress={() => {
+                setWarningModalVisible(true);
+              }}
+            >
+              I'll do this later.
+            </Text>
+          </View>
+        </View>
+        <WarningModal
+          visible={warningModalVisible}
+          hideModal={hideWarningModal}
+          onPressButton={() => {}}
+          title={"Don't Miss Out!"}
+          descriptionValue={"Profile picture gets you seen 6 times more."}
+          buttonTitle={"Set profile Pic"}
+          skipTextEnabled={true}
+          skipTextValue={"I’ll do this later."}
+        />
+        <WarningModal
+          visible={permissionModalVisible}
+          hideModal={hidePermissionModal}
+          onPressButton={() => {}}
+          title={
+            "To take photos and videos, we need access to your device’s camera"
+          }
+          descriptionValue={
+            "This lets you do things such as take photos or record videos. You can change this at any time in your device settings."
+          }
+          buttonTitle={"Allow Access"}
+          skipTextEnabled={false}
+        />
+      </View>
+    </View>
+  );
+};
+
+export default ProfilePictureMainScreen;
