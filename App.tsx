@@ -1,6 +1,8 @@
 import React, { FC } from "react";
 
 import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpScreen";
+import GenderPreferenceScreen from "./src/components/pages/Profile/GenderPreferenceScreen";
+import GenderSelectionScreen from "./src/components/pages/Profile/GenderSelectionScreen";
 import GetStartScreen from "./src/components/pages/GetStartScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import { NavigationContainer } from "@react-navigation/native";
@@ -104,6 +106,16 @@ const App: FC = () => {
             <Stack.Screen
               name="ProfileNameScreen"
               component={ProfileNameScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="GenderSelectionScreen"
+              component={GenderSelectionScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="GenderPreferenceScreen"
+              component={GenderPreferenceScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>

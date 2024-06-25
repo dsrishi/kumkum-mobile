@@ -25,6 +25,10 @@ const ProfileNameScreen: FC = () => {
   const [lastName, setLastName] = useState<string>("");
   const [displayName, setDisplayName] = useState<string>("");
   const [checked, setChecked] = useState("first");
+
+  const navigateToGenderSelection = () => {
+    navigation.navigate(ScreenNames.GenderSelectionScreen);
+  };
   const {
     container,
     gradientView,
@@ -187,7 +191,11 @@ const ProfileNameScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Continue" onPress={() => {}} isPrimary />
+            <DButton
+              title="Continue"
+              onPress={navigateToGenderSelection}
+              isPrimary
+            />
           </View>
         </View>
       </View>
