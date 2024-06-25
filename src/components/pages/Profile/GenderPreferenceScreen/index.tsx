@@ -18,7 +18,10 @@ const GenderPreferenceScreen: FC = () => {
     useNavigation<
       CreateProfileScreenProps<ScreenNames.GenderPreferenceScreen>["navigation"]
     >();
-  const [checked, setChecked] = useState("first");
+  const [checked, setChecked] = useState("");
+  const navigateToBirthdayScreen = () => {
+    navigation.navigate(ScreenNames.BirthDayScreen);
+  };
   const {
     container,
     gradientView,
@@ -105,7 +108,11 @@ const GenderPreferenceScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={() => {}} isPrimary />
+            <DButton
+              title="Next"
+              onPress={navigateToBirthdayScreen}
+              isPrimary
+            />
           </View>
         </View>
       </View>

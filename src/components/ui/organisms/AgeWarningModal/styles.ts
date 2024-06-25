@@ -1,0 +1,53 @@
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+
+interface Styles {
+  modalContainer: ViewStyle;
+  closeIcon: ViewStyle;
+  headingText: TextStyle;
+  description: TextStyle;
+  skipText: TextStyle;
+}
+
+export default (): Styles =>
+  StyleSheet.create({
+    modalContainer: {
+      backgroundColor: Colors.secondary100,
+      borderRadius: 10,
+      marginHorizontal: 50,
+      borderWidth: 0.2,
+      borderColor: Colors.primary300,
+    },
+    closeIcon: {
+      alignSelf: "flex-end",
+      padding: 10,
+    },
+    headingText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary300,
+      fontWeight: "400",
+      lineHeight: 20,
+      alignSelf: "center",
+      paddingTop: 40,
+    },
+    description: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXS,
+      color: Colors.primary300,
+      fontWeight: "200",
+      lineHeight: 20,
+      textAlign: "center",
+      paddingVertical: 10,
+      paddingHorizontal: 30,
+    },
+    skipText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary1000,
+      fontWeight: "600",
+      lineHeight: 20,
+      paddingTop: 10,
+      alignSelf: "center",
+    },
+  });

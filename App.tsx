@@ -1,5 +1,6 @@
 import React, { FC } from "react";
 
+import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
 import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpScreen";
 import GenderPreferenceScreen from "./src/components/pages/Profile/GenderPreferenceScreen";
 import GenderSelectionScreen from "./src/components/pages/Profile/GenderSelectionScreen";
@@ -116,6 +117,11 @@ const App: FC = () => {
             <Stack.Screen
               name="GenderPreferenceScreen"
               component={GenderPreferenceScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="BirthDayScreen"
+              component={BirthDayScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>

@@ -18,7 +18,7 @@ const GenderSelectionScreen: FC = () => {
     useNavigation<
       CreateProfileScreenProps<ScreenNames.GenderSelectionScreen>["navigation"]
     >();
-  const [checked, setChecked] = useState("first");
+  const [checked, setChecked] = useState("");
 
   const navigateToGenderPreferenceScreen = () => {
     navigation.navigate(ScreenNames.GenderPreferenceScreen);
