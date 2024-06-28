@@ -10,6 +10,7 @@ import IconA from "react-native-vector-icons/AntDesign";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import WarningModal from "../../../../ui/organisms/WarningModal";
+import { getProfileImageFromGallery } from "../../../../../helpers/ProfilePicHelper/ProfilePicHelper";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
@@ -153,7 +154,7 @@ const ProfilePictureMainScreen: FC = () => {
         <WarningModal
           visible={permissionModalVisible}
           hideModal={hidePermissionModal}
-          onPressButton={() => {}}
+          onPressButton={getProfileImageFromGallery}
           title={
             "To take photos and videos, we need access to your device’s camera"
           }

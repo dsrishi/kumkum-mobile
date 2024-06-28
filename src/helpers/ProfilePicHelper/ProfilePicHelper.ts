@@ -1,3 +1,4 @@
+import ImagePicker, { Image } from "react-native-image-crop-picker";
 import {
   PERMISSIONS,
   PermissionStatus,
@@ -49,6 +50,65 @@ const requestPermission = async (
   }
 };
 
-//Requesting permission part is done, need to go through the mockups to see how to use camera and gallery.
-//Can't implement the given design since the library it self has the design when selecting and cropping the image.
-//NEED A REDESIGN FOR THIS PART.
+export const getProfileImageFromGallery = async (): Promise<
+  Image | undefined
+> => {
+  const permissionStatus = await checkPermission(PermissionTypes.GALLERY);
+
+  if (
+    permissionStatus === RESULTS.GRANTED ||
+    permissionStatus === RESULTS.UNAVAILABLE ||
+    permissionStatus === RESULTS.LIMITED
+  ) {
+    await requestPermission(PermissionTypes.GALLERY);
+    const result = await ImagePicker.openPicker({
+      mediaType: "photo",
+      includeBase64: true,
+      compressImageMaxHeight: 600,
+      compressImageMaxWidth: 600,
+      cropping: true,
+      compressImageQuality: 0.8,
+      forceJpg: true,
+      cropperAspectRatioWidth: 1,
+      cropperAspectRatioHeight: 1,
+    });
+    return await Promise.resolve(result).then((response) => {
+      return response;
+    });
+  } else if (permissionStatus === RESULTS.DENIED) {
+    await requestPermission(PermissionTypes.GALLERY);
+  } else if (permissionStatus === RESULTS.BLOCKED) {
+    console.log("Permission is blocked");
+  }
+};
+
+export const getProfileImageFromCamera = async () => {
+  const permissionStatus = await checkPermission(PermissionTypes.CAMERA);
+
+  if (
+    permissionStatus === RESULTS.GRANTED ||
+    permissionStatus === RESULTS.UNAVAILABLE ||
+    permissionStatus === RESULTS.LIMITED
+  ) {
+    await requestPermission(PermissionTypes.CAMERA);
+    const result = await ImagePicker.openCamera({
+      mediaType: "photo",
+      includeBase64: true,
+      compressImageMaxHeight: 600,
+      compressImageMaxWidth: 600,
+      cropping: true,
+      compressImageQuality: 0.8,
+      useFrontCamera: true,
+      forceJpg: true,
+      cropperAspectRatioWidth: 1,
+      cropperAspectRatioHeight: 1,
+    });
+    return await Promise.resolve(result).then((response) => {
+      return response;
+    });
+  } else if (permissionStatus === RESULTS.DENIED) {
+    await requestPermission(PermissionTypes.CAMERA);
+  } else if (permissionStatus === RESULTS.BLOCKED) {
+    console.log("Permission is blocked");
+  }
+};
