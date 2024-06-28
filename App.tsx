@@ -1,14 +1,23 @@
 import React, { FC } from "react";
 
+import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
 import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpScreen";
+import GenderPreferenceScreen from "./src/components/pages/Profile/GenderPreferenceScreen";
+import GenderSelectionScreen from "./src/components/pages/Profile/GenderSelectionScreen";
 import GetStartScreen from "./src/components/pages/GetStartScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import { NavigationContainer } from "@react-navigation/native";
+import { PaperProvider } from "react-native-paper";
+import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
+import ProfilePictureMainScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureMainScreen";
+import ProfilePictureUploadScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureUploadScreen";
 import RequestCodeScreen from "./src/components/pages/Auth/ForgotPassword/RequestCodeScreen";
 import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/ResetPasswordScreen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import SelectEmailScreen from "./src/components/pages/Verification/EmailVerification/SelectEmailScreen";
 import SelectNumberScreen from "./src/components/pages/Verification/PhoneNumberVerification/SelectNumberScreen";
+import SelectRoleScreen from "./src/components/pages/Profile/SelectRoleScreen";
+import ShareLocationScreen from "./src/components/pages/Profile/ShareLocationScreen";
 import SignUpScreen from "./src/components/pages/Auth/SignUpScreen";
 import SplashScreen from "./src/components/pages/SplashScreen";
 import SummaryScreen from "./src/components/pages/SummaryScreen";
@@ -21,73 +30,115 @@ const Stack = createNativeStackNavigator();
 const App: FC = () => {
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <Stack.Navigator
-          screenOptions={{ headerShown: false }}
-          initialRouteName="SplashScreen"
-        >
-          <Stack.Screen
-            name="SplashScreen"
-            component={SplashScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="GetStartScreen"
-            component={GetStartScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="LogInScreen"
-            component={LogInScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="SignUpScreen"
-            component={SignUpScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="RequestCodeScreen"
-            component={RequestCodeScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="EnterOtpScreen"
-            component={EnterOtpScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="ResetPasswordScreen"
-            component={ResetPasswordScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="SelectEmailScreen"
-            component={SelectEmailScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="VerifyEmailScreen"
-            component={VerifyEmailScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="SelectNumberScreen"
-            component={SelectNumberScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="VerifyPhoneScreen"
-            component={VerifyPhoneScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen
-            name="SummaryScreen"
-            component={SummaryScreen}
-            options={{ headerShown: false }}
-          />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <PaperProvider>
+        <NavigationContainer>
+          <Stack.Navigator
+            screenOptions={{ headerShown: false }}
+            initialRouteName="SplashScreen"
+          >
+            <Stack.Screen
+              name="SplashScreen"
+              component={SplashScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="GetStartScreen"
+              component={GetStartScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="LogInScreen"
+              component={LogInScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="SignUpScreen"
+              component={SignUpScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="RequestCodeScreen"
+              component={RequestCodeScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="EnterOtpScreen"
+              component={EnterOtpScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ResetPasswordScreen"
+              component={ResetPasswordScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="SelectEmailScreen"
+              component={SelectEmailScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="VerifyEmailScreen"
+              component={VerifyEmailScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="SelectNumberScreen"
+              component={SelectNumberScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="VerifyPhoneScreen"
+              component={VerifyPhoneScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="SummaryScreen"
+              component={SummaryScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="SelectRoleScreen"
+              component={SelectRoleScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ShareLocationScreen"
+              component={ShareLocationScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ProfileNameScreen"
+              component={ProfileNameScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="GenderSelectionScreen"
+              component={GenderSelectionScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="GenderPreferenceScreen"
+              component={GenderPreferenceScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="BirthDayScreen"
+              component={BirthDayScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ProfilePictureMainScreen"
+              component={ProfilePictureMainScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ProfilePictureUploadScreen"
+              component={ProfilePictureUploadScreen}
+              options={{ headerShown: false }}
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </PaperProvider>
     </SafeAreaProvider>
   );
 };

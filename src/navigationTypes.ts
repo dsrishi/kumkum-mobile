@@ -14,6 +14,14 @@ export enum ScreenNames {
   SelectNumberScreen = "SelectNumberScreen",
   VerifyPhoneScreen = "VerifyPhoneScreen",
   SummaryScreen = "SummaryScreen",
+  SelectRoleScreen = "SelectRoleScreen",
+  ShareLocationScreen = "ShareLocationScreen",
+  ProfileNameScreen = "ProfileNameScreen",
+  GenderSelectionScreen = "GenderSelectionScreen",
+  GenderPreferenceScreen = "GenderPreferenceScreen",
+  BirthDayScreen = "BirthDayScreen",
+  ProfilePictureMainScreen = "ProfilePictureMainScreen",
+  ProfilePictureUploadScreen = "ProfilePictureUploadScreen",
 }
 
 //Stack Parameter Lists
@@ -56,6 +64,14 @@ export type VerificationStackParamList = {
 
 export type CreateProfileStackParamList = {
   [ScreenNames.SummaryScreen]: undefined;
+  [ScreenNames.SelectRoleScreen]: undefined;
+  [ScreenNames.ShareLocationScreen]: undefined;
+  [ScreenNames.ProfileNameScreen]: undefined;
+  [ScreenNames.GenderSelectionScreen]: undefined;
+  [ScreenNames.GenderPreferenceScreen]: undefined;
+  [ScreenNames.BirthDayScreen]: undefined;
+  [ScreenNames.ProfilePictureMainScreen]: undefined;
+  [ScreenNames.ProfilePictureUploadScreen]: undefined;
 };
 
 //Screen Props
@@ -64,9 +80,9 @@ export type AuthStackScreenProps<T extends keyof AuthStackParamList> =
   NativeStackScreenProps<AuthStackParamList, T>;
 
 export type VerificationScreenProps<
-  T extends keyof VerificationStackParamList
+  T extends keyof VerificationStackParamList,
 > = NativeStackScreenProps<VerificationStackParamList, T>;
 
 export type CreateProfileScreenProps<
-  T extends keyof CreateProfileStackParamList
+  T extends keyof CreateProfileStackParamList,
 > = NativeStackScreenProps<CreateProfileStackParamList, T>;
