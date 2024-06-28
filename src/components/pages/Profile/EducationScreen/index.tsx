@@ -19,8 +19,8 @@ const EducationScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.EducationScreen>["navigation"]
     >();
   const [checked, setChecked] = useState("");
-  const navigateToBirthdayScreen = () => {
-    navigation.navigate(ScreenNames.BirthDayScreen);
+  const navigateToCareerScreen = () => {
+    navigation.navigate(ScreenNames.CareerScreen);
   };
   const {
     container,
@@ -129,11 +129,7 @@ const EducationScreen: FC = () => {
           }}
         >
           <View>
-            <DButton
-              title="Next"
-              onPress={navigateToBirthdayScreen}
-              isPrimary
-            />
+            <DButton title="Next" onPress={navigateToCareerScreen} isPrimary />
             <Text style={skipText} onPress={() => {}}>
               I'll do this later.
             </Text>
