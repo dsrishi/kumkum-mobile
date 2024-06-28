@@ -22,6 +22,7 @@ export enum ScreenNames {
   BirthDayScreen = "BirthDayScreen",
   ProfilePictureMainScreen = "ProfilePictureMainScreen",
   ProfilePictureUploadScreen = "ProfilePictureUploadScreen",
+  EducationScreen = "EducationScreen",
 }
 
 //Stack Parameter Lists
@@ -72,6 +73,7 @@ export type CreateProfileStackParamList = {
   [ScreenNames.BirthDayScreen]: undefined;
   [ScreenNames.ProfilePictureMainScreen]: undefined;
   [ScreenNames.ProfilePictureUploadScreen]: undefined;
+  [ScreenNames.EducationScreen]: undefined;
 };
 
 //Screen Props

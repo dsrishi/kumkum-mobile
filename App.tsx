@@ -1,6 +1,7 @@
 import React, { FC } from "react";
 
 import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
+import EducationScreen from "./src/components/pages/Profile/EducationScreen";
 import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpScreen";
 import GenderPreferenceScreen from "./src/components/pages/Profile/GenderPreferenceScreen";
 import GenderSelectionScreen from "./src/components/pages/Profile/GenderSelectionScreen";
@@ -134,6 +135,11 @@ const App: FC = () => {
             <Stack.Screen
               name="ProfilePictureUploadScreen"
               component={ProfilePictureUploadScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="EducationScreen"
+              component={EducationScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>

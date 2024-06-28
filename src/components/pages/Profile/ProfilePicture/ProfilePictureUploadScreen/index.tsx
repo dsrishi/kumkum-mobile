@@ -72,7 +72,13 @@ const ProfilePictureUploadScreen: FC = () => {
         >
           <View>
             <View>
-              <DButton title="Continue" onPress={() => {}} isPrimary />
+              <DButton
+                title="Continue"
+                onPress={() => {
+                  navigation.navigate(ScreenNames.EducationScreen);
+                }}
+                isPrimary
+              />
             </View>
           </View>
         </View>
