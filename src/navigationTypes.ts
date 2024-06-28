@@ -24,6 +24,8 @@ export enum ScreenNames {
   ProfilePictureUploadScreen = "ProfilePictureUploadScreen",
   EducationScreen = "EducationScreen",
   CareerScreen = "CareerScreen",
+  SelectReligionScreen = "SelectReligionScreen",
+  PreferedReligionScreen = "PreferedReligionScreen",
 }
 
 //Stack Parameter Lists
@@ -76,6 +78,12 @@ export type CreateProfileStackParamList = {
   [ScreenNames.ProfilePictureUploadScreen]: undefined;
   [ScreenNames.EducationScreen]: undefined;
   [ScreenNames.CareerScreen]: undefined;
+  [ScreenNames.SelectReligionScreen]: undefined;
+  [ScreenNames.PreferedReligionScreen]:
+    | {
+        selectedReligion: string | undefined;
+      }
+    | undefined;
 };
 
 //Screen Props

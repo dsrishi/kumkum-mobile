@@ -24,6 +24,10 @@ const CareerScreen: FC = () => {
   const [isFocus, setIsFocus] = useState<boolean>(false);
   const [career, setCareer] = useState<string>("");
 
+  const navigateToReligionScreen = () => {
+    navigation.navigate(ScreenNames.SelectReligionScreen);
+  };
+
   const careerSuggestions = [
     { label: "Software Engineer", value: "software_engineer" },
     { label: "Data Scientist", value: "data_scientist" },
@@ -150,7 +154,11 @@ const CareerScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={() => {}} isPrimary />
+            <DButton
+              title="Next"
+              onPress={navigateToReligionScreen}
+              isPrimary
+            />
             <Text style={skipText} onPress={() => {}}>
               I'll do this later.
             </Text>

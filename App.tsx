@@ -10,6 +10,7 @@ import GetStartScreen from "./src/components/pages/GetStartScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import { NavigationContainer } from "@react-navigation/native";
 import { PaperProvider } from "react-native-paper";
+import PreferedReligionScreen from "./src/components/pages/Profile/ReligionScreen/PreferedReligionScreen";
 import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
 import ProfilePictureMainScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureMainScreen";
 import ProfilePictureUploadScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureUploadScreen";
@@ -18,6 +19,7 @@ import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/Rese
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import SelectEmailScreen from "./src/components/pages/Verification/EmailVerification/SelectEmailScreen";
 import SelectNumberScreen from "./src/components/pages/Verification/PhoneNumberVerification/SelectNumberScreen";
+import SelectReligionScreen from "./src/components/pages/Profile/ReligionScreen/SelectReligionScreen";
 import SelectRoleScreen from "./src/components/pages/Profile/SelectRoleScreen";
 import ShareLocationScreen from "./src/components/pages/Profile/ShareLocationScreen";
 import SignUpScreen from "./src/components/pages/Auth/SignUpScreen";
@@ -146,6 +148,16 @@ const App: FC = () => {
             <Stack.Screen
               name="CareerScreen"
               component={CareerScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="SelectReligionScreen"
+              component={SelectReligionScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="PreferedReligionScreen"
+              component={PreferedReligionScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>
