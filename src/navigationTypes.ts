@@ -21,6 +21,7 @@ export enum ScreenNames {
   GenderPreferenceScreen = "GenderPreferenceScreen",
   BirthDayScreen = "BirthDayScreen",
   ProfilePictureMainScreen = "ProfilePictureMainScreen",
+  ProfilePictureUploadScreen = "ProfilePictureUploadScreen",
 }
 
 //Stack Parameter Lists
@@ -70,6 +71,7 @@ export type CreateProfileStackParamList = {
   [ScreenNames.GenderPreferenceScreen]: undefined;
   [ScreenNames.BirthDayScreen]: undefined;
   [ScreenNames.ProfilePictureMainScreen]: undefined;
+  [ScreenNames.ProfilePictureUploadScreen]: undefined;
 };
 
 //Screen Props

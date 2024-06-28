@@ -154,7 +154,9 @@ const ProfilePictureMainScreen: FC = () => {
         <WarningModal
           visible={permissionModalVisible}
           hideModal={hidePermissionModal}
-          onPressButton={getProfileImageFromGallery}
+          onPressButton={() => {
+            navigation.navigate(ScreenNames.ProfilePictureUploadScreen);
+          }}
           title={
             "To take photos and videos, we need access to your device’s camera"
           }
