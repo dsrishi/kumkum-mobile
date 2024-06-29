@@ -4,6 +4,7 @@ import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
 import CareerScreen from "./src/components/pages/Profile/CareerScreen";
 import EducationScreen from "./src/components/pages/Profile/EducationScreen";
 import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpScreen";
+import FavouriteScreen from "./src/components/pages/Profile/FavouriteScreen";
 import GenderPreferenceScreen from "./src/components/pages/Profile/GenderPreferenceScreen";
 import GenderSelectionScreen from "./src/components/pages/Profile/GenderSelectionScreen";
 import GetStartScreen from "./src/components/pages/GetStartScreen";
@@ -16,6 +17,7 @@ import PreferedReligionScreen from "./src/components/pages/Profile/ReligionScree
 import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
 import ProfilePictureMainScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureMainScreen";
 import ProfilePictureUploadScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureUploadScreen";
+import QuickPicksScreen from "./src/components/pages/Profile/QuickPicksScreen";
 import RequestCodeScreen from "./src/components/pages/Auth/ForgotPassword/RequestCodeScreen";
 import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/ResetPasswordScreen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -170,6 +172,16 @@ const App: FC = () => {
             <Stack.Screen
               name="HoroscopeDetailsScreen"
               component={HoroscopeDetailsScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="QuickPicksScreen"
+              component={QuickPicksScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="FavouriteScreen"
+              component={FavouriteScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>

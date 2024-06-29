@@ -23,7 +23,7 @@ const ProfileProgressBarSection: FC<Props> = ({ progress }) => {
       <View style={progressItemWrapper}>
         <ProgressBar
           style={progressBarView}
-          progress={progress === 1 ? 1 : 0.5}
+          progress={progress === 1 ? 1 : progress === 2 ? 1 : 0.5}
           color={Colors.secondary000}
         />
         <View
@@ -33,7 +33,7 @@ const ProfileProgressBarSection: FC<Props> = ({ progress }) => {
             justifyContent: "center",
           }}
         >
-          {progress === 1 ? (
+          {progress === 1 || progress === 2 ? (
             <IconF
               style={contentIconView}
               name={"check"}
@@ -57,7 +57,7 @@ const ProfileProgressBarSection: FC<Props> = ({ progress }) => {
             justifyContent: "center",
           }}
         >
-          {progress === 2 ? (
+          {progress === 2 || progress === 3 ? (
             <IconF
               style={contentIconView}
               name={"check"}

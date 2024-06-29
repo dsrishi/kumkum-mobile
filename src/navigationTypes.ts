@@ -28,6 +28,8 @@ export enum ScreenNames {
   PreferedReligionScreen = "PreferedReligionScreen",
   HoroscopeMainScreen = "HoroscopeMainScreen",
   HoroscopeDetailsScreen = "HoroscopeDetailsScreen",
+  QuickPicksScreen = "QuickPicksScreen",
+  FavouriteScreen = "FavouriteScreen",
 }
 
 //Stack Parameter Lists
@@ -88,6 +90,8 @@ export type CreateProfileStackParamList = {
     | undefined;
   [ScreenNames.HoroscopeMainScreen]: undefined;
   [ScreenNames.HoroscopeDetailsScreen]: undefined;
+  [ScreenNames.QuickPicksScreen]: undefined;
+  [ScreenNames.FavouriteScreen]: undefined;
 };
 
 //Screen Props
