@@ -28,6 +28,10 @@ const PreferedReligionScreen: FC = () => {
   const [value, setValue] = useState<string>("");
   const [isFocus, setIsFocus] = useState<boolean>(false);
 
+  const navigateToHoroscopeMainScreen = () => {
+    navigation.navigate(ScreenNames.HoroscopeMainScreen);
+  };
+
   const religions = [
     { label: "Hinduism", value: "hinduism" },
     { label: "Buddhism", value: "buddhism" },
@@ -40,9 +44,6 @@ const PreferedReligionScreen: FC = () => {
     { label: "Atheism/Agnosticism", value: "atheism_agnosticism" },
     { label: "Doesn’t matter", value: "do_not_matter" },
   ];
-  const navigateToCareerScreen = () => {
-    navigation.navigate(ScreenNames.CareerScreen);
-  };
   const {
     container,
     gradientView,
@@ -158,7 +159,11 @@ const PreferedReligionScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={navigateToCareerScreen} isPrimary />
+            <DButton
+              title="Next"
+              onPress={navigateToHoroscopeMainScreen}
+              isPrimary
+            />
             <Text style={skipText} onPress={() => {}}>
               I'll do this later.
             </Text>

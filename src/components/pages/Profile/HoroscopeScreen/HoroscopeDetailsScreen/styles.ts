@@ -1,0 +1,136 @@
+import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+
+interface Styles {
+  container: ViewStyle;
+  gradientView: ViewStyle;
+  innerGradientView: ImageStyle;
+  topGradientView: ViewStyle;
+  heading: TextStyle;
+  subHeading: TextStyle;
+  headingWrapper: ViewStyle;
+  footerView: ViewStyle;
+  navigationText: TextStyle;
+  iconView: ViewStyle;
+  navigationWrapper: ViewStyle;
+  contentIconView: ViewStyle;
+  contentText: TextStyle;
+  skipText: TextStyle;
+  inputWrapper: ViewStyle;
+  infoIcon: ViewStyle;
+  infoIconView: ViewStyle;
+  datePickerView: ViewStyle;
+}
+
+export default (): Styles =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: Colors.primary900,
+      flex: 1,
+    },
+    gradientView: {
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    innerGradientView: {
+      width: "100%",
+      height: "100%",
+    },
+    topGradientView: {
+      flex: 1,
+      position: "absolute",
+      top: 90,
+      width: "100%",
+      bottom: 50,
+      paddingHorizontal: 20,
+    },
+    headingWrapper: {
+      flex: 1,
+      marginHorizontal: 5,
+    },
+    heading: {
+      fontFamily: FontFamily.interRegular,
+      fontWeight: "600",
+      fontSize: FontSize.sizeLarge,
+      lineHeight: 40,
+      color: Colors.primary300,
+    },
+    subHeading: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary300,
+      fontWeight: "400",
+      paddingTop: 3,
+      paddingRight: 5,
+      paddingLeft: 10,
+    },
+    footerView: {
+      bottom: 0,
+      position: "absolute",
+      width: "100%",
+      alignSelf: "center",
+    },
+    navigationText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary600,
+      fontWeight: "300",
+      lineHeight: 20,
+      paddingTop: 20,
+      textDecorationLine: "underline",
+      alignSelf: "center",
+    },
+    iconView: {
+      alignSelf: "center",
+      paddingTop: 20,
+    },
+    navigationWrapper: {
+      flexDirection: "row",
+      flex: 2,
+      paddingTop: 10,
+    },
+    contentIconView: {
+      alignSelf: "center",
+      justifyContent: "center",
+    },
+    contentText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXS,
+      color: Colors.primary600,
+      fontWeight: "300",
+      lineHeight: 20,
+      alignSelf: "center",
+      justifyContent: "center",
+      paddingLeft: 10,
+      paddingRight: 20,
+    },
+    skipText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary1000,
+      fontWeight: "600",
+      lineHeight: 20,
+      paddingTop: 10,
+      alignSelf: "center",
+    },
+    inputWrapper: {
+      marginBottom: 20,
+      paddingTop: 10,
+    },
+    infoIcon: {
+      alignSelf: "center",
+      justifyContent: "center",
+      padding: 3,
+    },
+    infoIconView: {
+      borderRadius: 999,
+      alignSelf: "center",
+      backgroundColor: Colors.primary400,
+    },
+    datePickerView: {
+      maxWidth: "100%",
+      maxHeight: "50%",
+      alignSelf: "center",
+      padding: 60,
+    },
+  });

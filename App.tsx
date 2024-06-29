@@ -7,6 +7,8 @@ import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpS
 import GenderPreferenceScreen from "./src/components/pages/Profile/GenderPreferenceScreen";
 import GenderSelectionScreen from "./src/components/pages/Profile/GenderSelectionScreen";
 import GetStartScreen from "./src/components/pages/GetStartScreen";
+import HoroscopeDetailsScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeDetailsScreen";
+import HoroscopeMainScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeMainScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import { NavigationContainer } from "@react-navigation/native";
 import { PaperProvider } from "react-native-paper";
@@ -158,6 +160,16 @@ const App: FC = () => {
             <Stack.Screen
               name="PreferedReligionScreen"
               component={PreferedReligionScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="HoroscopeMainScreen"
+              component={HoroscopeMainScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="HoroscopeDetailsScreen"
+              component={HoroscopeDetailsScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>
