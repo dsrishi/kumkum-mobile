@@ -1,7 +1,10 @@
 import React, { FC } from "react";
 
+import BioScreen from "./src/components/pages/Profile/BioScreen/BioMainScreen";
+import BioShareDetailsScreen from "./src/components/pages/Profile/BioScreen/BioShareDetailsScreen";
 import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
 import CareerScreen from "./src/components/pages/Profile/CareerScreen";
+import ConfirmBioScreen from "./src/components/pages/Profile/BioScreen/ConfirmBioScreen";
 import EducationScreen from "./src/components/pages/Profile/EducationScreen";
 import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpScreen";
 import FavouriteScreen from "./src/components/pages/Profile/FavouriteScreen";
@@ -182,6 +185,21 @@ const App: FC = () => {
             <Stack.Screen
               name="FavouriteScreen"
               component={FavouriteScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="BioScreen"
+              component={BioScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ConfirmBioScreen"
+              component={ConfirmBioScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="BioShareDetailsScreen"
+              component={BioShareDetailsScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>

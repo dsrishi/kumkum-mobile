@@ -1,4 +1,4 @@
-import { QuestionType } from "./dataTpes";
+import { QuestionType } from "./dataTypes";
 
 export enum ProfileImageSelectOption {
   CAMERA = "camera",

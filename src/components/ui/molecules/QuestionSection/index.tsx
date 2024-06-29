@@ -2,7 +2,7 @@ import { FC, useEffect, useState } from "react";
 import { FlatList, Switch, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
-import { QuestionType } from "../../../../dataTpes";
+import { QuestionType } from "../../../../dataTypes";
 import styles from "./styles";
 
 interface Props {

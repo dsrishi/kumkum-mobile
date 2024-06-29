@@ -25,8 +25,8 @@ const FavouriteScreen: FC = () => {
 
   const [selectedOptions, setSelectedOptions] = useState<{}>({});
 
-  const navigateToGenderPreferenceScreen = () => {
-    navigation.navigate(ScreenNames.GenderPreferenceScreen);
+  const navigateToBiosScreen = () => {
+    navigation.navigate(ScreenNames.BioScreen);
   };
   const {
     container,
@@ -98,7 +98,7 @@ const FavouriteScreen: FC = () => {
               <View>
                 <DButton
                   title="Next"
-                  onPress={navigateToGenderPreferenceScreen}
+                  onPress={navigateToBiosScreen}
                   isPrimary
                 />
               </View>

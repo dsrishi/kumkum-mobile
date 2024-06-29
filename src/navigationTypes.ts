@@ -30,6 +30,9 @@ export enum ScreenNames {
   HoroscopeDetailsScreen = "HoroscopeDetailsScreen",
   QuickPicksScreen = "QuickPicksScreen",
   FavouriteScreen = "FavouriteScreen",
+  BioScreen = "BioScreen",
+  ConfirmBioScreen = "ConfirmBioScreen",
+  BioShareDetailsScreen = "BioShareDetailsScreen",
 }
 
 //Stack Parameter Lists
@@ -92,6 +95,9 @@ export type CreateProfileStackParamList = {
   [ScreenNames.HoroscopeDetailsScreen]: undefined;
   [ScreenNames.QuickPicksScreen]: undefined;
   [ScreenNames.FavouriteScreen]: undefined;
+  [ScreenNames.BioScreen]: undefined;
+  [ScreenNames.ConfirmBioScreen]: undefined;
+  [ScreenNames.BioShareDetailsScreen]: undefined;
 };
 
 //Screen Props
