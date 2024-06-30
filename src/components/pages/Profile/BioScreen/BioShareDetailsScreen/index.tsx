@@ -2,6 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
+import { FC, useState } from "react";
 import {
   Image,
   ScrollView,
@@ -13,10 +14,10 @@ import {
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
-import { FC } from "react";
 import IconE from "react-native-vector-icons/Entypo";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
+import ProfileSuccessModal from "../../../../ui/organisms/ProfileSuccessModal";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
@@ -25,6 +26,15 @@ const BioShareDetailsScreen: FC = () => {
     useNavigation<
       CreateProfileScreenProps<ScreenNames.BioShareDetailsScreen>["navigation"]
     >();
+
+  const [visibleSuccessModal, setVisibleSuccessModal] = useState(false);
+
+  const onPressConfirm = () => {
+    setVisibleSuccessModal(true);
+  };
+  const hideSuccessModal = () => {
+    setVisibleSuccessModal(false);
+  };
   const {
     container,
     gradientView,
@@ -50,7 +60,7 @@ const BioShareDetailsScreen: FC = () => {
       </View>
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection progress={2} />
+          <ProfileProgressBarSection progress={3} />
           <TouchableOpacity
             style={navigationWrapper}
             onPress={() => navigation.goBack()}
@@ -146,9 +156,14 @@ const BioShareDetailsScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Ok, Got it" onPress={() => {}} isPrimary />
+            <DButton title="Ok, Got it" onPress={onPressConfirm} isPrimary />
           </View>
         </View>
+        <ProfileSuccessModal
+          visible={visibleSuccessModal}
+          hideModal={hideSuccessModal}
+          onPressButton={() => {}}
+        />
       </View>
     </View>
   );
