@@ -44,7 +44,7 @@ const ProfileSuccessModal: FC<Props> = ({
         </View>
         <View style={{ alignSelf: "center" }}>
           <CircularProgressBar
-            progress={45}
+            progress={35}
             size={100}
             imageSource={require("../../../../assets/profile_mock_image.jpg")}
           />
