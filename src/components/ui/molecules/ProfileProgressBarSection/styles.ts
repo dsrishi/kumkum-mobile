@@ -6,6 +6,7 @@ interface Styles {
   progressItemWrapper: ViewStyle;
   progressBarView: ViewStyle;
   ProgressTitle: TextStyle;
+  contentIconView: ViewStyle;
 }
 
 export default (): Styles =>
@@ -34,5 +35,10 @@ export default (): Styles =>
       textAlign: "center",
       marginTop: 5,
       fontWeight: "200",
+    },
+    contentIconView: {
+      alignSelf: "center",
+      justifyContent: "center",
+      paddingRight: 5,
     },
   });

@@ -1,4 +1,148 @@
+import { QuestionType } from "./dataTypes";
+
 export enum ProfileImageSelectOption {
   CAMERA = "camera",
   GALLERY = "gallery",
 }
+
+export const quickPicksQuestionList: QuestionType[] = [
+  {
+    question: "What type of relationship are you looking for?",
+    options: [
+      "Something casual",
+      "Something Serious",
+      "Open to anything",
+      "Not sure yet",
+    ],
+    isEnablePreferNotToSay: false,
+    multipleSelection: false,
+  },
+  {
+    question: "What is your Marital status?",
+    options: [
+      "Single",
+      "Married",
+      "Single parent",
+      "Divorced / Separate",
+      "Widowed",
+    ],
+    isEnablePreferNotToSay: false,
+    multipleSelection: false,
+  },
+  {
+    question: "What is your ideal partner's marital status?",
+    options: [
+      "Single",
+      "Married",
+      "Divorced / Separate",
+      "Widowed",
+      "Single parent",
+    ],
+    isEnablePreferNotToSay: false,
+    multipleSelection: false,
+  },
+  {
+    question: "How tall are you?",
+    options: [
+      "Below 4 Feet",
+      "Between 4 to 5 Feet",
+      "Between 5 to 6 Feet",
+      "Taller than 6 Feet",
+    ],
+    isEnablePreferNotToSay: false,
+    multipleSelection: false,
+  },
+  {
+    question: "Do you workout?",
+    options: ["Yes, often", "Yes, sometimes", "Rarely", "No, never"],
+    isEnablePreferNotToSay: true,
+    multipleSelection: false,
+  },
+  {
+    question: "What is your body shape?",
+    options: ["Athletic", "Average", "Curvy", "Slim"],
+    isEnablePreferNotToSay: true,
+    multipleSelection: false,
+  },
+  {
+    question: "Do you Drink?",
+    options: ["Socially", "No, never"],
+    isEnablePreferNotToSay: true,
+    multipleSelection: false,
+  },
+  {
+    question: "Do you Smoke?",
+    options: ["Occasionally", "Trying to Quit", "Don’t smoke"],
+    isEnablePreferNotToSay: true,
+    multipleSelection: false,
+  },
+];
+
+export const favouritesQuestionList: QuestionType[] = [
+  {
+    question: "What's your favorite way to spend a weekend?",
+    options: [
+      "Relaxing at home",
+      "Exploring outdoors",
+      "Trying new restaurants",
+      "Catching up with friends/family",
+      "Watching movies/shows",
+    ],
+    isEnablePreferNotToSay: true,
+    multipleSelection: true,
+  },
+  {
+    question: "What's your go-to method for relaxation?",
+    options: [
+      "Reading a book",
+      "Listening to music",
+      "Spend time in nature",
+      "Meditation/Yoga",
+      "Watch funny videos",
+    ],
+    isEnablePreferNotToSay: true,
+    multipleSelection: true,
+  },
+  {
+    question: "What outdoor activity do you enjoy the most?",
+    options: [
+      "Hiking/Trekking",
+      "Playing sports",
+      "Beach activities",
+      "Biking/Cycling",
+      "Camping",
+    ],
+    isEnablePreferNotToSay: true,
+    multipleSelection: true,
+  },
+  {
+    question: "Pick your favorite movie genre to watch on a cozy night in.",
+    options: [
+      "Comedy",
+      "Romance",
+      "Action/Thriller",
+      "Sci-Fi/Fantasy",
+      "Documentary",
+    ],
+    isEnablePreferNotToSay: true,
+    multipleSelection: true,
+  },
+  {
+    question: "What are your favorite cuisines?",
+    options: ["Italian", "Mexican", "Indian", "Thai", "Chinese"],
+    isEnablePreferNotToSay: true,
+    multipleSelection: true,
+  },
+  {
+    question: "What cause are you most passionate about?",
+    options: [
+      "Environmental issues",
+      "Animal welfare",
+      "Social justice",
+      "Education/Literacy",
+      "Global health",
+    ],
+    isEnablePreferNotToSay: true,
+    multipleSelection: true,
+  },
+];

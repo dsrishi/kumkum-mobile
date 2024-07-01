@@ -22,6 +22,17 @@ export enum ScreenNames {
   BirthDayScreen = "BirthDayScreen",
   ProfilePictureMainScreen = "ProfilePictureMainScreen",
   ProfilePictureUploadScreen = "ProfilePictureUploadScreen",
+  EducationScreen = "EducationScreen",
+  CareerScreen = "CareerScreen",
+  SelectReligionScreen = "SelectReligionScreen",
+  PreferedReligionScreen = "PreferedReligionScreen",
+  HoroscopeMainScreen = "HoroscopeMainScreen",
+  HoroscopeDetailsScreen = "HoroscopeDetailsScreen",
+  QuickPicksScreen = "QuickPicksScreen",
+  FavouriteScreen = "FavouriteScreen",
+  BioScreen = "BioScreen",
+  ConfirmBioScreen = "ConfirmBioScreen",
+  BioShareDetailsScreen = "BioShareDetailsScreen",
 }
 
 //Stack Parameter Lists
@@ -72,6 +83,21 @@ export type CreateProfileStackParamList = {
   [ScreenNames.BirthDayScreen]: undefined;
   [ScreenNames.ProfilePictureMainScreen]: undefined;
   [ScreenNames.ProfilePictureUploadScreen]: undefined;
+  [ScreenNames.EducationScreen]: undefined;
+  [ScreenNames.CareerScreen]: undefined;
+  [ScreenNames.SelectReligionScreen]: undefined;
+  [ScreenNames.PreferedReligionScreen]:
+    | {
+        selectedReligion: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.HoroscopeMainScreen]: undefined;
+  [ScreenNames.HoroscopeDetailsScreen]: undefined;
+  [ScreenNames.QuickPicksScreen]: undefined;
+  [ScreenNames.FavouriteScreen]: undefined;
+  [ScreenNames.BioScreen]: undefined;
+  [ScreenNames.ConfirmBioScreen]: undefined;
+  [ScreenNames.BioShareDetailsScreen]: undefined;
 };
 
 //Screen Props

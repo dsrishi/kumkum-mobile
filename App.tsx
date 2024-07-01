@@ -1,21 +1,32 @@
 import React, { FC } from "react";
 
+import BioScreen from "./src/components/pages/Profile/BioScreen/BioMainScreen";
+import BioShareDetailsScreen from "./src/components/pages/Profile/BioScreen/BioShareDetailsScreen";
 import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
+import CareerScreen from "./src/components/pages/Profile/CareerScreen";
+import ConfirmBioScreen from "./src/components/pages/Profile/BioScreen/ConfirmBioScreen";
+import EducationScreen from "./src/components/pages/Profile/EducationScreen";
 import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpScreen";
+import FavouriteScreen from "./src/components/pages/Profile/FavouriteScreen";
 import GenderPreferenceScreen from "./src/components/pages/Profile/GenderPreferenceScreen";
 import GenderSelectionScreen from "./src/components/pages/Profile/GenderSelectionScreen";
 import GetStartScreen from "./src/components/pages/GetStartScreen";
+import HoroscopeDetailsScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeDetailsScreen";
+import HoroscopeMainScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeMainScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import { NavigationContainer } from "@react-navigation/native";
 import { PaperProvider } from "react-native-paper";
+import PreferedReligionScreen from "./src/components/pages/Profile/ReligionScreen/PreferedReligionScreen";
 import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
 import ProfilePictureMainScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureMainScreen";
 import ProfilePictureUploadScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureUploadScreen";
+import QuickPicksScreen from "./src/components/pages/Profile/QuickPicksScreen";
 import RequestCodeScreen from "./src/components/pages/Auth/ForgotPassword/RequestCodeScreen";
 import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/ResetPasswordScreen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import SelectEmailScreen from "./src/components/pages/Verification/EmailVerification/SelectEmailScreen";
 import SelectNumberScreen from "./src/components/pages/Verification/PhoneNumberVerification/SelectNumberScreen";
+import SelectReligionScreen from "./src/components/pages/Profile/ReligionScreen/SelectReligionScreen";
 import SelectRoleScreen from "./src/components/pages/Profile/SelectRoleScreen";
 import ShareLocationScreen from "./src/components/pages/Profile/ShareLocationScreen";
 import SignUpScreen from "./src/components/pages/Auth/SignUpScreen";
@@ -134,6 +145,61 @@ const App: FC = () => {
             <Stack.Screen
               name="ProfilePictureUploadScreen"
               component={ProfilePictureUploadScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="EducationScreen"
+              component={EducationScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="CareerScreen"
+              component={CareerScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="SelectReligionScreen"
+              component={SelectReligionScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="PreferedReligionScreen"
+              component={PreferedReligionScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="HoroscopeMainScreen"
+              component={HoroscopeMainScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="HoroscopeDetailsScreen"
+              component={HoroscopeDetailsScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="QuickPicksScreen"
+              component={QuickPicksScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="FavouriteScreen"
+              component={FavouriteScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="BioScreen"
+              component={BioScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ConfirmBioScreen"
+              component={ConfirmBioScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="BioShareDetailsScreen"
+              component={BioShareDetailsScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>
