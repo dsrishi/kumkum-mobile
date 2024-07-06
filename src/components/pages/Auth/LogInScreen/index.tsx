@@ -1,6 +1,10 @@
 import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
 import { Image, Text, View } from "react-native";
 import React, { FC, useState } from "react";
+import {
+  signInWithEmail,
+  signInWithPhone,
+} from "../../../../services/supabase/SupabaseAuth";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
@@ -31,6 +35,24 @@ const LogInScreen: FC = () => {
     navigation.navigate(ScreenNames.RequestCodeScreen, {
       selectedEmail: email ? email : "",
     });
+  };
+
+  const isEmail = (email: string) => {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailPattern.test(email);
+  };
+
+  const isPhoneNumber = (number: string) => {
+    const phonePattern = /^\d{1,3}\d{7,14}$/;
+    return phonePattern.test(number);
+  };
+
+  const onPressLogIn = () => {
+    if (isEmail(email)) {
+      signInWithEmail(email, password);
+    } else if (isPhoneNumber(email)) {
+      signInWithPhone(email, password);
+    }
   };
 
   const {
@@ -91,7 +113,7 @@ const LogInScreen: FC = () => {
         </View>
         <View style={{ marginTop: 40, flex: 2, bottom: 0 }}>
           <View>
-            <DButton title="Log In" isPrimary />
+            <DButton title="Log In" onPress={onPressLogIn} isPrimary />
           </View>
           <View>
             <Text

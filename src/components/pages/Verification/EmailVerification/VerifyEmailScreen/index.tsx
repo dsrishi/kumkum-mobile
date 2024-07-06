@@ -17,6 +17,7 @@ import DButton from "../../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
 import SuccessModal from "../../../../ui/organisms/SuccessModal";
 import styles from "./styles";
+import { verifyOTPForEmailVerification } from "../../../../../services/supabase/SupabaseAuth";
 
 const VerifyEmailScreen: FC = () => {
   const navigation =
@@ -26,7 +27,7 @@ const VerifyEmailScreen: FC = () => {
 
   const route =
     useRoute<VerificationScreenProps<ScreenNames.VerifyEmailScreen>["route"]>();
-  const CELL_COUNT = 4;
+  const CELL_COUNT = 6;
 
   const [secondsLeft, setSecondsLeft] = useState(60);
   const [value, setValue] = useState("");
@@ -65,9 +66,17 @@ const VerifyEmailScreen: FC = () => {
     navigation.navigate(ScreenNames.SelectEmailScreen);
   };
 
-  const navigateToSelectNumberScreen = () => {
+  const navigateToSummaryScreen = () => {
     setSuccessModalVisible(false);
-    navigation.navigate(ScreenNames.SelectNumberScreen);
+    navigation.navigate(ScreenNames.SummaryScreen);
+  };
+
+  const onPressNext = () => {
+    const result = verifyOTPForEmailVerification(
+      route?.params?.selectedEmail || "",
+      value
+    );
+    setSuccessModalVisible(true);
   };
 
   const {
@@ -176,15 +185,9 @@ const VerifyEmailScreen: FC = () => {
             alignSelf: "center",
           }}
         >
-          {secondsLeft === 0 || value.length === 4 ? (
+          {secondsLeft === 0 || value.length === 6 ? (
             <View>
-              <DButton
-                title="Verify"
-                isPrimary
-                onPress={() => {
-                  setSuccessModalVisible(true);
-                }}
-              />
+              <DButton title="Verify" isPrimary onPress={onPressNext} />
             </View>
           ) : null}
         </View>
@@ -195,7 +198,7 @@ const VerifyEmailScreen: FC = () => {
         buttonText={"Continue"}
         isVisible={successModalVisible}
         onClose={onCloseSuccessModal}
-        onPress={navigateToSelectNumberScreen}
+        onPress={navigateToSummaryScreen}
       />
     </View>
   );
