@@ -8,8 +8,12 @@ export const Colors = {
   primary500: "#FAFAFA",
   primary600: "#FFFFFF7A",
   primary900: "#0F131E",
+  primary1000: "#F49899",
 
   secondary000: "#00FF19",
+  secondary100: "#1c1c1c",
+  secondary200: "#ffcc00",
+  secondary300: "#ff3300",
 };
 
 /* fonts */
@@ -19,9 +23,11 @@ export const FontFamily = {
 
 /* font sizes */
 export const FontSize = {
+  sizeXXS: 10,
   sizeXS: 12,
   sizeSmall: 14,
   sizeMedium: 16,
+  sizeMediumLarge: 20,
   sizeLarge: 24,
   size50XL: 62,
 };

@@ -6,14 +6,109 @@ export enum ScreenNames {
   GetStartScreen = "GetStartScreen",
   LogInScreen = "LogInScreen",
   SignUpScreen = "SignUpScreen",
+  RequestCodeScreen = "RequestCodeScreen",
+  EnterOtpScreen = "EnterOtpScreen",
+  ResetPasswordScreen = "ResetPasswordScreen",
+  SelectEmailScreen = "SelectEmailScreen",
+  VerifyEmailScreen = "VerifyEmailScreen",
+  SelectNumberScreen = "SelectNumberScreen",
+  VerifyPhoneScreen = "VerifyPhoneScreen",
+  SummaryScreen = "SummaryScreen",
+  SelectRoleScreen = "SelectRoleScreen",
+  ShareLocationScreen = "ShareLocationScreen",
+  ProfileNameScreen = "ProfileNameScreen",
+  GenderSelectionScreen = "GenderSelectionScreen",
+  GenderPreferenceScreen = "GenderPreferenceScreen",
+  BirthDayScreen = "BirthDayScreen",
+  ProfilePictureMainScreen = "ProfilePictureMainScreen",
+  ProfilePictureUploadScreen = "ProfilePictureUploadScreen",
+  EducationScreen = "EducationScreen",
+  CareerScreen = "CareerScreen",
+  SelectReligionScreen = "SelectReligionScreen",
+  PreferedReligionScreen = "PreferedReligionScreen",
+  HoroscopeMainScreen = "HoroscopeMainScreen",
+  HoroscopeDetailsScreen = "HoroscopeDetailsScreen",
+  QuickPicksScreen = "QuickPicksScreen",
+  FavouriteScreen = "FavouriteScreen",
+  BioScreen = "BioScreen",
+  ConfirmBioScreen = "ConfirmBioScreen",
+  BioShareDetailsScreen = "BioShareDetailsScreen",
 }
+
+//Stack Parameter Lists
 
 export type AuthStackParamList = {
   [ScreenNames.SplashScreen]: undefined;
   [ScreenNames.GetStartScreen]: undefined;
   [ScreenNames.LogInScreen]: undefined;
   [ScreenNames.SignUpScreen]: undefined;
+  [ScreenNames.RequestCodeScreen]:
+    | {
+        selectedEmail: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.EnterOtpScreen]:
+    | {
+        requestedEmail: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.ResetPasswordScreen]: undefined;
+  [ScreenNames.SelectEmailScreen]: undefined;
 };
+
+export type VerificationStackParamList = {
+  [ScreenNames.SignUpScreen]: undefined;
+  [ScreenNames.SelectEmailScreen]: undefined;
+  [ScreenNames.VerifyEmailScreen]:
+    | {
+        selectedEmail: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.SelectNumberScreen]: undefined;
+  [ScreenNames.VerifyPhoneScreen]:
+    | {
+        selectedNumber: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.SummaryScreen]: undefined;
+};
+
+export type CreateProfileStackParamList = {
+  [ScreenNames.SummaryScreen]: undefined;
+  [ScreenNames.SelectRoleScreen]: undefined;
+  [ScreenNames.ShareLocationScreen]: undefined;
+  [ScreenNames.ProfileNameScreen]: undefined;
+  [ScreenNames.GenderSelectionScreen]: undefined;
+  [ScreenNames.GenderPreferenceScreen]: undefined;
+  [ScreenNames.BirthDayScreen]: undefined;
+  [ScreenNames.ProfilePictureMainScreen]: undefined;
+  [ScreenNames.ProfilePictureUploadScreen]: undefined;
+  [ScreenNames.EducationScreen]: undefined;
+  [ScreenNames.CareerScreen]: undefined;
+  [ScreenNames.SelectReligionScreen]: undefined;
+  [ScreenNames.PreferedReligionScreen]:
+    | {
+        selectedReligion: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.HoroscopeMainScreen]: undefined;
+  [ScreenNames.HoroscopeDetailsScreen]: undefined;
+  [ScreenNames.QuickPicksScreen]: undefined;
+  [ScreenNames.FavouriteScreen]: undefined;
+  [ScreenNames.BioScreen]: undefined;
+  [ScreenNames.ConfirmBioScreen]: undefined;
+  [ScreenNames.BioShareDetailsScreen]: undefined;
+};
+
+//Screen Props
 
 export type AuthStackScreenProps<T extends keyof AuthStackParamList> =
   NativeStackScreenProps<AuthStackParamList, T>;
+
+export type VerificationScreenProps<
+  T extends keyof VerificationStackParamList,
+> = NativeStackScreenProps<VerificationStackParamList, T>;
+
+export type CreateProfileScreenProps<
+  T extends keyof CreateProfileStackParamList,
+> = NativeStackScreenProps<CreateProfileStackParamList, T>;

@@ -1,0 +1,75 @@
+import { Modal, Portal } from "react-native-paper";
+import { Text, View } from "react-native";
+
+import CircularProgressBar from "../../molecules/CircularProgressBar";
+import { Colors } from "../../../../../globalStyles";
+import DButton from "../../atoms/DButton";
+import { FC } from "react";
+import IconF from "react-native-vector-icons/Feather";
+import styles from "./styles";
+
+interface Props {
+  visible: boolean;
+  hideModal: () => void;
+  onPressButton: () => void;
+}
+
+const ProfileSuccessModal: FC<Props> = ({
+  visible,
+  hideModal,
+  onPressButton,
+}) => {
+  const {
+    modalContainer,
+    closeIcon,
+    headingText,
+    description,
+    mainHeadingText,
+  } = styles();
+  return (
+    <Portal>
+      <Modal
+        visible={visible}
+        onDismiss={hideModal}
+        contentContainerStyle={modalContainer}
+      >
+        <View>
+          <IconF
+            style={closeIcon}
+            name={"x"}
+            size={18}
+            color={Colors.primary300}
+            onPress={hideModal}
+          />
+        </View>
+        <View style={{ alignSelf: "center" }}>
+          <CircularProgressBar
+            progress={35}
+            size={100}
+            imageSource={require("../../../../assets/profile_mock_image.jpg")}
+          />
+        </View>
+        <View style={{ paddingBottom: 10 }}>
+          <Text style={mainHeadingText}>Fantastic!</Text>
+          <Text style={headingText}>You put together an amazing profile!</Text>
+          <Text style={description}>
+            But remember, a more complete profile can help you see who's
+            interested in you too.
+          </Text>
+        </View>
+        <View style={{ paddingHorizontal: 50, paddingBottom: 50 }}>
+          <DButton
+            title="Got it"
+            onPress={() => {
+              onPressButton();
+              hideModal();
+            }}
+            isPrimary
+          />
+        </View>
+      </Modal>
+    </Portal>
+  );
+};
+
+export default ProfileSuccessModal;

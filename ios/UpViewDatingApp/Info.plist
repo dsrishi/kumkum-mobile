@@ -32,8 +32,12 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>This will allow the application to take a picture from device camera.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>This will allow the application to find device location.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This will allow the application to select images from the device.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>AntDesign.ttf</string>
