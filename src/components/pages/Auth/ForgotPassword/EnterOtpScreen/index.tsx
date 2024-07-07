@@ -14,6 +14,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 
 import DButton from "../../../../ui/atoms/DButton";
 import styles from "./styles";
+import { verifyCodeForPasswordRecover } from "../../../../../services/supabase/SupabaseAuth";
 
 const EnterOtpScreen: FC = () => {
   const navigation =
@@ -23,7 +24,7 @@ const EnterOtpScreen: FC = () => {
 
   const route =
     useRoute<AuthStackScreenProps<ScreenNames.EnterOtpScreen>["route"]>();
-  const CELL_COUNT = 4;
+  const CELL_COUNT = 6;
 
   const [secondsLeft, setSecondsLeft] = useState(60);
   const [value, setValue] = useState("");
@@ -61,6 +62,16 @@ const EnterOtpScreen: FC = () => {
 
   const navigateToResetScreen = () => {
     navigation.navigate(ScreenNames.ResetPasswordScreen);
+  };
+
+  const onPressVerifyCode = () => {
+    if (route.params?.requestedEmail && value.length === 6) {
+      const data = verifyCodeForPasswordRecover(
+        route.params?.requestedEmail,
+        value
+      );
+      navigateToResetScreen();
+    }
   };
 
   const {
@@ -151,9 +162,9 @@ const EnterOtpScreen: FC = () => {
             alignSelf: "center",
           }}
         >
-          {secondsLeft === 0 || value.length === 4 ? (
+          {secondsLeft === 0 || value.length === 6 ? (
             <View>
-              <DButton title="Next" isPrimary onPress={navigateToResetScreen} />
+              <DButton title="Next" isPrimary onPress={onPressVerifyCode} />
             </View>
           ) : null}
         </View>

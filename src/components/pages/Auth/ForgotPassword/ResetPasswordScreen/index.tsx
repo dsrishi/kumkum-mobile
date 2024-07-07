@@ -11,6 +11,7 @@ import DButton from "../../../../ui/atoms/DButton";
 import DTextInput from "../../../../ui/atoms/DTextInput";
 import PasswordValidationSection from "../../../../ui/molecules/PasswordValidationSection";
 import styles from "./styles";
+import { updatePassword } from "../../../../../services/supabase/SupabaseAuth";
 
 const ResetPasswordScreen: FC = () => {
   const navigation =
@@ -54,6 +55,20 @@ const ResetPasswordScreen: FC = () => {
 
   const onPressConfirmPasswordVisibleIcon = () => {
     setConfirmPasswordVisibility(!confirmPasswordVisibility);
+  };
+
+  const onPressResetPassword = () => {
+    if (
+      passwordValidation.uppercase &&
+      passwordValidation.lowercase &&
+      passwordValidation.number &&
+      passwordValidation.length &&
+      password === confirmPassword
+    ) {
+      const data = updatePassword(password);
+      console.log(data);
+      navigation.navigate(ScreenNames.LogInScreen);
+    }
   };
 
   const {
@@ -113,10 +128,8 @@ const ResetPasswordScreen: FC = () => {
         >
           <View>
             <DButton
-              title="Request Code"
-              onPress={() => {
-                navigation.navigate(ScreenNames.GetStartScreen);
-              }}
+              title="Reset Password"
+              onPress={onPressResetPassword}
               isPrimary
               isDisabled={password !== confirmPassword}
             />

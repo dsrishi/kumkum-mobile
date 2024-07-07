@@ -89,3 +89,33 @@ export const verifyOTPForPhoneVerification = async (
 
   return { data, error };
 };
+
+//Password Reset
+
+export const sendPasswordResetEmail = async (email: string) => {
+  console.log(email);
+  const { data, error } = await supabase.auth.resetPasswordForEmail(email);
+
+  return { data, error };
+};
+
+export const verifyCodeForPasswordRecover = async (
+  email: string,
+  token: string
+) => {
+  const { data, error } = await supabase.auth.verifyOtp({
+    email: email,
+    token: token,
+    type: "email",
+  });
+
+  return { data, error };
+};
+
+export const updatePassword = async (newPassword: string) => {
+  const { data, error } = await supabase.auth.updateUser({
+    password: newPassword,
+  });
+
+  return { data, error };
+};
