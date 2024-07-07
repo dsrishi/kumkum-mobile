@@ -1,4 +1,4 @@
-package com.upviewdatingapp
+package com.upview.upviewdatingapp
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

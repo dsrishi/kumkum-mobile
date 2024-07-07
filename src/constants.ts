@@ -10,6 +10,10 @@ export enum supaBaseOptions {
   SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ewogICJyb2xlIjogInNlcnZpY2Vfcm9sZSIsCiAgImlzcyI6ICJzdXBhYmFzZSIsCiAgImlhdCI6IDE3MTg1NjI2MDAsCiAgImV4cCI6IDE4NzYzMjkwMDAKfQ.KxxrlAfoEQHetZQTOqNplU6wLMyjX4hu6-ywSKR3AD4",
 }
 
+export enum GoogleAuth {
+  CLIENT_ID = "827509325205-tc95p4lpv9ece1pigv9rrb6udqa0tchp",
+}
+
 export const quickPicksQuestionList: QuestionType[] = [
   {
     question: "What type of relationship are you looking for?",

@@ -1,6 +1,7 @@
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import React, { FC } from "react";
 
+import { signInWithGoogle } from "../../../../services/supabase/SupabaseAuth";
 import styles from "./styles";
 
 const SocialLoginSection: FC = () => {
@@ -8,7 +9,7 @@ const SocialLoginSection: FC = () => {
   return (
     <View>
       <View>
-        <TouchableOpacity style={buttonOuterView}>
+        <TouchableOpacity style={buttonOuterView} onPress={signInWithGoogle}>
           <Image
             style={iconWrapper}
             resizeMode="contain"
