@@ -53,18 +53,35 @@ export type AuthStackParamList = {
       }
     | undefined;
   [ScreenNames.ResetPasswordScreen]: undefined;
-  [ScreenNames.SelectEmailScreen]: undefined;
+  [ScreenNames.SelectEmailScreen]:
+    | {
+        enteredEmail: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.SelectNumberScreen]:
+    | {
+        enteredEmail: string | undefined;
+      }
+    | undefined;
 };
 
 export type VerificationStackParamList = {
   [ScreenNames.SignUpScreen]: undefined;
-  [ScreenNames.SelectEmailScreen]: undefined;
+  [ScreenNames.SelectEmailScreen]:
+    | {
+        enteredEmail: string | undefined;
+      }
+    | undefined;
   [ScreenNames.VerifyEmailScreen]:
     | {
         selectedEmail: string | undefined;
       }
     | undefined;
-  [ScreenNames.SelectNumberScreen]: undefined;
+  [ScreenNames.SelectNumberScreen]:
+    | {
+        enteredEmail: string | undefined;
+      }
+    | undefined;
   [ScreenNames.VerifyPhoneScreen]:
     | {
         selectedNumber: string | undefined;

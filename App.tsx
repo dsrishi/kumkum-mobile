@@ -1,3 +1,5 @@
+import "react-native-devsettings";
+
 import React, { FC } from "react";
 
 import BioScreen from "./src/components/pages/Profile/BioScreen/BioMainScreen";

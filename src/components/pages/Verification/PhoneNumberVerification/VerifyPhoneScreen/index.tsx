@@ -17,6 +17,7 @@ import DButton from "../../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
 import SuccessModal from "../../../../ui/organisms/SuccessModal";
 import styles from "./styles";
+import { verifyOTPForPhoneVerification } from "../../../../../services/supabase/SupabaseAuth";
 
 const VerifyPhoneScreen: FC = () => {
   const navigation =
@@ -61,9 +62,19 @@ const VerifyPhoneScreen: FC = () => {
     setSuccessModalVisible(false);
   };
 
-  const navigateToSelectNumberScreen = () => {
+  const navigateToSummaryScreen = () => {
     setSuccessModalVisible(false);
     navigation.navigate(ScreenNames.SummaryScreen);
+  };
+
+  const onPressNext = () => {
+    if (route.params?.selectedNumber) {
+      const result = verifyOTPForPhoneVerification(
+        route.params?.selectedNumber,
+        value
+      );
+      setSuccessModalVisible(true);
+    }
   };
 
   const {
@@ -165,13 +176,7 @@ const VerifyPhoneScreen: FC = () => {
         >
           {secondsLeft === 0 || value.length === 4 ? (
             <View>
-              <DButton
-                title="Verify"
-                isPrimary
-                onPress={() => {
-                  setSuccessModalVisible(true);
-                }}
-              />
+              <DButton title="Verify" isPrimary onPress={onPressNext} />
             </View>
           ) : null}
         </View>
@@ -182,7 +187,7 @@ const VerifyPhoneScreen: FC = () => {
         buttonText={"Next"}
         isVisible={successModalVisible}
         onClose={onCloseSuccessModal}
-        onPress={navigateToSelectNumberScreen}
+        onPress={navigateToSummaryScreen}
       />
     </View>
   );

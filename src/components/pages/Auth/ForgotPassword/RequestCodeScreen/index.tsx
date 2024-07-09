@@ -9,6 +9,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import DTextInput from "../../../../ui/atoms/DTextInput";
+import { sendPasswordResetEmail } from "../../../../../services/supabase/SupabaseAuth";
 import styles from "./styles";
 
 const RequestCodeScreen: FC = () => {
@@ -37,6 +38,11 @@ const RequestCodeScreen: FC = () => {
     navigation.navigate(ScreenNames.EnterOtpScreen, {
       requestedEmail: requestingEmail,
     });
+  };
+
+  const inPressRequestCode = () => {
+    sendPasswordResetEmail(requestingEmail);
+    navigateToOtpScreen();
   };
 
   const {
@@ -89,7 +95,7 @@ const RequestCodeScreen: FC = () => {
           <View>
             <DButton
               title="Request Code"
-              onPress={navigateToOtpScreen}
+              onPress={inPressRequestCode}
               isPrimary
               isDisabled={!validateEmail(requestingEmail)}
             />

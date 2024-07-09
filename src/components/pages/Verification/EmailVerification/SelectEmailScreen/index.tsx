@@ -4,12 +4,13 @@ import {
   ScreenNames,
   VerificationScreenProps,
 } from "../../../../../navigationTypes";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import DTextInput from "../../../../ui/atoms/DTextInput";
+import { sendOTPForEmailVerification } from "../../../../../services/supabase/SupabaseAuth";
 import styles from "./styles";
-import { useNavigation } from "@react-navigation/native";
 
 const SelectEmailScreen: FC = () => {
   const navigation =
@@ -17,7 +18,10 @@ const SelectEmailScreen: FC = () => {
       VerificationScreenProps<ScreenNames.SelectEmailScreen>["navigation"]
     >();
 
-  const [email, setEmail] = useState<string>("");
+  const route =
+    useRoute<VerificationScreenProps<ScreenNames.SelectEmailScreen>["route"]>();
+
+  const [email, setEmail] = useState<string>(route?.params?.enteredEmail || "");
 
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -28,6 +32,13 @@ const SelectEmailScreen: FC = () => {
     navigation.navigate(ScreenNames.VerifyEmailScreen, {
       selectedEmail: email,
     });
+  };
+
+  const onPressNext = () => {
+    if (validateEmail(email)) {
+      const result = sendOTPForEmailVerification(email);
+      navigateToVerifyEmailScreen();
+    }
   };
 
   const {
@@ -62,6 +73,7 @@ const SelectEmailScreen: FC = () => {
           <View>
             <DTextInput
               placeholder="Email Address"
+              value={email}
               placeholderTextColor={Colors.primary600}
               onChangeText={(text) => setEmail(text)}
             />
@@ -79,14 +91,7 @@ const SelectEmailScreen: FC = () => {
           }}
         >
           <View>
-            <DButton
-              title="Next"
-              onPress={() => {
-                validateEmail(email);
-                navigateToVerifyEmailScreen();
-              }}
-              isPrimary
-            />
+            <DButton title="Next" onPress={onPressNext} isPrimary />
             <Text style={skipText}>I'll do this later</Text>
           </View>
         </View>
