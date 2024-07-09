@@ -160,3 +160,12 @@ export const signInWithGoogle = async () => {
     }
   }
 };
+
+//Authentication with Facebook
+export const signInWithFacebook = async () => {
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "facebook",
+  });
+
+  return { data, error };
+};

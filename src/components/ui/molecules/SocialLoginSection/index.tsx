@@ -17,7 +17,7 @@ const SocialLoginSection: FC = () => {
           />
           <Text style={iconText}>Continue with Google</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={buttonOuterView}>
+        <TouchableOpacity style={buttonOuterView} onPress={() => {}}>
           <Image
             style={iconWrapper}
             resizeMode="contain"

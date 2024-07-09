@@ -11,7 +11,7 @@ export enum supaBaseOptions {
 }
 
 export enum GoogleAuth {
-  CLIENT_ID = "827509325205-tc95p4lpv9ece1pigv9rrb6udqa0tchp",
+  CLIENT_ID = "3691519826-kka3r49m03ro15hepb1d8prunvojetdj",
 }
 
 export const quickPicksQuestionList: QuestionType[] = [
