@@ -5,6 +5,14 @@ export enum ProfileImageSelectOption {
   GALLERY = "gallery",
 }
 
+export enum BottomNavigationScreens {
+  PROFILE = "Profile",
+  MESSAGES = "Messages",
+  MATCHES = "Matches",
+  PREFERENCES = "Preferences",
+  PREMIUM = "Premium",
+}
+
 export enum supaBaseOptions {
   SUPABASE_URL = "http://172.174.105.129:8000",
   SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ewogICJyb2xlIjogInNlcnZpY2Vfcm9sZSIsCiAgImlzcyI6ICJzdXBhYmFzZSIsCiAgImlhdCI6IDE3MTg1NjI2MDAsCiAgImV4cCI6IDE4NzYzMjkwMDAKfQ.KxxrlAfoEQHetZQTOqNplU6wLMyjX4hu6-ywSKR3AD4",
