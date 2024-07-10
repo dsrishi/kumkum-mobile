@@ -1,4 +1,3 @@
-import { CompositeScreenProps } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack/lib/typescript/src/types";
 
 export enum ScreenNames {
@@ -33,6 +32,7 @@ export enum ScreenNames {
   BioScreen = "BioScreen",
   ConfirmBioScreen = "ConfirmBioScreen",
   BioShareDetailsScreen = "BioShareDetailsScreen",
+  MainProfileScreen = "MainProfileScreen",
 }
 
 //Stack Parameter Lists
@@ -63,6 +63,7 @@ export type AuthStackParamList = {
         enteredEmail: string | undefined;
       }
     | undefined;
+  [ScreenNames.MainProfileScreen]: undefined;
 };
 
 export type VerificationStackParamList = {
@@ -91,6 +92,7 @@ export type VerificationStackParamList = {
 };
 
 export type CreateProfileStackParamList = {
+  [ScreenNames.LogInScreen]: undefined;
   [ScreenNames.SummaryScreen]: undefined;
   [ScreenNames.SelectRoleScreen]: undefined;
   [ScreenNames.ShareLocationScreen]: undefined;
@@ -115,6 +117,7 @@ export type CreateProfileStackParamList = {
   [ScreenNames.BioScreen]: undefined;
   [ScreenNames.ConfirmBioScreen]: undefined;
   [ScreenNames.BioShareDetailsScreen]: undefined;
+  [ScreenNames.MainProfileScreen]: undefined;
 };
 
 //Screen Props

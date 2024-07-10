@@ -50,6 +50,7 @@ const LogInScreen: FC = () => {
   const onPressLogIn = () => {
     if (isEmail(email)) {
       signInWithEmail(email, password);
+      navigation.navigate(ScreenNames.MainProfileScreen);
     } else if (isPhoneNumber(email)) {
       signInWithPhone(email, password);
     }
