@@ -35,6 +35,10 @@ const MainProfileScreen: FC = () => {
     setProfilePreviewVisible(true);
   };
 
+  const navigateToEditProfile = () => {
+    navigation.navigate(ScreenNames.EditProfileScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -76,7 +80,10 @@ const MainProfileScreen: FC = () => {
             />
           </View>
           <Text style={profileNameText}>Vishnu_Y90</Text>
-          <ProfileOptions onPressPreview={showProfilePreviewModal} />
+          <ProfileOptions
+            onPressPreview={showProfilePreviewModal}
+            onPressEditProfile={navigateToEditProfile}
+          />
         </View>
         <ScrollView
           showsVerticalScrollIndicator={false}
