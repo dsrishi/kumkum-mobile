@@ -33,6 +33,7 @@ export enum ScreenNames {
   ConfirmBioScreen = "ConfirmBioScreen",
   BioShareDetailsScreen = "BioShareDetailsScreen",
   MainProfileScreen = "MainProfileScreen",
+  EditProfileScreen = "EditProfileScreen",
 }
 
 //Stack Parameter Lists
@@ -118,6 +119,7 @@ export type CreateProfileStackParamList = {
   [ScreenNames.ConfirmBioScreen]: undefined;
   [ScreenNames.BioShareDetailsScreen]: undefined;
   [ScreenNames.MainProfileScreen]: undefined;
+  [ScreenNames.EditProfileScreen]: undefined;
 };
 
 //Screen Props

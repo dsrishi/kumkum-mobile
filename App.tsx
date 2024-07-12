@@ -7,6 +7,7 @@ import BioShareDetailsScreen from "./src/components/pages/Profile/BioScreen/BioS
 import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
 import CareerScreen from "./src/components/pages/Profile/CareerScreen";
 import ConfirmBioScreen from "./src/components/pages/Profile/BioScreen/ConfirmBioScreen";
+import EditProfileScreen from "./src/components/pages/Profile/EditProfileScreen";
 import EducationScreen from "./src/components/pages/Profile/EducationScreen";
 import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpScreen";
 import FavouriteScreen from "./src/components/pages/Profile/FavouriteScreen";
@@ -208,6 +209,11 @@ const App: FC = () => {
             <Stack.Screen
               name="MainProfileScreen"
               component={MainProfileScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="EditProfileScreen"
+              component={EditProfileScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>
