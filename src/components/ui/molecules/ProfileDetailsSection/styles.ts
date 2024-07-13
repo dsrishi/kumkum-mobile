@@ -9,6 +9,7 @@ interface Styles {
   detailRowInnerWrapperRight: ViewStyle;
   seeMoreText: TextStyle;
   seeMoreWrapper: ViewStyle;
+  textButton: ViewStyle;
 }
 
 export default (): Styles =>
@@ -55,5 +56,12 @@ export default (): Styles =>
       lineHeight: 20,
       paddingTop: 10,
       textAlign: "center",
+    },
+    textButton: {
+      backgroundColor: Colors.primary400,
+      borderRadius: 10,
+      paddingVertical: 5,
+      paddingRight: 10,
+      marginLeft: 10,
     },
   });

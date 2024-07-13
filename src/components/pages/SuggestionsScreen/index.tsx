@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import React, { FC, useEffect, useRef, useState } from "react";
+import React, { FC, useRef } from "react";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../constants";
@@ -25,7 +25,6 @@ const SuggestionsScreen: FC = () => {
       BottomNavigationScreenProps<ScreenNames.SuggestionsScreen>["navigation"]
     >();
 
-  //   const [data, setData] = useState(["Card 1", "Card 2", "Card 3", "Card 4"]);
   const flatListRef = useRef<FlatList<string>>(null);
   const currentIndex = useRef(0);
 
@@ -38,30 +37,20 @@ const SuggestionsScreen: FC = () => {
         animated: true,
       });
     }
-    // console.log(data, "data");
-    // console.log(currentIndex, "currentIndex before");
-    // console.log(index, "index");
-    // const newData = [...data];
-    // newData.splice(index, 1);
-    // setData(newData);
-
-    // // console.log(newData, "newData");
-
-    // currentIndex.current = index + 1;
-    // console.log(currentIndex, "currentIndex after");
-
-    // if (flatListRef.current && currentIndex.current < newData.length) {
-    //   flatListRef.current.scrollToIndex({
-    //     index: currentIndex.current,
-    //     animated: true,
-    //   });
-    // }
   };
 
   const renderCard: ListRenderItem<string> = ({ item, index }) => {
     return (
-      <MainProfilePreviewCard item={item} onSwipe={() => handleSwipe(index)} />
+      <MainProfilePreviewCard
+        item={item}
+        onSwipe={() => handleSwipe(index)}
+        onPressCard={navigateToProfileDetails}
+      />
     );
+  };
+
+  const navigateToProfileDetails = () => {
+    navigation.navigate(ScreenNames.ProfileDetailsScreen);
   };
 
   const {
