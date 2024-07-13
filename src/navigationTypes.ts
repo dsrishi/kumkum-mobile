@@ -34,6 +34,7 @@ export enum ScreenNames {
   BioShareDetailsScreen = "BioShareDetailsScreen",
   MainProfileScreen = "MainProfileScreen",
   EditProfileScreen = "EditProfileScreen",
+  SuggestionsScreen = "SuggestionsScreen",
 }
 
 //Stack Parameter Lists
@@ -120,6 +121,12 @@ export type CreateProfileStackParamList = {
   [ScreenNames.BioShareDetailsScreen]: undefined;
   [ScreenNames.MainProfileScreen]: undefined;
   [ScreenNames.EditProfileScreen]: undefined;
+  [ScreenNames.SuggestionsScreen]: undefined;
+};
+
+export type BottomNavigationStackParamList = {
+  [ScreenNames.MainProfileScreen]: undefined;
+  [ScreenNames.SuggestionsScreen]: undefined;
 };
 
 //Screen Props
@@ -134,3 +141,7 @@ export type VerificationScreenProps<
 export type CreateProfileScreenProps<
   T extends keyof CreateProfileStackParamList,
 > = NativeStackScreenProps<CreateProfileStackParamList, T>;
+
+export type BottomNavigationScreenProps<
+  T extends keyof BottomNavigationStackParamList,
+> = NativeStackScreenProps<BottomNavigationStackParamList, T>;

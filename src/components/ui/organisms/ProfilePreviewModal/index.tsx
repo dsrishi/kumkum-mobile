@@ -1,4 +1,4 @@
-import { Image, TouchableOpacity, View } from "react-native";
+import { Dimensions, Image, TouchableOpacity, View } from "react-native";
 import { Modal, Portal, Text } from "react-native-paper";
 
 import { Colors } from "../../../../../globalStyles";
@@ -19,6 +19,7 @@ const ProfilePreviewModal: FC<Props> = ({
   hideModal,
   onPressViewHoroscope,
 }) => {
+  const width = Dimensions.get("screen").width;
   const {
     modalContainer,
     modalWrapper,
@@ -35,7 +36,7 @@ const ProfilePreviewModal: FC<Props> = ({
     detailRowInnerWrapperRight,
     detailsText,
     textButton,
-  } = styles();
+  } = styles(width);
   return (
     <Portal>
       <Modal

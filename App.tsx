@@ -35,6 +35,7 @@ import SelectRoleScreen from "./src/components/pages/Profile/SelectRoleScreen";
 import ShareLocationScreen from "./src/components/pages/Profile/ShareLocationScreen";
 import SignUpScreen from "./src/components/pages/Auth/SignUpScreen";
 import SplashScreen from "./src/components/pages/SplashScreen";
+import SuggestionsScreen from "./src/components/pages/SuggestionsScreen";
 import SummaryScreen from "./src/components/pages/SummaryScreen";
 import VerifyEmailScreen from "./src/components/pages/Verification/EmailVerification/VerifyEmailScreen";
 import VerifyPhoneScreen from "./src/components/pages/Verification/PhoneNumberVerification/VerifyPhoneScreen";
@@ -214,6 +215,11 @@ const App: FC = () => {
             <Stack.Screen
               name="EditProfileScreen"
               component={EditProfileScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="SuggestionsScreen"
+              component={SuggestionsScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>
