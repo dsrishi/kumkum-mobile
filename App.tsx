@@ -18,9 +18,11 @@ import HoroscopeDetailsScreen from "./src/components/pages/Profile/HoroscopeScre
 import HoroscopeMainScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeMainScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import MainProfileScreen from "./src/components/pages/Profile/MainProfile";
+import MatchScreen from "./src/components/pages/MatchScreen";
 import { NavigationContainer } from "@react-navigation/native";
 import { PaperProvider } from "react-native-paper";
 import PreferedReligionScreen from "./src/components/pages/Profile/ReligionScreen/PreferedReligionScreen";
+import ProfileDetailsScreen from "./src/components/pages/ProfileDetailsScreen";
 import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
 import ProfilePictureMainScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureMainScreen";
 import ProfilePictureUploadScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureUploadScreen";
@@ -35,6 +37,7 @@ import SelectRoleScreen from "./src/components/pages/Profile/SelectRoleScreen";
 import ShareLocationScreen from "./src/components/pages/Profile/ShareLocationScreen";
 import SignUpScreen from "./src/components/pages/Auth/SignUpScreen";
 import SplashScreen from "./src/components/pages/SplashScreen";
+import SuggestionsScreen from "./src/components/pages/SuggestionsScreen";
 import SummaryScreen from "./src/components/pages/SummaryScreen";
 import VerifyEmailScreen from "./src/components/pages/Verification/EmailVerification/VerifyEmailScreen";
 import VerifyPhoneScreen from "./src/components/pages/Verification/PhoneNumberVerification/VerifyPhoneScreen";
@@ -214,6 +217,21 @@ const App: FC = () => {
             <Stack.Screen
               name="EditProfileScreen"
               component={EditProfileScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="SuggestionsScreen"
+              component={SuggestionsScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ProfileDetailsScreen"
+              component={ProfileDetailsScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="MatchScreen"
+              component={MatchScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>

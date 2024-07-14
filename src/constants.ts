@@ -9,7 +9,7 @@ export enum BottomNavigationScreens {
   PROFILE = "Profile",
   MESSAGES = "Messages",
   MATCHES = "Matches",
-  PREFERENCES = "Preferences",
+  SUGGESTIONS = "Suggestions",
   PREMIUM = "Premium",
 }
 

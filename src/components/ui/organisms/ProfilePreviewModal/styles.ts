@@ -19,7 +19,7 @@ interface Styles {
   textButton: ViewStyle;
 }
 
-export default (): Styles =>
+export default (width: number): Styles =>
   StyleSheet.create({
     modalContainer: {
       backgroundColor: Colors.secondary100,
@@ -36,7 +36,8 @@ export default (): Styles =>
     },
     imageContainer: {
       height: 310,
-      width: 310,
+      width: width - 90,
+      marginLeft: 2,
       borderTopLeftRadius: 16,
       borderTopRightRadius: 16,
     },

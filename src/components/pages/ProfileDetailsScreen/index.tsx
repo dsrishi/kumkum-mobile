@@ -1,0 +1,133 @@
+import {
+  BottomNavigationScreenProps,
+  ScreenNames,
+} from "../../../navigationTypes";
+import {
+  Dimensions,
+  Image,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+
+import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
+import { BottomNavigationScreens } from "../../../constants";
+import { Colors } from "../../../../globalStyles";
+import { FC } from "react";
+import IconF from "react-native-vector-icons/Feather";
+import IconO from "react-native-vector-icons/Octicons";
+import ProfileDetailsSection from "../../ui/molecules/ProfileDetailsSection";
+import ProfileImageCarousel from "../../ui/molecules/ProfileImageCarosel";
+import styles from "./styles";
+import { useNavigation } from "@react-navigation/native";
+
+const ProfileDetailsScreen: FC = () => {
+  const navigation =
+    useNavigation<
+      BottomNavigationScreenProps<ScreenNames.ProfileDetailsScreen>["navigation"]
+    >();
+
+  const width = Dimensions.get("window").width;
+
+  const {
+    container,
+    gradientView,
+    innerGradientView,
+    topGradientView,
+    navigationWrapper,
+    iconView,
+    navigationText,
+    carouselContainer,
+    imageContentContainer,
+    contentTitleText,
+    subContentText,
+    percentageWrapper,
+    percentageText,
+    descriptionWrapper,
+    descriptionText,
+  } = styles();
+  return (
+    <View style={container}>
+      <View style={gradientView}>
+        <Image
+          style={innerGradientView}
+          resizeMode="cover"
+          source={require("../../../assets/splash_gradient.png")}
+        />
+      </View>
+      <View style={topGradientView}>
+        <View style={{ flex: 1 }}>
+          <TouchableOpacity
+            style={navigationWrapper}
+            onPress={() => navigation.goBack()}
+          >
+            <IconF
+              style={iconView}
+              name={"chevron-left"}
+              size={20}
+              color={Colors.primary600}
+            />
+            <Text style={navigationText}>Back</Text>
+          </TouchableOpacity>
+        </View>
+        <View style={{ flex: 8, top: -20 }}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            style={{ maxHeight: "90%" }}
+          >
+            <View style={carouselContainer}>
+              <ProfileImageCarousel />
+            </View>
+            <View style={imageContentContainer}>
+              <View style={{ flexDirection: "column" }}>
+                <Text style={contentTitleText}>Vishnu_Y90</Text>
+                <View style={{ flexDirection: "row" }}>
+                  <IconO
+                    name="dot-fill"
+                    size={20}
+                    color={Colors.secondary000}
+                  />
+                  <Text style={subContentText}>Last seen Today</Text>
+                </View>
+              </View>
+              <View>
+                <View style={percentageWrapper}>
+                  <Text style={percentageText}>34%</Text>
+                </View>
+              </View>
+            </View>
+            <View style={{ flex: 3 }}>
+              <View style={descriptionWrapper}>
+                <View style={{ flexDirection: "row" }}>
+                  <Text>👋</Text>
+                  <Text style={descriptionText}>
+                    Bookworm by day, karaoke champion by night. Looking for
+                    someone who can appreciate both my quiet side and my love
+                    for belting out a good tune!
+                  </Text>
+                </View>
+              </View>
+              <ProfileDetailsSection isInProfileDetailsPage />
+            </View>
+          </ScrollView>
+        </View>
+        <View
+          style={{
+            bottom: 0,
+            position: "absolute",
+            width: "100%",
+            alignSelf: "center",
+            paddingHorizontal: 20,
+          }}
+        >
+          <BottomNavigationBar
+            screenName={BottomNavigationScreens.SUGGESTIONS}
+          />
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default ProfileDetailsScreen;

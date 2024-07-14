@@ -1,3 +1,7 @@
+import {
+  BottomNavigationScreenProps,
+  ScreenNames,
+} from "../../../../navigationTypes";
 import { Text, TouchableOpacity, View } from "react-native";
 
 import { BottomNavigationScreens } from "../../../../constants";
@@ -7,12 +11,17 @@ import IconFA from "react-native-vector-icons/FontAwesome";
 import IconFAV from "react-native-vector-icons/FontAwesome5";
 import IconM from "react-native-vector-icons/MaterialCommunityIcons";
 import styles from "./styles";
+import { useNavigation } from "@react-navigation/native";
 
 interface Props {
   screenName: string;
 }
 
 const BottomNavigationBar: FC<Props> = ({ screenName }) => {
+  const navigation =
+    useNavigation<
+      BottomNavigationScreenProps<ScreenNames.SuggestionsScreen>["navigation"]
+    >();
   const {
     container,
     innerContainer,
@@ -24,6 +33,9 @@ const BottomNavigationBar: FC<Props> = ({ screenName }) => {
     <View style={container}>
       <View style={innerContainer}>
         <TouchableOpacity
+          onPress={() => {
+            navigation.navigate(ScreenNames.MainProfileScreen);
+          }}
           style={
             screenName === BottomNavigationScreens.PROFILE
               ? selectedMenuItemWrapper
@@ -44,8 +56,11 @@ const BottomNavigationBar: FC<Props> = ({ screenName }) => {
           <Text style={menuText}>Messages</Text>
         </TouchableOpacity>
         <TouchableOpacity
+          onPress={() => {
+            navigation.navigate(ScreenNames.SuggestionsScreen);
+          }}
           style={
-            screenName === BottomNavigationScreens.PREFERENCES
+            screenName === BottomNavigationScreens.SUGGESTIONS
               ? selectedMenuItemWrapper
               : menuItemWrapper
           }

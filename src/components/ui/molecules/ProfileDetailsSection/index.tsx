@@ -1,5 +1,5 @@
 import { FC, useState } from "react";
-import { Text, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
 import IconI from "react-native-vector-icons/Ionicons";
@@ -7,7 +7,13 @@ import IconMC from "react-native-vector-icons/MaterialCommunityIcons";
 import IconSL from "react-native-vector-icons/SimpleLineIcons";
 import styles from "./styles";
 
-const ProfileDetailsSection: FC = () => {
+interface Props {
+  isInProfileDetailsPage?: boolean;
+}
+
+const ProfileDetailsSection: FC<Props> = ({
+  isInProfileDetailsPage = false,
+}) => {
   const {
     container,
     detailRowWrapper,
@@ -16,6 +22,7 @@ const ProfileDetailsSection: FC = () => {
     detailRowInnerWrapperRight,
     seeMoreText,
     seeMoreWrapper,
+    textButton,
   } = styles();
 
   const [isClickedSeeMore, setIsClickedSeeMore] = useState<boolean>(false);
@@ -78,7 +85,7 @@ const ProfileDetailsSection: FC = () => {
           <Text style={detailsText}>Looking for a Single</Text>
         </View>
       </View>
-      {!isClickedSeeMore ? (
+      {!isClickedSeeMore && !isInProfileDetailsPage ? (
         <View style={seeMoreWrapper}>
           <Text
             style={seeMoreText}
@@ -137,26 +144,51 @@ const ProfileDetailsSection: FC = () => {
               <Text style={detailsText}>Looking for something casual</Text>
             </View>
           </View>
-          <View style={detailRowWrapper}>
-            <View style={{ flexDirection: "row" }}>
-              <Text>👋</Text>
-              <Text style={detailsText}>
-                Bookworm by day, karaoke champion by night. Looking for someone
-                who can appreciate both my quiet side and my love for belting
-                out a good tune!
+          {isInProfileDetailsPage ? (
+            <View style={detailRowWrapper}>
+              <View
+                style={{
+                  flexDirection: "row",
+                }}
+              >
+                <IconI
+                  name="star-half-outline"
+                  size={18}
+                  style={{ paddingTop: 5 }}
+                  color={Colors.primary600}
+                />
+                <TouchableOpacity style={textButton}>
+                  <Text style={detailsText}>
+                    Check Horoscope Match (One free attempt left)
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : null}
+          {!isInProfileDetailsPage ? (
+            <View style={detailRowWrapper}>
+              <View style={{ flexDirection: "row" }}>
+                <Text>👋</Text>
+                <Text style={detailsText}>
+                  Bookworm by day, karaoke champion by night. Looking for
+                  someone who can appreciate both my quiet side and my love for
+                  belting out a good tune!
+                </Text>
+              </View>
+            </View>
+          ) : null}
+          {!isInProfileDetailsPage ? (
+            <View style={seeMoreWrapper}>
+              <Text
+                style={seeMoreText}
+                onPress={() => {
+                  setIsClickedSeeMore(false);
+                }}
+              >
+                See less
               </Text>
             </View>
-          </View>
-          <View style={seeMoreWrapper}>
-            <Text
-              style={seeMoreText}
-              onPress={() => {
-                setIsClickedSeeMore(false);
-              }}
-            >
-              See less
-            </Text>
-          </View>
+          ) : null}
         </View>
       )}
     </View>
