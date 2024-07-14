@@ -18,6 +18,7 @@ import HoroscopeDetailsScreen from "./src/components/pages/Profile/HoroscopeScre
 import HoroscopeMainScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeMainScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import MainProfileScreen from "./src/components/pages/Profile/MainProfile";
+import MatchScreen from "./src/components/pages/MatchScreen";
 import { NavigationContainer } from "@react-navigation/native";
 import { PaperProvider } from "react-native-paper";
 import PreferedReligionScreen from "./src/components/pages/Profile/ReligionScreen/PreferedReligionScreen";
@@ -226,6 +227,11 @@ const App: FC = () => {
             <Stack.Screen
               name="ProfileDetailsScreen"
               component={ProfileDetailsScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="MatchScreen"
+              component={MatchScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>

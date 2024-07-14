@@ -1,0 +1,195 @@
+import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
+import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+
+interface Styles {
+  container: ViewStyle;
+  gradientView: ViewStyle;
+  innerGradientView: ImageStyle;
+  topGradientView: ViewStyle;
+  heading: TextStyle;
+  subHeading: TextStyle;
+  headingWrapper: ViewStyle;
+  footerView: ViewStyle;
+  skipText: TextStyle;
+  navigationText: TextStyle;
+  iconView: ViewStyle;
+  navigationWrapper: ViewStyle;
+  bamText: TextStyle;
+  matchContentsWrapper: ViewStyle;
+  matchCard: ViewStyle;
+  matchCardInner: ViewStyle;
+  cardImage: ImageStyle;
+  cardNameText: TextStyle;
+  cardYrsText: TextStyle;
+  matchCard2: ViewStyle;
+  matchCardInner2: ViewStyle;
+  matchPercentageText: TextStyle;
+  cardTextWrapper: ViewStyle;
+  heartIconWrapper: ViewStyle;
+  percentageTextWrapper: ViewStyle;
+}
+
+export default (): Styles =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: Colors.primary900,
+      flex: 1,
+    },
+    gradientView: {
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    innerGradientView: {
+      width: "100%",
+      height: "100%",
+    },
+    topGradientView: {
+      flex: 1,
+      position: "absolute",
+      top: 90,
+      width: "100%",
+      bottom: 50,
+      paddingHorizontal: 20,
+    },
+    headingWrapper: {
+      flex: 1,
+      alignItems: "center",
+      paddingTop: 50,
+    },
+    heading: {
+      fontFamily: FontFamily.interRegular,
+      fontWeight: "600",
+      fontSize: FontSize.sizeLarge,
+      lineHeight: 40,
+      color: Colors.primary300,
+    },
+    subHeading: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary300,
+      fontWeight: "400",
+      textAlign: "center",
+      paddingHorizontal: 20,
+    },
+    footerView: {
+      bottom: 0,
+      position: "absolute",
+      width: "100%",
+      alignSelf: "center",
+    },
+    skipText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary1000,
+      fontWeight: "600",
+      lineHeight: 20,
+      paddingTop: 10,
+      alignSelf: "center",
+    },
+    navigationText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary600,
+      fontWeight: "300",
+      lineHeight: 20,
+      textAlign: "center",
+    },
+    iconView: {
+      alignSelf: "center",
+    },
+    navigationWrapper: {
+      flexDirection: "row",
+      backgroundColor: Colors.primary400,
+      borderRadius: 12,
+      width: 70,
+      paddingVertical: 10,
+      paddingHorizontal: 15,
+      justifyContent: "center",
+      alignSelf: "flex-start",
+    },
+    bamText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeMediumLarge,
+      color: Colors.primary300,
+      fontWeight: "300",
+      lineHeight: 24,
+    },
+    matchContentsWrapper: {
+      flex: 5,
+      top: 20,
+    },
+    matchCard: {
+      position: "absolute",
+      top: 20,
+      left: 30,
+      transform: [{ rotate: "-8.84deg" }],
+    },
+    matchCardInner: {
+      width: 189,
+      height: 254,
+      borderColor: Colors.primary000,
+      borderRadius: 16,
+      borderWidth: 3,
+      alignSelf: "center",
+    },
+    cardImage: {
+      width: 183,
+      height: 249,
+      borderRadius: 16,
+    },
+    cardNameText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeMedium,
+      color: Colors.primary300,
+      fontWeight: "700",
+      lineHeight: 16,
+      paddingRight: 5,
+    },
+    cardYrsText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: 8,
+      color: Colors.primary300,
+      fontWeight: "300",
+      lineHeight: 16,
+    },
+    matchCard2: {
+      position: "absolute",
+      top: 70,
+      right: 30,
+      transform: [{ rotate: "8.84deg" }],
+    },
+    matchCardInner2: {
+      width: 189,
+      height: 254,
+      borderColor: Colors.secondary000,
+      borderRadius: 16,
+      borderWidth: 3,
+      alignSelf: "center",
+    },
+    matchPercentageText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeMedium,
+      color: Colors.primary300,
+      fontWeight: "600",
+      lineHeight: 20,
+      transform: [{ rotate: "8.32deg" }],
+    },
+    cardTextWrapper: {
+      position: "absolute",
+      flexDirection: "row",
+      alignSelf: "flex-start",
+      bottom: 10,
+      paddingLeft: 10,
+    },
+    heartIconWrapper: {
+      position: "absolute",
+      top: 65,
+      left: -37,
+    },
+    percentageTextWrapper: {
+      position: "absolute",
+      transform: [{ rotate: "-8.66deg" }],
+      top: 88,
+      left: -17,
+    },
+  });

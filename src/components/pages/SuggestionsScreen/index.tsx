@@ -41,16 +41,16 @@ const SuggestionsScreen: FC = () => {
 
   const renderCard: ListRenderItem<string> = ({ item, index }) => {
     return (
-      <MainProfilePreviewCard
-        item={item}
-        onSwipe={() => handleSwipe(index)}
-        onPressCard={navigateToProfileDetails}
-      />
+      <MainProfilePreviewCard item={item} onSwipe={() => handleSwipe(index)} />
     );
   };
 
   const navigateToProfileDetails = () => {
     navigation.navigate(ScreenNames.ProfileDetailsScreen);
+  };
+
+  const navigateToMatchScreen = () => {
+    navigation.navigate(ScreenNames.MatchScreen);
   };
 
   const {
@@ -83,11 +83,17 @@ const SuggestionsScreen: FC = () => {
         </GestureHandlerRootView>
         <View style={{ bottom: 80, position: "absolute", alignSelf: "center" }}>
           <View style={actionWrapper}>
-            <TouchableOpacity style={actionContainer}>
+            <TouchableOpacity
+              style={actionContainer}
+              onPress={navigateToProfileDetails}
+            >
               <Text style={emojiText}>🥴</Text>
               <Text style={actionText}>Super Dislike</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={[actionContainer, { paddingLeft: 30 }]}>
+            <TouchableOpacity
+              onPress={navigateToMatchScreen}
+              style={[actionContainer, { paddingLeft: 30 }]}
+            >
               <Text style={emojiText}>😍</Text>
               <Text style={actionText}>Super Like</Text>
             </TouchableOpacity>

@@ -19,10 +19,9 @@ import styles from "./styles";
 interface Props {
   item: string;
   onSwipe: () => void;
-  onPressCard: () => void;
 }
 
-const MainProfilePreviewCard: FC<Props> = ({ item, onSwipe, onPressCard }) => {
+const MainProfilePreviewCard: FC<Props> = ({ item, onSwipe }) => {
   const clamp = (val: number, min: number, max: number) => {
     return Math.min(Math.max(val, min), max);
   };
@@ -173,7 +172,7 @@ const MainProfilePreviewCard: FC<Props> = ({ item, onSwipe, onPressCard }) => {
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[animatedStyles, modalContainer]}>
-        <TouchableOpacity style={modalWrapper} onPress={onPressCard}>
+        <View style={modalWrapper}>
           <View style={{ flex: 1 }}>
             <Animated.View style={[likeActionWrapper, likeAnimatedStyles]}>
               <Text style={likeActionEmoji}>🤩</Text>
@@ -293,7 +292,7 @@ const MainProfilePreviewCard: FC<Props> = ({ item, onSwipe, onPressCard }) => {
               </View>
             </View>
           </View>
-        </TouchableOpacity>
+        </View>
       </Animated.View>
     </GestureDetector>
   );
