@@ -24,10 +24,16 @@ const RequestCodeScreen: FC = () => {
   const [requestingEmail, setRequestingEmail] = useState<string>(
     route.params?.selectedEmail ?? ""
   );
+  const [isEmailFieldEmpty, setIsEmailFieldEmpty] = useState<boolean>(false);
 
   const validateEmail = (email: string) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+    if (!email) {
+      setIsEmailFieldEmpty(true);
+      return false;
+    } else {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    }
   };
 
   const navigateToLogIn = () => {
@@ -41,8 +47,10 @@ const RequestCodeScreen: FC = () => {
   };
 
   const inPressRequestCode = () => {
-    sendPasswordResetEmail(requestingEmail);
-    navigateToOtpScreen();
+    if (validateEmail(requestingEmail)) {
+      sendPasswordResetEmail(requestingEmail);
+      navigateToOtpScreen();
+    }
   };
 
   const {
@@ -81,6 +89,8 @@ const RequestCodeScreen: FC = () => {
               placeholderTextColor={Colors.primary600}
               value={requestingEmail}
               onChangeText={setRequestingEmail}
+              isFieldEmpty={isEmailFieldEmpty}
+              textContentType="emailAddress"
             />
           </View>
         </View>
@@ -97,7 +107,6 @@ const RequestCodeScreen: FC = () => {
               title="Request Code"
               onPress={inPressRequestCode}
               isPrimary
-              isDisabled={!validateEmail(requestingEmail)}
             />
             <Text style={signUpText} onPress={navigateToLogIn}>
               Back to Log In

@@ -41,7 +41,7 @@ export default (): Styles =>
       lineHeight: 20,
       textAlign: "center",
       paddingVertical: 10,
-      paddingHorizontal: 30,
+      paddingHorizontal: 35,
     },
     skipText: {
       fontFamily: FontFamily.interRegular,

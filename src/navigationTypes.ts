@@ -27,6 +27,8 @@ export enum ScreenNames {
   PreferedReligionScreen = "PreferedReligionScreen",
   HoroscopeMainScreen = "HoroscopeMainScreen",
   HoroscopeDetailsScreen = "HoroscopeDetailsScreen",
+  HoroscopeScreen = "HoroscopeScreen",
+  SelectHeightScreen = "SelectHeightScreen",
   QuickPicksScreen = "QuickPicksScreen",
   FavouriteScreen = "FavouriteScreen",
   BioScreen = "BioScreen",
@@ -116,6 +118,8 @@ export type CreateProfileStackParamList = {
     | undefined;
   [ScreenNames.HoroscopeMainScreen]: undefined;
   [ScreenNames.HoroscopeDetailsScreen]: undefined;
+  [ScreenNames.HoroscopeScreen]: undefined;
+  [ScreenNames.SelectHeightScreen]: undefined;
   [ScreenNames.QuickPicksScreen]: undefined;
   [ScreenNames.FavouriteScreen]: undefined;
   [ScreenNames.BioScreen]: undefined;

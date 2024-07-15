@@ -63,7 +63,7 @@ export default (): Styles =>
       marginRight: "auto",
     },
     cellRoot: {
-      width: 60,
+      width: 50,
       height: 60,
       justifyContent: "center",
       alignItems: "center",

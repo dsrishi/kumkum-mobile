@@ -2,13 +2,19 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
+import { FC, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  getProfileImageFromCamera,
+  getProfileImageFromGallery,
+} from "../../../../../helpers/ProfilePicHelper/ProfilePicHelper";
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
-import { FC } from "react";
 import IconA from "react-native-vector-icons/AntDesign";
+import ImageSectionList from "../../../../ui/organisms/ImageSectionList";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
+import WarningModal from "../../../../ui/organisms/WarningModal";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
@@ -17,6 +23,16 @@ const ProfilePictureUploadScreen: FC = () => {
     useNavigation<
       CreateProfileScreenProps<ScreenNames.ProfilePictureUploadScreen>["navigation"]
     >();
+
+  const images: string[] = ["../../../../assets/profile_mock_image.jpg"];
+
+  const [permissionModalVisible, setPermissionModalVisible] =
+    useState<boolean>(false);
+
+  const hidePermissionModal = () => {
+    setPermissionModalVisible(false);
+  };
+
   const {
     container,
     gradientView,
@@ -25,10 +41,7 @@ const ProfilePictureUploadScreen: FC = () => {
     headingWrapper,
     heading,
     subHeading,
-    addImageIconView,
-    addImageIconWrapper,
     addImageWrapper,
-    addImageInnerWrapper,
   } = styles();
   return (
     <View style={container}>
@@ -49,18 +62,13 @@ const ProfilePictureUploadScreen: FC = () => {
             More photos lead to more connections. Add more photos now!
           </Text>
         </View>
-
         <View style={addImageWrapper}>
-          <TouchableOpacity style={addImageInnerWrapper} onPress={() => {}}>
-            <View style={addImageIconWrapper}>
-              <IconA
-                style={addImageIconView}
-                name={"plus"}
-                size={18}
-                color={Colors.primary300}
-              />
-            </View>
-          </TouchableOpacity>
+          <ImageSectionList
+            images={images}
+            onPressAddMore={() => {
+              setPermissionModalVisible(true);
+            }}
+          />
         </View>
         <View
           style={{
@@ -82,6 +90,27 @@ const ProfilePictureUploadScreen: FC = () => {
             </View>
           </View>
         </View>
+        <WarningModal
+          visible={permissionModalVisible}
+          hideModal={hidePermissionModal}
+          onPressButton={() => {
+            getProfileImageFromCamera();
+            hidePermissionModal();
+            navigation.navigate(ScreenNames.ProfilePictureUploadScreen);
+          }}
+          skipTextValue="Choose from Gallery"
+          onPressSkip={() => {
+            getProfileImageFromGallery();
+            hidePermissionModal();
+            navigation.navigate(ScreenNames.ProfilePictureUploadScreen);
+          }}
+          title={"Upload Profile Picture"}
+          descriptionValue={
+            "From where would you like to upload your profile picture?"
+          }
+          buttonTitle={"Take a Photo"}
+          skipTextEnabled={true}
+        />
       </View>
     </View>
   );

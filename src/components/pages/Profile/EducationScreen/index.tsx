@@ -29,10 +29,6 @@ const EducationScreen: FC = () => {
     topGradientView,
     headingWrapper,
     heading,
-    subHeading,
-    navigationWrapper,
-    navigationText,
-    iconView,
     radioButtonWrapper,
     radioButtonItemWrapper,
     radioButtonText,
@@ -71,23 +67,33 @@ const EducationScreen: FC = () => {
         <View style={radioButtonWrapper}>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="highSchool"
-              status={checked === "highSchool" ? "checked" : "unchecked"}
-              onPress={() => setChecked("highSchool")}
+              value="school"
+              status={checked === "school" ? "checked" : "unchecked"}
+              onPress={() => setChecked("school")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
-            <Text style={radioButtonText}>High School Diploma</Text>
+            <Text style={radioButtonText}>School Education</Text>
           </View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="associateDegree"
-              status={checked === "associateDegree" ? "checked" : "unchecked"}
-              onPress={() => setChecked("associateDegree")}
+              value="vocational"
+              status={checked === "vocational" ? "checked" : "unchecked"}
+              onPress={() => setChecked("vocational")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
-            <Text style={radioButtonText}>Associate's Degree</Text>
+            <Text style={radioButtonText}>Vocational/Technical Education</Text>
+          </View>
+          <View style={radioButtonItemWrapper}>
+            <RadioButton.Android
+              value="diplomaDegree"
+              status={checked === "diplomaDegree" ? "checked" : "unchecked"}
+              onPress={() => setChecked("diplomaDegree")}
+              color={Colors.primary300}
+              uncheckedColor={Colors.primary600}
+            />
+            <Text style={radioButtonText}>Diploma/Certificate Course</Text>
           </View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android

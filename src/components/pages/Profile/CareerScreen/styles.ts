@@ -171,8 +171,8 @@ export default (): Styles =>
     dropDownText: {
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeSmall,
-      color: Colors.primary600,
-      fontWeight: "200",
+      color: Colors.primary500,
+      fontWeight: "300",
       lineHeight: 20,
     },
     inputWrapper: {

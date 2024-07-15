@@ -22,6 +22,7 @@ const SelectEmailScreen: FC = () => {
     useRoute<VerificationScreenProps<ScreenNames.SelectEmailScreen>["route"]>();
 
   const [email, setEmail] = useState<string>(route?.params?.enteredEmail || "");
+  const [isEmailFieldEmpty, setIsEmailFieldEmpty] = useState<boolean>(false);
 
   const validateEmail = (email: string) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,8 +36,14 @@ const SelectEmailScreen: FC = () => {
   };
 
   const onPressNext = () => {
+    setIsEmailFieldEmpty(false);
+    if (!email) {
+      setIsEmailFieldEmpty(true);
+      return;
+    }
     if (validateEmail(email)) {
       const result = sendOTPForEmailVerification(email);
+      setIsEmailFieldEmpty(false);
       navigateToVerifyEmailScreen();
     }
   };
@@ -76,6 +83,8 @@ const SelectEmailScreen: FC = () => {
               value={email}
               placeholderTextColor={Colors.primary600}
               onChangeText={(text) => setEmail(text)}
+              textContentType="emailAddress"
+              isFieldEmpty={isEmailFieldEmpty}
             />
             <Text style={supportText}>
               We'll send a 4-digit code to this email.

@@ -22,12 +22,19 @@ const LogInScreen: FC = () => {
   const [passwordVisibility, setPasswordVisibility] = useState<boolean>(true);
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [isEmailFieldEmpty, setIsEmailFieldEmpty] = useState<boolean>(false);
+  const [isPasswordFieldEmpty, setIsPasswordFieldEmpty] =
+    useState<boolean>(false);
 
   const onPressVisibleIcon = () => {
     setPasswordVisibility(!passwordVisibility);
   };
 
   const navigateToSignUpScreen = () => {
+    setIsEmailFieldEmpty(false);
+    setIsPasswordFieldEmpty(false);
+    setPassword("");
+    setEmail("");
     navigation.navigate(ScreenNames.SignUpScreen);
   };
 
@@ -48,11 +55,24 @@ const LogInScreen: FC = () => {
   };
 
   const onPressLogIn = () => {
-    if (isEmail(email)) {
+    setIsEmailFieldEmpty(false);
+    setIsPasswordFieldEmpty(false);
+    if (email && password && isEmail(email)) {
       signInWithEmail(email, password);
       navigation.navigate(ScreenNames.MainProfileScreen);
-    } else if (isPhoneNumber(email)) {
+      setPassword("");
+      setEmail("");
+    } else if (email && password && isPhoneNumber(email)) {
       signInWithPhone(email, password);
+      navigation.navigate(ScreenNames.MainProfileScreen);
+      setPassword("");
+      setEmail("");
+    }
+    if (!email) {
+      setIsEmailFieldEmpty(true);
+    }
+    if (!password) {
+      setIsPasswordFieldEmpty(true);
     }
   };
 
@@ -98,6 +118,8 @@ const LogInScreen: FC = () => {
               placeholder="Phone number or Email"
               placeholderTextColor={Colors.primary600}
               onChangeText={(text) => setEmail(text)}
+              isFieldEmpty={isEmailFieldEmpty}
+              textContentType="emailAddress"
             />
           </View>
           <View style={inputWrapper}>
@@ -109,6 +131,8 @@ const LogInScreen: FC = () => {
               iconName={passwordVisibility ? "eye-off" : "eye"}
               onPressIcon={onPressVisibleIcon}
               onChangeText={(text) => setPassword(text)}
+              isFieldEmpty={isPasswordFieldEmpty}
+              textContentType="password"
             />
           </View>
         </View>

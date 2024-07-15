@@ -16,6 +16,7 @@ import GenderSelectionScreen from "./src/components/pages/Profile/GenderSelectio
 import GetStartScreen from "./src/components/pages/GetStartScreen";
 import HoroscopeDetailsScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeDetailsScreen";
 import HoroscopeMainScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeMainScreen";
+import HoroscopeScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import MainProfileScreen from "./src/components/pages/Profile/MainProfile";
 import MatchScreen from "./src/components/pages/MatchScreen";
@@ -31,6 +32,7 @@ import RequestCodeScreen from "./src/components/pages/Auth/ForgotPassword/Reques
 import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/ResetPasswordScreen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import SelectEmailScreen from "./src/components/pages/Verification/EmailVerification/SelectEmailScreen";
+import SelectHeightScreen from "./src/components/pages/Profile/HeightScreen";
 import SelectNumberScreen from "./src/components/pages/Verification/PhoneNumberVerification/SelectNumberScreen";
 import SelectReligionScreen from "./src/components/pages/Profile/ReligionScreen/SelectReligionScreen";
 import SelectRoleScreen from "./src/components/pages/Profile/SelectRoleScreen";
@@ -232,6 +234,16 @@ const App: FC = () => {
             <Stack.Screen
               name="MatchScreen"
               component={MatchScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="HoroscopeScreen"
+              component={HoroscopeScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="SelectHeightScreen"
+              component={SelectHeightScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>

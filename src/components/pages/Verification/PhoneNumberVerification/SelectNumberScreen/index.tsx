@@ -35,8 +35,10 @@ const SelectNumberScreen: FC = () => {
   };
 
   const onPressNext = () => {
-    const result = sendOTPForPhoneVerification(formattedValue);
-    navigateToVerifyPhoneScreen();
+    if (formattedValue) {
+      sendOTPForPhoneVerification(formattedValue);
+      navigateToVerifyPhoneScreen();
+    }
   };
 
   const navigateToVerifyPhoneScreen = () => {
