@@ -26,6 +26,11 @@ const SignUpScreen: FC = () => {
   const [password, setPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
   const [email, setEmail] = useState<string>("");
+  const [isEmailFieldEmpty, setIsEmailFieldEmpty] = useState<boolean>(false);
+  const [isPasswordFieldEmpty, setIsPasswordFieldEmpty] =
+    useState<boolean>(false);
+  const [isConfirmPasswordFieldEmpty, setIsConfirmPasswordFieldEmpty] =
+    useState<boolean>(false);
 
   const [passwordValidation, setPasswordValidation] = useState({
     lowercase: false,
@@ -67,6 +72,12 @@ const SignUpScreen: FC = () => {
   };
 
   const navigateToLogInScreen = () => {
+    setIsEmailFieldEmpty(false);
+    setIsPasswordFieldEmpty(false);
+    setIsConfirmPasswordFieldEmpty(false);
+    setEmail("");
+    setPassword("");
+    setConfirmPassword("");
     navigation.navigate(ScreenNames.LogInScreen);
   };
 
@@ -83,21 +94,54 @@ const SignUpScreen: FC = () => {
   };
 
   const onPressSignUp = () => {
-    validatePassword(password);
-    if (
-      passwordValidation.lowercase === true &&
-      passwordValidation.uppercase === true &&
-      passwordValidation.number === true &&
-      passwordValidation.length === true &&
-      password === confirmPassword
-    ) {
-      if (isEmail(email)) {
-        signUpWithEmail(email, password);
+    setIsEmailFieldEmpty(false);
+    setIsPasswordFieldEmpty(false);
+    setIsConfirmPasswordFieldEmpty(false);
+    if (email && password && confirmPassword && isEmail(email)) {
+      validatePassword(password);
+      if (
+        passwordValidation.lowercase === true &&
+        passwordValidation.uppercase === true &&
+        passwordValidation.number === true &&
+        passwordValidation.length === true &&
+        password === confirmPassword
+      ) {
+        //signUpWithEmail(email, password);
         navigateToEmailVerificationScreen();
-      } else if (isPhoneNumber(email)) {
-        signUpWithPhone(email, password);
-        navigateToPhoneVerificationScreen();
+        setEmail("");
+        setPassword("");
+        setConfirmPassword("");
+        setIsEmailFieldEmpty(false);
+        setIsPasswordFieldEmpty(false);
+        setIsConfirmPasswordFieldEmpty(false);
       }
+    } else if (email && password && confirmPassword && isPhoneNumber(email)) {
+      validatePassword(password);
+      if (
+        passwordValidation.lowercase === true &&
+        passwordValidation.uppercase === true &&
+        passwordValidation.number === true &&
+        passwordValidation.length === true &&
+        password === confirmPassword
+      ) {
+        //signUpWithPhone(email, password);
+        navigateToPhoneVerificationScreen();
+        setEmail("");
+        setPassword("");
+        setConfirmPassword("");
+        setIsEmailFieldEmpty(false);
+        setIsPasswordFieldEmpty(false);
+        setIsConfirmPasswordFieldEmpty(false);
+      }
+    }
+    if (!email) {
+      setIsEmailFieldEmpty(true);
+    }
+    if (!password) {
+      setIsPasswordFieldEmpty(true);
+    }
+    if (!confirmPassword) {
+      setIsConfirmPasswordFieldEmpty(true);
     }
   };
 
@@ -143,6 +187,8 @@ const SignUpScreen: FC = () => {
               placeholder="Phone number or Email"
               placeholderTextColor={Colors.primary600}
               onChangeText={(text) => setEmail(text)}
+              isFieldEmpty={isEmailFieldEmpty}
+              textContentType="emailAddress"
             />
           </View>
           <View style={inputWrapper}>
@@ -154,6 +200,8 @@ const SignUpScreen: FC = () => {
               iconName={passwordVisibility ? "eye-off" : "eye"}
               onPressIcon={onPressVisibleIcon}
               onChangeText={(text) => setPassword(text)}
+              isFieldEmpty={isPasswordFieldEmpty}
+              textContentType="password"
             />
             <View>
               <PasswordValidationSection
@@ -170,6 +218,8 @@ const SignUpScreen: FC = () => {
               iconName={confirmPasswordVisibility ? "eye-off" : "eye"}
               onPressIcon={onPressConfirmPasswordVisibleIcon}
               onChangeText={(text) => setConfirmPassword(text)}
+              isFieldEmpty={isConfirmPasswordFieldEmpty}
+              textContentType="password"
             />
           </View>
         </View>

@@ -22,8 +22,8 @@ const HoroscopeDetailsScreen: FC = () => {
     >();
   const [location, setLocation] = useState<string>("");
   const [date, setDate] = useState(new Date());
-  const navigateToQuickPicksScreen = () => {
-    navigation.navigate(ScreenNames.QuickPicksScreen);
+  const navigateToHoroscopeScreen = () => {
+    navigation.navigate(ScreenNames.HoroscopeScreen);
   };
   const {
     container,
@@ -156,7 +156,7 @@ const HoroscopeDetailsScreen: FC = () => {
           <View>
             <DButton
               title="Next"
-              onPress={navigateToQuickPicksScreen}
+              onPress={navigateToHoroscopeScreen}
               isPrimary
             />
             <Text style={skipText} onPress={() => {}}>

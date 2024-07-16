@@ -25,10 +25,38 @@ const ProfileNameScreen: FC = () => {
   const [lastName, setLastName] = useState<string>("");
   const [displayName, setDisplayName] = useState<string>("");
   const [checked, setChecked] = useState("first");
+  const [isFirstNameFieldEmpty, setIsFirstNameFieldEmpty] =
+    useState<boolean>(false);
+  const [isLastNameFieldEmpty, setIsLastNameFieldEmpty] =
+    useState<boolean>(false);
+  const [isDisplayNameFieldEmpty, setIsDisplayNameFieldEmpty] =
+    useState<boolean>(false);
 
   const navigateToGenderSelection = () => {
     navigation.navigate(ScreenNames.GenderSelectionScreen);
   };
+
+  const onPressContinue = () => {
+    setIsFirstNameFieldEmpty(false);
+    setIsLastNameFieldEmpty(false);
+    setIsDisplayNameFieldEmpty(false);
+    if (!firstName) {
+      setIsFirstNameFieldEmpty(true);
+    }
+    if (!lastName) {
+      setIsLastNameFieldEmpty(true);
+    }
+    if (!displayName) {
+      setIsDisplayNameFieldEmpty(true);
+    }
+    if (firstName && lastName && displayName) {
+      setIsFirstNameFieldEmpty(false);
+      setIsLastNameFieldEmpty(false);
+      setIsDisplayNameFieldEmpty(false);
+      navigateToGenderSelection();
+    }
+  };
+
   const {
     container,
     gradientView,
@@ -90,12 +118,16 @@ const ProfileNameScreen: FC = () => {
               placeholderTextColor={Colors.primary600}
               value={firstName}
               onChangeText={setFirstName}
+              textContentType="name"
+              isFieldEmpty={isFirstNameFieldEmpty}
             />
             <DTextInput
               placeholder="Last Name"
               placeholderTextColor={Colors.primary600}
               value={lastName}
               onChangeText={setLastName}
+              textContentType="name"
+              isFieldEmpty={isLastNameFieldEmpty}
             />
           </View>
           <View style={displayNameInputSection}>
@@ -130,6 +162,8 @@ const ProfileNameScreen: FC = () => {
                 placeholderTextColor={Colors.primary600}
                 value={displayName}
                 onChangeText={setDisplayName}
+                textContentType="name"
+                isFieldEmpty={isDisplayNameFieldEmpty}
               />
             </View>
           </View>
@@ -191,11 +225,7 @@ const ProfileNameScreen: FC = () => {
           }}
         >
           <View>
-            <DButton
-              title="Continue"
-              onPress={navigateToGenderSelection}
-              isPrimary
-            />
+            <DButton title="Continue" onPress={onPressContinue} isPrimary />
           </View>
         </View>
       </View>

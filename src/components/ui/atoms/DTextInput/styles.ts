@@ -1,11 +1,11 @@
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
 import { StyleSheet, TextStyle, ViewStyle } from "react-native";
-
-import { Colors } from "../../../../../globalStyles";
 
 interface Styles {
   textInputView: TextStyle;
   inputWrapper: ViewStyle;
   inputIcon: ViewStyle;
+  warningText: TextStyle;
 }
 
 export default (): Styles =>
@@ -27,5 +27,13 @@ export default (): Styles =>
       flex: 1,
       alignSelf: "center",
       right: 20,
+    },
+    warningText: {
+      color: Colors.secondary300,
+      fontSize: FontSize.sizeXS,
+      fontFamily: FontFamily.interRegular,
+      marginTop: 5,
+      fontWeight: "400",
+      lineHeight: 20,
     },
   });

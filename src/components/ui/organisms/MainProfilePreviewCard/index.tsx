@@ -19,9 +19,14 @@ import styles from "./styles";
 interface Props {
   item: string;
   onSwipe: () => void;
+  onPressHoroscope: () => void;
 }
 
-const MainProfilePreviewCard: FC<Props> = ({ item, onSwipe }) => {
+const MainProfilePreviewCard: FC<Props> = ({
+  item,
+  onSwipe,
+  onPressHoroscope,
+}) => {
   const clamp = (val: number, min: number, max: number) => {
     return Math.min(Math.max(val, min), max);
   };
@@ -286,7 +291,7 @@ const MainProfilePreviewCard: FC<Props> = ({ item, onSwipe }) => {
                   style={{ paddingTop: 5 }}
                   color={Colors.primary600}
                 />
-                <TouchableOpacity style={textButton}>
+                <TouchableOpacity style={textButton} onPress={onPressHoroscope}>
                   <Text style={detailsText}>View Horoscope</Text>
                 </TouchableOpacity>
               </View>

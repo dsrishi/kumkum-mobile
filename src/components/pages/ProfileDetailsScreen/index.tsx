@@ -30,6 +30,10 @@ const ProfileDetailsScreen: FC = () => {
 
   const width = Dimensions.get("window").width;
 
+  const navigateToProfileHoroscopeScreen = () => {
+    navigation.navigate(ScreenNames.ProfileHoroscopeScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -108,7 +112,10 @@ const ProfileDetailsScreen: FC = () => {
                   </Text>
                 </View>
               </View>
-              <ProfileDetailsSection isInProfileDetailsPage />
+              <ProfileDetailsSection
+                isInProfileDetailsPage
+                onPressHoroscope={navigateToProfileHoroscopeScreen}
+              />
             </View>
           </ScrollView>
         </View>

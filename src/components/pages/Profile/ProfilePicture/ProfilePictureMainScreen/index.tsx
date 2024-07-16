@@ -4,13 +4,16 @@ import {
 } from "../../../../../navigationTypes";
 import { FC, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  getProfileImageFromCamera,
+  getProfileImageFromGallery,
+} from "../../../../../helpers/ProfilePicHelper/ProfilePicHelper";
 
 import { Colors } from "../../../../../../globalStyles";
 import IconA from "react-native-vector-icons/AntDesign";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import WarningModal from "../../../../ui/organisms/WarningModal";
-import { getProfileImageFromGallery } from "../../../../../helpers/ProfilePicHelper/ProfilePicHelper";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
@@ -155,16 +158,22 @@ const ProfilePictureMainScreen: FC = () => {
           visible={permissionModalVisible}
           hideModal={hidePermissionModal}
           onPressButton={() => {
+            getProfileImageFromCamera();
+            hidePermissionModal();
             navigation.navigate(ScreenNames.ProfilePictureUploadScreen);
           }}
-          title={
-            "To take photos and videos, we need access to your device’s camera"
-          }
+          skipTextValue="Choose from Gallery"
+          onPressSkip={() => {
+            getProfileImageFromGallery();
+            hidePermissionModal();
+            navigation.navigate(ScreenNames.ProfilePictureUploadScreen);
+          }}
+          title={"Upload Profile Picture"}
           descriptionValue={
-            "This lets you do things such as take photos or record videos. You can change this at any time in your device settings."
+            "From where would you like to upload your profile picture?"
           }
-          buttonTitle={"Allow Access"}
-          skipTextEnabled={false}
+          buttonTitle={"Take a Photo"}
+          skipTextEnabled={true}
         />
       </View>
     </View>

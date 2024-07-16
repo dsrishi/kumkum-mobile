@@ -72,10 +72,7 @@ const VerifyEmailScreen: FC = () => {
   };
 
   const onPressNext = () => {
-    const result = verifyOTPForEmailVerification(
-      route?.params?.selectedEmail || "",
-      value
-    );
+    //verifyOTPForEmailVerification(route?.params?.selectedEmail || "", value);
     setSuccessModalVisible(true);
   };
 

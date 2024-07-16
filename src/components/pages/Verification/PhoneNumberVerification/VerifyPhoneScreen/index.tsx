@@ -69,10 +69,7 @@ const VerifyPhoneScreen: FC = () => {
 
   const onPressNext = () => {
     if (route.params?.selectedNumber) {
-      const result = verifyOTPForPhoneVerification(
-        route.params?.selectedNumber,
-        value
-      );
+      //verifyOTPForPhoneVerification(route.params?.selectedNumber, value);
       setSuccessModalVisible(true);
     }
   };

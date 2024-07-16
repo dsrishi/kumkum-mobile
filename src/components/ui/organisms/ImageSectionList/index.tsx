@@ -6,15 +6,22 @@ import styles from "./styles";
 
 interface Props {
   images: string[];
+  onPressAddMore?: () => void;
 }
 
-const ImageSectionList: FC<Props> = ({ images }) => {
+const ImageSectionList: FC<Props> = ({ images, onPressAddMore }) => {
   const { imageRow } = styles();
   const renderImageSquares = () => {
     const imageSquares = [];
 
     for (let i = 0; i < 4; i++) {
-      imageSquares.push(<ImageUploadSection key={i} image={images[i]} />);
+      imageSquares.push(
+        <ImageUploadSection
+          key={i}
+          image={images[i]}
+          onPressAddMore={onPressAddMore}
+        />
+      );
     }
 
     return imageSquares;

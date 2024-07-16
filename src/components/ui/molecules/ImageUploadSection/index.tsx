@@ -8,9 +8,10 @@ import styles from "./styles";
 interface Props {
   key: number;
   image: string;
+  onPressAddMore?: () => void;
 }
 
-const ImageUploadSection: FC<Props> = ({ key, image }) => {
+const ImageUploadSection: FC<Props> = ({ key, image, onPressAddMore }) => {
   const {
     addImageWrapper,
     addImageInnerWrapper,
@@ -48,7 +49,10 @@ const ImageUploadSection: FC<Props> = ({ key, image }) => {
           </View>
         ) : (
           <View style={addImageWrapper}>
-            <TouchableOpacity style={addImageInnerWrapper} onPress={() => {}}>
+            <TouchableOpacity
+              style={addImageInnerWrapper}
+              onPress={onPressAddMore}
+            >
               <View style={addImageIconWrapper}>
                 <IconA
                   style={addImageIconView}

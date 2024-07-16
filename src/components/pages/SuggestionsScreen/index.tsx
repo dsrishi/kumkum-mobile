@@ -41,7 +41,11 @@ const SuggestionsScreen: FC = () => {
 
   const renderCard: ListRenderItem<string> = ({ item, index }) => {
     return (
-      <MainProfilePreviewCard item={item} onSwipe={() => handleSwipe(index)} />
+      <MainProfilePreviewCard
+        item={item}
+        onSwipe={() => handleSwipe(index)}
+        onPressHoroscope={navigateToProfileHoroscopeScreen}
+      />
     );
   };
 
@@ -51,6 +55,10 @@ const SuggestionsScreen: FC = () => {
 
   const navigateToMatchScreen = () => {
     navigation.navigate(ScreenNames.MatchScreen);
+  };
+
+  const navigateToProfileHoroscopeScreen = () => {
+    navigation.navigate(ScreenNames.ProfileHoroscopeScreen);
   };
 
   const {

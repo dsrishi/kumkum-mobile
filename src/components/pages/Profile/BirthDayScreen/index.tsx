@@ -1,17 +1,9 @@
 import {
-  BackHandler,
-  Image,
-  NativeModules,
-  Platform,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useState } from "react";
+import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Checkbox } from "react-native-paper";
 import { Colors } from "../../../../../globalStyles";
@@ -24,7 +16,6 @@ import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
 const BirthDayScreen: FC = () => {
-  const { ExitApp } = NativeModules;
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.BirthDayScreen>["navigation"]
@@ -50,6 +41,7 @@ const BirthDayScreen: FC = () => {
     contentPoint,
     contentText,
     datePickerView,
+    warningText,
   } = styles();
 
   //Function for check user is older than 18 years
@@ -63,15 +55,6 @@ const BirthDayScreen: FC = () => {
     }
     return age >= 18;
   };
-
-  //Function for kill app
-  //   const leaveApp = () => {
-  //     if (Platform.OS === "ios") {
-  //       ExitApp.exitApp();
-  //     } else {
-  //       BackHandler.exitApp();
-  //     }
-  //   };
 
   const hideWarningModal = () => {
     setWarningModalVisible(false);
@@ -162,11 +145,18 @@ const BirthDayScreen: FC = () => {
               </View>
             </View>
           ) : null}
+          <View style={contentPoint}>
+            <Text style={warningText}>!!</Text>
+            <Text style={contentText}>
+              Please ensure your birthday is correct as it cannot be changed
+              later.
+            </Text>
+          </View>
         </View>
         <View
           style={{
             flex: 4,
-            paddingTop: 40,
+            paddingTop: 70,
             marginTop: contentVisible ? 80 : 0,
           }}
         >
@@ -207,11 +197,10 @@ const BirthDayScreen: FC = () => {
           onPressButton={() => {}}
           title={"Hey there!"}
           descriptionValue={
-            "Looks like you're not quite ready to join us yet. Our app is for users 18 and over. How about join the fun when you're 18+?"
+            "Our community is for users 18 and over.  If your birthday is correct, you can try joining us again when you reach 18."
           }
-          buttonTitle={"Got it, I will leave"}
-          skipTextEnabled={true}
-          skipTextValue={"Let me fix my age"}
+          descriptionValue2="Do you think you might have entered your birthday incorrectly?  If so, our support team can help!"
+          buttonTitle={"Contact Support"}
           onPressSkip={hideWarningModal}
         />
       </View>

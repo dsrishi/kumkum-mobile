@@ -27,6 +27,8 @@ export enum ScreenNames {
   PreferedReligionScreen = "PreferedReligionScreen",
   HoroscopeMainScreen = "HoroscopeMainScreen",
   HoroscopeDetailsScreen = "HoroscopeDetailsScreen",
+  HoroscopeScreen = "HoroscopeScreen",
+  SelectHeightScreen = "SelectHeightScreen",
   QuickPicksScreen = "QuickPicksScreen",
   FavouriteScreen = "FavouriteScreen",
   BioScreen = "BioScreen",
@@ -37,6 +39,7 @@ export enum ScreenNames {
   SuggestionsScreen = "SuggestionsScreen",
   ProfileDetailsScreen = "ProfileDetailsScreen",
   MatchScreen = "MatchScreen",
+  ProfileHoroscopeScreen = "ProfileHoroscopeScreen",
 }
 
 //Stack Parameter Lists
@@ -116,6 +119,8 @@ export type CreateProfileStackParamList = {
     | undefined;
   [ScreenNames.HoroscopeMainScreen]: undefined;
   [ScreenNames.HoroscopeDetailsScreen]: undefined;
+  [ScreenNames.HoroscopeScreen]: undefined;
+  [ScreenNames.SelectHeightScreen]: undefined;
   [ScreenNames.QuickPicksScreen]: undefined;
   [ScreenNames.FavouriteScreen]: undefined;
   [ScreenNames.BioScreen]: undefined;
@@ -131,6 +136,7 @@ export type BottomNavigationStackParamList = {
   [ScreenNames.SuggestionsScreen]: undefined;
   [ScreenNames.ProfileDetailsScreen]: undefined;
   [ScreenNames.MatchScreen]: undefined;
+  [ScreenNames.ProfileHoroscopeScreen]: undefined;
 };
 
 //Screen Props

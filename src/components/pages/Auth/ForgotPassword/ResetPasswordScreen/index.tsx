@@ -24,6 +24,9 @@ const ResetPasswordScreen: FC = () => {
     useState<boolean>(true);
   const [password, setPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
+  const [passwordFieldEmpty, setPasswordFieldEmpty] = useState<boolean>(false);
+  const [confirmPasswordFieldEmpty, setConfirmPasswordFieldEmpty] =
+    useState<boolean>(false);
 
   const [passwordValidation, setPasswordValidation] = useState({
     lowercase: false,
@@ -58,6 +61,14 @@ const ResetPasswordScreen: FC = () => {
   };
 
   const onPressResetPassword = () => {
+    setPasswordFieldEmpty(false);
+    setConfirmPasswordFieldEmpty(false);
+    if (!password) {
+      setPasswordFieldEmpty(true);
+    }
+    if (!confirmPassword) {
+      setConfirmPasswordFieldEmpty(true);
+    }
     if (
       passwordValidation.uppercase &&
       passwordValidation.lowercase &&
@@ -65,8 +76,9 @@ const ResetPasswordScreen: FC = () => {
       passwordValidation.length &&
       password === confirmPassword
     ) {
-      const data = updatePassword(password);
-      console.log(data);
+      //updatePassword(password);
+      setPasswordFieldEmpty(false);
+      setConfirmPasswordFieldEmpty(false);
       navigation.navigate(ScreenNames.LogInScreen);
     }
   };
@@ -104,6 +116,8 @@ const ResetPasswordScreen: FC = () => {
             iconName={passwordVisibility ? "eye-off" : "eye"}
             onPressIcon={onPressVisibleIcon}
             onChangeText={(text) => setPassword(text)}
+            isFieldEmpty={passwordFieldEmpty}
+            textContentType="password"
           />
           <PasswordValidationSection passwordValidation={passwordValidation} />
         </View>
@@ -116,6 +130,8 @@ const ResetPasswordScreen: FC = () => {
             iconName={confirmPasswordVisibility ? "eye-off" : "eye"}
             onPressIcon={onPressConfirmPasswordVisibleIcon}
             onChangeText={(text) => setConfirmPassword(text)}
+            isFieldEmpty={confirmPasswordFieldEmpty}
+            textContentType="password"
           />
         </View>
         <View
@@ -131,7 +147,6 @@ const ResetPasswordScreen: FC = () => {
               title="Reset Password"
               onPress={onPressResetPassword}
               isPrimary
-              isDisabled={password !== confirmPassword}
             />
           </View>
         </View>

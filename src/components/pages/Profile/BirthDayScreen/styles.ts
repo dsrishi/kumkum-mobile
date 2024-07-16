@@ -18,6 +18,7 @@ interface Styles {
   contentPoint: ViewStyle;
   contentText: TextStyle;
   datePickerView: ViewStyle;
+  warningText: TextStyle;
 }
 
 export default (): Styles =>
@@ -112,5 +113,14 @@ export default (): Styles =>
       maxWidth: "100%",
       maxHeight: "30%",
       alignSelf: "center",
+    },
+    warningText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeMedium,
+      color: Colors.secondary300,
+      fontWeight: "600",
+      lineHeight: 20,
+      paddingVertical: 10,
+      paddingLeft: 5,
     },
   });
