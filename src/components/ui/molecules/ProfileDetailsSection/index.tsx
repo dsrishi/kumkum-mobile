@@ -9,10 +9,12 @@ import styles from "./styles";
 
 interface Props {
   isInProfileDetailsPage?: boolean;
+  onPressHoroscope?: () => void;
 }
 
 const ProfileDetailsSection: FC<Props> = ({
   isInProfileDetailsPage = false,
+  onPressHoroscope,
 }) => {
   const {
     container,
@@ -157,7 +159,7 @@ const ProfileDetailsSection: FC<Props> = ({
                   style={{ paddingTop: 5 }}
                   color={Colors.primary600}
                 />
-                <TouchableOpacity style={textButton}>
+                <TouchableOpacity style={textButton} onPress={onPressHoroscope}>
                   <Text style={detailsText}>
                     Check Horoscope Match (One free attempt left)
                   </Text>

@@ -39,6 +39,7 @@ export enum ScreenNames {
   SuggestionsScreen = "SuggestionsScreen",
   ProfileDetailsScreen = "ProfileDetailsScreen",
   MatchScreen = "MatchScreen",
+  ProfileHoroscopeScreen = "ProfileHoroscopeScreen",
 }
 
 //Stack Parameter Lists
@@ -135,6 +136,7 @@ export type BottomNavigationStackParamList = {
   [ScreenNames.SuggestionsScreen]: undefined;
   [ScreenNames.ProfileDetailsScreen]: undefined;
   [ScreenNames.MatchScreen]: undefined;
+  [ScreenNames.ProfileHoroscopeScreen]: undefined;
 };
 
 //Screen Props

@@ -24,6 +24,7 @@ import { NavigationContainer } from "@react-navigation/native";
 import { PaperProvider } from "react-native-paper";
 import PreferedReligionScreen from "./src/components/pages/Profile/ReligionScreen/PreferedReligionScreen";
 import ProfileDetailsScreen from "./src/components/pages/ProfileDetailsScreen";
+import ProfileHoroscopeScreen from "./src/components/pages/ProfileHoroscopeScreen";
 import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
 import ProfilePictureMainScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureMainScreen";
 import ProfilePictureUploadScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureUploadScreen";
@@ -244,6 +245,11 @@ const App: FC = () => {
             <Stack.Screen
               name="SelectHeightScreen"
               component={SelectHeightScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ProfileHoroscopeScreen"
+              component={ProfileHoroscopeScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>

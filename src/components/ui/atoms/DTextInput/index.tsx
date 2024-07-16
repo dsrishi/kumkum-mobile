@@ -1,5 +1,5 @@
+import { Keyboard, Text, TextInput, View } from "react-native";
 import React, { FC } from "react";
-import { Text, TextInput, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
 import IconA from "react-native-vector-icons/AntDesign";
@@ -16,7 +16,6 @@ interface Props {
   keyboardType?: string;
   autoCapitalize?: string;
   autoCorrect?: boolean;
-  onSubmitEditing?: () => void;
   enableIcon?: boolean;
   iconName?: string;
   onPressIcon?: () => void;
@@ -31,7 +30,6 @@ const DTextInput: FC<Props> = ({
   onChangeText,
   value,
   autoCorrect,
-  onSubmitEditing,
   enableIcon,
   iconName,
   onPressIcon,
@@ -50,8 +48,9 @@ const DTextInput: FC<Props> = ({
           onChangeText={onChangeText}
           value={value}
           autoCorrect={autoCorrect}
-          onSubmitEditing={onSubmitEditing}
           textContentType={textContentType}
+          blurOnSubmit={false}
+          onSubmitEditing={() => Keyboard.dismiss()}
         />
         {enableIcon ? (
           <IconF

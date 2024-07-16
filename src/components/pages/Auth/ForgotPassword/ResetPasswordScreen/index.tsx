@@ -76,7 +76,7 @@ const ResetPasswordScreen: FC = () => {
       passwordValidation.length &&
       password === confirmPassword
     ) {
-      updatePassword(password);
+      //updatePassword(password);
       setPasswordFieldEmpty(false);
       setConfirmPasswordFieldEmpty(false);
       navigation.navigate(ScreenNames.LogInScreen);

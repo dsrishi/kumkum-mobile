@@ -66,10 +66,7 @@ const EnterOtpScreen: FC = () => {
 
   const onPressVerifyCode = () => {
     if (route.params?.requestedEmail && value.length === 6) {
-      const data = verifyCodeForPasswordRecover(
-        route.params?.requestedEmail,
-        value
-      );
+      //verifyCodeForPasswordRecover(route.params?.requestedEmail, value);
       navigateToResetScreen();
     }
   };

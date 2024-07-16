@@ -106,7 +106,7 @@ const SignUpScreen: FC = () => {
         passwordValidation.length === true &&
         password === confirmPassword
       ) {
-        signUpWithEmail(email, password);
+        //signUpWithEmail(email, password);
         navigateToEmailVerificationScreen();
         setEmail("");
         setPassword("");
@@ -124,7 +124,7 @@ const SignUpScreen: FC = () => {
         passwordValidation.length === true &&
         password === confirmPassword
       ) {
-        signUpWithPhone(email, password);
+        //signUpWithPhone(email, password);
         navigateToPhoneVerificationScreen();
         setEmail("");
         setPassword("");
