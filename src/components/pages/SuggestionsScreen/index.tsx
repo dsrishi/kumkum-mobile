@@ -2,6 +2,7 @@ import {
   BottomNavigationScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
+import { BottomNavigationScreens, Cards } from "../../../constants";
 import {
   FlatList,
   Image,
@@ -13,7 +14,6 @@ import {
 import React, { FC, useRef } from "react";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
-import { BottomNavigationScreens } from "../../../constants";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import MainProfilePreviewCard from "../../ui/organisms/MainProfilePreviewCard";
 import styles from "./styles";
@@ -28,7 +28,7 @@ const SuggestionsScreen: FC = () => {
   const flatListRef = useRef<FlatList<string>>(null);
   const currentIndex = useRef(0);
 
-  const data = ["Card 1", "Card 2", "Card 3", "Card 4"];
+  const data = Cards;
 
   const handleSwipe = (index: number) => {
     if (flatListRef.current && currentIndex.current < data.length) {

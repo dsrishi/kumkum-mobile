@@ -71,6 +71,7 @@ export type AuthStackParamList = {
       }
     | undefined;
   [ScreenNames.MainProfileScreen]: undefined;
+  [ScreenNames.SuggestionsScreen]: undefined;
 };
 
 export type VerificationStackParamList = {

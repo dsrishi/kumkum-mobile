@@ -59,12 +59,12 @@ const LogInScreen: FC = () => {
     setIsPasswordFieldEmpty(false);
     if (email && password && isEmail(email)) {
       //signInWithEmail(email, password);
-      navigation.navigate(ScreenNames.MainProfileScreen);
+      navigation.navigate(ScreenNames.SuggestionsScreen);
       setPassword("");
       setEmail("");
     } else if (email && password && isPhoneNumber(email)) {
       //signInWithPhone(email, password);
-      navigation.navigate(ScreenNames.MainProfileScreen);
+      navigation.navigate(ScreenNames.SuggestionsScreen);
       setPassword("");
       setEmail("");
     }
