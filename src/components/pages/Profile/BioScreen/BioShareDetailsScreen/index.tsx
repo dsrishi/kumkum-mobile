@@ -35,6 +35,10 @@ const BioShareDetailsScreen: FC = () => {
   const hideSuccessModal = () => {
     setVisibleSuccessModal(false);
   };
+
+  const navigateToMainProfile = () => {
+    navigation.navigate(ScreenNames.MainProfileScreen);
+  };
   const {
     container,
     gradientView,
@@ -162,7 +166,7 @@ const BioShareDetailsScreen: FC = () => {
         <ProfileSuccessModal
           visible={visibleSuccessModal}
           hideModal={hideSuccessModal}
-          onPressButton={() => {}}
+          onPressButton={navigateToMainProfile}
         />
       </View>
     </View>

@@ -1,6 +1,10 @@
 import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
 import { Image, Text, View } from "react-native";
 import React, { FC, useState } from "react";
+import {
+  signInWithEmail,
+  signInWithPhone,
+} from "../../../../services/supabase/SupabaseAuth";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
@@ -18,12 +22,19 @@ const LogInScreen: FC = () => {
   const [passwordVisibility, setPasswordVisibility] = useState<boolean>(true);
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [isEmailFieldEmpty, setIsEmailFieldEmpty] = useState<boolean>(false);
+  const [isPasswordFieldEmpty, setIsPasswordFieldEmpty] =
+    useState<boolean>(false);
 
   const onPressVisibleIcon = () => {
     setPasswordVisibility(!passwordVisibility);
   };
 
   const navigateToSignUpScreen = () => {
+    setIsEmailFieldEmpty(false);
+    setIsPasswordFieldEmpty(false);
+    setPassword("");
+    setEmail("");
     navigation.navigate(ScreenNames.SignUpScreen);
   };
 
@@ -31,6 +42,38 @@ const LogInScreen: FC = () => {
     navigation.navigate(ScreenNames.RequestCodeScreen, {
       selectedEmail: email ? email : "",
     });
+  };
+
+  const isEmail = (email: string) => {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailPattern.test(email);
+  };
+
+  const isPhoneNumber = (number: string) => {
+    const phonePattern = /^\d{1,3}\d{7,14}$/;
+    return phonePattern.test(number);
+  };
+
+  const onPressLogIn = () => {
+    setIsEmailFieldEmpty(false);
+    setIsPasswordFieldEmpty(false);
+    if (email && password && isEmail(email)) {
+      //signInWithEmail(email, password);
+      navigation.navigate(ScreenNames.MainProfileScreen);
+      setPassword("");
+      setEmail("");
+    } else if (email && password && isPhoneNumber(email)) {
+      //signInWithPhone(email, password);
+      navigation.navigate(ScreenNames.MainProfileScreen);
+      setPassword("");
+      setEmail("");
+    }
+    if (!email) {
+      setIsEmailFieldEmpty(true);
+    }
+    if (!password) {
+      setIsPasswordFieldEmpty(true);
+    }
   };
 
   const {
@@ -75,6 +118,8 @@ const LogInScreen: FC = () => {
               placeholder="Phone number or Email"
               placeholderTextColor={Colors.primary600}
               onChangeText={(text) => setEmail(text)}
+              isFieldEmpty={isEmailFieldEmpty}
+              textContentType="emailAddress"
             />
           </View>
           <View style={inputWrapper}>
@@ -86,12 +131,14 @@ const LogInScreen: FC = () => {
               iconName={passwordVisibility ? "eye-off" : "eye"}
               onPressIcon={onPressVisibleIcon}
               onChangeText={(text) => setPassword(text)}
+              isFieldEmpty={isPasswordFieldEmpty}
+              textContentType="password"
             />
           </View>
         </View>
         <View style={{ marginTop: 40, flex: 2, bottom: 0 }}>
           <View>
-            <DButton title="Log In" isPrimary />
+            <DButton title="Log In" onPress={onPressLogIn} isPrimary />
           </View>
           <View>
             <Text

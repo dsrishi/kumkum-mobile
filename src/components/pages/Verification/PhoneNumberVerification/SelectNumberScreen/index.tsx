@@ -4,11 +4,12 @@ import {
   ScreenNames,
   VerificationScreenProps,
 } from "../../../../../navigationTypes";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
 import DButton from "../../../../ui/atoms/DButton";
 import PhoneInput from "react-native-phone-number-input";
+import { sendOTPForPhoneVerification } from "../../../../../services/supabase/SupabaseAuth";
 import styles from "./styles";
-import { useNavigation } from "@react-navigation/native";
 
 const SelectNumberScreen: FC = () => {
   const navigation =
@@ -16,7 +17,12 @@ const SelectNumberScreen: FC = () => {
       VerificationScreenProps<ScreenNames.SelectNumberScreen>["navigation"]
     >();
 
-  const [value, setValue] = useState("");
+  const route =
+    useRoute<
+      VerificationScreenProps<ScreenNames.SelectNumberScreen>["route"]
+    >();
+
+  const [value, setValue] = useState(route?.params?.enteredEmail || "");
   const [formattedValue, setFormattedValue] = useState("");
   const phoneInput = useRef<PhoneInput>(null);
 
@@ -26,6 +32,13 @@ const SelectNumberScreen: FC = () => {
     }
     const formattedNumber = number.replace(/^0+/, "");
     setValue(formattedNumber);
+  };
+
+  const onPressNext = () => {
+    if (formattedValue) {
+      //sendOTPForPhoneVerification(formattedValue);
+      navigateToVerifyPhoneScreen();
+    }
   };
 
   const navigateToVerifyPhoneScreen = () => {
@@ -105,13 +118,7 @@ const SelectNumberScreen: FC = () => {
           }}
         >
           <View>
-            <DButton
-              title="Next"
-              onPress={() => {
-                navigateToVerifyPhoneScreen();
-              }}
-              isPrimary
-            />
+            <DButton title="Next" onPress={onPressNext} isPrimary />
             <Text style={skipText}>I'll do this later</Text>
           </View>
         </View>

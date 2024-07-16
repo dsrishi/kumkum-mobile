@@ -35,7 +35,7 @@ export default (): Styles =>
       position: "absolute",
       top: 90,
       width: "100%",
-      bottom: 50,
+      bottom: 80,
       paddingHorizontal: 20,
     },
     headingWrapper: {
@@ -73,9 +73,9 @@ export default (): Styles =>
       backgroundColor: Colors.primary000,
     },
     addImageWrapper: {
-      flex: 3,
-      justifyContent: "center",
-      paddingBottom: 30,
+      flex: 5,
+      paddingTop: 20,
+      alignSelf: "center",
     },
     addImageInnerWrapper: {
       borderColor: Colors.primary400,

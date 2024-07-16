@@ -1,0 +1,130 @@
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+
+interface Styles {
+  modalContainer: ViewStyle;
+  modalWrapper: ViewStyle;
+  imageContainer: ImageStyle;
+  imageContentContainer: ViewStyle;
+  contentTitleText: TextStyle;
+  subContentText: TextStyle;
+  percentageWrapper: ViewStyle;
+  percentageText: TextStyle;
+  descriptionWrapper: ViewStyle;
+  descriptionText: TextStyle;
+  detailRowWrapper: ViewStyle;
+  detailRowInnerWrapperLeft: ViewStyle;
+  detailRowInnerWrapperRight: ViewStyle;
+  detailsText: TextStyle;
+  textButton: ViewStyle;
+}
+
+export default (width: number): Styles =>
+  StyleSheet.create({
+    modalContainer: {
+      backgroundColor: Colors.secondary100,
+      borderRadius: 10,
+      marginHorizontal: 25,
+      borderWidth: 0.2,
+      borderColor: Colors.primary300,
+      padding: 20,
+    },
+    modalWrapper: {
+      alignSelf: "center",
+      justifyContent: "center",
+      paddingLeft: 5,
+    },
+    imageContainer: {
+      height: 310,
+      width: width - 90,
+      marginLeft: 2,
+      borderTopLeftRadius: 16,
+      borderTopRightRadius: 16,
+    },
+    imageContentContainer: {
+      flexDirection: "row",
+      position: "absolute",
+      bottom: 10,
+      justifyContent: "space-between",
+      width: "100%",
+      paddingHorizontal: 20,
+    },
+    contentTitleText: {
+      color: Colors.primary100,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeMediumLarge,
+      textAlign: "center",
+      fontWeight: "700",
+      lineHeight: 20,
+    },
+    subContentText: {
+      color: Colors.primary100,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXXS,
+      textAlign: "center",
+      lineHeight: 20,
+      fontWeight: "200",
+      paddingLeft: 5,
+    },
+    percentageWrapper: {
+      backgroundColor: Colors.primary000,
+      borderRadius: 999,
+      alignSelf: "center",
+      justifyContent: "center",
+    },
+    percentageText: {
+      color: Colors.primary100,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXS,
+      textAlign: "center",
+      lineHeight: 20,
+      fontWeight: "600",
+      paddingHorizontal: 10,
+      paddingVertical: 14,
+    },
+    descriptionWrapper: {
+      flexDirection: "row",
+      paddingTop: 10,
+      alignSelf: "flex-start",
+    },
+    descriptionText: {
+      color: Colors.primary100,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXXS,
+      fontWeight: "300",
+      lineHeight: 16,
+      paddingLeft: 10,
+      paddingRight: 20,
+    },
+    detailRowWrapper: {
+      flexDirection: "row",
+      paddingTop: 10,
+      alignSelf: "flex-start",
+    },
+    detailRowInnerWrapperLeft: {
+      flex: 0.5,
+      flexDirection: "row",
+      justifyContent: "flex-start",
+    },
+    detailRowInnerWrapperRight: {
+      flex: 0.5,
+      flexDirection: "row",
+      justifyContent: "flex-start",
+    },
+    detailsText: {
+      color: Colors.primary100,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXXS,
+      fontWeight: "300",
+      lineHeight: 20,
+      paddingLeft: 10,
+      textAlign: "left",
+    },
+    textButton: {
+      backgroundColor: Colors.primary400,
+      borderRadius: 10,
+      paddingVertical: 5,
+      paddingRight: 10,
+      marginLeft: 10,
+    },
+  });

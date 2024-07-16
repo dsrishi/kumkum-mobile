@@ -9,6 +9,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import DTextInput from "../../../../ui/atoms/DTextInput";
+import { sendPasswordResetEmail } from "../../../../../services/supabase/SupabaseAuth";
 import styles from "./styles";
 
 const RequestCodeScreen: FC = () => {
@@ -23,10 +24,16 @@ const RequestCodeScreen: FC = () => {
   const [requestingEmail, setRequestingEmail] = useState<string>(
     route.params?.selectedEmail ?? ""
   );
+  const [isEmailFieldEmpty, setIsEmailFieldEmpty] = useState<boolean>(false);
 
   const validateEmail = (email: string) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+    if (!email) {
+      setIsEmailFieldEmpty(true);
+      return false;
+    } else {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    }
   };
 
   const navigateToLogIn = () => {
@@ -37,6 +44,13 @@ const RequestCodeScreen: FC = () => {
     navigation.navigate(ScreenNames.EnterOtpScreen, {
       requestedEmail: requestingEmail,
     });
+  };
+
+  const inPressRequestCode = () => {
+    if (validateEmail(requestingEmail)) {
+      //sendPasswordResetEmail(requestingEmail);
+      navigateToOtpScreen();
+    }
   };
 
   const {
@@ -75,6 +89,8 @@ const RequestCodeScreen: FC = () => {
               placeholderTextColor={Colors.primary600}
               value={requestingEmail}
               onChangeText={setRequestingEmail}
+              isFieldEmpty={isEmailFieldEmpty}
+              textContentType="emailAddress"
             />
           </View>
         </View>
@@ -89,9 +105,8 @@ const RequestCodeScreen: FC = () => {
           <View>
             <DButton
               title="Request Code"
-              onPress={navigateToOtpScreen}
+              onPress={inPressRequestCode}
               isPrimary
-              isDisabled={!validateEmail(requestingEmail)}
             />
             <Text style={signUpText} onPress={navigateToLogIn}>
               Back to Log In

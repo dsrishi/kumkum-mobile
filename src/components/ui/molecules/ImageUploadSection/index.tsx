@@ -1,0 +1,72 @@
+import { Image, TouchableOpacity, View } from "react-native";
+
+import { Colors } from "../../../../../globalStyles";
+import { FC } from "react";
+import IconA from "react-native-vector-icons/AntDesign";
+import styles from "./styles";
+
+interface Props {
+  key: number;
+  image: string;
+  onPressAddMore?: () => void;
+}
+
+const ImageUploadSection: FC<Props> = ({ key, image, onPressAddMore }) => {
+  const {
+    addImageWrapper,
+    addImageInnerWrapper,
+    addImageIconWrapper,
+    addImageIconView,
+    imageView,
+    closeIconView,
+    editImageIconWrapper,
+    viewImageInnerWrapper,
+  } = styles();
+  return (
+    <View>
+      <View key={key}>
+        {image ? (
+          <View style={addImageWrapper}>
+            <View style={viewImageInnerWrapper}>
+              <View style={addImageIconWrapper}>
+                <Image
+                  style={imageView}
+                  source={require("../../../../assets/profile_mock_image.jpg")}
+                />
+              </View>
+              <TouchableOpacity style={closeIconView}>
+                <IconA name={"close"} size={12} color={Colors.primary300} />
+              </TouchableOpacity>
+              <TouchableOpacity style={editImageIconWrapper}>
+                <IconA
+                  style={{ padding: 5 }}
+                  name={"edit"}
+                  size={18}
+                  color={Colors.primary300}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+        ) : (
+          <View style={addImageWrapper}>
+            <TouchableOpacity
+              style={addImageInnerWrapper}
+              onPress={onPressAddMore}
+            >
+              <View style={addImageIconWrapper}>
+                <IconA
+                  style={addImageIconView}
+                  name={"plus"}
+                  size={18}
+                  color={Colors.primary300}
+                />
+              </View>
+            </TouchableOpacity>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+};
+
+export default ImageUploadSection;

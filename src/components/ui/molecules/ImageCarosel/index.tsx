@@ -6,7 +6,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { FC, useRef } from "react";
+import { FC, useEffect, useRef, useState } from "react";
 
 import { Colors } from "../../../../../globalStyles";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -27,6 +27,8 @@ const ImageCarousel: FC = () => {
 
   const scrollX = useRef(new Animated.Value(0)).current;
   const windowWidth = Dimensions.get("screen").width;
+  const scrollViewRef = useRef<ScrollView>(null);
+  const [currentIndex, setCurrentIndex] = useState<number>(0);
 
   const images: { imageUri: string; heading: string; description: string }[] = [
     {
@@ -49,6 +51,23 @@ const ImageCarousel: FC = () => {
     },
   ];
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % images.length);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (scrollViewRef.current) {
+      scrollViewRef.current.scrollTo({
+        x: currentIndex * (windowWidth - 40),
+        animated: true,
+      });
+    }
+  }, [currentIndex, windowWidth]);
+
   return (
     <SafeAreaView style={container}>
       <View style={scrollContainer}>
@@ -56,6 +75,7 @@ const ImageCarousel: FC = () => {
           horizontal={true}
           pagingEnabled
           showsHorizontalScrollIndicator={false}
+          ref={scrollViewRef}
           onScroll={Animated.event(
             [
               {

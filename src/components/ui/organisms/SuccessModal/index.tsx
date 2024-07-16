@@ -43,7 +43,7 @@ const SuccessModal: FC<Props> = ({
           <View style={imageView}>
             <Image
               style={imageLayout}
-              source={require("../../../../assets/success.png")}
+              source={require("../../../../assets/success_new.png")}
             />
             <Text style={supportText}>{title}</Text>
             <Text style={supportText}>{subTitle}</Text>

@@ -1,4 +1,4 @@
-package com.upviewdatingapp
+package com.upview.upviewdatingapp
 
 import android.app.Application
 import com.facebook.react.PackageList

@@ -1,0 +1,38 @@
+import { Text, View } from "react-native";
+
+import { FC } from "react";
+import ImageUploadSection from "../../molecules/ImageUploadSection";
+import styles from "./styles";
+
+interface Props {
+  images: string[];
+  onPressAddMore?: () => void;
+}
+
+const ImageSectionList: FC<Props> = ({ images, onPressAddMore }) => {
+  const { imageRow } = styles();
+  const renderImageSquares = () => {
+    const imageSquares = [];
+
+    for (let i = 0; i < 4; i++) {
+      imageSquares.push(
+        <ImageUploadSection
+          key={i}
+          image={images[i]}
+          onPressAddMore={onPressAddMore}
+        />
+      );
+    }
+
+    return imageSquares;
+  };
+
+  return (
+    <View>
+      <View style={imageRow}>{renderImageSquares().slice(0, 2)}</View>
+      <View style={imageRow}>{renderImageSquares().slice(2, 4)}</View>
+    </View>
+  );
+};
+
+export default ImageSectionList;

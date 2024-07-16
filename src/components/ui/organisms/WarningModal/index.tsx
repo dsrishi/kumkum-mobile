@@ -13,6 +13,7 @@ interface Props {
   onPressButton: () => void;
   title: string;
   descriptionValue: string;
+  descriptionValue2?: string;
   buttonTitle: string;
   skipTextEnabled?: boolean;
   skipTextValue?: string;
@@ -25,6 +26,7 @@ const WarningModal: FC<Props> = ({
   onPressButton,
   title,
   descriptionValue,
+  descriptionValue2,
   buttonTitle,
   skipTextValue,
   skipTextEnabled,
@@ -51,6 +53,11 @@ const WarningModal: FC<Props> = ({
         <View style={{ paddingBottom: 10 }}>
           <Text style={headingText}>{title}</Text>
           <Text style={description}>{descriptionValue}</Text>
+          {descriptionValue2 ? (
+            <Text style={[description, { paddingVertical: 10 }]}>
+              {descriptionValue2}
+            </Text>
+          ) : null}
         </View>
         <View style={{ paddingHorizontal: 50, paddingBottom: 50 }}>
           <DButton

@@ -59,8 +59,8 @@ export default (): Styles =>
       marginRight: "auto",
     },
     cellRoot: {
-      width: 60,
-      height: 60,
+      width: 55,
+      height: 55,
       justifyContent: "center",
       alignItems: "center",
       borderBottomColor: "#ccc",

@@ -1,0 +1,170 @@
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+
+interface Styles {
+  modalContainer: ViewStyle;
+  modalWrapper: ViewStyle;
+  imageContainer: ImageStyle;
+  imageContentContainer: ViewStyle;
+  contentTitleText: TextStyle;
+  subContentText: TextStyle;
+  percentageWrapper: ViewStyle;
+  percentageText: TextStyle;
+  descriptionWrapper: ViewStyle;
+  descriptionText: TextStyle;
+  detailRowWrapper: ViewStyle;
+  detailRowInnerWrapperLeft: ViewStyle;
+  detailRowInnerWrapperRight: ViewStyle;
+  detailsText: TextStyle;
+  textButton: ViewStyle;
+  likeActionWrapper: ViewStyle;
+  likeActionText: TextStyle;
+  likeActionEmoji: TextStyle;
+  dislikeActionWrapper: ViewStyle;
+}
+
+export default (width: number, height: number): Styles =>
+  StyleSheet.create({
+    modalContainer: {
+      backgroundColor: Colors.secondary100,
+      borderRadius: 10,
+      borderWidth: 0.2,
+      borderColor: Colors.primary300,
+      padding: 20,
+      marginTop: 20,
+      marginBottom: 20,
+    },
+    modalWrapper: {
+      alignSelf: "center",
+      justifyContent: "center",
+      flex: 1,
+    },
+    imageContainer: {
+      height: height - 530,
+      width: width - 70,
+      borderTopLeftRadius: 16,
+      borderTopRightRadius: 16,
+      marginLeft: 5,
+    },
+    imageContentContainer: {
+      flexDirection: "row",
+      position: "absolute",
+      bottom: 10,
+      justifyContent: "space-between",
+      width: "100%",
+      paddingHorizontal: 20,
+    },
+    contentTitleText: {
+      color: Colors.primary100,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeMediumLarge,
+      textAlign: "center",
+      fontWeight: "700",
+      lineHeight: 20,
+    },
+    subContentText: {
+      color: Colors.primary100,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXXS,
+      textAlign: "center",
+      lineHeight: 20,
+      fontWeight: "200",
+      paddingLeft: 5,
+    },
+    percentageWrapper: {
+      backgroundColor: Colors.primary000,
+      borderRadius: 999,
+      alignSelf: "center",
+      justifyContent: "center",
+    },
+    percentageText: {
+      color: Colors.primary100,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXS,
+      textAlign: "center",
+      lineHeight: 20,
+      fontWeight: "600",
+      paddingHorizontal: 10,
+      paddingVertical: 14,
+    },
+    descriptionWrapper: {
+      flexDirection: "row",
+      paddingTop: 10,
+      alignSelf: "flex-start",
+    },
+    descriptionText: {
+      color: Colors.primary100,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXXS,
+      fontWeight: "300",
+      lineHeight: 16,
+      paddingLeft: 10,
+      paddingRight: 20,
+    },
+    detailRowWrapper: {
+      flexDirection: "row",
+      paddingTop: 10,
+      alignSelf: "flex-start",
+    },
+    detailRowInnerWrapperLeft: {
+      flex: 0.5,
+      flexDirection: "row",
+      justifyContent: "flex-start",
+    },
+    detailRowInnerWrapperRight: {
+      flex: 0.5,
+      flexDirection: "row",
+      justifyContent: "flex-start",
+    },
+    detailsText: {
+      color: Colors.primary100,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXXS,
+      fontWeight: "300",
+      lineHeight: 20,
+      paddingLeft: 10,
+      textAlign: "left",
+    },
+    textButton: {
+      backgroundColor: Colors.primary400,
+      borderRadius: 10,
+      paddingVertical: 5,
+      paddingRight: 10,
+      marginLeft: 10,
+    },
+    likeActionWrapper: {
+      position: "absolute",
+      top: 20,
+      left: -45,
+      backgroundColor: "#0DA000",
+      paddingVertical: 10,
+      paddingHorizontal: 15,
+      zIndex: 1,
+      borderRadius: 10,
+    },
+    likeActionText: {
+      color: Colors.primary300,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeMediumLarge,
+      textAlign: "center",
+      fontWeight: "600",
+      lineHeight: 20,
+      paddingTop: 10,
+    },
+    likeActionEmoji: {
+      fontSize: 36,
+      textAlign: "center",
+    },
+    dislikeActionWrapper: {
+      position: "absolute",
+      top: 80,
+      right: -45,
+      backgroundColor: Colors.primary000,
+      paddingVertical: 10,
+      paddingHorizontal: 8,
+      zIndex: 1,
+      borderRadius: 10,
+      alignSelf: "center",
+      justifyContent: "center",
+    },
+  });

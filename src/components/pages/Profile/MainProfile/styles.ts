@@ -1,0 +1,71 @@
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+
+interface Styles {
+  container: ViewStyle;
+  gradientView: ViewStyle;
+  innerGradientView: ImageStyle;
+  topGradientView: ViewStyle;
+  profileImageSection: ViewStyle;
+  profileNameText: TextStyle;
+  profileDetailsSection: ViewStyle;
+  warningTextView: ViewStyle;
+  warningText: TextStyle;
+}
+
+export default (): Styles =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: Colors.primary900,
+      flex: 1,
+    },
+    gradientView: {
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    innerGradientView: {
+      width: "100%",
+      height: "100%",
+    },
+    topGradientView: {
+      flex: 1,
+      position: "absolute",
+      top: 90,
+      width: "100%",
+      bottom: 50,
+      paddingHorizontal: 20,
+    },
+    profileImageSection: {
+      flex: 1,
+      top: -20,
+    },
+    profileNameText: {
+      color: Colors.primary100,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeMediumLarge,
+      textAlign: "center",
+      fontWeight: "700",
+    },
+    profileDetailsSection: {
+      flex: 2,
+    },
+    warningTextView: {
+      flexDirection: "row",
+      justifyContent: "center",
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      backgroundColor: Colors.primary400,
+      borderColor: Colors.primary000,
+      borderWidth: 1,
+      borderStyle: "dashed",
+      borderRadius: 12,
+    },
+    warningText: {
+      color: Colors.primary300,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXXS,
+      lineHeight: 16,
+      fontWeight: "200",
+      paddingLeft: 5,
+    },
+  });

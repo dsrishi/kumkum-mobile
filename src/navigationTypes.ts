@@ -1,4 +1,3 @@
-import { CompositeScreenProps } from "@react-navigation/native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack/lib/typescript/src/types";
 
 export enum ScreenNames {
@@ -28,11 +27,19 @@ export enum ScreenNames {
   PreferedReligionScreen = "PreferedReligionScreen",
   HoroscopeMainScreen = "HoroscopeMainScreen",
   HoroscopeDetailsScreen = "HoroscopeDetailsScreen",
+  HoroscopeScreen = "HoroscopeScreen",
+  SelectHeightScreen = "SelectHeightScreen",
   QuickPicksScreen = "QuickPicksScreen",
   FavouriteScreen = "FavouriteScreen",
   BioScreen = "BioScreen",
   ConfirmBioScreen = "ConfirmBioScreen",
   BioShareDetailsScreen = "BioShareDetailsScreen",
+  MainProfileScreen = "MainProfileScreen",
+  EditProfileScreen = "EditProfileScreen",
+  SuggestionsScreen = "SuggestionsScreen",
+  ProfileDetailsScreen = "ProfileDetailsScreen",
+  MatchScreen = "MatchScreen",
+  ProfileHoroscopeScreen = "ProfileHoroscopeScreen",
 }
 
 //Stack Parameter Lists
@@ -53,18 +60,36 @@ export type AuthStackParamList = {
       }
     | undefined;
   [ScreenNames.ResetPasswordScreen]: undefined;
-  [ScreenNames.SelectEmailScreen]: undefined;
+  [ScreenNames.SelectEmailScreen]:
+    | {
+        enteredEmail: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.SelectNumberScreen]:
+    | {
+        enteredEmail: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.MainProfileScreen]: undefined;
 };
 
 export type VerificationStackParamList = {
   [ScreenNames.SignUpScreen]: undefined;
-  [ScreenNames.SelectEmailScreen]: undefined;
+  [ScreenNames.SelectEmailScreen]:
+    | {
+        enteredEmail: string | undefined;
+      }
+    | undefined;
   [ScreenNames.VerifyEmailScreen]:
     | {
         selectedEmail: string | undefined;
       }
     | undefined;
-  [ScreenNames.SelectNumberScreen]: undefined;
+  [ScreenNames.SelectNumberScreen]:
+    | {
+        enteredEmail: string | undefined;
+      }
+    | undefined;
   [ScreenNames.VerifyPhoneScreen]:
     | {
         selectedNumber: string | undefined;
@@ -74,6 +99,7 @@ export type VerificationStackParamList = {
 };
 
 export type CreateProfileStackParamList = {
+  [ScreenNames.LogInScreen]: undefined;
   [ScreenNames.SummaryScreen]: undefined;
   [ScreenNames.SelectRoleScreen]: undefined;
   [ScreenNames.ShareLocationScreen]: undefined;
@@ -93,11 +119,24 @@ export type CreateProfileStackParamList = {
     | undefined;
   [ScreenNames.HoroscopeMainScreen]: undefined;
   [ScreenNames.HoroscopeDetailsScreen]: undefined;
+  [ScreenNames.HoroscopeScreen]: undefined;
+  [ScreenNames.SelectHeightScreen]: undefined;
   [ScreenNames.QuickPicksScreen]: undefined;
   [ScreenNames.FavouriteScreen]: undefined;
   [ScreenNames.BioScreen]: undefined;
   [ScreenNames.ConfirmBioScreen]: undefined;
   [ScreenNames.BioShareDetailsScreen]: undefined;
+  [ScreenNames.MainProfileScreen]: undefined;
+  [ScreenNames.EditProfileScreen]: undefined;
+  [ScreenNames.SuggestionsScreen]: undefined;
+};
+
+export type BottomNavigationStackParamList = {
+  [ScreenNames.MainProfileScreen]: undefined;
+  [ScreenNames.SuggestionsScreen]: undefined;
+  [ScreenNames.ProfileDetailsScreen]: undefined;
+  [ScreenNames.MatchScreen]: undefined;
+  [ScreenNames.ProfileHoroscopeScreen]: undefined;
 };
 
 //Screen Props
@@ -112,3 +151,7 @@ export type VerificationScreenProps<
 export type CreateProfileScreenProps<
   T extends keyof CreateProfileStackParamList,
 > = NativeStackScreenProps<CreateProfileStackParamList, T>;
+
+export type BottomNavigationScreenProps<
+  T extends keyof BottomNavigationStackParamList,
+> = NativeStackScreenProps<BottomNavigationStackParamList, T>;

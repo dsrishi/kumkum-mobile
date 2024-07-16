@@ -1,6 +1,10 @@
 import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
 import { Image, ScrollView, Text, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
+import {
+  signUpWithEmail,
+  signUpWithPhone,
+} from "../../../../services/supabase/SupabaseAuth";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
@@ -20,6 +24,13 @@ const SignUpScreen: FC = () => {
   const [confirmPasswordVisibility, setConfirmPasswordVisibility] =
     useState<boolean>(true);
   const [password, setPassword] = useState<string>("");
+  const [confirmPassword, setConfirmPassword] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [isEmailFieldEmpty, setIsEmailFieldEmpty] = useState<boolean>(false);
+  const [isPasswordFieldEmpty, setIsPasswordFieldEmpty] =
+    useState<boolean>(false);
+  const [isConfirmPasswordFieldEmpty, setIsConfirmPasswordFieldEmpty] =
+    useState<boolean>(false);
 
   const [passwordValidation, setPasswordValidation] = useState({
     lowercase: false,
@@ -27,6 +38,16 @@ const SignUpScreen: FC = () => {
     number: false,
     length: false,
   });
+
+  const isEmail = (email: string) => {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailPattern.test(email);
+  };
+
+  const isPhoneNumber = (number: string) => {
+    const phonePattern = /^\+\d{1,3}\d{7,14}$/;
+    return phonePattern.test(number);
+  };
 
   const validatePassword = (password: string) => {
     const results = {
@@ -51,11 +72,77 @@ const SignUpScreen: FC = () => {
   };
 
   const navigateToLogInScreen = () => {
+    setIsEmailFieldEmpty(false);
+    setIsPasswordFieldEmpty(false);
+    setIsConfirmPasswordFieldEmpty(false);
+    setEmail("");
+    setPassword("");
+    setConfirmPassword("");
     navigation.navigate(ScreenNames.LogInScreen);
   };
 
   const navigateToEmailVerificationScreen = () => {
-    navigation.navigate(ScreenNames.SelectEmailScreen);
+    navigation.navigate(ScreenNames.SelectEmailScreen, {
+      enteredEmail: email,
+    });
+  };
+
+  const navigateToPhoneVerificationScreen = () => {
+    navigation.navigate(ScreenNames.SelectNumberScreen, {
+      enteredEmail: email,
+    });
+  };
+
+  const onPressSignUp = () => {
+    setIsEmailFieldEmpty(false);
+    setIsPasswordFieldEmpty(false);
+    setIsConfirmPasswordFieldEmpty(false);
+    if (email && password && confirmPassword && isEmail(email)) {
+      validatePassword(password);
+      if (
+        passwordValidation.lowercase === true &&
+        passwordValidation.uppercase === true &&
+        passwordValidation.number === true &&
+        passwordValidation.length === true &&
+        password === confirmPassword
+      ) {
+        //signUpWithEmail(email, password);
+        navigateToEmailVerificationScreen();
+        setEmail("");
+        setPassword("");
+        setConfirmPassword("");
+        setIsEmailFieldEmpty(false);
+        setIsPasswordFieldEmpty(false);
+        setIsConfirmPasswordFieldEmpty(false);
+      }
+    } else if (email && password && confirmPassword && isPhoneNumber(email)) {
+      validatePassword(password);
+      if (
+        passwordValidation.lowercase === true &&
+        passwordValidation.uppercase === true &&
+        passwordValidation.number === true &&
+        passwordValidation.length === true &&
+        password === confirmPassword
+      ) {
+        //signUpWithPhone(email, password);
+        navigateToPhoneVerificationScreen();
+        setEmail("");
+        setPassword("");
+        setConfirmPassword("");
+        setIsEmailFieldEmpty(false);
+        setIsPasswordFieldEmpty(false);
+        setIsConfirmPasswordFieldEmpty(false);
+      }
+    }
+    if (!email) {
+      setIsEmailFieldEmpty(true);
+    }
+    if (!password) {
+      setIsPasswordFieldEmpty(true);
+    }
+    if (!confirmPassword) {
+      setIsConfirmPasswordFieldEmpty(true);
+    }
   };
 
   const {
@@ -99,6 +186,9 @@ const SignUpScreen: FC = () => {
             <DTextInput
               placeholder="Phone number or Email"
               placeholderTextColor={Colors.primary600}
+              onChangeText={(text) => setEmail(text)}
+              isFieldEmpty={isEmailFieldEmpty}
+              textContentType="emailAddress"
             />
           </View>
           <View style={inputWrapper}>
@@ -110,6 +200,8 @@ const SignUpScreen: FC = () => {
               iconName={passwordVisibility ? "eye-off" : "eye"}
               onPressIcon={onPressVisibleIcon}
               onChangeText={(text) => setPassword(text)}
+              isFieldEmpty={isPasswordFieldEmpty}
+              textContentType="password"
             />
             <View>
               <PasswordValidationSection
@@ -125,19 +217,15 @@ const SignUpScreen: FC = () => {
               enableIcon
               iconName={confirmPasswordVisibility ? "eye-off" : "eye"}
               onPressIcon={onPressConfirmPasswordVisibleIcon}
+              onChangeText={(text) => setConfirmPassword(text)}
+              isFieldEmpty={isConfirmPasswordFieldEmpty}
+              textContentType="password"
             />
           </View>
         </View>
         <View style={{ marginTop: 40, flex: 4, bottom: 0 }}>
           <View>
-            <DButton
-              title="Sign Up"
-              isPrimary
-              onPress={() => {
-                validatePassword(password);
-                navigateToEmailVerificationScreen();
-              }}
-            />
+            <DButton title="Sign Up" isPrimary onPress={onPressSignUp} />
           </View>
           <View style={dontHaveAccountTextWrapper}>
             <Text style={forgotPasswordText}>Already have an account?</Text>

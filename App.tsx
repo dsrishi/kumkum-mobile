@@ -1,3 +1,5 @@
+import "react-native-devsettings";
+
 import React, { FC } from "react";
 
 import BioScreen from "./src/components/pages/Profile/BioScreen/BioMainScreen";
@@ -5,6 +7,7 @@ import BioShareDetailsScreen from "./src/components/pages/Profile/BioScreen/BioS
 import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
 import CareerScreen from "./src/components/pages/Profile/CareerScreen";
 import ConfirmBioScreen from "./src/components/pages/Profile/BioScreen/ConfirmBioScreen";
+import EditProfileScreen from "./src/components/pages/Profile/EditProfileScreen";
 import EducationScreen from "./src/components/pages/Profile/EducationScreen";
 import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpScreen";
 import FavouriteScreen from "./src/components/pages/Profile/FavouriteScreen";
@@ -13,10 +16,15 @@ import GenderSelectionScreen from "./src/components/pages/Profile/GenderSelectio
 import GetStartScreen from "./src/components/pages/GetStartScreen";
 import HoroscopeDetailsScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeDetailsScreen";
 import HoroscopeMainScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeMainScreen";
+import HoroscopeScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
+import MainProfileScreen from "./src/components/pages/Profile/MainProfile";
+import MatchScreen from "./src/components/pages/MatchScreen";
 import { NavigationContainer } from "@react-navigation/native";
 import { PaperProvider } from "react-native-paper";
 import PreferedReligionScreen from "./src/components/pages/Profile/ReligionScreen/PreferedReligionScreen";
+import ProfileDetailsScreen from "./src/components/pages/ProfileDetailsScreen";
+import ProfileHoroscopeScreen from "./src/components/pages/ProfileHoroscopeScreen";
 import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
 import ProfilePictureMainScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureMainScreen";
 import ProfilePictureUploadScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureUploadScreen";
@@ -25,12 +33,14 @@ import RequestCodeScreen from "./src/components/pages/Auth/ForgotPassword/Reques
 import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/ResetPasswordScreen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import SelectEmailScreen from "./src/components/pages/Verification/EmailVerification/SelectEmailScreen";
+import SelectHeightScreen from "./src/components/pages/Profile/HeightScreen";
 import SelectNumberScreen from "./src/components/pages/Verification/PhoneNumberVerification/SelectNumberScreen";
 import SelectReligionScreen from "./src/components/pages/Profile/ReligionScreen/SelectReligionScreen";
 import SelectRoleScreen from "./src/components/pages/Profile/SelectRoleScreen";
 import ShareLocationScreen from "./src/components/pages/Profile/ShareLocationScreen";
 import SignUpScreen from "./src/components/pages/Auth/SignUpScreen";
 import SplashScreen from "./src/components/pages/SplashScreen";
+import SuggestionsScreen from "./src/components/pages/SuggestionsScreen";
 import SummaryScreen from "./src/components/pages/SummaryScreen";
 import VerifyEmailScreen from "./src/components/pages/Verification/EmailVerification/VerifyEmailScreen";
 import VerifyPhoneScreen from "./src/components/pages/Verification/PhoneNumberVerification/VerifyPhoneScreen";
@@ -200,6 +210,46 @@ const App: FC = () => {
             <Stack.Screen
               name="BioShareDetailsScreen"
               component={BioShareDetailsScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="MainProfileScreen"
+              component={MainProfileScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="EditProfileScreen"
+              component={EditProfileScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="SuggestionsScreen"
+              component={SuggestionsScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ProfileDetailsScreen"
+              component={ProfileDetailsScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="MatchScreen"
+              component={MatchScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="HoroscopeScreen"
+              component={HoroscopeScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="SelectHeightScreen"
+              component={SelectHeightScreen}
+              options={{ headerShown: false }}
+            />
+            <Stack.Screen
+              name="ProfileHoroscopeScreen"
+              component={ProfileHoroscopeScreen}
               options={{ headerShown: false }}
             />
           </Stack.Navigator>

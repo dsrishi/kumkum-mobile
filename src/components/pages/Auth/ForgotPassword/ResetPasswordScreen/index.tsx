@@ -11,6 +11,7 @@ import DButton from "../../../../ui/atoms/DButton";
 import DTextInput from "../../../../ui/atoms/DTextInput";
 import PasswordValidationSection from "../../../../ui/molecules/PasswordValidationSection";
 import styles from "./styles";
+import { updatePassword } from "../../../../../services/supabase/SupabaseAuth";
 
 const ResetPasswordScreen: FC = () => {
   const navigation =
@@ -23,6 +24,9 @@ const ResetPasswordScreen: FC = () => {
     useState<boolean>(true);
   const [password, setPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
+  const [passwordFieldEmpty, setPasswordFieldEmpty] = useState<boolean>(false);
+  const [confirmPasswordFieldEmpty, setConfirmPasswordFieldEmpty] =
+    useState<boolean>(false);
 
   const [passwordValidation, setPasswordValidation] = useState({
     lowercase: false,
@@ -54,6 +58,29 @@ const ResetPasswordScreen: FC = () => {
 
   const onPressConfirmPasswordVisibleIcon = () => {
     setConfirmPasswordVisibility(!confirmPasswordVisibility);
+  };
+
+  const onPressResetPassword = () => {
+    setPasswordFieldEmpty(false);
+    setConfirmPasswordFieldEmpty(false);
+    if (!password) {
+      setPasswordFieldEmpty(true);
+    }
+    if (!confirmPassword) {
+      setConfirmPasswordFieldEmpty(true);
+    }
+    if (
+      passwordValidation.uppercase &&
+      passwordValidation.lowercase &&
+      passwordValidation.number &&
+      passwordValidation.length &&
+      password === confirmPassword
+    ) {
+      //updatePassword(password);
+      setPasswordFieldEmpty(false);
+      setConfirmPasswordFieldEmpty(false);
+      navigation.navigate(ScreenNames.LogInScreen);
+    }
   };
 
   const {
@@ -89,6 +116,8 @@ const ResetPasswordScreen: FC = () => {
             iconName={passwordVisibility ? "eye-off" : "eye"}
             onPressIcon={onPressVisibleIcon}
             onChangeText={(text) => setPassword(text)}
+            isFieldEmpty={passwordFieldEmpty}
+            textContentType="password"
           />
           <PasswordValidationSection passwordValidation={passwordValidation} />
         </View>
@@ -101,6 +130,8 @@ const ResetPasswordScreen: FC = () => {
             iconName={confirmPasswordVisibility ? "eye-off" : "eye"}
             onPressIcon={onPressConfirmPasswordVisibleIcon}
             onChangeText={(text) => setConfirmPassword(text)}
+            isFieldEmpty={confirmPasswordFieldEmpty}
+            textContentType="password"
           />
         </View>
         <View
@@ -113,12 +144,9 @@ const ResetPasswordScreen: FC = () => {
         >
           <View>
             <DButton
-              title="Request Code"
-              onPress={() => {
-                navigation.navigate(ScreenNames.GetStartScreen);
-              }}
+              title="Reset Password"
+              onPress={onPressResetPassword}
               isPrimary
-              isDisabled={password !== confirmPassword}
             />
           </View>
         </View>

@@ -61,8 +61,8 @@ const ProfileSuccessModal: FC<Props> = ({
           <DButton
             title="Got it"
             onPress={() => {
-              onPressButton();
               hideModal();
+              onPressButton();
             }}
             isPrimary
           />
