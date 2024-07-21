@@ -42,9 +42,14 @@ const SelectEmailScreen: FC = () => {
       return;
     }
     if (validateEmail(email)) {
-      //sendOTPForEmailVerification(email);
-      setIsEmailFieldEmpty(false);
-      navigateToVerifyEmailScreen();
+      if (email === route?.params?.enteredEmail) {
+        setIsEmailFieldEmpty(false);
+        navigateToVerifyEmailScreen();
+      } else {
+        sendOTPForEmailVerification(email);
+        setIsEmailFieldEmpty(false);
+        navigateToVerifyEmailScreen();
+      }
     }
   };
 

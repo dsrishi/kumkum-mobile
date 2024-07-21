@@ -48,8 +48,13 @@ const RequestCodeScreen: FC = () => {
 
   const inPressRequestCode = () => {
     if (validateEmail(requestingEmail)) {
-      //sendPasswordResetEmail(requestingEmail);
-      navigateToOtpScreen();
+      sendPasswordResetEmail(requestingEmail).then((response) => {
+        if (response.error) {
+          console.log(response.error);
+        } else {
+          navigateToOtpScreen();
+        }
+      });
     }
   };
 

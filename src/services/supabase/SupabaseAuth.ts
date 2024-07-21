@@ -9,22 +9,23 @@ import { supabase } from "../../api/Supabase";
 //Authentication with email and password
 
 export const signInWithEmail = async (email: string, password: string) => {
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: email,
     password: password,
   });
+  return { data, error };
 };
 
 export const signUpWithEmail = async (email: string, password: string) => {
   const {
-    data: { session },
+    data: { user },
     error,
   } = await supabase.auth.signUp({
     email: email,
     password: password,
   });
 
-  console.log(session);
+  return { user, error };
 };
 
 export const sendOTPForEmailVerification = async (email: string) => {
@@ -54,22 +55,25 @@ export const verifyOTPForEmailVerification = async (
 //Authentication with phone and password
 
 export const signInWithPhone = async (phone: string, password: string) => {
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     phone: phone,
     password: password,
   });
+  return { data, error };
 };
 
 export const signUpWithPhone = async (phone: string, password: string) => {
   const {
-    data: { session },
+    data: { user },
     error,
   } = await supabase.auth.signUp({
     phone: phone,
     password: password,
   });
 
-  console.log(session);
+  console.log(user, error);
+
+  return { user, error };
 };
 
 export const sendOTPForPhoneVerification = async (phone: string) => {
@@ -99,7 +103,6 @@ export const verifyOTPForPhoneVerification = async (
 //Password Reset
 
 export const sendPasswordResetEmail = async (email: string) => {
-  console.log(email);
   const { data, error } = await supabase.auth.resetPasswordForEmail(email);
 
   return { data, error };
@@ -131,7 +134,7 @@ export const updatePassword = async (newPassword: string) => {
 export const signInWithGoogle = async () => {
   GoogleSignin.configure({
     //scopes: ["https://www.googleapis.com/auth/drive.readonly"],
-    webClientId: GoogleAuth.CLIENT_ID,
+    webClientId: GoogleAuth.CLIENT_ID_IOS,
   });
 
   try {

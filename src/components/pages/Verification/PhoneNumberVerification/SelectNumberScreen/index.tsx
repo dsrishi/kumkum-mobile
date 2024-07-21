@@ -23,8 +23,12 @@ const SelectNumberScreen: FC = () => {
     >();
 
   const [value, setValue] = useState(route?.params?.enteredEmail || "");
-  const [formattedValue, setFormattedValue] = useState("");
+  const [formattedValue, setFormattedValue] = useState(
+    route?.params?.enteredEmail || ""
+  );
   const phoneInput = useRef<PhoneInput>(null);
+
+  const phonePattern = /^\+\d{1,2}(\d{7,14})$/;
 
   const getNumberWithoutLeadingZero = (number: string) => {
     if (number.length === 9) {
@@ -34,9 +38,16 @@ const SelectNumberScreen: FC = () => {
     setValue(formattedNumber);
   };
 
+  const getPhoneNumberWithoutCountryCode = (phoneNumber: string) => {
+    const match = phoneNumber.match(phonePattern);
+    if (match) {
+      return match[1];
+    }
+  };
+
   const onPressNext = () => {
     if (formattedValue) {
-      //sendOTPForPhoneVerification(formattedValue);
+      sendOTPForPhoneVerification(formattedValue);
       navigateToVerifyPhoneScreen();
     }
   };
@@ -46,6 +57,9 @@ const SelectNumberScreen: FC = () => {
       selectedNumber: formattedValue,
     });
   };
+
+  console.log("value", value);
+  console.log("formattedValue", formattedValue);
 
   const {
     container,
@@ -81,7 +95,7 @@ const SelectNumberScreen: FC = () => {
           <View>
             <PhoneInput
               ref={phoneInput}
-              defaultValue={value}
+              defaultValue={getPhoneNumberWithoutCountryCode(value)}
               defaultCode="LK"
               layout="second"
               onChangeText={(text) => {

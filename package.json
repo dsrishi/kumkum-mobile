@@ -24,6 +24,7 @@
     "react-native-date-picker": "^5.0.4",
     "react-native-devsettings": "^1.0.5",
     "react-native-element-dropdown": "^2.12.1",
+    "react-native-fbsdk-next": "^13.0.0",
     "react-native-gesture-handler": "^2.17.1",
     "react-native-image-crop-picker": "^0.41.2",
     "react-native-modal": "^13.0.1",
