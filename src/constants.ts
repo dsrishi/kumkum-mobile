@@ -14,12 +14,18 @@ export enum BottomNavigationScreens {
 }
 
 export enum supaBaseOptions {
-  SUPABASE_URL = "http://172.174.105.129:8000",
+  SUPABASE_URL = "https://sb-datingapp.upviewtech.com",
   SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ewogICJyb2xlIjogInNlcnZpY2Vfcm9sZSIsCiAgImlzcyI6ICJzdXBhYmFzZSIsCiAgImlhdCI6IDE3MTg1NjI2MDAsCiAgImV4cCI6IDE4NzYzMjkwMDAKfQ.KxxrlAfoEQHetZQTOqNplU6wLMyjX4hu6-ywSKR3AD4",
 }
 
 export enum GoogleAuth {
-  CLIENT_ID = "3691519826-kka3r49m03ro15hepb1d8prunvojetdj",
+  CLIENT_ID_IOS = "3691519826-kka3r49m03ro15hepb1d8prunvojetdj",
+  CLIENT_ID_ANDROID = "3691519826-4lftu3tfh7ru9e3kfvbgvntqltes719u",
+}
+
+export enum FacebookAuth {
+  APP_ID = "1495830727964453",
+  CLIENT_SECRET = "928f1d5bc4ef648d4686d8469a2beedf",
 }
 
 export const quickPicksQuestionList: QuestionType[] = [

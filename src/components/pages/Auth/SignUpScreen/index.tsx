@@ -45,7 +45,7 @@ const SignUpScreen: FC = () => {
   };
 
   const isPhoneNumber = (number: string) => {
-    const phonePattern = /^\+\d{1,3}\d{7,14}$/;
+    const phonePattern = /^\+\d{1,2}\d{7,14}$/;
     return phonePattern.test(number);
   };
 
@@ -106,14 +106,19 @@ const SignUpScreen: FC = () => {
         passwordValidation.length === true &&
         password === confirmPassword
       ) {
-        //signUpWithEmail(email, password);
-        navigateToEmailVerificationScreen();
-        setEmail("");
-        setPassword("");
-        setConfirmPassword("");
-        setIsEmailFieldEmpty(false);
-        setIsPasswordFieldEmpty(false);
-        setIsConfirmPasswordFieldEmpty(false);
+        signUpWithEmail(email, password).then((response) => {
+          if (response.error) {
+            console.log(response.error);
+          } else {
+            navigateToEmailVerificationScreen();
+            setEmail("");
+            setPassword("");
+            setConfirmPassword("");
+            setIsEmailFieldEmpty(false);
+            setIsPasswordFieldEmpty(false);
+            setIsConfirmPasswordFieldEmpty(false);
+          }
+        });
       }
     } else if (email && password && confirmPassword && isPhoneNumber(email)) {
       validatePassword(password);
@@ -124,14 +129,19 @@ const SignUpScreen: FC = () => {
         passwordValidation.length === true &&
         password === confirmPassword
       ) {
-        //signUpWithPhone(email, password);
-        navigateToPhoneVerificationScreen();
-        setEmail("");
-        setPassword("");
-        setConfirmPassword("");
-        setIsEmailFieldEmpty(false);
-        setIsPasswordFieldEmpty(false);
-        setIsConfirmPasswordFieldEmpty(false);
+        signUpWithPhone(email, password).then((response) => {
+          if (response.error) {
+            console.log(response.error);
+          } else {
+            navigateToPhoneVerificationScreen();
+            setEmail("");
+            setPassword("");
+            setConfirmPassword("");
+            setIsEmailFieldEmpty(false);
+            setIsPasswordFieldEmpty(false);
+            setIsConfirmPasswordFieldEmpty(false);
+          }
+        });
       }
     }
     if (!email) {
