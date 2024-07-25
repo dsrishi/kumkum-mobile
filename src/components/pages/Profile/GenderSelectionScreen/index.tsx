@@ -5,12 +5,14 @@ import {
 import { FC, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
+import { updateGender } from "../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 
 const GenderSelectionScreen: FC = () => {
@@ -20,9 +22,16 @@ const GenderSelectionScreen: FC = () => {
     >();
   const [checked, setChecked] = useState("");
 
-  const navigateToGenderPreferenceScreen = () => {
-    navigation.navigate(ScreenNames.GenderPreferenceScreen);
+  const onPressNext = async () => {
+    await updateGender(checked).then((res) => {
+      if (res.data) {
+        navigation.navigate(ScreenNames.GenderPreferenceScreen);
+      } else {
+        console.log(res.error);
+      }
+    });
   };
+
   const {
     container,
     gradientView,
@@ -83,8 +92,8 @@ const GenderSelectionScreen: FC = () => {
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
               value="man"
-              status={checked === "man" ? "checked" : "unchecked"}
-              onPress={() => setChecked("man")}
+              status={checked === "Male" ? "checked" : "unchecked"}
+              onPress={() => setChecked("Male")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -93,8 +102,8 @@ const GenderSelectionScreen: FC = () => {
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
               value="women"
-              status={checked === "women" ? "checked" : "unchecked"}
-              onPress={() => setChecked("women")}
+              status={checked === "Female" ? "checked" : "unchecked"}
+              onPress={() => setChecked("Female")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -110,11 +119,7 @@ const GenderSelectionScreen: FC = () => {
           }}
         >
           <View>
-            <DButton
-              title="Next"
-              onPress={navigateToGenderPreferenceScreen}
-              isPrimary
-            />
+            <DButton title="Next" onPress={onPressNext} isPrimary />
           </View>
         </View>
       </View>

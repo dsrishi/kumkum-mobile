@@ -6,6 +6,7 @@ import {
   signUpWithPhone,
 } from "../../../../services/supabase/SupabaseAuth";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import DTextInput from "../../../ui/atoms/DTextInput";
@@ -110,6 +111,7 @@ const SignUpScreen: FC = () => {
           if (response.error) {
             console.log(response.error);
           } else {
+            AsyncStorage.setItem("user_token", response.user?.id as string);
             navigateToEmailVerificationScreen();
             setEmail("");
             setPassword("");

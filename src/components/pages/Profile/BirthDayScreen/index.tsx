@@ -12,7 +12,9 @@ import DatePicker from "react-native-date-picker";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import WarningModal from "../../../ui/organisms/WarningModal";
+import moment from "moment";
 import styles from "./styles";
+import { updateBirthDate } from "../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 
 const BirthDayScreen: FC = () => {
@@ -61,8 +63,15 @@ const BirthDayScreen: FC = () => {
   };
 
   const onPressNext = () => {
+    const birthdate: string = moment(date).format("YYYY-MM-DD HH:mm:ss");
     if (isOlderThan18(date)) {
-      navigation.navigate(ScreenNames.ProfilePictureMainScreen);
+      updateBirthDate(birthdate).then((res) => {
+        if (res.data) {
+          navigation.navigate(ScreenNames.ProfilePictureMainScreen);
+        } else {
+          console.log(res.error);
+        }
+      });
     } else {
       setWarningModalVisible(true);
     }

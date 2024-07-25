@@ -7,9 +7,14 @@ import styles from "./styles";
 interface Props {
   images: string[];
   onPressAddMore?: () => void;
+  onPressRemove?: (index: number) => void;
 }
 
-const ImageSectionList: FC<Props> = ({ images, onPressAddMore }) => {
+const ImageSectionList: FC<Props> = ({
+  images,
+  onPressAddMore,
+  onPressRemove,
+}) => {
   const { imageRow } = styles();
   const renderImageSquares = () => {
     const imageSquares = [];
@@ -20,6 +25,7 @@ const ImageSectionList: FC<Props> = ({ images, onPressAddMore }) => {
           key={i}
           image={images[i]}
           onPressAddMore={onPressAddMore}
+          onPressRemove={() => onPressRemove && onPressRemove(i)}
         />
       );
     }
