@@ -4,7 +4,6 @@ import {
 } from "../../../../../navigationTypes";
 import { Image, Text, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
-import { useNavigation, useRoute } from "@react-navigation/native";
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
@@ -12,6 +11,7 @@ import DTextInput from "../../../../ui/atoms/DTextInput";
 import PasswordValidationSection from "../../../../ui/molecules/PasswordValidationSection";
 import styles from "./styles";
 import { updatePassword } from "../../../../../services/supabase/SupabaseAuth";
+import { useNavigation } from "@react-navigation/native";
 
 const ResetPasswordScreen: FC = () => {
   const navigation =
@@ -76,10 +76,15 @@ const ResetPasswordScreen: FC = () => {
       passwordValidation.length &&
       password === confirmPassword
     ) {
-      //updatePassword(password);
-      setPasswordFieldEmpty(false);
-      setConfirmPasswordFieldEmpty(false);
-      navigation.navigate(ScreenNames.LogInScreen);
+      updatePassword(password).then((response) => {
+        if (response.error) {
+          console.log(response.error);
+        } else {
+          setPasswordFieldEmpty(false);
+          setConfirmPasswordFieldEmpty(false);
+          navigation.navigate(ScreenNames.LogInScreen);
+        }
+      });
     }
   };
 

@@ -4,12 +4,18 @@ import {
 } from "../../../../navigationTypes";
 import { FC, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  updateLatitude,
+  updateLongitude,
+} from "../../../../services/ProfileServices/ProfileService";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
 import InfoModal from "../../../ui/organisms/InfoModal";
+import { LocationType } from "../../../../dataTypes";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
+import { fetchLocation } from "../../../../helpers/LocationHelper/LocationHelper";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
@@ -21,8 +27,23 @@ const ShareLocationScreen: FC = () => {
 
   const [infoModalVisible, setInfoModalVisible] = useState<boolean>(false);
 
-  const navigateToProfileName = () => {
-    navigation.navigate(ScreenNames.ProfileNameScreen);
+  const navigateToProfileName = async () => {
+    const location: LocationType = (await fetchLocation()) as LocationType;
+    if (location) {
+      updateLatitude(location.coords.latitude).then((res) => {
+        if (res.data) {
+          updateLongitude(location.coords.longitude).then((result) => {
+            if (result.data) {
+              navigation.navigate(ScreenNames.ProfileNameScreen);
+            } else {
+              console.log("Error in updating longitude", result.error);
+            }
+          });
+        } else {
+          console.log("Error in updating latitude", res.error);
+        }
+      });
+    }
   };
 
   const hideInfoModal = () => {

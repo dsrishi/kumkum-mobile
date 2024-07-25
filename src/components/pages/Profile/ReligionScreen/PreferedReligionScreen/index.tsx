@@ -13,6 +13,7 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
+import { updateReligionPref } from "../../../../../services/ProfileServices/ProfileService";
 
 const PreferedReligionScreen: FC = () => {
   const navigation =
@@ -33,17 +34,38 @@ const PreferedReligionScreen: FC = () => {
   };
 
   const religions = [
-    { label: "Hinduism", value: "hinduism" },
-    { label: "Buddhism", value: "buddhism" },
-    { label: "Islam", value: "islam" },
-    { label: "Christianity", value: "christianity" },
-    { label: "Jainism", value: "jainism" },
-    { label: "Sikhism", value: "sikhism" },
-    { label: "Judaism", value: "judaism" },
-    { label: "Zoroastrianism", value: "zoroastrianism" },
-    { label: "Atheism/Agnosticism", value: "atheism_agnosticism" },
-    { label: "Doesn’t matter", value: "do_not_matter" },
+    { label: "Hinduism", value: "Hinduism" },
+    { label: "Buddhism", value: "Buddhism" },
+    { label: "Islam", value: "Islam" },
+    { label: "Christianity", value: "Christianity" },
+    { label: "Jainism", value: "Jainism" },
+    { label: "Sikhism", value: "Sikhism" },
+    { label: "Judaism", value: "Judaism" },
+    { label: "Zoroastrianism", value: "Zoroastrianism" },
+    { label: "Atheism/Agnosticism", value: "Atheism/Agnosticism" },
+    { label: "Doesn’t matter", value: "Doesn’t matter" },
   ];
+
+  const onPressNext = () => {
+    if (checked) {
+      updateReligionPref(checked).then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          navigateToHoroscopeMainScreen();
+        }
+      });
+    } else if (value) {
+      updateReligionPref(value).then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          navigateToHoroscopeMainScreen();
+        }
+      });
+    }
+  };
+
   const {
     container,
     gradientView,
@@ -98,7 +120,7 @@ const PreferedReligionScreen: FC = () => {
             Which religious background are you interested in connecting with?
           </Text>
         </View>
-        {selectedReligion === "other" ? (
+        {selectedReligion === "Other" ? (
           <View style={{ flex: 5 }}>
             <Dropdown
               style={dropdown}
@@ -159,11 +181,7 @@ const PreferedReligionScreen: FC = () => {
           }}
         >
           <View>
-            <DButton
-              title="Next"
-              onPress={navigateToHoroscopeMainScreen}
-              isPrimary
-            />
+            <DButton title="Next" onPress={onPressNext} isPrimary />
             <Text style={skipText} onPress={() => {}}>
               I'll do this later.
             </Text>

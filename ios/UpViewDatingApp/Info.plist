@@ -27,10 +27,24 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.827509325205-tc95p4lpv9ece1pigv9rrb6udqa0tchp</string>
+				<string>com.googleusercontent.apps.3691519826-kka3r49m03ro15hepb1d8prunvojetdj</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>fb1495830727964453</string>
 			</array>
 		</dict>
 	</array>
+	<key>FacebookAppID</key>
+	<string>1495830727964453</string>
+	<key>FacebookClientToken</key>
+	<string>928f1d5bc4ef648d4686d8469a2beedf</string>
+	<key>FacebookDisplayName</key>
+	<string>Everfound</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSApplicationQueriesSchemes</key>
@@ -42,6 +56,10 @@
 		<string>com.google.gppconsent.2.4.0</string>
 		<string>com.google.gppconsent.2.5.0</string>
 		<string>com.google.gppconsent</string>
+		<string>fbapi</string>
+		<string>fb-messenger-share-api</string>
+		<string>fbauth2</string>
+		<string>fbshareextension</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
@@ -56,6 +74,10 @@
 	<string>This will allow the application to take a picture from device camera.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This will allow the application to find device location.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>This will allow the application to always find device location.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>This will allow the application to find device location when app in use.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This will allow the application to select images from the device.</string>
 	<key>UIAppFonts</key>

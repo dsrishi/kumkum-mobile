@@ -10,6 +10,7 @@ import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
+import { updateRole } from "../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 
 const SelectRoleScreen: FC = () => {
@@ -17,10 +18,22 @@ const SelectRoleScreen: FC = () => {
     useNavigation<
       CreateProfileScreenProps<ScreenNames.SelectRoleScreen>["navigation"]
     >();
-  const [checked, setChecked] = useState("first");
+  const [checked, setChecked] = useState("");
 
   const navigateToShareLocationScreen = () => {
     navigation.navigate(ScreenNames.ShareLocationScreen);
+  };
+
+  const onPressNext = () => {
+    if (checked) {
+      updateRole(checked).then((res) => {
+        if (res.error) {
+          console.log("Error in updating role", res.error);
+        } else {
+          navigateToShareLocationScreen();
+        }
+      });
+    }
   };
   const {
     container,
@@ -53,9 +66,9 @@ const SelectRoleScreen: FC = () => {
         <View style={radioButtonWrapper}>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="ForMyself"
-              status={checked === "ForMyself" ? "checked" : "unchecked"}
-              onPress={() => setChecked("ForMyself")}
+              value="MySelf"
+              status={checked === "MySelf" ? "checked" : "unchecked"}
+              onPress={() => setChecked("MySelf")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -63,9 +76,9 @@ const SelectRoleScreen: FC = () => {
           </View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="familyMember"
-              status={checked === "familyMember" ? "checked" : "unchecked"}
-              onPress={() => setChecked("familyMember")}
+              value="Friend"
+              status={checked === "Friend" ? "checked" : "unchecked"}
+              onPress={() => setChecked("Friend")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -73,9 +86,9 @@ const SelectRoleScreen: FC = () => {
           </View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="broker"
-              status={checked === "broker" ? "checked" : "unchecked"}
-              onPress={() => setChecked("broker")}
+              value="MatchBroker"
+              status={checked === "MatchBroker" ? "checked" : "unchecked"}
+              onPress={() => setChecked("MatchBroker")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -84,11 +97,7 @@ const SelectRoleScreen: FC = () => {
         </View>
         <View style={footerView}>
           <View>
-            <DButton
-              title="Next"
-              onPress={() => navigateToShareLocationScreen()}
-              isPrimary
-            />
+            <DButton title="Next" onPress={() => onPressNext()} isPrimary />
           </View>
         </View>
       </View>

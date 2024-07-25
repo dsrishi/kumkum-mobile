@@ -58,15 +58,25 @@ const LogInScreen: FC = () => {
     setIsEmailFieldEmpty(false);
     setIsPasswordFieldEmpty(false);
     if (email && password && isEmail(email)) {
-      //signInWithEmail(email, password);
-      navigation.navigate(ScreenNames.SuggestionsScreen);
-      setPassword("");
-      setEmail("");
+      signInWithEmail(email, password).then((res) => {
+        if (res.error) {
+          console.log(res.error);
+        } else {
+          navigation.navigate(ScreenNames.MainProfileScreen);
+          setPassword("");
+          setEmail("");
+        }
+      });
     } else if (email && password && isPhoneNumber(email)) {
-      //signInWithPhone(email, password);
-      navigation.navigate(ScreenNames.SuggestionsScreen);
-      setPassword("");
-      setEmail("");
+      signInWithPhone(email, password).then((res) => {
+        if (res.error) {
+          console.log(res.error);
+        } else {
+          navigation.navigate(ScreenNames.MainProfileScreen);
+          setPassword("");
+          setEmail("");
+        }
+      });
     }
     if (!email) {
       setIsEmailFieldEmpty(true);

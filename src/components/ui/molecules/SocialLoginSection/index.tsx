@@ -1,7 +1,10 @@
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import React, { FC } from "react";
+import {
+  signInWithFacebook,
+  signInWithGoogle,
+} from "../../../../services/supabase/SupabaseAuth";
 
-import { signInWithGoogle } from "../../../../services/supabase/SupabaseAuth";
 import styles from "./styles";
 
 const SocialLoginSection: FC = () => {

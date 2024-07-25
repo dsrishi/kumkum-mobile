@@ -5,6 +5,21 @@ export type QuestionType = {
   multipleSelection: boolean;
 };
 
+export type LocationType = {
+  coords: coordsType;
+  timestamp: number;
+};
+
+export type coordsType = {
+  latitude: number;
+  longitude: number;
+  altitude: number;
+  accuracy: number;
+  altitudeAccuracy: number;
+  heading: number;
+  speed: number;
+};
+
 export type textContentType =
   | "none"
   | "URL"

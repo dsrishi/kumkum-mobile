@@ -9,9 +9,15 @@ interface Props {
   key: number;
   image: string;
   onPressAddMore?: () => void;
+  onPressRemove?: (index: number) => void;
 }
 
-const ImageUploadSection: FC<Props> = ({ key, image, onPressAddMore }) => {
+const ImageUploadSection: FC<Props> = ({
+  key,
+  image,
+  onPressAddMore,
+  onPressRemove,
+}) => {
   const {
     addImageWrapper,
     addImageInnerWrapper,
@@ -29,12 +35,14 @@ const ImageUploadSection: FC<Props> = ({ key, image, onPressAddMore }) => {
           <View style={addImageWrapper}>
             <View style={viewImageInnerWrapper}>
               <View style={addImageIconWrapper}>
-                <Image
-                  style={imageView}
-                  source={require("../../../../assets/profile_mock_image.jpg")}
-                />
+                <Image style={imageView} source={{ uri: image }} />
               </View>
-              <TouchableOpacity style={closeIconView}>
+              <TouchableOpacity
+                style={closeIconView}
+                onPress={() => {
+                  onPressRemove && onPressRemove(key);
+                }}
+              >
                 <IconA name={"close"} size={12} color={Colors.primary300} />
               </TouchableOpacity>
               <TouchableOpacity style={editImageIconWrapper}>

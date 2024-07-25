@@ -4,7 +4,7 @@ import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from "react-native-confirmation-code-field";
-import { Image, Text, Touchable, TouchableOpacity, View } from "react-native";
+import { Image, Text, TouchableOpacity, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 import {
   ScreenNames,
@@ -72,8 +72,17 @@ const VerifyEmailScreen: FC = () => {
   };
 
   const onPressNext = () => {
-    //verifyOTPForEmailVerification(route?.params?.selectedEmail || "", value);
-    setSuccessModalVisible(true);
+    verifyOTPForEmailVerification(
+      route?.params?.selectedEmail || "",
+      value
+    ).then((response) => {
+      if (response.error) {
+        console.log("Error verifying OTP", response.error);
+      }
+      if (response.data.session?.access_token) {
+        setSuccessModalVisible(true);
+      }
+    });
   };
 
   const {
