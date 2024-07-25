@@ -11,6 +11,7 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
+import { updateEducation } from "../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 
 const EducationScreen: FC = () => {
@@ -21,6 +22,18 @@ const EducationScreen: FC = () => {
   const [checked, setChecked] = useState("");
   const navigateToCareerScreen = () => {
     navigation.navigate(ScreenNames.CareerScreen);
+  };
+
+  const onPressNext = () => {
+    if (checked) {
+      updateEducation(checked).then((res) => {
+        if (res.error) {
+          console.log(res.error);
+        } else {
+          navigateToCareerScreen();
+        }
+      });
+    }
   };
   const {
     container,
@@ -67,9 +80,9 @@ const EducationScreen: FC = () => {
         <View style={radioButtonWrapper}>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="school"
-              status={checked === "school" ? "checked" : "unchecked"}
-              onPress={() => setChecked("school")}
+              value="School"
+              status={checked === "School" ? "checked" : "unchecked"}
+              onPress={() => setChecked("School")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -77,9 +90,9 @@ const EducationScreen: FC = () => {
           </View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="vocational"
-              status={checked === "vocational" ? "checked" : "unchecked"}
-              onPress={() => setChecked("vocational")}
+              value="Vocational"
+              status={checked === "Vocational" ? "checked" : "unchecked"}
+              onPress={() => setChecked("Vocational")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -87,9 +100,9 @@ const EducationScreen: FC = () => {
           </View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="diplomaDegree"
-              status={checked === "diplomaDegree" ? "checked" : "unchecked"}
-              onPress={() => setChecked("diplomaDegree")}
+              value="Diploma"
+              status={checked === "Diploma" ? "checked" : "unchecked"}
+              onPress={() => setChecked("Diploma")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -97,9 +110,9 @@ const EducationScreen: FC = () => {
           </View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="bachelorDegree"
-              status={checked === "bachelorDegree" ? "checked" : "unchecked"}
-              onPress={() => setChecked("bachelorDegree")}
+              value="Bachelor's"
+              status={checked === "Bachelor's" ? "checked" : "unchecked"}
+              onPress={() => setChecked("Bachelor's")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -107,9 +120,9 @@ const EducationScreen: FC = () => {
           </View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="masterDegree"
-              status={checked === "masterDegree" ? "checked" : "unchecked"}
-              onPress={() => setChecked("masterDegree")}
+              value="Master's"
+              status={checked === "Master's" ? "checked" : "unchecked"}
+              onPress={() => setChecked("Master's")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -117,9 +130,9 @@ const EducationScreen: FC = () => {
           </View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="doctoralDegree"
-              status={checked === "doctoralDegree" ? "checked" : "unchecked"}
-              onPress={() => setChecked("doctoralDegree")}
+              value="Doctoral"
+              status={checked === "Doctoral" ? "checked" : "unchecked"}
+              onPress={() => setChecked("Doctoral")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -135,7 +148,7 @@ const EducationScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={navigateToCareerScreen} isPrimary />
+            <DButton title="Next" onPress={onPressNext} isPrimary />
             <Text style={skipText} onPress={() => {}}>
               I'll do this later.
             </Text>

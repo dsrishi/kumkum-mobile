@@ -12,6 +12,7 @@ import { Dropdown } from "react-native-element-dropdown";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
+import { updateCareer } from "../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 
 const CareerScreen: FC = () => {
@@ -28,17 +29,44 @@ const CareerScreen: FC = () => {
     navigation.navigate(ScreenNames.SelectReligionScreen);
   };
 
+  const onPressNext = () => {
+    if (value === "not_listed") {
+      if (career) {
+        updateCareer(career).then((res) => {
+          if (res.error) {
+            console.log(res.error);
+          } else {
+            navigateToReligionScreen();
+          }
+        });
+      }
+    } else {
+      if (value) {
+        updateCareer(value).then((res) => {
+          if (res.error) {
+            console.log(res.error);
+          } else {
+            navigateToReligionScreen();
+          }
+        });
+      }
+    }
+  };
+
   const careerSuggestions = [
-    { label: "Software Engineer", value: "software_engineer" },
-    { label: "Data Scientist", value: "data_scientist" },
-    { label: "Mechanical Engineer", value: "mechanical_engineer" },
-    { label: "Graphic Designer", value: "graphic_designer" },
-    { label: "Marketing Manager", value: "marketing_manager" },
-    { label: "Financial Analyst", value: "financial_analyst" },
-    { label: "Civil Engineer", value: "civil_engineer" },
-    { label: "Nurse Practitioner", value: "nurse_practitioner" },
-    { label: "Human Resources Specialist", value: "hr_specialist" },
-    { label: "Project Manager", value: "project_manager" },
+    { label: "Software Engineer", value: "Software Engineer" },
+    { label: "Data Scientist", value: "Data Scientist" },
+    { label: "Mechanical Engineer", value: "Mechanical Engineer" },
+    { label: "Graphic Designer", value: "Graphic Designer" },
+    { label: "Marketing Manager", value: "Marketing Manager" },
+    { label: "Financial Analyst", value: "Financial Analyst" },
+    { label: "Civil Engineer", value: "Civil Engineer" },
+    { label: "Nurse Practitioner", value: "Nurse Practitioner" },
+    {
+      label: "Human Resources Specialist",
+      value: "Human Resources Specialist",
+    },
+    { label: "Project Manager", value: "Project Manager" },
     { label: "My career is not listed", value: "not_listed" },
   ];
   const {
@@ -154,11 +182,7 @@ const CareerScreen: FC = () => {
           }}
         >
           <View>
-            <DButton
-              title="Next"
-              onPress={navigateToReligionScreen}
-              isPrimary
-            />
+            <DButton title="Next" onPress={onPressNext} isPrimary />
             <Text style={skipText} onPress={() => {}}>
               I'll do this later.
             </Text>

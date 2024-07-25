@@ -74,6 +74,10 @@
 	<string>This will allow the application to take a picture from device camera.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This will allow the application to find device location.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>This will allow the application to always find device location.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>This will allow the application to find device location when app in use.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This will allow the application to select images from the device.</string>
 	<key>UIAppFonts</key>

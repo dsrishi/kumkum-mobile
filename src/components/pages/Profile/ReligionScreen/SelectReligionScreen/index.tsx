@@ -11,6 +11,7 @@ import { Dropdown } from "react-native-element-dropdown";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
+import { updateReligion } from "../../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 
 const SelectReligionScreen: FC = () => {
@@ -23,16 +24,16 @@ const SelectReligionScreen: FC = () => {
   const [isFocus, setIsFocus] = useState<boolean>(false);
 
   const religions = [
-    { label: "Hinduism", value: "hinduism" },
-    { label: "Buddhism", value: "buddhism" },
-    { label: "Islam", value: "islam" },
-    { label: "Christianity", value: "christianity" },
-    { label: "Jainism", value: "jainism" },
-    { label: "Sikhism", value: "sikhism" },
-    { label: "Judaism", value: "judaism" },
-    { label: "Zoroastrianism", value: "zoroastrianism" },
-    { label: "Atheism/Agnosticism", value: "atheism_agnosticism" },
-    { label: "Other", value: "other" },
+    { label: "Hinduism", value: "Hinduism" },
+    { label: "Buddhism", value: "Buddhism" },
+    { label: "Islam", value: "Islam" },
+    { label: "Christianity", value: "Christianity" },
+    { label: "Jainism", value: "Jainism" },
+    { label: "Sikhism", value: "Sikhism" },
+    { label: "Judaism", value: "Judaism" },
+    { label: "Zoroastrianism", value: "Zoroastrianism" },
+    { label: "Atheism/Agnosticism", value: "Atheism/Agnosticism" },
+    { label: "Other", value: "Other" },
   ];
 
   const navigateToPreferredReligionScreen = () => {
@@ -40,6 +41,19 @@ const SelectReligionScreen: FC = () => {
       selectedReligion: value,
     });
   };
+
+  const onPressContinue = () => {
+    if (value) {
+      updateReligion(value).then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          navigateToPreferredReligionScreen();
+        }
+      });
+    }
+  };
+
   const {
     container,
     gradientView,
@@ -146,11 +160,7 @@ const SelectReligionScreen: FC = () => {
           }}
         >
           <View>
-            <DButton
-              title="Next"
-              onPress={navigateToPreferredReligionScreen}
-              isPrimary
-            />
+            <DButton title="Next" onPress={onPressContinue} isPrimary />
             <Text style={skipText} onPress={() => {}}>
               I'll do this later.
             </Text>

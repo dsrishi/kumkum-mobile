@@ -4,6 +4,11 @@ import {
 } from "../../../../navigationTypes";
 import { FC, useState } from "react";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import {
+  updateDisplayName,
+  updateFirstName,
+  updateLastName,
+} from "../../../../services/ProfileServices/ProfileService";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
@@ -36,7 +41,7 @@ const ProfileNameScreen: FC = () => {
     navigation.navigate(ScreenNames.GenderSelectionScreen);
   };
 
-  const onPressContinue = () => {
+  const onPressContinue = async () => {
     setIsFirstNameFieldEmpty(false);
     setIsLastNameFieldEmpty(false);
     setIsDisplayNameFieldEmpty(false);
@@ -50,10 +55,28 @@ const ProfileNameScreen: FC = () => {
       setIsDisplayNameFieldEmpty(true);
     }
     if (firstName && lastName && displayName) {
-      setIsFirstNameFieldEmpty(false);
-      setIsLastNameFieldEmpty(false);
-      setIsDisplayNameFieldEmpty(false);
-      navigateToGenderSelection();
+      await updateFirstName(firstName).then((res) => {
+        if (res.data) {
+          updateLastName(lastName).then((data) => {
+            if (data.data) {
+              updateDisplayName(displayName).then((result) => {
+                if (result.data) {
+                  setIsFirstNameFieldEmpty(false);
+                  setIsLastNameFieldEmpty(false);
+                  setIsDisplayNameFieldEmpty(false);
+                  navigateToGenderSelection();
+                } else {
+                  console.log(result.error);
+                }
+              });
+            } else {
+              console.log(data.error);
+            }
+          });
+        } else {
+          console.log(res.error);
+        }
+      });
     }
   };
 

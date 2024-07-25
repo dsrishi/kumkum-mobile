@@ -2,21 +2,20 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
-import { FC, useState } from "react";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { FC, useEffect, useState } from "react";
+import { Image, Text, View } from "react-native";
 import {
   getProfileImageFromCamera,
   getProfileImageFromGallery,
 } from "../../../../../helpers/ProfilePicHelper/ProfilePicHelper";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
-import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
-import IconA from "react-native-vector-icons/AntDesign";
 import ImageSectionList from "../../../../ui/organisms/ImageSectionList";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import WarningModal from "../../../../ui/organisms/WarningModal";
 import styles from "./styles";
-import { useNavigation } from "@react-navigation/native";
+import { uploadProfilePicture } from "../../../../../services/ProfileServices/ProfileService";
 
 const ProfilePictureUploadScreen: FC = () => {
   const navigation =
@@ -24,13 +23,59 @@ const ProfilePictureUploadScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.ProfilePictureUploadScreen>["navigation"]
     >();
 
-  const images: string[] = ["../../../../assets/profile_mock_image.jpg"];
+  const route =
+    useRoute<
+      CreateProfileScreenProps<ScreenNames.ProfilePictureUploadScreen>["route"]
+    >();
+
+  const { imageUri, imageName, imageType } = route.params as {
+    imageUri: string | undefined;
+    imageName: string | undefined;
+    imageType: string | undefined;
+  };
+
+  const [images, setImages] = useState<string[]>([imageUri || ""]);
 
   const [permissionModalVisible, setPermissionModalVisible] =
     useState<boolean>(false);
 
   const hidePermissionModal = () => {
     setPermissionModalVisible(false);
+  };
+
+  const handleGetImageFromGallery = async () => {
+    const imageAsset = await getProfileImageFromGallery();
+    let newImages = [...images];
+    if (imageAsset?.path) {
+      newImages.push(imageAsset.path);
+    }
+    setImages(newImages);
+    hidePermissionModal();
+  };
+
+  const handleGetImageFromCamera = async () => {
+    const imageAsset = await getProfileImageFromCamera();
+    let newImages = [...images];
+    if (imageAsset?.path) {
+      newImages.push(imageAsset.path);
+    }
+    setImages(newImages);
+    hidePermissionModal();
+  };
+
+  const removeImage = (index: number) => {
+    let newImages = [...images];
+    newImages.splice(index, 1);
+    setImages(newImages);
+  };
+
+  const onPressContinue = async () => {
+    if (images) {
+      images.map(async (image) => {
+        await uploadProfilePicture(image);
+      });
+      navigation.navigate(ScreenNames.EducationScreen);
+    }
   };
 
   const {
@@ -68,6 +113,9 @@ const ProfilePictureUploadScreen: FC = () => {
             onPressAddMore={() => {
               setPermissionModalVisible(true);
             }}
+            onPressRemove={(index: number) => {
+              removeImage(index);
+            }}
           />
         </View>
         <View
@@ -80,30 +128,16 @@ const ProfilePictureUploadScreen: FC = () => {
         >
           <View>
             <View>
-              <DButton
-                title="Continue"
-                onPress={() => {
-                  navigation.navigate(ScreenNames.EducationScreen);
-                }}
-                isPrimary
-              />
+              <DButton title="Continue" onPress={onPressContinue} isPrimary />
             </View>
           </View>
         </View>
         <WarningModal
           visible={permissionModalVisible}
           hideModal={hidePermissionModal}
-          onPressButton={() => {
-            getProfileImageFromCamera();
-            hidePermissionModal();
-            navigation.navigate(ScreenNames.ProfilePictureUploadScreen);
-          }}
+          onPressButton={handleGetImageFromCamera}
           skipTextValue="Choose from Gallery"
-          onPressSkip={() => {
-            getProfileImageFromGallery();
-            hidePermissionModal();
-            navigation.navigate(ScreenNames.ProfilePictureUploadScreen);
-          }}
+          onPressSkip={handleGetImageFromGallery}
           title={"Upload Profile Picture"}
           descriptionValue={
             "From where would you like to upload your profile picture?"

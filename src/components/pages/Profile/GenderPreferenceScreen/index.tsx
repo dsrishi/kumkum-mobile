@@ -11,6 +11,7 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
+import { updateGenderPref } from "../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 
 const GenderPreferenceScreen: FC = () => {
@@ -21,6 +22,18 @@ const GenderPreferenceScreen: FC = () => {
   const [checked, setChecked] = useState("");
   const navigateToBirthdayScreen = () => {
     navigation.navigate(ScreenNames.BirthDayScreen);
+  };
+
+  const onPressNext = () => {
+    if (checked) {
+      updateGenderPref(checked).then((res) => {
+        if (res.error) {
+          console.log(res.error);
+        } else {
+          navigateToBirthdayScreen();
+        }
+      });
+    }
   };
   const {
     container,
@@ -80,9 +93,9 @@ const GenderPreferenceScreen: FC = () => {
         <View style={radioButtonWrapper}>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="man"
-              status={checked === "man" ? "checked" : "unchecked"}
-              onPress={() => setChecked("man")}
+              value="Male"
+              status={checked === "Male" ? "checked" : "unchecked"}
+              onPress={() => setChecked("Male")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -90,9 +103,9 @@ const GenderPreferenceScreen: FC = () => {
           </View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="women"
-              status={checked === "women" ? "checked" : "unchecked"}
-              onPress={() => setChecked("women")}
+              value="Female"
+              status={checked === "Female" ? "checked" : "unchecked"}
+              onPress={() => setChecked("Female")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -108,11 +121,7 @@ const GenderPreferenceScreen: FC = () => {
           }}
         >
           <View>
-            <DButton
-              title="Next"
-              onPress={navigateToBirthdayScreen}
-              isPrimary
-            />
+            <DButton title="Next" onPress={onPressNext} isPrimary />
           </View>
         </View>
       </View>

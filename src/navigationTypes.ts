@@ -108,7 +108,13 @@ export type CreateProfileStackParamList = {
   [ScreenNames.GenderPreferenceScreen]: undefined;
   [ScreenNames.BirthDayScreen]: undefined;
   [ScreenNames.ProfilePictureMainScreen]: undefined;
-  [ScreenNames.ProfilePictureUploadScreen]: undefined;
+  [ScreenNames.ProfilePictureUploadScreen]:
+    | {
+        imageUri: string | undefined;
+        imageName: string | undefined;
+        imageType: string | undefined;
+      }
+    | undefined;
   [ScreenNames.EducationScreen]: undefined;
   [ScreenNames.CareerScreen]: undefined;
   [ScreenNames.SelectReligionScreen]: undefined;
