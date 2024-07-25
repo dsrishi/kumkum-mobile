@@ -12,7 +12,7 @@ const SocialLoginSection: FC = () => {
   return (
     <View>
       <View>
-        <TouchableOpacity style={buttonOuterView} onPress={signInWithGoogle}>
+        <TouchableOpacity style={buttonOuterView}>
           <Image
             style={iconWrapper}
             resizeMode="contain"
