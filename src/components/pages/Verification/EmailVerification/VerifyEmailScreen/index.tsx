@@ -12,6 +12,7 @@ import {
 } from "../../../../../navigationTypes";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
@@ -80,6 +81,10 @@ const VerifyEmailScreen: FC = () => {
         console.log("Error verifying OTP", response.error);
       }
       if (response.data.session?.access_token) {
+        AsyncStorage.setItem(
+          "access_token",
+          response.data.session?.access_token || ""
+        );
         setSuccessModalVisible(true);
       }
     });

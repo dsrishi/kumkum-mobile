@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
-import { FC, useEffect, useState } from "react";
+import { FC, useState } from "react";
 import { Image, Text, View } from "react-native";
 import {
   getProfileImageFromCamera,
@@ -11,7 +11,7 @@ import {
 import { useNavigation, useRoute } from "@react-navigation/native";
 
 import DButton from "../../../../ui/atoms/DButton";
-import ImageSectionList from "../../../../ui/organisms/ImageSectionList";
+import GalleryImageSectionList from "../../../../ui/organisms/GalleryImageSectionList";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import WarningModal from "../../../../ui/organisms/WarningModal";
 import styles from "./styles";
@@ -108,7 +108,7 @@ const ProfilePictureUploadScreen: FC = () => {
           </Text>
         </View>
         <View style={addImageWrapper}>
-          <ImageSectionList
+          <GalleryImageSectionList
             images={images}
             onPressAddMore={() => {
               setPermissionModalVisible(true);

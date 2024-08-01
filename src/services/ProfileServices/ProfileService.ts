@@ -18,6 +18,26 @@ export const uploadProfilePicture = async (image: string) => {
 
 //-----------------Get Functions-------------------//
 
+export const getProfileData = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select()
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
+export const getUploadedPictures = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_pictures")
+    .select()
+    .eq("profileId", getUserToken);
+
+  return { data, error };
+};
+
 //-----------------Update Functions-------------------//
 
 export const updateRole = async (value: string) => {
@@ -157,6 +177,28 @@ export const updateReligionPref = async (value: string) => {
   const { data, error } = await supabase
     .from("profiles")
     .update({ religionPref: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateHeight = async (value: number) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ height: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateBio = async (value: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ bio: value })
     .eq("id", getUserToken)
     .select();
 

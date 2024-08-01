@@ -2,10 +2,11 @@ import { Text, View } from "react-native";
 
 import { FC } from "react";
 import ImageUploadSection from "../../molecules/ImageUploadSection";
+import { ProfilePictureType } from "../../../../dataTypes";
 import styles from "./styles";
 
 interface Props {
-  images: string[];
+  images: ProfilePictureType[];
   onPressAddMore?: () => void;
   onPressRemove?: (index: number) => void;
 }

@@ -5,14 +5,18 @@ import { Colors } from "../../../../../globalStyles";
 import IconI from "react-native-vector-icons/Ionicons";
 import IconMC from "react-native-vector-icons/MaterialCommunityIcons";
 import IconSL from "react-native-vector-icons/SimpleLineIcons";
+import { MainProfileType } from "../../../../dataTypes";
+import { calculateAge } from "../../../../helpers/Utils/Utils";
 import styles from "./styles";
 
 interface Props {
+  profileDetails: MainProfileType[];
   isInProfileDetailsPage?: boolean;
   onPressHoroscope?: () => void;
 }
 
 const ProfileDetailsSection: FC<Props> = ({
+  profileDetails,
   isInProfileDetailsPage = false,
   onPressHoroscope,
 }) => {
@@ -42,7 +46,7 @@ const ProfileDetailsSection: FC<Props> = ({
         </View>
         <View style={detailRowInnerWrapperRight}>
           <IconI name="briefcase-outline" size={20} color={Colors.primary300} />
-          <Text style={detailsText}>Software Engineer</Text>
+          <Text style={detailsText}>{profileDetails[0]?.career || ""}</Text>
         </View>
       </View>
       <View style={detailRowWrapper}>
@@ -66,17 +70,19 @@ const ProfileDetailsSection: FC<Props> = ({
             size={20}
             color={Colors.primary300}
           />
-          <Text style={detailsText}>31yrs</Text>
+          <Text style={detailsText}>
+            {calculateAge(profileDetails[0]?.dateOfBirth || "")}yrs
+          </Text>
         </View>
         <View style={detailRowInnerWrapperRight}>
           <IconMC name="arrow-up-down" size={20} color={Colors.primary300} />
-          <Text style={detailsText}>154cm</Text>
+          <Text style={detailsText}>{profileDetails[0]?.height || ""}cm</Text>
         </View>
       </View>
       <View style={detailRowWrapper}>
         <View style={detailRowInnerWrapperLeft}>
           <IconSL name="graduation" size={20} color={Colors.primary300} />
-          <Text style={detailsText}>Bachelor's Degree</Text>
+          <Text style={detailsText}>{profileDetails[0]?.education || ""}</Text>
         </View>
         <View style={detailRowInnerWrapperRight}>
           <IconMC

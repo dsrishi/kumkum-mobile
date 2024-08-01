@@ -6,6 +6,7 @@ import {
   signInWithPhone,
 } from "../../../../services/supabase/SupabaseAuth";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import DTextInput from "../../../ui/atoms/DTextInput";
@@ -62,6 +63,11 @@ const LogInScreen: FC = () => {
         if (res.error) {
           console.log(res.error);
         } else {
+          AsyncStorage.setItem(
+            "access_token",
+            res.data.session?.access_token || ""
+          );
+          AsyncStorage.setItem("user_token", res.data.user?.id as string);
           navigation.navigate(ScreenNames.MainProfileScreen);
           setPassword("");
           setEmail("");

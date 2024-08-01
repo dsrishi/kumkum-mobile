@@ -3,13 +3,16 @@ import {
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { Dimensions, Image, ScrollView, Text, View } from "react-native";
+import { FC, useEffect, useState } from "react";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
-import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
-import { FC } from "react";
+import { GET_GENERATED_HOROSCOPE } from "../../../../../graphQl/HoroscopeQueries/generateHoroscope";
+import { GenerateHoroscopeDataType } from "../../../../../dataTypes";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
+import { SvgXml } from "react-native-svg";
 import styles from "./styles";
-import { useNavigation } from "@react-navigation/native";
+import useGqlMutation from "../../../../../graphQl/useGqlMutations";
 
 const HoroscopeScreen: FC = () => {
   const navigation =
@@ -19,6 +22,51 @@ const HoroscopeScreen: FC = () => {
   const navigateToHeightScreen = () => {
     navigation.navigate(ScreenNames.SelectHeightScreen);
   };
+
+  const [result, setResult] = useState<GenerateHoroscopeDataType>();
+
+  const route =
+    useRoute<CreateProfileScreenProps<ScreenNames.HoroscopeScreen>["route"]>();
+
+  const { coordinates, birthDateAndTime, location } = route.params || {};
+
+  const [horoscope, { loading, data, error, reset }] = useGqlMutation(
+    GET_GENERATED_HOROSCOPE
+  );
+
+  useEffect(() => {
+    const fetchHoroscope = async () => {
+      try {
+        if (!loading && !error) {
+          await horoscope({
+            variables: {
+              latitude: coordinates?.lat?.toString(),
+              longitude: coordinates?.lng?.toString(),
+              birthDateTime: birthDateAndTime,
+              birthPlace: location,
+            },
+          }).then((res) => {
+            setResult(res.data.generateHoroscope.data);
+          });
+        }
+      } catch (e) {
+        console.error("Error fetching horoscope:", e);
+      }
+    };
+
+    fetchHoroscope();
+  }, []);
+
+  const ConvertSvgToImage = ({ svgString }: { svgString: string }) => {
+    return (
+      <SvgXml
+        xml={svgString}
+        width={Dimensions.get("window").width - 90}
+        height={270}
+      />
+    );
+  };
+
   const {
     container,
     gradientView,
@@ -58,18 +106,18 @@ const HoroscopeScreen: FC = () => {
               <View style={detailRowContainer}>
                 <View style={detailRow}>
                   <Text style={rowTitle}>Name</Text>
-                  <Text style={rowValue}>Vishnu_Y90</Text>
+                  <Text style={rowValue}>{result?.firstName}</Text>
                 </View>
                 <View style={detailRow}>
                   <Text style={rowTitle}>Sex</Text>
-                  <Text style={rowValue}>Female</Text>
+                  <Text style={rowValue}>{result?.gender}</Text>
                 </View>
               </View>
 
               <View style={detailRowContainer}>
                 <View style={detailRow}>
                   <Text style={rowTitle}>Date</Text>
-                  <Text style={rowValue}>14.12.1996</Text>
+                  <Text style={rowValue}>{result?.birthDate}</Text>
                 </View>
                 <View style={detailRow}>
                   <Text style={rowTitle}>Day</Text>
@@ -80,7 +128,7 @@ const HoroscopeScreen: FC = () => {
               <View style={detailRowContainer}>
                 <View style={detailRow}>
                   <Text style={rowTitle}>Birth Time</Text>
-                  <Text style={rowValue}>17.22.33</Text>
+                  <Text style={rowValue}>{result?.birthTime}</Text>
                 </View>
                 <View style={detailRow}>
                   <Text style={rowTitle}>SID</Text>
@@ -106,18 +154,18 @@ const HoroscopeScreen: FC = () => {
                 </View>
                 <View style={detailRow}>
                   <Text style={rowTitle}>Birth Place</Text>
-                  <Text style={rowValue}>Kandy</Text>
+                  <Text style={rowValue}>{result?.birthPlace}</Text>
                 </View>
               </View>
 
               <View style={detailRowContainer}>
                 <View style={detailRow}>
                   <Text style={rowTitle}>Longitude</Text>
-                  <Text style={rowValue}>80.30.E</Text>
+                  <Text style={rowValue}>{result?.longitude}</Text>
                 </View>
                 <View style={detailRow}>
                   <Text style={rowTitle}>Latitude</Text>
-                  <Text style={rowValue}>5.58.N</Text>
+                  <Text style={rowValue}>{result?.latitude}</Text>
                 </View>
               </View>
 
@@ -189,25 +237,11 @@ const HoroscopeScreen: FC = () => {
             </View>
             <View style={{ paddingTop: 10 }}>
               <Text style={subHeading}>Lagna Chart</Text>
-              <Image
-                source={require("../../../../../assets/lagna-chart.png")}
-                style={{
-                  width: Dimensions.get("window").width - 90,
-                  height: 270,
-                }}
-                resizeMode="contain"
-              />
+              <ConvertSvgToImage svgString={result?.lagnaChartSVG || ""} />
             </View>
             <View style={{ paddingTop: 10 }}>
               <Text style={subHeading}>Navamasa Chart</Text>
-              <Image
-                source={require("../../../../../assets/navamasa-chart.png")}
-                style={{
-                  width: Dimensions.get("window").width - 90,
-                  height: 270,
-                }}
-                resizeMode="contain"
-              />
+              <ConvertSvgToImage svgString={result?.navamsaChartSVG || ""} />
             </View>
             <View style={{ paddingTop: 10 }}>
               <Text style={subHeading}>
@@ -313,7 +347,12 @@ const HoroscopeScreen: FC = () => {
                   onPress={navigateToHeightScreen}
                   isPrimary
                 />
-                <Text style={skipText} onPress={() => {}}>
+                <Text
+                  style={skipText}
+                  onPress={() => {
+                    navigation.goBack();
+                  }}
+                >
                   Cancel and Go back to Re-enter
                 </Text>
               </View>

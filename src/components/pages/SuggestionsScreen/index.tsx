@@ -14,9 +14,12 @@ import {
 import React, { FC, useRef } from "react";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
+import { GET_MATCH_PROFILES } from "../../../graphQl/HoroscopeQueries/matchProfiles";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import MainProfilePreviewCard from "../../ui/organisms/MainProfilePreviewCard";
+import { MatchProfileResponseType } from "../../../dataTypes";
 import styles from "./styles";
+import useGqlQuery from "../../../graphQl/useGqlQuery";
 import { useNavigation } from "@react-navigation/native";
 
 const SuggestionsScreen: FC = () => {
@@ -28,10 +31,10 @@ const SuggestionsScreen: FC = () => {
   const flatListRef = useRef<FlatList<string>>(null);
   const currentIndex = useRef(0);
 
-  const data = Cards;
+  const cardData = Cards;
 
   const handleSwipe = (index: number) => {
-    if (flatListRef.current && currentIndex.current < data.length) {
+    if (flatListRef.current && currentIndex.current < cardData.length) {
       flatListRef.current.scrollToIndex({
         index: index + 1,
         animated: true,
@@ -61,6 +64,17 @@ const SuggestionsScreen: FC = () => {
     navigation.navigate(ScreenNames.ProfileHoroscopeScreen);
   };
 
+  const { data: MatchProfileResponseType, loading: boolean } =
+    useGqlQuery<MatchProfileResponseType>(GET_MATCH_PROFILES, {
+      variables: {
+        page: 1,
+        limit: 10,
+        distance: 19,
+      },
+    });
+
+  console.log(MatchProfileResponseType, boolean);
+
   const {
     container,
     gradientView,
@@ -85,7 +99,7 @@ const SuggestionsScreen: FC = () => {
           <FlatList
             style={{ flex: 1 }}
             ref={flatListRef}
-            data={data}
+            data={cardData}
             renderItem={renderCard}
           />
         </GestureHandlerRootView>

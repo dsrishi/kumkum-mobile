@@ -48,7 +48,6 @@ export const verifyOTPForEmailVerification = async (
     token: token,
     type: "email",
   });
-
   return { data, error };
 };
 
@@ -140,7 +139,6 @@ export const signInWithGoogle = async () => {
   try {
     await GoogleSignin.hasPlayServices();
     const userInfo = await GoogleSignin.signIn();
-    console.log(userInfo);
     if (userInfo.idToken) {
       const { data, error } = await supabase.auth.signInWithIdToken({
         provider: "google",
