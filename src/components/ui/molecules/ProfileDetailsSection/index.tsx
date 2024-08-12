@@ -10,7 +10,7 @@ import { calculateAge } from "../../../../helpers/Utils/Utils";
 import styles from "./styles";
 
 interface Props {
-  profileDetails: MainProfileType[];
+  profileDetails: MainProfileType;
   isInProfileDetailsPage?: boolean;
   onPressHoroscope?: () => void;
 }
@@ -46,7 +46,7 @@ const ProfileDetailsSection: FC<Props> = ({
         </View>
         <View style={detailRowInnerWrapperRight}>
           <IconI name="briefcase-outline" size={20} color={Colors.primary300} />
-          <Text style={detailsText}>{profileDetails[0]?.career || ""}</Text>
+          <Text style={detailsText}>{profileDetails?.career || ""}</Text>
         </View>
       </View>
       <View style={detailRowWrapper}>
@@ -71,18 +71,18 @@ const ProfileDetailsSection: FC<Props> = ({
             color={Colors.primary300}
           />
           <Text style={detailsText}>
-            {calculateAge(profileDetails[0]?.dateOfBirth || "")}yrs
+            {calculateAge(profileDetails?.dateOfBirth || "")}yrs
           </Text>
         </View>
         <View style={detailRowInnerWrapperRight}>
           <IconMC name="arrow-up-down" size={20} color={Colors.primary300} />
-          <Text style={detailsText}>{profileDetails[0]?.height || ""}cm</Text>
+          <Text style={detailsText}>{profileDetails?.height || ""}cm</Text>
         </View>
       </View>
       <View style={detailRowWrapper}>
         <View style={detailRowInnerWrapperLeft}>
           <IconSL name="graduation" size={20} color={Colors.primary300} />
-          <Text style={detailsText}>{profileDetails[0]?.education || ""}</Text>
+          <Text style={detailsText}>{profileDetails?.education || ""}</Text>
         </View>
         <View style={detailRowInnerWrapperRight}>
           <IconMC

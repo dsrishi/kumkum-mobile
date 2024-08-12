@@ -15,6 +15,8 @@ interface Styles {
   detailRow: ViewStyle;
   rowValue: TextStyle;
   rowTitle: TextStyle;
+  totalMatchPercentage: TextStyle;
+  whiteDivider: ViewStyle;
 }
 
 export default (): Styles =>
@@ -105,5 +107,19 @@ export default (): Styles =>
       lineHeight: 12,
       textAlign: "left",
       flex: 1,
+    },
+    totalMatchPercentage: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary300,
+      fontWeight: "400",
+      lineHeight: 28,
+      textAlign: "left",
+      flex: 1,
+    },
+    whiteDivider: {
+      paddingTop: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: Colors.primary400,
     },
   });

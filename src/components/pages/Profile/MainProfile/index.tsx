@@ -132,7 +132,7 @@ const MainProfileScreen: FC = () => {
           style={{ flex: 1, bottom: 80, marginTop: -80 }}
         >
           <View style={profileDetailsSection}>
-            <ProfileDetailsSection profileDetails={profileData} />
+            <ProfileDetailsSection profileDetails={profileData[0]} />
           </View>
           <View style={{ flex: 1, marginTop: 10 }}>
             <View style={warningTextView}>

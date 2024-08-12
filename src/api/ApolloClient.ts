@@ -13,7 +13,6 @@ const httpLink = createHttpLink({ uri: GraphQlOptions.GRAPHQL_URL });
 
 const authLink = setContext(async (_, { headers }) => {
   const token = await AsyncStorage.getItem("access_token");
-  console.log("Token", token);
   return {
     headers: {
       ...headers,
@@ -39,7 +38,6 @@ export const updateGqlClientHeaderToken = async () => {
           },
         };
       });
-      console.log("operation Done");
       return forward(operation);
     });
     gqlClient.setLink(ApolloLink.from([authLink, httpLink]));

@@ -9,12 +9,14 @@ import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
 
 interface Props {
+  profileImage: string;
   visible: boolean;
   hideModal: () => void;
   onPressButton: () => void;
 }
 
 const ProfileSuccessModal: FC<Props> = ({
+  profileImage,
   visible,
   hideModal,
   onPressButton,
@@ -46,7 +48,9 @@ const ProfileSuccessModal: FC<Props> = ({
           <CircularProgressBar
             progress={35}
             size={100}
-            imageSource={require("../../../../assets/profile_mock_image.jpg")}
+            imageSource={{
+              uri: profileImage,
+            }}
           />
         </View>
         <View style={{ paddingBottom: 10 }}>

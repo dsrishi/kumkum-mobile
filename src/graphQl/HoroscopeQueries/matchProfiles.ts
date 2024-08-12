@@ -23,6 +23,17 @@ export const GET_MATCH_PROFILES = gql(`
                     latitude
                     longitude
                     dateOfBirth
+                    displayName
+                    career
+                    height
+                    firstName
+                    lastName
+                    email
+                    matchPref
+                    education
+                    religion
+                    genderPref
+                    religionPref
                 }
             }
         }

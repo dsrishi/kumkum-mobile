@@ -1,7 +1,37 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { decode } from "base64-arraybuffer";
+import { nanoid } from "nanoid";
 import { supabase } from "../../api/Supabase";
 
 //-----------------Insert Functions-------------------//
+
+export const uploadAndGetImageUrls = async (image: string) => {
+  const base64Str = image.includes("base64,")
+    ? image.substring(image.indexOf("base64,") + "base64,".length)
+    : image;
+  const res = decode(base64Str);
+
+  if (!(res.byteLength > 0)) {
+    console.error("[uploadToSupabase] ArrayBuffer is null");
+    return null;
+  }
+
+  const { data, error } = await supabase.storage
+    .from("everfound")
+    .upload(`${nanoid()}.jpg`, res, {
+      contentType: "image/jpg",
+    });
+
+  return { data, error };
+};
+
+export const getImageUrl = async (imagePath: string) => {
+  const { data } = await supabase.storage
+    .from("everfound")
+    .getPublicUrl(imagePath);
+
+  return data;
+};
 
 export const uploadProfilePicture = async (image: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
@@ -10,6 +40,25 @@ export const uploadProfilePicture = async (image: string) => {
     .insert({
       blobUrl: image,
       profileId: getUserToken,
+    })
+    .select();
+
+  return { data, error };
+};
+
+export const addQuickPicksAndFavorites = async (
+  quickPickId: string,
+  quickPickAnswerId: string,
+  preferred: boolean
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_quick_picks")
+    .insert({
+      profileId: getUserToken,
+      quickPickId: quickPickId,
+      quickPickAnswerId: quickPickAnswerId,
+      preferred: preferred,
     })
     .select();
 
@@ -35,6 +84,16 @@ export const getUploadedPictures = async () => {
     .select()
     .eq("profileId", getUserToken);
 
+  return { data, error };
+};
+
+export const getQuickPicsQuestions = async () => {
+  const { data, error } = await supabase.from("quick_picks").select();
+  return { data, error };
+};
+
+export const getQuickPicsAnswers = async () => {
+  const { data, error } = await supabase.from("quick_pick_answers").select();
   return { data, error };
 };
 
@@ -199,6 +258,17 @@ export const updateBio = async (value: string) => {
   const { data, error } = await supabase
     .from("profiles")
     .update({ bio: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateBirthPlace = async (value: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ birthPlace: value })
     .eq("id", getUserToken)
     .select();
 

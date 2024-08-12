@@ -47,6 +47,7 @@ const ProfilePictureMainScreen: FC = () => {
             : imageAsset?.path.replace("file://", ""),
         imageName: imageAsset?.filename,
         imageType: imageAsset?.mime,
+        imageData: imageAsset?.data,
       });
     }
   };
@@ -62,6 +63,7 @@ const ProfilePictureMainScreen: FC = () => {
             : imageAsset?.path.replace("file://", ""),
         imageName: imageAsset?.filename,
         imageType: imageAsset?.mime,
+        imageData: imageAsset?.data,
       });
     }
   };

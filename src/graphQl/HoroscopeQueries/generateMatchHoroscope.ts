@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
 
-export const GET_GENERATED_HOROSCOPE = gql(`
+export const GET_GENERATED_MATCH_HOROSCOPE = gql(`
     mutation GetMatchHoroscope($boyDetails: IndividualHoroscopeInput!, $girlDetails: IndividualHoroscopeInput!) {
         generateMatchedHoroscope(individualHoroscopeInput:{
             boyDetails: $boyDetails
@@ -8,14 +8,69 @@ export const GET_GENERATED_HOROSCOPE = gql(`
         })
         {
             data{
+                commonDetails{
+                    boyBirthDate
+                    girlAge
+                    girlBirthDate
+                    boyAge
+                }
                 boySVG
                 girlSVG
                 horoscopeMatch{
+                    girl_info{
+                        nakshatra{
+                            id
+                            name
+                            lord{
+                                id
+                                name
+                                vedic_name
+                            }
+                            pada
+                        }
+                        rasi{
+                            id
+                            lord{
+                                id
+                                name
+                                vedic_name
+                            }
+                        }
+                    }
+                    boy_info{
+                        nakshatra{
+                            id
+                            name
+                            lord{
+                                id
+                                name
+                                vedic_name
+                            }
+                            pada
+                        }
+                        rasi{
+                            id
+                            lord{
+                                id
+                                name
+                                vedic_name
+                            }
+                        }
+                    }
+                    maximum_points
+                    total_points
+                    matches{
+                        name
+                        points
+                        description
+                        has_porutham
+                        porutham_status
+                    }
                     message{
                         type
                         description
                     }
+                }
             }
         }
-    }
-}`);
+    }`);

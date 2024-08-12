@@ -20,12 +20,24 @@ export const GET_GENERATED_HOROSCOPE = gql(`
                 birthDate
                 birthTime
                 birthPlace
-            
+                ayanType
                 lagnaChartSVG
                 navamsaChartSVG
                 planetPositions{
                     planet_position{
                         id
+                        name
+                        rasi{
+                            id
+                            name
+                            lord{
+                                id
+                                name
+                                vedic_name
+                            }
+                        }
+                        position
+                        degree
                     }
                 }
             

@@ -2,15 +2,20 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { QuestionType, QuickPickSelectionType } from "../../../../dataTypes";
+import {
+  addQuickPicksAndFavorites,
+  getQuickPicsAnswers,
+  getQuickPicsQuestions,
+} from "../../../../services/ProfileServices/ProfileService";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import QuestionSection from "../../../ui/molecules/QuestionSection";
-import { quickPicksQuestionList } from "../../../../constants";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
@@ -20,11 +25,103 @@ const QuickPicksScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.QuickPicksScreen>["navigation"]
     >();
 
-  const [selectedOptions, setSelectedOptions] = useState<{}>({});
+  const [selectedOptions, setSelectedOptions] = useState<{
+    [key: string]: { questionId: string; selectedOptions: string[] };
+  }>({});
+  const [quickPicksQuestions, setQuickPicksQuestions] = useState<any[]>([]);
+  const [quickPicksAnswers, setQuickPicksAnswers] = useState<any[]>([]);
+
+  const fetchQuickPicksQuestions = async () => {
+    await getQuickPicsQuestions().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setQuickPicksQuestions(res.data || []);
+      }
+    });
+  };
+
+  const fetchQuickPicksAnswers = async () => {
+    await getQuickPicsAnswers().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setQuickPicksAnswers(res.data || []);
+      }
+    });
+  };
+
+  useEffect(() => {
+    fetchQuickPicksQuestions();
+    fetchQuickPicksAnswers();
+  }, []);
+
+  const getQuickPickQuestionsAndAnswersWithQuestionType = () => {
+    let questionsAndAnswersWithQuestionType: QuestionType[] = [];
+    quickPicksQuestions.slice(0, 7).forEach((question, index) => {
+      let options = quickPicksAnswers.filter(
+        (answer) => answer.quickPickId === question.id
+      );
+      questionsAndAnswersWithQuestionType.push({
+        question: question,
+        options: options,
+        isEnablePreferNotToSay: index >= 3,
+        multipleSelection: false,
+      });
+    });
+
+    return questionsAndAnswersWithQuestionType;
+  };
+
+  const getFavoriteQuestionsAndAnswersWithQuestionType = () => {
+    let questionsAndAnswersWithQuestionType: QuestionType[] = [];
+    quickPicksQuestions.slice(7).forEach((question) => {
+      let options = quickPicksAnswers.filter(
+        (answer) => answer.quickPickId === question.id
+      );
+      questionsAndAnswersWithQuestionType.push({
+        question: question,
+        options: options,
+        isEnablePreferNotToSay: true,
+        multipleSelection: true,
+      });
+    });
+
+    return questionsAndAnswersWithQuestionType;
+  };
 
   const navigateToFavouritesScreen = () => {
-    navigation.navigate(ScreenNames.FavouriteScreen);
+    navigation.navigate(ScreenNames.FavouriteScreen, {
+      favoritesData: getFavoriteQuestionsAndAnswersWithQuestionType(),
+    });
   };
+
+  const onPressNext = () => {
+    const selectedOptionsArray = Object.keys(selectedOptions).map((key) => {
+      return {
+        quickPickId: selectedOptions[key].questionId,
+        quickPickAnswerId: selectedOptions[key].selectedOptions[0],
+        preferred: false,
+      };
+    });
+
+    selectedOptionsArray.map((selectedOption) => {
+      addQuickPicksAndFavorites(
+        selectedOption.quickPickId,
+        selectedOption.quickPickAnswerId,
+        selectedOption.preferred
+      ).then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          console.log("Success", res.data);
+        }
+      });
+    });
+
+    navigateToFavouritesScreen();
+  };
+
   const {
     container,
     gradientView,
@@ -75,7 +172,7 @@ const QuickPicksScreen: FC = () => {
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={{ paddingBottom: 60 }}>
               <QuestionSection
-                data={quickPicksQuestionList}
+                data={getQuickPickQuestionsAndAnswersWithQuestionType()}
                 setSelection={setSelectedOptions}
               />
             </View>
@@ -88,11 +185,7 @@ const QuickPicksScreen: FC = () => {
               }}
             >
               <View>
-                <DButton
-                  title="Next"
-                  onPress={navigateToFavouritesScreen}
-                  isPrimary
-                />
+                <DButton title="Next" onPress={onPressNext} isPrimary />
               </View>
             </View>
           </ScrollView>

@@ -4,18 +4,16 @@ import {
 } from "../../../../navigationTypes";
 import { FC, useState } from "react";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import {
-  favouritesQuestionList,
-  quickPicksQuestionList,
-} from "../../../../constants";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import QuestionSection from "../../../ui/molecules/QuestionSection";
+import { QuestionType } from "../../../../dataTypes";
+import { addQuickPicksAndFavorites } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
-import { useNavigation } from "@react-navigation/native";
 
 const FavouriteScreen: FC = () => {
   const navigation =
@@ -23,11 +21,46 @@ const FavouriteScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.FavouriteScreen>["navigation"]
     >();
 
-  const [selectedOptions, setSelectedOptions] = useState<{}>({});
+  const route =
+    useRoute<CreateProfileScreenProps<ScreenNames.FavouriteScreen>["route"]>();
+
+  const { favoritesData } = route.params as { favoritesData: QuestionType[] };
+
+  const [selectedOptions, setSelectedOptions] = useState<{
+    [key: string]: { questionId: string; selectedOptions: string[] };
+  }>({});
 
   const navigateToBiosScreen = () => {
     navigation.navigate(ScreenNames.BioScreen);
   };
+
+  const onPressNext = () => {
+    const selectedOptionsArray = Object.keys(selectedOptions).flatMap((key) => {
+      const quickPickId = selectedOptions[key].questionId;
+      return selectedOptions[key].selectedOptions.map((answerId) => ({
+        quickPickId: quickPickId,
+        quickPickAnswerId: answerId,
+        preferred: false,
+      }));
+    });
+
+    selectedOptionsArray.map((selectedOption) => {
+      addQuickPicksAndFavorites(
+        selectedOption.quickPickId,
+        selectedOption.quickPickAnswerId,
+        selectedOption.preferred
+      ).then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          console.log("Success", res.data);
+        }
+      });
+    });
+
+    navigateToBiosScreen();
+  };
+
   const {
     container,
     gradientView,
@@ -83,7 +116,7 @@ const FavouriteScreen: FC = () => {
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={{ paddingBottom: 60 }}>
               <QuestionSection
-                data={favouritesQuestionList}
+                data={favoritesData}
                 setSelection={setSelectedOptions}
               />
             </View>
@@ -96,11 +129,7 @@ const FavouriteScreen: FC = () => {
               }}
             >
               <View>
-                <DButton
-                  title="Next"
-                  onPress={navigateToBiosScreen}
-                  isPrimary
-                />
+                <DButton title="Next" onPress={onPressNext} isPrimary />
               </View>
             </View>
           </ScrollView>

@@ -70,8 +70,6 @@ export const signUpWithPhone = async (phone: string, password: string) => {
     password: password,
   });
 
-  console.log(user, error);
-
   return { user, error };
 };
 
@@ -144,12 +142,10 @@ export const signInWithGoogle = async () => {
         provider: "google",
         token: userInfo.idToken,
       });
-      console.log(error, data);
     } else {
       throw new Error("no ID token present!");
     }
   } catch (error: any) {
-    console.log(error);
     if (error.code === statusCodes.SIGN_IN_CANCELLED) {
       // user cancelled the login flow
     } else if (error.code === statusCodes.IN_PROGRESS) {

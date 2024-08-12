@@ -1,8 +1,25 @@
 export type QuestionType = {
-  question: string;
-  options: string[];
+  question: QuestionTextType;
+  options: OptionType[];
   isEnablePreferNotToSay: boolean;
   multipleSelection: boolean;
+};
+
+export type QuestionTextType = {
+  id: string;
+  question: string;
+};
+
+export type OptionType = {
+  quickPickId: string;
+  id: string;
+  answer: string;
+};
+
+export type QuickPickSelectionType = {
+  quickPickId: string;
+  quickPickAnswerId: string;
+  preferred: boolean;
 };
 
 export type LocationType = {
@@ -29,16 +46,7 @@ export type MatchProfileResponseType = {
 export type MatchProfileDataType = {
   score: number;
   percentage: number;
-  profile: ProfileDataType;
-};
-
-export type ProfileDataType = {
-  id: string;
-  gender: string;
-  bio: string;
-  latitude: number;
-  longitude: number;
-  dateOfBirth: string;
+  profile: MainProfileType;
 };
 
 export type CoordinateType = {
@@ -66,8 +74,74 @@ export type GenerateHoroscopeDataType = {
   longitude: string;
   lagnaChartSVG: string;
   navamsaChartSVG: string;
+  ayanType: string;
   birthDetails: BirthDetailsType;
   planetPositions: PlanetPositionsType;
+};
+
+export type GenerateMatchHoroscopeType = {
+  message: string;
+  data: GenerateMatchHoroscopeDataType;
+};
+
+export type GenerateMatchHoroscopeDataType = {
+  commonDetails: CommonDetailsType;
+  boySVG: string;
+  girlSVG: string;
+  horoscopeMatch: HoroscopeMatchType;
+};
+
+export type HoroscopeMatchType = {
+  girl_info: personInfoType;
+  boy_info: personInfoType;
+  maximum_points: number;
+  total_points: number;
+  matches: MatchesType[];
+  message: MessageType;
+};
+
+export type personInfoType = {
+  koot: KootType;
+  nakshatra: NakshatraType;
+  rasi: ChandraRasiType;
+};
+
+export type KootType = {
+  varna: string;
+  vasya: string;
+  tara: string;
+  yoni: string;
+  graha_maitri: string;
+  gana: string;
+  bhakoot: string;
+  nadi: string;
+};
+
+export type MatchesType = {
+  name: string;
+  points: number;
+  description: string;
+  has_porutham: boolean;
+  porutham_status: string;
+};
+
+export type MessageType = {
+  type: string;
+  description: string;
+};
+
+export type CommonDetailsType = {
+  boyBirthDate: string;
+  girlAge: number;
+  girlBirthDate: string;
+  boyAge: number;
+};
+
+export type HoroscopePersonDetailsType = {
+  latitude: string;
+  longitude: string;
+  birthDateTime: string;
+  birthPlace: string;
 };
 
 export type PlanetPositionsType = {
@@ -76,6 +150,10 @@ export type PlanetPositionsType = {
 
 export type PlanetPositionDataType = {
   id: string;
+  name: string;
+  rasi: ChandraRasiType;
+  position: number;
+  degree: number;
 };
 
 export type BirthDetailsType = {
@@ -149,6 +227,7 @@ export type MainProfileType = {
   height: number;
   genderPref: string;
   religionPref: string;
+  birthPlace: string;
 };
 
 export type ProfilePictureType = {
