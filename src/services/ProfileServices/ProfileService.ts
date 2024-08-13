@@ -11,6 +11,10 @@ export const uploadAndGetImageUrls = async (image: string) => {
     : image;
   const res = decode(base64Str);
 
+  const mimeType = image.substring(image.indexOf(":") + 1, image.indexOf(";"));
+
+  console.log("MIME TYPE", mimeType);
+
   if (!(res.byteLength > 0)) {
     console.error("[uploadToSupabase] ArrayBuffer is null");
     return null;
@@ -18,8 +22,8 @@ export const uploadAndGetImageUrls = async (image: string) => {
 
   const { data, error } = await supabase.storage
     .from("everfound")
-    .upload(`${nanoid()}.jpg`, res, {
-      contentType: "image/jpg",
+    .upload(`${nanoid()}.${mimeType}`, res, {
+      contentType: mimeType,
     });
 
   return { data, error };

@@ -55,7 +55,9 @@ const ProfilePreviewModal: FC<Props> = ({
           <View>
             <Image
               style={imageContainer}
-              source={{ uri: uploadPictures[0]?.blobUrl }}
+              source={{
+                uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+              }}
             />
             <View style={imageContentContainer}>
               <View style={{ flexDirection: "column" }}>
