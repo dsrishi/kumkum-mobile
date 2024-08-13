@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import {
   Image,
   ScrollView,
@@ -16,8 +16,10 @@ import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import IconE from "react-native-vector-icons/Entypo";
 import IconF from "react-native-vector-icons/Feather";
+import { ProfilePictureType } from "../../../../../dataTypes";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import ProfileSuccessModal from "../../../../ui/organisms/ProfileSuccessModal";
+import { getUploadedPictures } from "../../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
@@ -28,6 +30,9 @@ const BioShareDetailsScreen: FC = () => {
     >();
 
   const [visibleSuccessModal, setVisibleSuccessModal] = useState(false);
+  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+    []
+  );
 
   const onPressConfirm = () => {
     setVisibleSuccessModal(true);
@@ -39,6 +44,21 @@ const BioShareDetailsScreen: FC = () => {
   const navigateToMainProfile = () => {
     navigation.navigate(ScreenNames.MainProfileScreen);
   };
+
+  const fetchUploadPictures = async () => {
+    await getUploadedPictures().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setUploadPictures(res.data || []);
+      }
+    });
+  };
+
+  useEffect(() => {
+    fetchUploadPictures();
+  }, []);
+
   const {
     container,
     gradientView,
@@ -164,6 +184,7 @@ const BioShareDetailsScreen: FC = () => {
           </View>
         </View>
         <ProfileSuccessModal
+          profileImage={uploadPictures[0]?.blobUrl}
           visible={visibleSuccessModal}
           hideModal={hideSuccessModal}
           onPressButton={navigateToMainProfile}

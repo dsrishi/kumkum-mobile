@@ -10,6 +10,12 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import {
+  HoroscopePersonDetailsType,
+  MainProfileType,
+  MatchProfileDataType,
+} from "../../../dataTypes";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../constants";
@@ -20,7 +26,6 @@ import IconO from "react-native-vector-icons/Octicons";
 import ProfileDetailsSection from "../../ui/molecules/ProfileDetailsSection";
 import ProfileImageCarousel from "../../ui/molecules/ProfileImageCarosel";
 import styles from "./styles";
-import { useNavigation } from "@react-navigation/native";
 
 const ProfileDetailsScreen: FC = () => {
   const navigation =
@@ -28,10 +33,24 @@ const ProfileDetailsScreen: FC = () => {
       BottomNavigationScreenProps<ScreenNames.ProfileDetailsScreen>["navigation"]
     >();
 
+  const route =
+    useRoute<
+      BottomNavigationScreenProps<ScreenNames.ProfileDetailsScreen>["route"]
+    >();
+
+  const { profileData, boyDetails, girlDetails } = route.params as {
+    profileData: MatchProfileDataType;
+    boyDetails: HoroscopePersonDetailsType;
+    girlDetails: HoroscopePersonDetailsType;
+  };
+
   const width = Dimensions.get("window").width;
 
   const navigateToProfileHoroscopeScreen = () => {
-    navigation.navigate(ScreenNames.ProfileHoroscopeScreen);
+    navigation.navigate(ScreenNames.ProfileHoroscopeScreen, {
+      boyDetails: boyDetails,
+      girlDetails: girlDetails,
+    });
   };
 
   const {
@@ -85,7 +104,9 @@ const ProfileDetailsScreen: FC = () => {
             </View>
             <View style={imageContentContainer}>
               <View style={{ flexDirection: "column" }}>
-                <Text style={contentTitleText}>Vishnu_Y90</Text>
+                <Text style={contentTitleText}>
+                  {profileData?.profile.displayName}
+                </Text>
                 <View style={{ flexDirection: "row" }}>
                   <IconO
                     name="dot-fill"
@@ -97,7 +118,7 @@ const ProfileDetailsScreen: FC = () => {
               </View>
               <View>
                 <View style={percentageWrapper}>
-                  <Text style={percentageText}>34%</Text>
+                  <Text style={percentageText}>{profileData?.percentage}%</Text>
                 </View>
               </View>
             </View>
@@ -106,13 +127,12 @@ const ProfileDetailsScreen: FC = () => {
                 <View style={{ flexDirection: "row" }}>
                   <Text>👋</Text>
                   <Text style={descriptionText}>
-                    Bookworm by day, karaoke champion by night. Looking for
-                    someone who can appreciate both my quiet side and my love
-                    for belting out a good tune!
+                    {profileData?.profile?.bio}
                   </Text>
                 </View>
               </View>
               <ProfileDetailsSection
+                profileDetails={profileData.profile}
                 isInProfileDetailsPage
                 onPressHoroscope={navigateToProfileHoroscopeScreen}
               />

@@ -6,12 +6,15 @@ import { FC, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../../globalStyles";
+import { CoordinateType } from "../../../../../dataTypes";
 import DButton from "../../../../ui/atoms/DButton";
 import DTextInput from "../../../../ui/atoms/DTextInput";
 import DatePicker from "react-native-date-picker";
 import IconF from "react-native-vector-icons/Feather";
 import IconI from "react-native-vector-icons/AntDesign";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
+import { getCoordinates } from "../../../../../helpers/LocationHelper/LocationHelper";
+import moment from "moment";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
@@ -22,9 +25,28 @@ const HoroscopeDetailsScreen: FC = () => {
     >();
   const [location, setLocation] = useState<string>("");
   const [date, setDate] = useState(new Date());
-  const navigateToHoroscopeScreen = () => {
-    navigation.navigate(ScreenNames.HoroscopeScreen);
+  const [time, setTime] = useState(new Date());
+
+  const navigateToHoroscopeScreen = (
+    coordinates: CoordinateType,
+    birthDateAndTime: string,
+    location: string
+  ) => {
+    navigation.navigate(ScreenNames.HoroscopeScreen, {
+      coordinates,
+      birthDateAndTime,
+      location,
+    });
   };
+
+  const onPressNext = async () => {
+    const coordinates: CoordinateType = await getCoordinates(location);
+    const birthDateAndTime =
+      moment(date).format("YYYY-MM-DD") + "T" + moment(time).format("HH:mm:ss");
+
+    navigateToHoroscopeScreen(coordinates, birthDateAndTime, location);
+  };
+
   const {
     container,
     gradientView,
@@ -139,7 +161,7 @@ const HoroscopeDetailsScreen: FC = () => {
                 mode={"time"}
                 theme={"dark"}
                 date={date}
-                onDateChange={setDate}
+                onDateChange={setTime}
                 is24hourSource={"locale"}
               />
             </View>
@@ -154,11 +176,7 @@ const HoroscopeDetailsScreen: FC = () => {
           }}
         >
           <View>
-            <DButton
-              title="Next"
-              onPress={navigateToHoroscopeScreen}
-              isPrimary
-            />
+            <DButton title="Next" onPress={onPressNext} isPrimary />
             <Text style={skipText} onPress={() => {}}>
               I'll do this later.
             </Text>

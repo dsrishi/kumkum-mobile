@@ -58,9 +58,6 @@ const SelectNumberScreen: FC = () => {
     });
   };
 
-  console.log("value", value);
-  console.log("formattedValue", formattedValue);
-
   const {
     container,
     gradientView,

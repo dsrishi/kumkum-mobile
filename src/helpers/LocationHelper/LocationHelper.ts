@@ -1,8 +1,9 @@
 import { PERMISSIONS, RESULTS, check, request } from "react-native-permissions";
 
 import Geolocation from "react-native-geolocation-service";
-import { LocationType } from "../../dataTypes";
+import { GoogleApiKey } from "../../constants";
 import { Platform } from "react-native";
+import axios from "axios";
 
 export const getLocationPermission = async () => {
   let permissionStatus;
@@ -46,4 +47,21 @@ export const fetchLocation = async () => {
     }
   }
   return null;
+};
+
+export const getCoordinates = async (address: string) => {
+  try {
+    const response = await axios.get(
+      `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${GoogleApiKey.GOOGLE_API_KEY}`
+    );
+
+    if (response.data.status === "OK") {
+      const location = response.data.results[0].geometry.location;
+      return location;
+    } else {
+      console.error("Geocoding API error:", response.data.status);
+    }
+  } catch (error) {
+    console.error("Error fetching coordinates:", error);
+  }
 };

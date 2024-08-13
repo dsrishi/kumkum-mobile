@@ -1,0 +1,392 @@
+type signUpUserDTO {
+  user: String
+  session: String
+  error: String
+}
+
+type IUser {
+  id: String!
+  email: String!
+  aud: String!
+  role: String!
+  email_verified_at: String!
+}
+
+type QuickPickDTO {
+  question: String!
+  answers: [String!]
+}
+
+type QuickPickResponseDTO {
+  success: Boolean!
+  message: String!
+  data: QuickPickDTO!
+}
+
+type QuickPicksResponseDTO {
+  success: Boolean!
+  message: String!
+  data: [QuickPickDTO!]!
+}
+
+type Horoscope {
+  id: String!
+  createdBy: String
+  updatedBy: String
+  createdOn: DateTime!
+  updatedOn: DateTime!
+  latitude: String!
+  longitude: String!
+  birthPlace: String!
+  birthDate: DateTime!
+  profileId: String!
+  birthDetails: String
+  planetaryPositions: String
+  lagnaChartSVG: String
+  navamsaChartSVG: String
+}
+
+# A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+scalar DateTime
+
+type Chat {
+  id: String!
+  createdBy: String
+  updatedBy: String
+  createdOn: DateTime!
+  updatedOn: DateTime!
+  lastMessage: String!
+}
+
+type Profile {
+  id: String!
+  createdBy: String
+  updatedBy: String
+  createdOn: DateTime!
+  updatedOn: DateTime!
+  firstName: String
+  lastName: String
+  displayName: String
+  gender: String
+  genderPref: String
+  matchPref: String
+  email: String
+  dateOfBirth: DateTime
+  education: String
+  career: String
+  religion: String
+  religionPref: String
+  bio: String
+  latitude: Float
+  longitude: Float
+  height: Float
+}
+
+type ProfileQuickPick {
+  id: String!
+  createdBy: String
+  updatedBy: String
+  createdOn: DateTime!
+  updatedOn: DateTime!
+  profileId: String!
+  quickPickId: String!
+  quickPickAnswerId: String!
+  preferred: Boolean
+}
+
+type QuickPickAnswerResponseDTO2 {
+  success: Boolean!
+  message: String!
+  data: ProfileQuickPick!
+}
+
+type ChatResponseDTO {
+  success: Boolean!
+  message: String!
+  data: Chat
+}
+
+type MatchProfileDTO {
+  score: Float!
+  percentage: Float!
+  profile: Profile!
+}
+
+type MatchProfileResponseDTO {
+  success: Boolean!
+  message: String!
+  data: [MatchProfileDTO!]!
+}
+
+type QuickPicAnswerDTO {
+  answer: String!
+}
+
+type QuickPickAnswerResponseDTO {
+  success: Boolean!
+  message: String!
+  data: [QuickPicAnswerDTO!]!
+}
+
+type Lord {
+  id: Float!
+  name: String!
+  vedic_name: String!
+}
+
+type Nakshatra {
+  id: Float!
+  name: String!
+  lord: Lord!
+  pada: Float!
+}
+
+type Rasi {
+  id: Float!
+  name: String!
+  lord: Lord!
+}
+
+type Zodiac {
+  id: Float!
+  name: String!
+}
+
+type AdditionalInfo {
+  deity: String!
+  ganam: String!
+  symbol: String!
+  animal_sign: String!
+  nadi: String!
+  color: String!
+  best_direction: String!
+  syllables: String!
+  birth_stone: String!
+  gender: String!
+  planet: String!
+  enemy_yoni: String!
+}
+
+type PlanetPosition {
+  id: Float!
+  name: String!
+  longitude: Float!
+  is_retrograde: Boolean!
+  position: Float!
+  degree: Float!
+  rasi: Rasi!
+}
+
+type PlanetPositionsDTO {
+  planet_position: [PlanetPosition!]!
+}
+
+type BirthDetailsDTO {
+  nakshatra: Nakshatra!
+  chandra_rasi: Rasi!
+  soorya_rasi: Rasi!
+  zodiac: Zodiac!
+  additional_info: AdditionalInfo!
+}
+
+type HoroscopeDTO {
+  firstName: String
+  lastName: String
+  gender: String
+  birthDate: String
+  birthTime: String
+  latitude: String
+  longitude: String
+  birthPlace: String
+  ayanType: String
+  navamsaChartSVG: String!
+  lagnaChartSVG: String!
+  birthDetails: BirthDetailsDTO!
+  planetPositions: PlanetPositionsDTO!
+}
+
+type HoroscopeResponseDTO {
+  success: Boolean!
+  message: String!
+  data: HoroscopeDTO!
+}
+
+type Koot {
+  varna: String!
+  vasya: String!
+  tara: String!
+  yoni: String!
+  graha_maitri: String!
+  gana: String!
+  bhakoot: String!
+  nadi: String!
+}
+
+type Guna {
+  id: Float!
+  name: String!
+  girl_koot: String!
+  boy_koot: String!
+  maximum_points: Float!
+  obtained_points: Float!
+  description: String!
+}
+
+type GunaMilan {
+  total_points: Float!
+  maximum_points: Float!
+  guna: [Guna!]!
+}
+
+type MangalDoshaDetails {
+  has_dosha: Boolean!
+  has_exception: Boolean!
+  dosha_type: String
+  description: String!
+}
+
+type PersonInfo {
+  koot: Koot!
+  nakshatra: Nakshatra!
+  rasi: Rasi!
+}
+
+type Message {
+  type: String!
+  description: String!
+}
+
+type HoroscopeMatchDTO {
+  girl_info: PersonInfo!
+  boy_info: PersonInfo!
+  message: Message!
+  guna_milan: GunaMilan!
+  girl_mangal_dosha_details: MangalDoshaDetails!
+  boy_mangal_dosha_details: MangalDoshaDetails!
+}
+
+type HoroscopeMatchData {
+  boySVG: String
+  girlSVG: String
+  horoscopeMatch: HoroscopeMatchDTO!
+}
+
+type HoroscopeMatchResponseDTO {
+  success: Boolean!
+  message: String!
+  data: HoroscopeMatchData!
+}
+
+type Query {
+  viewer: IUser!
+  quickPicks2: QuickPicksResponseDTO!
+  getChats: signUpUserDTO!
+  profiles: [Profile!]!
+  matchProfile(
+    paginationInput: PaginationInput
+    filterInput: FilterProfileInput
+  ): MatchProfileResponseDTO!
+  quickPicks: QuickPicksResponseDTO!
+  horoscopes: [Horoscope!]!
+  chat(id: Int!): Chat!
+}
+
+input PaginationInput {
+  page: Float
+  limit: Float
+}
+
+input FilterProfileInput {
+  minAge: Float
+  maxAge: Float
+  minHeight: Float
+  maxHeight: Float
+  distance: Float
+}
+
+type Mutation {
+  signUp(createAuthInput: CreateUserByEmailInput!): signUpUserDTO!
+  signIn(createAuthInput: CreateUserByEmailInput!): signUpUserDTO!
+  signUpWithPhone(
+    createUserByPhoneInput: CreateUserByPhoneInput!
+  ): signUpUserDTO!
+  signInWithPhone(
+    createUserByPhoneInput: CreateUserByPhoneInput!
+  ): signUpUserDTO!
+  signInWithFacebook(createAuthInput: CreateUserByEmailInput!): signUpUserDTO!
+  signInWithGoogle(createAuthInput: CreateUserByEmailInput!): signUpUserDTO!
+  updateLocation(latitude: Float!, longitude: Float!): signUpUserDTO!
+  updateProfile(firstName: String!): signUpUserDTO!
+  createProfileQuickPickAnswer(
+    quickPickId: String!
+    answerIds: [String!]!
+    preferred: Boolean!
+  ): QuickPickAnswerResponseDTO2!
+  createOtherProfileQuickPickAnswer(
+    profileId: String!
+    quickPickId: String!
+    answerIds: [String!]!
+    preferred: Boolean!
+  ): QuickPickAnswerResponseDTO2!
+  createMessage(content: String!, chatId: String!): signUpUserDTO!
+  createChat(partnerId: String!): ChatResponseDTO!
+  createProfile(createProfileInput: CreateProfileInput!): Profile!
+  removeProfile(id: Int!): Profile!
+  createQuickPickQuestion(
+    createProfileQuickPickInput: CreateQuickPickInput!
+  ): QuickPickResponseDTO!
+  createQuickPickAnswer(
+    createQuickPickAnswerInput: CreateQuickPickAnswerInput!
+  ): QuickPickAnswerResponseDTO!
+  generateHoroscope(
+    individualHoroscopeInput: IndividualHoroscopeInput!
+  ): HoroscopeResponseDTO!
+  generateMatchedHoroscope(
+    individualHoroscopeInput: HoroscopeMatchInput!
+  ): HoroscopeMatchResponseDTO!
+  updateChat(updateChatInput: UpdateChatInput!): Chat!
+  removeChat(id: Int!): Chat!
+}
+
+input CreateUserByEmailInput {
+  email: String!
+  password: String!
+}
+
+input CreateUserByPhoneInput {
+  phone: String!
+  password: String
+}
+
+input CreateProfileInput {
+  firstName: String!
+  lastName: String!
+  email: String
+}
+
+input CreateQuickPickInput {
+  question: String!
+}
+
+input CreateQuickPickAnswerInput {
+  quickPickId: String!
+  answers: [String!]!
+}
+
+input IndividualHoroscopeInput {
+  latitude: String!
+  longitude: String!
+  birthDateTime: DateTime!
+  birthPlace: String!
+}
+
+input HoroscopeMatchInput {
+  boyDetails: IndividualHoroscopeInput!
+  girlDetails: IndividualHoroscopeInput!
+}
+
+input UpdateChatInput {
+  # Example field (placeholder)
+  exampleField: Int
+  id: Int!
+}

@@ -1,14 +1,18 @@
 import { FC, useEffect, useState } from "react";
 import { FlatList, Switch, Text, TouchableOpacity, View } from "react-native";
+import { OptionType, QuestionType } from "../../../../dataTypes";
 
 import { Colors } from "../../../../../globalStyles";
-import { QuestionType } from "../../../../dataTypes";
 import styles from "./styles";
 
 interface Props {
   data: QuestionType[];
   setSelection: (options: {
-    [key: number]: { selectedOptions: string[]; preferNotToSay: boolean };
+    [key: number]: {
+      questionId: string;
+      selectedOptions: string[];
+      preferNotToSay: boolean;
+    };
   }) => void;
 }
 
@@ -27,10 +31,18 @@ const QuestionSection: FC<Props> = ({ data, setSelection }) => {
     toggleView,
   } = styles();
   const [selectedOptions, setSelectedOptions] = useState<{
-    [key: number]: { selectedOptions: string[]; preferNotToSay: boolean };
+    [key: number]: {
+      questionId: string;
+      selectedOptions: string[];
+      preferNotToSay: boolean;
+    };
   }>({});
 
-  const handleOptionSelection = (questionIndex: number, option: string) => {
+  const handleOptionSelection = (
+    questionId: string,
+    questionIndex: number,
+    option: string
+  ) => {
     setSelectedOptions((prevSelectedOptions) => {
       const options = prevSelectedOptions[questionIndex]?.selectedOptions || [];
       if (data[questionIndex].multipleSelection) {
@@ -38,6 +50,7 @@ const QuestionSection: FC<Props> = ({ data, setSelection }) => {
           return {
             ...prevSelectedOptions,
             [questionIndex]: {
+              questionId: questionId,
               selectedOptions: options.filter((opt) => opt !== option),
               preferNotToSay: false,
             },
@@ -46,6 +59,7 @@ const QuestionSection: FC<Props> = ({ data, setSelection }) => {
           return {
             ...prevSelectedOptions,
             [questionIndex]: {
+              questionId: questionId,
               selectedOptions: [...options, option],
               preferNotToSay: false,
             },
@@ -55,6 +69,7 @@ const QuestionSection: FC<Props> = ({ data, setSelection }) => {
         return {
           ...prevSelectedOptions,
           [questionIndex]: {
+            questionId: questionId,
             selectedOptions: [option],
             preferNotToSay: false,
           },
@@ -63,10 +78,15 @@ const QuestionSection: FC<Props> = ({ data, setSelection }) => {
     });
   };
 
-  const handleSwitchChange = (questionIndex: number, value: boolean) => {
+  const handleSwitchChange = (
+    questionId: string,
+    questionIndex: number,
+    value: boolean
+  ) => {
     setSelectedOptions((prevSelectedOptions) => ({
       ...prevSelectedOptions,
       [questionIndex]: {
+        questionId: questionId,
         selectedOptions: value
           ? []
           : prevSelectedOptions[questionIndex]?.selectedOptions || [],
@@ -79,7 +99,7 @@ const QuestionSection: FC<Props> = ({ data, setSelection }) => {
     setSelection(selectedOptions);
   }, [selectedOptions, setSelection]);
 
-  const chunkArray = (array: string[], size: number) => {
+  const chunkArray = (array: OptionType[], size: number) => {
     const chunkedArray = [];
     for (let i = 0; i < array.length; i += size) {
       chunkedArray.push(array.slice(i, i + size));
@@ -88,21 +108,25 @@ const QuestionSection: FC<Props> = ({ data, setSelection }) => {
   };
 
   const renderOptionRow = (
-    { item, index }: { item: string[]; index: number },
-    questionIndex: number
+    { item, index }: { item: OptionType[]; index: number },
+    questionIndex: number,
+    questionId: string
   ) => (
     <View key={index} style={optionsWrapper}>
       {item.map((option, optionIndex) => {
-        const isSelected =
-          selectedOptions[questionIndex]?.selectedOptions.includes(option);
+        const isSelected = selectedOptions[
+          questionIndex
+        ]?.selectedOptions.includes(option.id);
         return (
           <TouchableOpacity
             key={optionIndex}
-            onPress={() => handleOptionSelection(questionIndex, option)}
+            onPress={() =>
+              handleOptionSelection(questionId, questionIndex, option.id)
+            }
             style={[optionContainer, isSelected && selectedOptionContainer]}
           >
             <Text style={[optionText, isSelected && selectedOptionText]}>
-              {option}
+              {option.answer}
             </Text>
           </TouchableOpacity>
         );
@@ -114,11 +138,13 @@ const QuestionSection: FC<Props> = ({ data, setSelection }) => {
     <View style={container}>
       {data.map((questionItem, index) => (
         <View key={index} style={questionContainer}>
-          <Text style={questionText}>{questionItem.question}</Text>
+          <Text style={questionText}>{questionItem.question.question}</Text>
           <FlatList
             data={chunkArray(questionItem.options, 2)}
             scrollEnabled={false}
-            renderItem={(item) => renderOptionRow(item, index)}
+            renderItem={(item) =>
+              renderOptionRow(item, index, questionItem.question.id)
+            }
             keyExtractor={(item, index) => `${index}-${index}`}
           />
           {questionItem.isEnablePreferNotToSay && (
@@ -126,7 +152,9 @@ const QuestionSection: FC<Props> = ({ data, setSelection }) => {
               <Text style={toggleText}>Prefer not to say</Text>
               <Switch
                 value={selectedOptions[index]?.preferNotToSay || false}
-                onValueChange={(value) => handleSwitchChange(index, value)}
+                onValueChange={(value) =>
+                  handleSwitchChange(questionItem.question.id, index, value)
+                }
                 thumbColor={Colors.secondary100}
                 trackColor={
                   selectedOptions[index]?.preferNotToSay

@@ -3,11 +3,12 @@ import { Image, TouchableOpacity, View } from "react-native";
 import { Colors } from "../../../../../globalStyles";
 import { FC } from "react";
 import IconA from "react-native-vector-icons/AntDesign";
+import { ProfilePictureType } from "../../../../dataTypes";
 import styles from "./styles";
 
 interface Props {
   key: number;
-  image: string;
+  image: ProfilePictureType;
   onPressAddMore?: () => void;
   onPressRemove?: (index: number) => void;
 }
@@ -35,7 +36,12 @@ const ImageUploadSection: FC<Props> = ({
           <View style={addImageWrapper}>
             <View style={viewImageInnerWrapper}>
               <View style={addImageIconWrapper}>
-                <Image style={imageView} source={{ uri: image }} />
+                <Image
+                  style={imageView}
+                  source={{
+                    uri: image?.blobUrl,
+                  }}
+                />
               </View>
               <TouchableOpacity
                 style={closeIconView}

@@ -48,7 +48,6 @@ export const verifyOTPForEmailVerification = async (
     token: token,
     type: "email",
   });
-
   return { data, error };
 };
 
@@ -70,8 +69,6 @@ export const signUpWithPhone = async (phone: string, password: string) => {
     phone: phone,
     password: password,
   });
-
-  console.log(user, error);
 
   return { user, error };
 };
@@ -140,18 +137,15 @@ export const signInWithGoogle = async () => {
   try {
     await GoogleSignin.hasPlayServices();
     const userInfo = await GoogleSignin.signIn();
-    console.log(userInfo);
     if (userInfo.idToken) {
       const { data, error } = await supabase.auth.signInWithIdToken({
         provider: "google",
         token: userInfo.idToken,
       });
-      console.log(error, data);
     } else {
       throw new Error("no ID token present!");
     }
   } catch (error: any) {
-    console.log(error);
     if (error.code === statusCodes.SIGN_IN_CANCELLED) {
       // user cancelled the login flow
     } else if (error.code === statusCodes.IN_PROGRESS) {

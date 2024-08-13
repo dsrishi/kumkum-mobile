@@ -1,4 +1,5 @@
 import { Dimensions, Image, TouchableOpacity, View } from "react-native";
+import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
 import { Modal, Portal, Text } from "react-native-paper";
 
 import { Colors } from "../../../../../globalStyles";
@@ -6,15 +7,20 @@ import { FC } from "react";
 import IconI from "react-native-vector-icons/Ionicons";
 import IconMC from "react-native-vector-icons/MaterialCommunityIcons";
 import IconO from "react-native-vector-icons/Octicons";
+import { calculateAge } from "../../../../helpers/Utils/Utils";
 import styles from "./styles";
 
 interface Props {
+  profileData: MainProfileType[];
+  uploadPictures: ProfilePictureType[];
   visible: boolean;
   hideModal: () => void;
   onPressViewHoroscope?: () => void;
 }
 
 const ProfilePreviewModal: FC<Props> = ({
+  profileData,
+  uploadPictures,
   visible,
   hideModal,
   onPressViewHoroscope,
@@ -37,6 +43,7 @@ const ProfilePreviewModal: FC<Props> = ({
     detailsText,
     textButton,
   } = styles(width);
+
   return (
     <Portal>
       <Modal
@@ -48,11 +55,13 @@ const ProfilePreviewModal: FC<Props> = ({
           <View>
             <Image
               style={imageContainer}
-              source={require("../../../../assets/profile_card_preview.png")}
+              source={{ uri: uploadPictures[0]?.blobUrl }}
             />
             <View style={imageContentContainer}>
               <View style={{ flexDirection: "column" }}>
-                <Text style={contentTitleText}>Vishnu_Y90</Text>
+                <Text style={contentTitleText}>
+                  {profileData[0]?.displayName}
+                </Text>
                 <View style={{ flexDirection: "row" }}>
                   <IconO
                     name="dot-fill"
@@ -95,7 +104,7 @@ const ProfilePreviewModal: FC<Props> = ({
                   size={18}
                   color={Colors.primary600}
                 />
-                <Text style={detailsText}>Software Engineer</Text>
+                <Text style={detailsText}>{profileData[0]?.career}</Text>
               </View>
             </View>
             <View style={detailRowWrapper}>
@@ -123,7 +132,9 @@ const ProfilePreviewModal: FC<Props> = ({
                   size={18}
                   color={Colors.primary600}
                 />
-                <Text style={detailsText}>31yrs</Text>
+                <Text style={detailsText}>
+                  {calculateAge(profileData[0]?.dateOfBirth)}yrs
+                </Text>
               </View>
               <View style={detailRowInnerWrapperRight}>
                 <IconMC
@@ -131,7 +142,7 @@ const ProfilePreviewModal: FC<Props> = ({
                   size={18}
                   color={Colors.primary600}
                 />
-                <Text style={detailsText}>154cm</Text>
+                <Text style={detailsText}>{profileData[0]?.height}cm</Text>
               </View>
             </View>
             <View style={detailRowWrapper}>
