@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { decode } from "base64-arraybuffer";
-import { nanoid } from "nanoid";
+import { nanoid } from "nanoid/non-secure";
 import { supabase } from "../../api/Supabase";
 
 //-----------------Insert Functions-------------------//
@@ -13,20 +13,28 @@ export const uploadAndGetImageUrls = async (image: string) => {
 
   const mimeType = image.substring(image.indexOf(":") + 1, image.indexOf(";"));
 
-  console.log("MIME TYPE", mimeType);
-
   if (!(res.byteLength > 0)) {
     console.error("[uploadToSupabase] ArrayBuffer is null");
     return null;
   }
 
-  const { data, error } = await supabase.storage
-    .from("everfound")
-    .upload(`${nanoid()}.${mimeType}`, res, {
-      contentType: mimeType,
-    });
+  try {
+    const { data, error } = await supabase.storage
+      .from("everfound")
+      .upload(`${nanoid()}.${mimeType}`, res, {
+        contentType: mimeType,
+      });
 
-  return { data, error };
+    if (error) {
+      console.log("Upload Error:", error);
+      return null;
+    }
+
+    return { data, error };
+  } catch (err) {
+    console.error("Exception during upload:", err);
+    return null;
+  }
 };
 
 export const getImageUrl = async (imagePath: string) => {
