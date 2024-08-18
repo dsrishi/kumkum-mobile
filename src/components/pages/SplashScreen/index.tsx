@@ -41,12 +41,12 @@ const SplashScreen: FC = () => {
       <View style={gradientView}>
         <Image
           style={innerGradientView}
-          resizeMode="cover"
+          resizeMode="contain"
           source={require("../../../assets/splash_gradient.png")}
         />
         <Image
           style={logoInnerView}
-          resizeMode="center"
+          resizeMode="contain"
           source={require("../../../assets/logo_with_typo.png")}
         />
       </View>

@@ -22,12 +22,14 @@ interface Props {
   item: MatchProfileDataType;
   onSwipe: () => void;
   onPressHoroscope: () => void;
+  onPressViewMore: () => void;
 }
 
 const MainProfilePreviewCard: FC<Props> = ({
   item,
   onSwipe,
   onPressHoroscope,
+  onPressViewMore,
 }) => {
   const clamp = (val: number, min: number, max: number) => {
     return Math.min(Math.max(val, min), max);
@@ -198,19 +200,19 @@ const MainProfilePreviewCard: FC<Props> = ({
             <View style={imageContentContainer}>
               <View style={{ flexDirection: "column" }}>
                 <Text style={contentTitleText}>{item.profile.displayName}</Text>
-                <View style={{ flexDirection: "row" }}>
-                  <IconO
-                    name="dot-fill"
-                    size={20}
-                    color={Colors.secondary000}
-                  />
-                  <Text style={subContentText}>Last seen Today</Text>
+                <View>
+                  <Text style={subContentText}>
+                    Profile Completion - {item.percentage}%
+                  </Text>
                 </View>
               </View>
               <View>
-                <View style={percentageWrapper}>
-                  <Text style={percentageText}>{item.percentage}%</Text>
-                </View>
+                <TouchableOpacity
+                  style={percentageWrapper}
+                  onPress={onPressViewMore}
+                >
+                  <Text style={percentageText}>View More</Text>
+                </TouchableOpacity>
               </View>
             </View>
           </View>

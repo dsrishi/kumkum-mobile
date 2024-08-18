@@ -1,8 +1,5 @@
 import {
-  BottomNavigationScreenProps,
-  ScreenNames,
-} from "../../../navigationTypes";
-import {
+  ActivityIndicator,
   FlatList,
   Image,
   ListRenderItem,
@@ -10,6 +7,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import {
+  BottomNavigationScreenProps,
+  ScreenNames,
+} from "../../../navigationTypes";
 import {
   HoroscopePersonDetailsType,
   MainProfileType,
@@ -20,6 +21,7 @@ import React, { FC, useEffect, useRef, useState } from "react";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../constants";
+import { Colors } from "../../../../globalStyles";
 import { GET_MATCH_PROFILES } from "../../../graphQl/HoroscopeQueries/matchProfiles";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import MainProfilePreviewCard from "../../ui/organisms/MainProfilePreviewCard";
@@ -49,8 +51,6 @@ const SuggestionsScreen: FC = () => {
     GET_MATCH_PROFILES,
     {
       variables: {
-        page: 1,
-        limit: 5,
         distance: 90,
       },
     }
@@ -98,6 +98,7 @@ const SuggestionsScreen: FC = () => {
         item={item}
         onSwipe={() => handleSwipe(index)}
         onPressHoroscope={navigateToProfileHoroscopeScreen}
+        onPressViewMore={navigateToProfileDetails}
       />
     );
   };
@@ -123,14 +124,12 @@ const SuggestionsScreen: FC = () => {
       boyDetails.latitude = profileData[0].latitude.toString();
       boyDetails.longitude = profileData[0].longitude.toString();
       boyDetails.birthDateTime = profileData[0].dateOfBirth;
-      // boyDetails.birthPlace = profileData[0].birthPlace;
-      boyDetails.birthPlace = "Galle Fort";
+      boyDetails.birthPlace = profileData[0].birthPlace;
     } else {
       girlDetails.latitude = profileData[0].latitude.toString();
       girlDetails.longitude = profileData[0].longitude.toString();
       girlDetails.birthDateTime = profileData[0].dateOfBirth;
-      // girlDetails.birthPlace = profileData[0].birthPlace;
-      girlDetails.birthPlace = "Kotte";
+      girlDetails.birthPlace = profileData[0].birthPlace;
     }
 
     if (matchingGender === "Male") {
@@ -140,8 +139,7 @@ const SuggestionsScreen: FC = () => {
         currentProfileDetails?.profile.longitude?.toString() || "";
       boyDetails.birthDateTime =
         currentProfileDetails?.profile.dateOfBirth || "";
-      //boyDetails.birthPlace = currentProfileDetails?.profile.birthPlace || "";
-      boyDetails.birthPlace = "Galle Fort";
+      boyDetails.birthPlace = currentProfileDetails?.profile.birthPlace || "";
     } else {
       girlDetails.latitude =
         currentProfileDetails?.profile.latitude?.toString() || "";
@@ -149,8 +147,7 @@ const SuggestionsScreen: FC = () => {
         currentProfileDetails?.profile.longitude?.toString() || "";
       girlDetails.birthDateTime =
         currentProfileDetails?.profile.dateOfBirth || "";
-      //girlDetails.birthPlace = currentProfileDetails?.profile.birthPlace || "";
-      girlDetails.birthPlace = "Kotte";
+      girlDetails.birthPlace = currentProfileDetails?.profile.birthPlace || "";
     }
 
     return { boyDetails, girlDetails };
@@ -193,32 +190,41 @@ const SuggestionsScreen: FC = () => {
         />
       </View>
       <View style={topGradientView}>
-        <GestureHandlerRootView style={{ flex: 1, maxHeight: "80%" }}>
-          <FlatList
-            style={{ flex: 1 }}
-            ref={flatListRef}
-            data={MatchProfileResponseType?.matchProfile?.data || []}
-            renderItem={renderCard}
+        {!MatchProfileResponseType?.matchProfile?.data ? (
+          <ActivityIndicator
+            style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
+            size="large"
+            color={Colors.primary1000}
           />
-        </GestureHandlerRootView>
-        <View style={{ bottom: 80, position: "absolute", alignSelf: "center" }}>
-          <View style={actionWrapper}>
-            <TouchableOpacity
-              style={actionContainer}
-              onPress={navigateToProfileDetails}
+        ) : (
+          <>
+            <GestureHandlerRootView style={{ flex: 1, maxHeight: "80%" }}>
+              <FlatList
+                style={{ flex: 1 }}
+                ref={flatListRef}
+                data={MatchProfileResponseType?.matchProfile?.data || []}
+                renderItem={renderCard}
+              />
+            </GestureHandlerRootView>
+            <View
+              style={{ bottom: 80, position: "absolute", alignSelf: "center" }}
             >
-              <Text style={emojiText}>🥴</Text>
-              <Text style={actionText}>Super Dislike</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={navigateToMatchScreen}
-              style={[actionContainer, { paddingLeft: 30 }]}
-            >
-              <Text style={emojiText}>😍</Text>
-              <Text style={actionText}>Super Like</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+              <View style={actionWrapper}>
+                <TouchableOpacity style={actionContainer}>
+                  <Text style={emojiText}>🥴</Text>
+                  <Text style={actionText}>Super Dislike</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={navigateToMatchScreen}
+                  style={[actionContainer, { paddingLeft: 30 }]}
+                >
+                  <Text style={emojiText}>😍</Text>
+                  <Text style={actionText}>Super Like</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </>
+        )}
         <View
           style={{
             bottom: 0,
