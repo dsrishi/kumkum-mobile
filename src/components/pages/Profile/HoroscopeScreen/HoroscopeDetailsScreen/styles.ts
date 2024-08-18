@@ -20,6 +20,7 @@ interface Styles {
   infoIcon: ViewStyle;
   infoIconView: ViewStyle;
   datePickerView: ViewStyle;
+  dateText: TextStyle;
 }
 
 export default (): Styles =>
@@ -132,5 +133,14 @@ export default (): Styles =>
       maxHeight: "50%",
       alignSelf: "center",
       padding: 60,
+    },
+    dateText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeLarge,
+      color: Colors.primary600,
+      fontWeight: "400",
+      lineHeight: 24,
+      alignSelf: "center",
+      justifyContent: "center",
     },
   });

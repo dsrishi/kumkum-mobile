@@ -1,9 +1,16 @@
 import {
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { QuestionType, QuickPickSelectionType } from "../../../../dataTypes";
 import {
   addQuickPicksAndFavorites,
@@ -169,26 +176,34 @@ const QuickPicksScreen: FC = () => {
           </View>
         </View>
         <View style={{ flex: 5 }}>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={{ paddingBottom: 60 }}>
-              <QuestionSection
-                data={getQuickPickQuestionsAndAnswersWithQuestionType()}
-                setSelection={setSelectedOptions}
-              />
-            </View>
-            <View
-              style={{
-                bottom: 0,
-                position: "absolute",
-                width: "100%",
-                alignSelf: "center",
-              }}
-            >
-              <View>
-                <DButton title="Next" onPress={onPressNext} isPrimary />
+          {getQuickPickQuestionsAndAnswersWithQuestionType().length <= 0 ? (
+            <ActivityIndicator
+              style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
+              size="large"
+              color={Colors.primary1000}
+            />
+          ) : (
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <View style={{ paddingBottom: 60 }}>
+                <QuestionSection
+                  data={getQuickPickQuestionsAndAnswersWithQuestionType()}
+                  setSelection={setSelectedOptions}
+                />
               </View>
-            </View>
-          </ScrollView>
+              <View
+                style={{
+                  bottom: 0,
+                  position: "absolute",
+                  width: "100%",
+                  alignSelf: "center",
+                }}
+              >
+                <View>
+                  <DButton title="Next" onPress={onPressNext} isPrimary />
+                </View>
+              </View>
+            </ScrollView>
+          )}
         </View>
       </View>
     </View>

@@ -1,9 +1,16 @@
 import {
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useState } from "react";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
 import { Colors } from "../../../../../globalStyles";
@@ -113,26 +120,34 @@ const FavouriteScreen: FC = () => {
           </View>
         </View>
         <View style={{ flex: 6 }}>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={{ paddingBottom: 60 }}>
-              <QuestionSection
-                data={favoritesData}
-                setSelection={setSelectedOptions}
-              />
-            </View>
-            <View
-              style={{
-                bottom: 0,
-                position: "absolute",
-                width: "100%",
-                alignSelf: "center",
-              }}
-            >
-              <View>
-                <DButton title="Next" onPress={onPressNext} isPrimary />
+          {favoritesData.length <= 0 ? (
+            <ActivityIndicator
+              style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
+              size="large"
+              color={Colors.primary1000}
+            />
+          ) : (
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <View style={{ paddingBottom: 60 }}>
+                <QuestionSection
+                  data={favoritesData}
+                  setSelection={setSelectedOptions}
+                />
               </View>
-            </View>
-          </ScrollView>
+              <View
+                style={{
+                  bottom: 0,
+                  position: "absolute",
+                  width: "100%",
+                  alignSelf: "center",
+                }}
+              >
+                <View>
+                  <DButton title="Next" onPress={onPressNext} isPrimary />
+                </View>
+              </View>
+            </ScrollView>
+          )}
         </View>
       </View>
     </View>

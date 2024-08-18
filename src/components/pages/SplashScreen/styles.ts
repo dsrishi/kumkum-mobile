@@ -26,7 +26,7 @@ export default (): Styles =>
     },
     logoInnerView: {
       position: "absolute",
-      width: 168,
-      height: 114,
+      width: "40%",
+      height: "30%",
     },
   });
