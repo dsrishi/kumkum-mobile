@@ -11,6 +11,8 @@ import {
   View,
 } from "react-native";
 import { FC, useState } from "react";
+import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
 import BasicInformationSection from "../../../ui/organisms/BasicInformationSection";
 import { Colors } from "../../../../../globalStyles";
@@ -20,13 +22,22 @@ import ProfilePreviewModal from "../../../ui/organisms/ProfilePreviewModal";
 import { ProgressBar } from "react-native-paper";
 import SparksSection from "../../../ui/organisms/SparksSection";
 import styles from "./styles";
-import { useNavigation } from "@react-navigation/native";
 
 const EditProfileScreen: FC = () => {
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.EditProfileScreen>["navigation"]
     >();
+
+  const route =
+    useRoute<
+      CreateProfileScreenProps<ScreenNames.EditProfileScreen>["route"]
+    >();
+
+  const { profileData, uploadPictures } = route.params as {
+    profileData: MainProfileType[];
+    uploadPictures: ProfilePictureType[];
+  };
 
   const [profilePreviewVisible, setProfilePreviewVisible] =
     useState<boolean>(false);
@@ -43,7 +54,7 @@ const EditProfileScreen: FC = () => {
   const progressBarWidth: number = Dimensions.get("window").width - 50;
   const progressPadding: number = (progressBarWidth / 100) * progress - 35;
 
-  const images: string[] = ["../../../../assets/profile_mock_image.jpg"];
+  const images: ProfilePictureType[] = uploadPictures;
 
   const {
     container,
@@ -128,6 +139,8 @@ const EditProfileScreen: FC = () => {
         <ProfilePreviewModal
           visible={profilePreviewVisible}
           hideModal={hideProfilePreviewModal}
+          profileData={profileData}
+          uploadPictures={uploadPictures}
         />
       </View>
     </View>

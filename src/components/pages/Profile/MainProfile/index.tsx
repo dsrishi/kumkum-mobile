@@ -3,7 +3,12 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { Image, ScrollView, Text, View } from "react-native";
-import React, { FC, useState } from "react";
+import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
+import React, { FC, useEffect, useState } from "react";
+import {
+  getProfileData,
+  getUploadedPictures,
+} from "../../../../services/ProfileServices/ProfileService";
 
 import BottomNavigationBar from "../../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../../constants";
@@ -24,6 +29,11 @@ const MainProfileScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.MainProfileScreen>["navigation"]
     >();
 
+  const [profileData, setProfileData] = useState<MainProfileType[]>([]);
+  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+    []
+  );
+
   const [profilePreviewVisible, setProfilePreviewVisible] =
     useState<boolean>(false);
 
@@ -36,8 +46,36 @@ const MainProfileScreen: FC = () => {
   };
 
   const navigateToEditProfile = () => {
-    navigation.navigate(ScreenNames.EditProfileScreen);
+    navigation.navigate(ScreenNames.EditProfileScreen, {
+      profileData: profileData,
+      uploadPictures: uploadPictures,
+    });
   };
+
+  const fetchProfileData = async () => {
+    await getProfileData().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setProfileData(res.data || []);
+      }
+    });
+  };
+
+  const fetchUploadPictures = async () => {
+    await getUploadedPictures().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setUploadPictures(res.data || []);
+      }
+    });
+  };
+
+  useEffect(() => {
+    fetchProfileData();
+    fetchUploadPictures();
+  }, []);
 
   const {
     container,
@@ -76,10 +114,14 @@ const MainProfileScreen: FC = () => {
             <CircularProgressBar
               progress={35}
               size={100}
-              imageSource={require("../../../../assets/profile_mock_image.jpg")}
+              imageSource={{
+                uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+              }}
             />
           </View>
-          <Text style={profileNameText}>Vishnu_Y90</Text>
+          <Text style={profileNameText}>
+            {profileData[0]?.displayName || ""}
+          </Text>
           <ProfileOptions
             onPressPreview={showProfilePreviewModal}
             onPressEditProfile={navigateToEditProfile}
@@ -90,7 +132,7 @@ const MainProfileScreen: FC = () => {
           style={{ flex: 1, bottom: 80, marginTop: -80 }}
         >
           <View style={profileDetailsSection}>
-            <ProfileDetailsSection />
+            <ProfileDetailsSection profileDetails={profileData[0]} />
           </View>
           <View style={{ flex: 1, marginTop: 10 }}>
             <View style={warningTextView}>
@@ -122,6 +164,8 @@ const MainProfileScreen: FC = () => {
         <ProfilePreviewModal
           visible={profilePreviewVisible}
           hideModal={hideProfilePreviewModal}
+          profileData={profileData}
+          uploadPictures={uploadPictures}
         />
       </View>
     </View>

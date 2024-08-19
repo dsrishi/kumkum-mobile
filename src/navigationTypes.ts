@@ -1,3 +1,12 @@
+import {
+  CoordinateType,
+  HoroscopePersonDetailsType,
+  MainProfileType,
+  MatchProfileDataType,
+  ProfilePictureType,
+  QuestionType,
+} from "./dataTypes";
+
 import { NativeStackScreenProps } from "@react-navigation/native-stack/lib/typescript/src/types";
 
 export enum ScreenNames {
@@ -114,6 +123,7 @@ export type CreateProfileStackParamList = {
         imageUri: string | undefined;
         imageName: string | undefined;
         imageType: string | undefined;
+        imageData: string | undefined | null;
       }
     | undefined;
   [ScreenNames.EducationScreen]: undefined;
@@ -126,24 +136,50 @@ export type CreateProfileStackParamList = {
     | undefined;
   [ScreenNames.HoroscopeMainScreen]: undefined;
   [ScreenNames.HoroscopeDetailsScreen]: undefined;
-  [ScreenNames.HoroscopeScreen]: undefined;
+  [ScreenNames.HoroscopeScreen]:
+    | {
+        coordinates: CoordinateType | undefined;
+        birthDateAndTime: string | undefined;
+        location: string | undefined;
+      }
+    | undefined;
   [ScreenNames.SelectHeightScreen]: undefined;
   [ScreenNames.QuickPicksScreen]: undefined;
-  [ScreenNames.FavouriteScreen]: undefined;
+  [ScreenNames.FavouriteScreen]:
+    | {
+        favoritesData: QuestionType[] | undefined;
+      }
+    | undefined;
   [ScreenNames.BioScreen]: undefined;
   [ScreenNames.ConfirmBioScreen]: undefined;
   [ScreenNames.BioShareDetailsScreen]: undefined;
   [ScreenNames.MainProfileScreen]: undefined;
-  [ScreenNames.EditProfileScreen]: undefined;
+  [ScreenNames.EditProfileScreen]:
+    | {
+        profileData: MainProfileType[];
+        uploadPictures: ProfilePictureType[];
+      }
+    | undefined;
   [ScreenNames.SuggestionsScreen]: undefined;
 };
 
 export type BottomNavigationStackParamList = {
   [ScreenNames.MainProfileScreen]: undefined;
   [ScreenNames.SuggestionsScreen]: undefined;
-  [ScreenNames.ProfileDetailsScreen]: undefined;
+  [ScreenNames.ProfileDetailsScreen]:
+    | {
+        profileData: MatchProfileDataType | undefined;
+        boyDetails: HoroscopePersonDetailsType | undefined;
+        girlDetails: HoroscopePersonDetailsType | undefined;
+      }
+    | undefined;
   [ScreenNames.MatchScreen]: undefined;
-  [ScreenNames.ProfileHoroscopeScreen]: undefined;
+  [ScreenNames.ProfileHoroscopeScreen]:
+    | {
+        boyDetails: HoroscopePersonDetailsType | undefined;
+        girlDetails: HoroscopePersonDetailsType | undefined;
+      }
+    | undefined;
 };
 
 //Screen Props

@@ -13,19 +13,23 @@ import { FC } from "react";
 import IconI from "react-native-vector-icons/Ionicons";
 import IconMC from "react-native-vector-icons/MaterialCommunityIcons";
 import IconO from "react-native-vector-icons/Octicons";
+import { MatchProfileDataType } from "../../../../dataTypes";
 import { Text } from "react-native-paper";
+import { calculateAge } from "../../../../helpers/Utils/Utils";
 import styles from "./styles";
 
 interface Props {
-  item: string;
+  item: MatchProfileDataType;
   onSwipe: () => void;
   onPressHoroscope: () => void;
+  onPressViewMore: () => void;
 }
 
 const MainProfilePreviewCard: FC<Props> = ({
   item,
   onSwipe,
   onPressHoroscope,
+  onPressViewMore,
 }) => {
   const clamp = (val: number, min: number, max: number) => {
     return Math.min(Math.max(val, min), max);
@@ -126,12 +130,10 @@ const MainProfilePreviewCard: FC<Props> = ({
       const dy = event.translationY;
 
       if (isSwipeToTopRight(dx, dy)) {
-        console.log("Swiped to top right corner");
         opacity.value = withTiming(0, { duration: 300 }, () => {
           runOnJS(onSwipe)();
         });
       } else if (isSwipeToBottomLeft(dx, dy)) {
-        console.log("Swiped to bottom left corner");
         opacity.value = withTiming(0, { duration: 300 }, () => {
           runOnJS(onSwipe)();
         });
@@ -197,31 +199,27 @@ const MainProfilePreviewCard: FC<Props> = ({
             </View>
             <View style={imageContentContainer}>
               <View style={{ flexDirection: "column" }}>
-                <Text style={contentTitleText}>{item}</Text>
-                <View style={{ flexDirection: "row" }}>
-                  <IconO
-                    name="dot-fill"
-                    size={20}
-                    color={Colors.secondary000}
-                  />
-                  <Text style={subContentText}>Last seen Today</Text>
+                <Text style={contentTitleText}>{item.profile.displayName}</Text>
+                <View>
+                  <Text style={subContentText}>
+                    Profile Completion - {item.percentage}%
+                  </Text>
                 </View>
               </View>
               <View>
-                <View style={percentageWrapper}>
-                  <Text style={percentageText}>34%</Text>
-                </View>
+                <TouchableOpacity
+                  style={percentageWrapper}
+                  onPress={onPressViewMore}
+                >
+                  <Text style={percentageText}>View More</Text>
+                </TouchableOpacity>
               </View>
             </View>
           </View>
           <View style={descriptionWrapper}>
             <View style={{ flexDirection: "row" }}>
               <Text>👋</Text>
-              <Text style={descriptionText}>
-                Bookworm by day, karaoke champion by night. Looking for someone
-                who can appreciate both my quiet side and my love for belting
-                out a good tune!
-              </Text>
+              <Text style={descriptionText}>{item.profile.bio}</Text>
             </View>
           </View>
           <View style={{ alignSelf: "center" }}>
@@ -240,7 +238,7 @@ const MainProfilePreviewCard: FC<Props> = ({
                   size={18}
                   color={Colors.primary600}
                 />
-                <Text style={detailsText}>Software Engineer</Text>
+                <Text style={detailsText}>{item.profile.career}</Text>
               </View>
             </View>
             <View style={detailRowWrapper}>
@@ -268,7 +266,9 @@ const MainProfilePreviewCard: FC<Props> = ({
                   size={18}
                   color={Colors.primary600}
                 />
-                <Text style={detailsText}>31yrs</Text>
+                <Text style={detailsText}>
+                  {calculateAge(item.profile.dateOfBirth)}yrs
+                </Text>
               </View>
               <View style={detailRowInnerWrapperRight}>
                 <IconMC
@@ -276,7 +276,7 @@ const MainProfilePreviewCard: FC<Props> = ({
                   size={18}
                   color={Colors.primary600}
                 />
-                <Text style={detailsText}>154cm</Text>
+                <Text style={detailsText}>{item.profile.height}cm</Text>
               </View>
             </View>
             <View style={detailRowWrapper}>
@@ -292,7 +292,7 @@ const MainProfilePreviewCard: FC<Props> = ({
                   color={Colors.primary600}
                 />
                 <TouchableOpacity style={textButton} onPress={onPressHoroscope}>
-                  <Text style={detailsText}>View Horoscope</Text>
+                  <Text style={detailsText}>Check Horoscope Match</Text>
                 </TouchableOpacity>
               </View>
             </View>

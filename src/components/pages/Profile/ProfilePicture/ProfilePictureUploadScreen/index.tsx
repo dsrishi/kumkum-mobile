@@ -2,8 +2,13 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
-import { FC, useEffect, useState } from "react";
+import { FC, useState } from "react";
 import { Image, Text, View } from "react-native";
+import {
+  getImageUrl,
+  uploadAndGetImageUrls,
+  uploadProfilePicture,
+} from "../../../../../services/ProfileServices/ProfileService";
 import {
   getProfileImageFromCamera,
   getProfileImageFromGallery,
@@ -11,11 +16,10 @@ import {
 import { useNavigation, useRoute } from "@react-navigation/native";
 
 import DButton from "../../../../ui/atoms/DButton";
-import ImageSectionList from "../../../../ui/organisms/ImageSectionList";
+import GalleryImageSectionList from "../../../../ui/organisms/GalleryImageSectionList";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import WarningModal from "../../../../ui/organisms/WarningModal";
 import styles from "./styles";
-import { uploadProfilePicture } from "../../../../../services/ProfileServices/ProfileService";
 
 const ProfilePictureUploadScreen: FC = () => {
   const navigation =
@@ -28,13 +32,16 @@ const ProfilePictureUploadScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.ProfilePictureUploadScreen>["route"]
     >();
 
-  const { imageUri, imageName, imageType } = route.params as {
+  const { imageUri, imageName, imageType, imageData } = route.params as {
     imageUri: string | undefined;
     imageName: string | undefined;
     imageType: string | undefined;
+    imageData: string | undefined | null;
   };
 
-  const [images, setImages] = useState<string[]>([imageUri || ""]);
+  const [images, setImages] = useState<string[]>([
+    `data:${imageType};base64,${imageData}` || "",
+  ]);
 
   const [permissionModalVisible, setPermissionModalVisible] =
     useState<boolean>(false);
@@ -47,7 +54,7 @@ const ProfilePictureUploadScreen: FC = () => {
     const imageAsset = await getProfileImageFromGallery();
     let newImages = [...images];
     if (imageAsset?.path) {
-      newImages.push(imageAsset.path);
+      newImages.push(`data:${imageAsset.mime};base64,${imageAsset.data}`);
     }
     setImages(newImages);
     hidePermissionModal();
@@ -57,7 +64,7 @@ const ProfilePictureUploadScreen: FC = () => {
     const imageAsset = await getProfileImageFromCamera();
     let newImages = [...images];
     if (imageAsset?.path) {
-      newImages.push(imageAsset.path);
+      newImages.push(`data:${imageAsset.mime};base64,${imageAsset.data}`);
     }
     setImages(newImages);
     hidePermissionModal();
@@ -72,7 +79,21 @@ const ProfilePictureUploadScreen: FC = () => {
   const onPressContinue = async () => {
     if (images) {
       images.map(async (image) => {
-        await uploadProfilePicture(image);
+        await uploadAndGetImageUrls(image).then(async (res) => {
+          if (res?.error) {
+            console.log("Error", res?.error);
+          } else {
+            if (res?.data) {
+              await getImageUrl(res?.data.path).then(async (result) => {
+                await uploadProfilePicture(result.publicUrl).then((res) => {
+                  if (res.error) {
+                    console.log("Error", res.error);
+                  }
+                });
+              });
+            }
+          }
+        });
       });
       navigation.navigate(ScreenNames.EducationScreen);
     }
@@ -108,7 +129,7 @@ const ProfilePictureUploadScreen: FC = () => {
           </Text>
         </View>
         <View style={addImageWrapper}>
-          <ImageSectionList
+          <GalleryImageSectionList
             images={images}
             onPressAddMore={() => {
               setPermissionModalVisible(true);

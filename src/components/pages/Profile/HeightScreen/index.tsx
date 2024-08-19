@@ -12,6 +12,7 @@ import { Dropdown } from "react-native-element-dropdown";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
+import { updateHeight } from "../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 
 const SelectHeightScreen: FC = () => {
@@ -21,6 +22,8 @@ const SelectHeightScreen: FC = () => {
     >();
 
   const [value, setValue] = useState<string>("");
+  const [height, setHeight] = useState<number>(0);
+  const [heightInFeet, setHeightInFeet] = useState<number>(0);
   const [isFocus, setIsFocus] = useState<boolean>(false);
 
   const religions = [
@@ -32,6 +35,43 @@ const SelectHeightScreen: FC = () => {
   const navigateToQuickPicksScreen = () => {
     navigation.navigate(ScreenNames.QuickPicksScreen);
   };
+
+  const onPressNext = () => {
+    if (value === "feetInches") {
+      let heightInCm = height * 30.48 + heightInFeet * 2.54;
+      if (heightInCm) {
+        updateHeight(heightInCm).then((res) => {
+          if (res.error) {
+            console.log("Error", res.error);
+          } else {
+            navigateToQuickPicksScreen();
+          }
+        });
+      }
+    } else if (value === "inches") {
+      let heightInCm = height * 2.54;
+      if (heightInCm) {
+        updateHeight(heightInCm).then((res) => {
+          if (res.error) {
+            console.log("Error", res.error);
+          } else {
+            navigateToQuickPicksScreen();
+          }
+        });
+      }
+    } else {
+      if (height) {
+        updateHeight(height).then((res) => {
+          if (res.error) {
+            console.log("Error", res.error);
+          } else {
+            navigateToQuickPicksScreen();
+          }
+        });
+      }
+    }
+  };
+
   const {
     container,
     gradientView,
@@ -100,6 +140,9 @@ const SelectHeightScreen: FC = () => {
             <DTextInput
               placeholder={value === "feetInches" ? "Feet" : "00"}
               placeholderTextColor={Colors.primary600}
+              onChangeText={(text) => {
+                setHeight(Number(text));
+              }}
             />
           </View>
           {value === "feetInches" ? (
@@ -107,6 +150,9 @@ const SelectHeightScreen: FC = () => {
               <DTextInput
                 placeholder={value === "feetInches" ? "Inches" : "00"}
                 placeholderTextColor={Colors.primary600}
+                onChangeText={(text) => {
+                  setHeightInFeet(Number(text));
+                }}
               />
             </View>
           ) : null}
@@ -131,6 +177,8 @@ const SelectHeightScreen: FC = () => {
               onChange={(item) => {
                 setValue(item.value);
                 setIsFocus(false);
+                setHeight(0);
+                setHeightInFeet(0);
               }}
             />
           </View>
@@ -144,11 +192,7 @@ const SelectHeightScreen: FC = () => {
           }}
         >
           <View>
-            <DButton
-              title="Next"
-              onPress={navigateToQuickPicksScreen}
-              isPrimary
-            />
+            <DButton title="Next" onPress={onPressNext} isPrimary />
             <Text style={skipText} onPress={() => {}}>
               I'll do this later.
             </Text>

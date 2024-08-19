@@ -1,7 +1,49 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { decode } from "base64-arraybuffer";
+import { nanoid } from "nanoid/non-secure";
 import { supabase } from "../../api/Supabase";
 
 //-----------------Insert Functions-------------------//
+
+export const uploadAndGetImageUrls = async (image: string) => {
+  const base64Str = image.includes("base64,")
+    ? image.substring(image.indexOf("base64,") + "base64,".length)
+    : image;
+  const res = decode(base64Str);
+
+  const mimeType = image.substring(image.indexOf(":") + 1, image.indexOf(";"));
+
+  if (!(res.byteLength > 0)) {
+    console.error("[uploadToSupabase] ArrayBuffer is null");
+    return null;
+  }
+
+  try {
+    const { data, error } = await supabase.storage
+      .from("everfound")
+      .upload(`${nanoid()}.${mimeType}`, res, {
+        contentType: mimeType,
+      });
+
+    if (error) {
+      console.log("Upload Error:", error);
+      return null;
+    }
+
+    return { data, error };
+  } catch (err) {
+    console.error("Exception during upload:", err);
+    return null;
+  }
+};
+
+export const getImageUrl = async (imagePath: string) => {
+  const { data } = await supabase.storage
+    .from("everfound")
+    .getPublicUrl(imagePath);
+
+  return data;
+};
 
 export const uploadProfilePicture = async (image: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
@@ -16,7 +58,66 @@ export const uploadProfilePicture = async (image: string) => {
   return { data, error };
 };
 
+export const addQuickPicksAndFavorites = async (
+  quickPickId: string,
+  quickPickAnswerId: string,
+  preferred: boolean
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_quick_picks")
+    .insert({
+      profileId: getUserToken,
+      quickPickId: quickPickId,
+      quickPickAnswerId: quickPickAnswerId,
+      preferred: preferred,
+    })
+    .select();
+
+  return { data, error };
+};
+
 //-----------------Get Functions-------------------//
+
+export const getProfileData = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select()
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
+export const getUserBirthDate = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("dateOfBirth")
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
+export const getUploadedPictures = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_pictures")
+    .select()
+    .eq("profileId", getUserToken);
+
+  return { data, error };
+};
+
+export const getQuickPicsQuestions = async () => {
+  const { data, error } = await supabase.from("quick_picks").select();
+  return { data, error };
+};
+
+export const getQuickPicsAnswers = async () => {
+  const { data, error } = await supabase.from("quick_pick_answers").select();
+  return { data, error };
+};
 
 //-----------------Update Functions-------------------//
 
@@ -157,6 +258,39 @@ export const updateReligionPref = async (value: string) => {
   const { data, error } = await supabase
     .from("profiles")
     .update({ religionPref: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateHeight = async (value: number) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ height: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateBio = async (value: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ bio: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateBirthPlace = async (value: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ birthPlace: value })
     .eq("id", getUserToken)
     .select();
 

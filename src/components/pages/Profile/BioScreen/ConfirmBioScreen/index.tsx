@@ -10,6 +10,7 @@ import DButton from "../../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
+import { updateBio } from "../../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 
 const ConfirmBioScreen: FC = () => {
@@ -23,6 +24,17 @@ const ConfirmBioScreen: FC = () => {
   const navigateToShareDetailsScreen = () => {
     navigation.navigate(ScreenNames.BioShareDetailsScreen);
   };
+
+  const onPressContinue = async () => {
+    await updateBio(generatedBio).then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        navigateToShareDetailsScreen();
+      }
+    });
+  };
+
   const {
     container,
     gradientView,
@@ -93,7 +105,7 @@ const ConfirmBioScreen: FC = () => {
           <View>
             <DButton
               title="Looks good, Continue"
-              onPress={navigateToShareDetailsScreen}
+              onPress={onPressContinue}
               isPrimary
             />
             <Text style={skipText} onPress={() => {}}>
