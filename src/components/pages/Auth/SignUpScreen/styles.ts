@@ -1,5 +1,11 @@
 import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
-import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+import {
+  ImageStyle,
+  Platform,
+  StyleSheet,
+  TextStyle,
+  ViewStyle,
+} from "react-native";
 
 interface Styles {
   container: ViewStyle;
@@ -34,7 +40,7 @@ export default (): Styles =>
     topGradientView: {
       flex: 1,
       position: "absolute",
-      top: 90,
+      top: Platform.OS === "ios" ? 90 : 50,
       width: "100%",
       paddingHorizontal: 20,
       bottom: 30,
