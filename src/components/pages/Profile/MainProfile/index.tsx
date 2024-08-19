@@ -115,7 +115,7 @@ const MainProfileScreen: FC = () => {
               progress={35}
               size={100}
               imageSource={{
-                uri: uploadPictures[0]?.blobUrl,
+                uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
               }}
             />
           </View>

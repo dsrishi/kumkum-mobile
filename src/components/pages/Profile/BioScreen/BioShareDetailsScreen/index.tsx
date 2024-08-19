@@ -184,7 +184,7 @@ const BioShareDetailsScreen: FC = () => {
           </View>
         </View>
         <ProfileSuccessModal
-          profileImage={uploadPictures[0]?.blobUrl}
+          profileImage={uploadPictures[uploadPictures.length - 1]?.blobUrl}
           visible={visibleSuccessModal}
           hideModal={hideSuccessModal}
           onPressButton={navigateToMainProfile}

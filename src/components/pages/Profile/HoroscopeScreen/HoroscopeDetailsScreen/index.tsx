@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../../globalStyles";
@@ -14,18 +14,31 @@ import IconF from "react-native-vector-icons/Feather";
 import IconI from "react-native-vector-icons/AntDesign";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import { getCoordinates } from "../../../../../helpers/LocationHelper/LocationHelper";
+import { getUserBirthDate } from "../../../../../services/ProfileServices/ProfileService";
 import moment from "moment";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
+import { useToast } from "react-native-toast-notifications";
 
 const HoroscopeDetailsScreen: FC = () => {
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.HoroscopeDetailsScreen>["navigation"]
     >();
+
+  const toast = useToast();
   const [location, setLocation] = useState<string>("");
   const [date, setDate] = useState(new Date());
   const [time, setTime] = useState(new Date());
+
+  useEffect(() => {
+    getUserBirthDate().then((birthDate) => {
+      if (birthDate.data) {
+        const userBirthDate = birthDate.data[0]?.dateOfBirth;
+        setDate(new Date(userBirthDate));
+      }
+    });
+  }, []);
 
   const navigateToHoroscopeScreen = (
     coordinates: CoordinateType,
@@ -40,11 +53,19 @@ const HoroscopeDetailsScreen: FC = () => {
   };
 
   const onPressNext = async () => {
-    const coordinates: CoordinateType = await getCoordinates(location);
-    const birthDateAndTime =
-      moment(date).format("YYYY-MM-DD") + "T" + moment(time).format("HH:mm:ss");
+    if (location && date && time) {
+      const coordinates: CoordinateType = await getCoordinates(location);
+      const birthDateAndTime =
+        moment(date).format("YYYY-MM-DD") +
+        "T" +
+        moment(time).format("HH:mm:ss");
 
-    navigateToHoroscopeScreen(coordinates, birthDateAndTime, location);
+      navigateToHoroscopeScreen(coordinates, birthDateAndTime, location);
+    } else {
+      toast.show("Missing Details!", {
+        type: "warning",
+      });
+    }
   };
 
   const {
@@ -64,6 +85,7 @@ const HoroscopeDetailsScreen: FC = () => {
     infoIcon,
     infoIconView,
     datePickerView,
+    dateText,
   } = styles();
   return (
     <View style={container}>
@@ -133,17 +155,30 @@ const HoroscopeDetailsScreen: FC = () => {
                 />
               </View>
             </View>
-            <View>
-              <DatePicker
-                style={datePickerView}
-                mode={"date"}
-                theme={"dark"}
-                date={date}
-                onDateChange={setDate}
-              />
+            <View style={{ marginTop: 15 }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "center",
+                  padding: 10,
+                  backgroundColor: Colors.primary200,
+                  borderRadius: 8,
+                  width: "100%",
+                }}
+              >
+                <View style={{ paddingRight: 30 }}>
+                  <Text style={dateText}>{moment(date).format("DD")}</Text>
+                </View>
+                <View style={{ paddingRight: 30 }}>
+                  <Text style={dateText}>{moment(date).format("MMMM")}</Text>
+                </View>
+                <View style={{ paddingRight: 30 }}>
+                  <Text style={dateText}>{moment(date).format("YYYY")}</Text>
+                </View>
+              </View>
             </View>
           </View>
-          <View style={{ flex: 5, paddingTop: 40 }}>
+          <View style={{ flex: 5 }}>
             <View style={{ flexDirection: "row" }}>
               <Text style={subHeading}>Birth Time</Text>
               <View style={infoIconView}>

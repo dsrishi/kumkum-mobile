@@ -1,5 +1,5 @@
+import { Alert, Image, ScrollView, Text, View } from "react-native";
 import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
-import { Image, ScrollView, Text, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 import {
   signUpWithEmail,
@@ -10,16 +10,20 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import DTextInput from "../../../ui/atoms/DTextInput";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import PasswordValidationSection from "../../../ui/molecules/PasswordValidationSection";
 import SocialLoginSection from "../../../ui/molecules/SocialLoginSection";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
+import { useToast } from "react-native-toast-notifications";
 
 const SignUpScreen: FC = () => {
   const navigation =
     useNavigation<
       AuthStackScreenProps<ScreenNames.SignUpScreen>["navigation"]
     >();
+
+  const toast = useToast();
 
   const [passwordVisibility, setPasswordVisibility] = useState<boolean>(true);
   const [confirmPasswordVisibility, setConfirmPasswordVisibility] =
@@ -121,6 +125,14 @@ const SignUpScreen: FC = () => {
             setIsConfirmPasswordFieldEmpty(false);
           }
         });
+      } else if (password !== confirmPassword) {
+        toast.show("Password do not match!", {
+          type: "danger",
+        });
+      } else {
+        toast.show("Password does not meet the requirements!", {
+          type: "warning",
+        });
       }
     } else if (email && password && confirmPassword && isPhoneNumber(email)) {
       validatePassword(password);
@@ -143,6 +155,14 @@ const SignUpScreen: FC = () => {
             setIsPasswordFieldEmpty(false);
             setIsConfirmPasswordFieldEmpty(false);
           }
+        });
+      } else if (password !== confirmPassword) {
+        toast.show("Password do not match!", {
+          type: "danger",
+        });
+      } else {
+        toast.show("Password does not meet the requirements!", {
+          type: "warning",
         });
       }
     }
@@ -182,71 +202,73 @@ const SignUpScreen: FC = () => {
         />
       </View>
       <ScrollView style={topGradientView}>
-        <View style={{ flex: 8 }}>
-          <Text style={heading}>Sign Up to Everfound</Text>
-          <View style={socialLoginSection}>
-            <SocialLoginSection />
+        <KeyboardAwareScrollView>
+          <View style={{ flex: 8 }}>
+            <Text style={heading}>Sign Up to Everfound</Text>
+            <View style={socialLoginSection}>
+              <SocialLoginSection />
+            </View>
+            <View style={dividerWrapper}>
+              <View style={filterDivider} />
+              <Text style={orText}>Or</Text>
+              <View style={filterDivider} />
+            </View>
           </View>
-          <View style={dividerWrapper}>
-            <View style={filterDivider} />
-            <Text style={orText}>Or</Text>
-            <View style={filterDivider} />
-          </View>
-        </View>
-        <View style={{ paddingTop: 60, flex: 6 }}>
-          <View style={inputWrapper}>
-            <DTextInput
-              placeholder="Phone number or Email"
-              placeholderTextColor={Colors.primary600}
-              onChangeText={(text) => setEmail(text)}
-              isFieldEmpty={isEmailFieldEmpty}
-              textContentType="emailAddress"
-            />
-          </View>
-          <View style={inputWrapper}>
-            <DTextInput
-              placeholder="Password"
-              secureTextEntry={passwordVisibility}
-              placeholderTextColor={Colors.primary600}
-              enableIcon
-              iconName={passwordVisibility ? "eye-off" : "eye"}
-              onPressIcon={onPressVisibleIcon}
-              onChangeText={(text) => setPassword(text)}
-              isFieldEmpty={isPasswordFieldEmpty}
-              textContentType="password"
-            />
-            <View>
-              <PasswordValidationSection
-                passwordValidation={passwordValidation}
+          <View style={{ paddingTop: 60, flex: 6 }}>
+            <View style={inputWrapper}>
+              <DTextInput
+                placeholder="Phone number or Email"
+                placeholderTextColor={Colors.primary600}
+                onChangeText={(text) => setEmail(text)}
+                isFieldEmpty={isEmailFieldEmpty}
+                textContentType="emailAddress"
+              />
+            </View>
+            <View style={inputWrapper}>
+              <DTextInput
+                placeholder="Password"
+                secureTextEntry={passwordVisibility}
+                placeholderTextColor={Colors.primary600}
+                enableIcon
+                iconName={passwordVisibility ? "eye-off" : "eye"}
+                onPressIcon={onPressVisibleIcon}
+                onChangeText={(text) => setPassword(text)}
+                isFieldEmpty={isPasswordFieldEmpty}
+                textContentType="password"
+              />
+              <View>
+                <PasswordValidationSection
+                  passwordValidation={passwordValidation}
+                />
+              </View>
+            </View>
+            <View style={inputWrapper}>
+              <DTextInput
+                placeholder="Confirm Password"
+                secureTextEntry={confirmPasswordVisibility}
+                placeholderTextColor={Colors.primary600}
+                enableIcon
+                iconName={confirmPasswordVisibility ? "eye-off" : "eye"}
+                onPressIcon={onPressConfirmPasswordVisibleIcon}
+                onChangeText={(text) => setConfirmPassword(text)}
+                isFieldEmpty={isConfirmPasswordFieldEmpty}
+                textContentType="password"
               />
             </View>
           </View>
-          <View style={inputWrapper}>
-            <DTextInput
-              placeholder="Confirm Password"
-              secureTextEntry={confirmPasswordVisibility}
-              placeholderTextColor={Colors.primary600}
-              enableIcon
-              iconName={confirmPasswordVisibility ? "eye-off" : "eye"}
-              onPressIcon={onPressConfirmPasswordVisibleIcon}
-              onChangeText={(text) => setConfirmPassword(text)}
-              isFieldEmpty={isConfirmPasswordFieldEmpty}
-              textContentType="password"
-            />
+          <View style={{ marginTop: 40, flex: 4, bottom: 0 }}>
+            <View>
+              <DButton title="Sign Up" isPrimary onPress={onPressSignUp} />
+            </View>
+            <View style={dontHaveAccountTextWrapper}>
+              <Text style={forgotPasswordText}>Already have an account?</Text>
+              <Text style={signUpText} onPress={navigateToLogInScreen}>
+                {" "}
+                Log In
+              </Text>
+            </View>
           </View>
-        </View>
-        <View style={{ marginTop: 40, flex: 4, bottom: 0 }}>
-          <View>
-            <DButton title="Sign Up" isPrimary onPress={onPressSignUp} />
-          </View>
-          <View style={dontHaveAccountTextWrapper}>
-            <Text style={forgotPasswordText}>Already have an account?</Text>
-            <Text style={signUpText} onPress={navigateToLogInScreen}>
-              {" "}
-              Log In
-            </Text>
-          </View>
-        </View>
+        </KeyboardAwareScrollView>
       </ScrollView>
     </View>
   );

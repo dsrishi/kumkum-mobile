@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { decode } from "base64-arraybuffer";
-import { nanoid } from "nanoid";
+import { nanoid } from "nanoid/non-secure";
 import { supabase } from "../../api/Supabase";
 
 //-----------------Insert Functions-------------------//
@@ -11,18 +11,30 @@ export const uploadAndGetImageUrls = async (image: string) => {
     : image;
   const res = decode(base64Str);
 
+  const mimeType = image.substring(image.indexOf(":") + 1, image.indexOf(";"));
+
   if (!(res.byteLength > 0)) {
     console.error("[uploadToSupabase] ArrayBuffer is null");
     return null;
   }
 
-  const { data, error } = await supabase.storage
-    .from("everfound")
-    .upload(`${nanoid()}.jpg`, res, {
-      contentType: "image/jpg",
-    });
+  try {
+    const { data, error } = await supabase.storage
+      .from("everfound")
+      .upload(`${nanoid()}.${mimeType}`, res, {
+        contentType: mimeType,
+      });
 
-  return { data, error };
+    if (error) {
+      console.log("Upload Error:", error);
+      return null;
+    }
+
+    return { data, error };
+  } catch (err) {
+    console.error("Exception during upload:", err);
+    return null;
+  }
 };
 
 export const getImageUrl = async (imagePath: string) => {
@@ -72,6 +84,16 @@ export const getProfileData = async () => {
   const { data, error } = await supabase
     .from("profiles")
     .select()
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
+export const getUserBirthDate = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("dateOfBirth")
     .eq("id", getUserToken);
 
   return { data, error };
