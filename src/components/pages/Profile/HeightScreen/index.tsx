@@ -3,7 +3,7 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useState } from "react";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Image, Platform, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
@@ -156,7 +156,9 @@ const SelectHeightScreen: FC = () => {
               />
             </View>
           ) : null}
-          <View style={{ flex: 0.4 }}>
+          <View
+            style={{ flex: 0.4, paddingTop: Platform.OS === "ios" ? 0 : 11 }}
+          >
             <Dropdown
               style={dropdown}
               placeholderStyle={placeholderStyle}

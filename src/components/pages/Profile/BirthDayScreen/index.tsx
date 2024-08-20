@@ -166,7 +166,7 @@ const BirthDayScreen: FC = () => {
           style={{
             flex: 4,
             paddingTop: 70,
-            marginTop: contentVisible ? 80 : 0,
+            marginTop: contentVisible ? 100 : 0,
           }}
         >
           <DatePicker

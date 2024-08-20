@@ -16,6 +16,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import SuccessModal from "../../../../ui/organisms/SuccessModal";
 import styles from "./styles";
 import { verifyOTPForEmailVerification } from "../../../../../services/supabase/SupabaseAuth";
@@ -117,77 +118,79 @@ const VerifyEmailScreen: FC = () => {
         />
       </View>
       <View style={topGradientView}>
-        <View style={{ flex: 2 }}>
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={() => navigation.goBack()}
-          >
-            <IconF
-              style={iconView}
-              name={"chevron-left"}
-              size={20}
-              color={Colors.primary600}
-            />
-            <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
-          <Text style={heading}>
-            Verify your email to easily recover your account when needed.
-          </Text>
-          <Text style={subHeading}>
-            Enter the code we sent to {route.params?.selectedEmail}
-          </Text>
-        </View>
-        <View
-          style={{
-            paddingTop: 20,
-            flex: 5,
-          }}
-        >
-          <View>
-            <CodeField
-              ref={ref}
-              {...props}
-              value={value}
-              onChangeText={setValue}
-              cellCount={CELL_COUNT}
-              rootStyle={codeFieldRoot}
-              keyboardType="number-pad"
-              textContentType="oneTimeCode"
-              renderCell={({ index, symbol, isFocused }) => (
-                <View
-                  // Make sure that you pass onLayout={getCellOnLayoutHandler(index)} prop to root component of "Cell"
-                  onLayout={getCellOnLayoutHandler(index)}
-                  key={index}
-                  style={[cellRoot, isFocused && focusCell]}
-                >
-                  <Text style={cellText}>
-                    {symbol || (isFocused ? <Cursor /> : null)}
-                  </Text>
-                </View>
-              )}
-            />
+        <KeyboardAwareScrollView>
+          <View style={{ flex: 2 }}>
+            <TouchableOpacity
+              style={navigationWrapper}
+              onPress={() => navigation.goBack()}
+            >
+              <IconF
+                style={iconView}
+                name={"chevron-left"}
+                size={20}
+                color={Colors.primary600}
+              />
+              <Text style={navigationText}>Back</Text>
+            </TouchableOpacity>
+            <Text style={heading}>
+              Verify your email to easily recover your account when needed.
+            </Text>
+            <Text style={subHeading}>
+              Enter the code we sent to {route.params?.selectedEmail}
+            </Text>
           </View>
-          <View style={{ flexDirection: "row" }}>
-            <Text style={supportText}>Didn't receive the code?</Text>
-            {secondsLeft !== 0 ? (
-              <Text style={supportText}>
-                {" "}
-                Resend code in {formatTime(secondsLeft)}
-              </Text>
-            ) : (
-              <Text style={highlightedText}> Resend Code</Text>
+          <View
+            style={{
+              paddingTop: 20,
+              flex: 5,
+            }}
+          >
+            <View>
+              <CodeField
+                ref={ref}
+                {...props}
+                value={value}
+                onChangeText={setValue}
+                cellCount={CELL_COUNT}
+                rootStyle={codeFieldRoot}
+                keyboardType="number-pad"
+                textContentType="oneTimeCode"
+                renderCell={({ index, symbol, isFocused }) => (
+                  <View
+                    // Make sure that you pass onLayout={getCellOnLayoutHandler(index)} prop to root component of "Cell"
+                    onLayout={getCellOnLayoutHandler(index)}
+                    key={index}
+                    style={[cellRoot, isFocused && focusCell]}
+                  >
+                    <Text style={cellText}>
+                      {symbol || (isFocused ? <Cursor /> : null)}
+                    </Text>
+                  </View>
+                )}
+              />
+            </View>
+            <View style={{ flexDirection: "row" }}>
+              <Text style={supportText}>Didn't receive the code?</Text>
+              {secondsLeft !== 0 ? (
+                <Text style={supportText}>
+                  {" "}
+                  Resend code in {formatTime(secondsLeft)}
+                </Text>
+              ) : (
+                <Text style={highlightedText}> Resend Code</Text>
+              )}
+            </View>
+            {secondsLeft !== 0 ? null : (
+              <View style={{ flexDirection: "row" }}>
+                <Text style={supportText}>Need to try</Text>
+                <Text style={highlightedText} onPress={navigateToEmailScreen}>
+                  {" "}
+                  another Email?
+                </Text>
+              </View>
             )}
           </View>
-          {secondsLeft !== 0 ? null : (
-            <View style={{ flexDirection: "row" }}>
-              <Text style={supportText}>Need to try</Text>
-              <Text style={highlightedText} onPress={navigateToEmailScreen}>
-                {" "}
-                another Email?
-              </Text>
-            </View>
-          )}
-        </View>
+        </KeyboardAwareScrollView>
         <View
           style={{
             bottom: 0,
