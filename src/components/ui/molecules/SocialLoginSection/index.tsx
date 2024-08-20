@@ -16,7 +16,7 @@ const SocialLoginSection: FC = () => {
           <Image
             style={iconWrapper}
             resizeMode="contain"
-            source={require("../../../../assets/google-icon.png")}
+            source={require("../../../../assets/google_icon.png")}
           />
           <Text style={iconText}>Continue with Google</Text>
         </TouchableOpacity>
@@ -24,7 +24,7 @@ const SocialLoginSection: FC = () => {
           <Image
             style={iconWrapper}
             resizeMode="contain"
-            source={require("../../../../assets/facebook-icon.png")}
+            source={require("../../../../assets/facebook_icon.png")}
           />
           <Text style={iconText}>Continue with Facebook</Text>
         </TouchableOpacity>
@@ -32,7 +32,7 @@ const SocialLoginSection: FC = () => {
           <Image
             style={iconWrapper}
             resizeMode="contain"
-            source={require("../../../../assets/apple-icon.png")}
+            source={require("../../../../assets/apple_icon.png")}
           />
           <Text style={iconText}>Continue with Apple</Text>
         </TouchableOpacity>
