@@ -26,20 +26,25 @@ const ShareLocationScreen: FC = () => {
     >();
 
   const [infoModalVisible, setInfoModalVisible] = useState<boolean>(false);
+  const [isLocationFetching, setIsLocationFetching] = useState<boolean>(false);
 
   const navigateToProfileName = async () => {
     const location: LocationType = (await fetchLocation()) as LocationType;
     if (location) {
+      setIsLocationFetching(true);
       updateLatitude(location.coords.latitude).then((res) => {
         if (res.data) {
           updateLongitude(location.coords.longitude).then((result) => {
             if (result.data) {
               navigation.navigate(ScreenNames.ProfileNameScreen);
+              setIsLocationFetching(false);
             } else {
+              setIsLocationFetching(false);
               console.log("Error in updating longitude", result.error);
             }
           });
         } else {
+          setIsLocationFetching(false);
           console.log("Error in updating latitude", res.error);
         }
       });
@@ -119,9 +124,11 @@ const ShareLocationScreen: FC = () => {
             <DButton
               title="Allow Location"
               onPress={() => {
+                setIsLocationFetching(true);
                 setInfoModalVisible(true);
               }}
               isPrimary
+              isLoading={isLocationFetching}
             />
             <Text style={skipText}>No Thanks!</Text>
           </View>

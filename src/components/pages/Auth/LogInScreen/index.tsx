@@ -29,6 +29,7 @@ const LogInScreen: FC = () => {
   const [isEmailFieldEmpty, setIsEmailFieldEmpty] = useState<boolean>(false);
   const [isPasswordFieldEmpty, setIsPasswordFieldEmpty] =
     useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const onPressVisibleIcon = () => {
     setPasswordVisibility(!passwordVisibility);
@@ -59,11 +60,11 @@ const LogInScreen: FC = () => {
   };
 
   const onPressLogIn = () => {
-    setIsEmailFieldEmpty(false);
-    setIsPasswordFieldEmpty(false);
     if (email && password && isEmail(email)) {
+      setIsLoading(true);
       signInWithEmail(email, password).then((res) => {
         if (res.error) {
+          setIsLoading(false);
           toast.show("Invalid Credentials!", {
             type: "danger",
           });
@@ -76,11 +77,14 @@ const LogInScreen: FC = () => {
           navigation.navigate(ScreenNames.MainProfileScreen);
           setPassword("");
           setEmail("");
+          setIsLoading(false);
         }
       });
     } else if (email && password && isPhoneNumber(email)) {
+      setIsLoading(true);
       signInWithPhone(email, password).then((res) => {
         if (res.error) {
+          setIsLoading(false);
           toast.show("Invalid Credentials!", {
             type: "danger",
           });
@@ -88,6 +92,7 @@ const LogInScreen: FC = () => {
           navigation.navigate(ScreenNames.MainProfileScreen);
           setPassword("");
           setEmail("");
+          setIsLoading(false);
         }
       });
     }
@@ -139,22 +144,30 @@ const LogInScreen: FC = () => {
           <View style={{ paddingTop: 60, flex: 4 }}>
             <View style={inputWrapper}>
               <DTextInput
+                value={email}
                 placeholder="Phone number or Email"
                 placeholderTextColor={Colors.primary600}
-                onChangeText={(text) => setEmail(text)}
+                onChangeText={(text) => {
+                  setEmail(text);
+                  setIsEmailFieldEmpty(false);
+                }}
                 isFieldEmpty={isEmailFieldEmpty}
                 textContentType="emailAddress"
               />
             </View>
             <View style={inputWrapper}>
               <DTextInput
+                value={password}
                 placeholder="Password"
                 secureTextEntry={passwordVisibility}
                 placeholderTextColor={Colors.primary600}
                 enableIcon
                 iconName={passwordVisibility ? "eye-off" : "eye"}
                 onPressIcon={onPressVisibleIcon}
-                onChangeText={(text) => setPassword(text)}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  setIsPasswordFieldEmpty(false);
+                }}
                 isFieldEmpty={isPasswordFieldEmpty}
                 textContentType="password"
               />
@@ -162,7 +175,12 @@ const LogInScreen: FC = () => {
           </View>
           <View style={{ marginTop: 40, flex: 2, bottom: 0 }}>
             <View>
-              <DButton title="Log In" onPress={onPressLogIn} isPrimary />
+              <DButton
+                title="Log In"
+                onPress={onPressLogIn}
+                isPrimary
+                isLoading={isLoading}
+              />
             </View>
             <View>
               <Text
