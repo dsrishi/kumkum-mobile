@@ -5,6 +5,7 @@ import {
 import { FC, useEffect, useState } from "react";
 import {
   Image,
+  Platform,
   ScrollView,
   Text,
   TextInput,
@@ -103,7 +104,9 @@ const BioShareDetailsScreen: FC = () => {
             What We Share with the AI to Craft Your Perfect Bio?
           </Text>
         </View>
-        <View style={{ flex: 6, paddingBottom: 30 }}>
+        <View
+          style={{ flex: 6, paddingBottom: Platform.OS === "ios" ? 30 : 60 }}
+        >
           <ScrollView>
             <View>
               <Text style={infoText}>

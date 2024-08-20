@@ -1,6 +1,7 @@
+import { ActivityIndicator, Text, TouchableOpacity } from "react-native";
 import React, { FC } from "react";
-import { Text, TouchableOpacity } from "react-native";
 
+import { Colors } from "../../../../../globalStyles";
 import styles from "./styles";
 
 interface Props {
@@ -8,17 +9,32 @@ interface Props {
   isPrimary: boolean;
   onPress?: () => void;
   isDisabled?: boolean;
+  isLoading?: boolean;
 }
 
-const DButton: FC<Props> = ({ title, isPrimary, onPress, isDisabled }) => {
+const DButton: FC<Props> = ({
+  title,
+  isPrimary,
+  onPress,
+  isDisabled,
+  isLoading,
+}) => {
   const { primaryButton, primaryButtonText } = styles();
   return (
     <TouchableOpacity
       style={isPrimary ? primaryButton : null}
       onPress={onPress}
-      disabled={isDisabled}
+      disabled={isDisabled || isLoading}
     >
-      <Text style={isPrimary ? primaryButtonText : null}>{title}</Text>
+      {isLoading ? (
+        <ActivityIndicator
+          style={{ alignSelf: "center", justifyContent: "center" }}
+          size="small"
+          color={Colors.primary500}
+        />
+      ) : (
+        <Text style={isPrimary ? primaryButtonText : null}>{title}</Text>
+      )}
     </TouchableOpacity>
   );
 };

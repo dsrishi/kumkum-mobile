@@ -12,6 +12,7 @@ import DTextInput from "../../../../ui/atoms/DTextInput";
 import DatePicker from "react-native-date-picker";
 import IconF from "react-native-vector-icons/Feather";
 import IconI from "react-native-vector-icons/AntDesign";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import { getCoordinates } from "../../../../../helpers/LocationHelper/LocationHelper";
 import { getUserBirthDate } from "../../../../../services/ProfileServices/ProfileService";
@@ -97,111 +98,113 @@ const HoroscopeDetailsScreen: FC = () => {
         />
       </View>
       <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection progress={1} />
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={() => navigation.goBack()}
-          >
-            <IconF
-              style={iconView}
-              name={"chevron-left"}
-              size={20}
-              color={Colors.primary600}
-            />
-            <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={headingWrapper}>
-          <Text style={heading}>Great Choice!</Text>
-          <View style={{ flexDirection: "row", paddingTop: 20 }}>
-            <Text>⭐️</Text>
-            <Text style={contentText}>
-              You're in luck! You can enjoy 2 Free horoscope matches as a free
-              user.
-            </Text>
-          </View>
-        </View>
-        <View style={{ flex: 5, paddingTop: 20 }}>
-          <View style={{ flex: 2 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={subHeading}>Birth Location</Text>
-              <View style={infoIconView}>
-                <IconI
-                  name="info"
-                  style={infoIcon}
-                  size={16}
-                  color={Colors.primary1000}
-                />
-              </View>
-            </View>
-            <View style={inputWrapper}>
-              <DTextInput
-                placeholder="Enter your birth location"
-                placeholderTextColor={Colors.primary600}
-                onChangeText={(text) => setLocation(text)}
+        <KeyboardAwareScrollView>
+          <View style={{ flex: 1 }}>
+            <ProfileProgressBarSection progress={1} />
+            <TouchableOpacity
+              style={navigationWrapper}
+              onPress={() => navigation.goBack()}
+            >
+              <IconF
+                style={iconView}
+                name={"chevron-left"}
+                size={20}
+                color={Colors.primary600}
               />
+              <Text style={navigationText}>Back</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={headingWrapper}>
+            <Text style={heading}>Great Choice!</Text>
+            <View style={{ flexDirection: "row", paddingTop: 20 }}>
+              <Text>⭐️</Text>
+              <Text style={contentText}>
+                You're in luck! You can enjoy 2 Free horoscope matches as a free
+                user.
+              </Text>
             </View>
           </View>
-          <View style={{ flex: 2 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={subHeading}>Birth Date</Text>
-              <View style={infoIconView}>
-                <IconI
-                  name="info"
-                  style={infoIcon}
-                  size={16}
-                  color={Colors.primary1000}
+          <View style={{ flex: 5, paddingTop: 20 }}>
+            <View style={{ flex: 2 }}>
+              <View style={{ flexDirection: "row" }}>
+                <Text style={subHeading}>Birth Location</Text>
+                <View style={infoIconView}>
+                  <IconI
+                    name="info"
+                    style={infoIcon}
+                    size={16}
+                    color={Colors.primary1000}
+                  />
+                </View>
+              </View>
+              <View style={inputWrapper}>
+                <DTextInput
+                  placeholder="Enter your birth location"
+                  placeholderTextColor={Colors.primary600}
+                  onChangeText={(text) => setLocation(text)}
                 />
               </View>
             </View>
-            <View style={{ marginTop: 15 }}>
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "center",
-                  padding: 10,
-                  backgroundColor: Colors.primary200,
-                  borderRadius: 8,
-                  width: "100%",
-                }}
-              >
-                <View style={{ paddingRight: 30 }}>
-                  <Text style={dateText}>{moment(date).format("DD")}</Text>
+            <View style={{ flex: 2 }}>
+              <View style={{ flexDirection: "row" }}>
+                <Text style={subHeading}>Birth Date</Text>
+                <View style={infoIconView}>
+                  <IconI
+                    name="info"
+                    style={infoIcon}
+                    size={16}
+                    color={Colors.primary1000}
+                  />
                 </View>
-                <View style={{ paddingRight: 30 }}>
-                  <Text style={dateText}>{moment(date).format("MMMM")}</Text>
-                </View>
-                <View style={{ paddingRight: 30 }}>
-                  <Text style={dateText}>{moment(date).format("YYYY")}</Text>
+              </View>
+              <View style={{ marginTop: 15 }}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "center",
+                    padding: 10,
+                    backgroundColor: Colors.primary200,
+                    borderRadius: 8,
+                    width: "100%",
+                  }}
+                >
+                  <View style={{ paddingRight: 30 }}>
+                    <Text style={dateText}>{moment(date).format("DD")}</Text>
+                  </View>
+                  <View style={{ paddingRight: 30 }}>
+                    <Text style={dateText}>{moment(date).format("MMMM")}</Text>
+                  </View>
+                  <View style={{ paddingRight: 30 }}>
+                    <Text style={dateText}>{moment(date).format("YYYY")}</Text>
+                  </View>
                 </View>
               </View>
             </View>
-          </View>
-          <View style={{ flex: 5 }}>
-            <View style={{ flexDirection: "row" }}>
-              <Text style={subHeading}>Birth Time</Text>
-              <View style={infoIconView}>
-                <IconI
-                  name="info"
-                  style={infoIcon}
-                  size={16}
-                  color={Colors.primary1000}
+            <View style={{ flex: 5, paddingTop: 20 }}>
+              <View style={{ flexDirection: "row" }}>
+                <Text style={subHeading}>Birth Time</Text>
+                <View style={infoIconView}>
+                  <IconI
+                    name="info"
+                    style={infoIcon}
+                    size={16}
+                    color={Colors.primary1000}
+                  />
+                </View>
+              </View>
+              <View>
+                <DatePicker
+                  style={datePickerView}
+                  mode={"time"}
+                  theme={"dark"}
+                  date={date}
+                  onDateChange={setTime}
+                  is24hourSource={"locale"}
                 />
               </View>
             </View>
-            <View>
-              <DatePicker
-                style={datePickerView}
-                mode={"time"}
-                theme={"dark"}
-                date={date}
-                onDateChange={setTime}
-                is24hourSource={"locale"}
-              />
-            </View>
           </View>
-        </View>
+        </KeyboardAwareScrollView>
         <View
           style={{
             bottom: 0,

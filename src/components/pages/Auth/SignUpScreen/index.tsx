@@ -44,6 +44,8 @@ const SignUpScreen: FC = () => {
     length: false,
   });
 
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
   const isEmail = (email: string) => {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailPattern.test(email);
@@ -99,9 +101,6 @@ const SignUpScreen: FC = () => {
   };
 
   const onPressSignUp = () => {
-    setIsEmailFieldEmpty(false);
-    setIsPasswordFieldEmpty(false);
-    setIsConfirmPasswordFieldEmpty(false);
     if (email && password && confirmPassword && isEmail(email)) {
       validatePassword(password);
       if (
@@ -111,25 +110,33 @@ const SignUpScreen: FC = () => {
         passwordValidation.length === true &&
         password === confirmPassword
       ) {
+        setIsLoading(true);
         signUpWithEmail(email, password).then((response) => {
           if (response.error) {
+            setIsLoading(false);
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
             console.log(response.error);
           } else {
             AsyncStorage.setItem("user_token", response.user?.id as string);
-            navigateToEmailVerificationScreen();
             setEmail("");
             setPassword("");
             setConfirmPassword("");
             setIsEmailFieldEmpty(false);
             setIsPasswordFieldEmpty(false);
             setIsConfirmPasswordFieldEmpty(false);
+            navigateToEmailVerificationScreen();
+            setIsLoading(false);
           }
         });
       } else if (password !== confirmPassword) {
+        setIsLoading(false);
         toast.show("Password do not match!", {
           type: "danger",
         });
       } else {
+        setIsLoading(false);
         toast.show("Password does not meet the requirements!", {
           type: "warning",
         });
@@ -143,24 +150,32 @@ const SignUpScreen: FC = () => {
         passwordValidation.length === true &&
         password === confirmPassword
       ) {
+        setIsLoading(true);
         signUpWithPhone(email, password).then((response) => {
           if (response.error) {
+            setIsLoading(false);
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
             console.log(response.error);
           } else {
-            navigateToPhoneVerificationScreen();
             setEmail("");
             setPassword("");
             setConfirmPassword("");
             setIsEmailFieldEmpty(false);
             setIsPasswordFieldEmpty(false);
             setIsConfirmPasswordFieldEmpty(false);
+            navigateToPhoneVerificationScreen();
+            setIsLoading(false);
           }
         });
       } else if (password !== confirmPassword) {
+        setIsLoading(false);
         toast.show("Password do not match!", {
           type: "danger",
         });
       } else {
+        setIsLoading(false);
         toast.show("Password does not meet the requirements!", {
           type: "warning",
         });
@@ -217,22 +232,30 @@ const SignUpScreen: FC = () => {
           <View style={{ paddingTop: 60, flex: 6 }}>
             <View style={inputWrapper}>
               <DTextInput
+                value={email}
                 placeholder="Phone number or Email"
                 placeholderTextColor={Colors.primary600}
-                onChangeText={(text) => setEmail(text)}
+                onChangeText={(text) => {
+                  setEmail(text);
+                  setIsEmailFieldEmpty(false);
+                }}
                 isFieldEmpty={isEmailFieldEmpty}
                 textContentType="emailAddress"
               />
             </View>
             <View style={inputWrapper}>
               <DTextInput
+                value={password}
                 placeholder="Password"
                 secureTextEntry={passwordVisibility}
                 placeholderTextColor={Colors.primary600}
                 enableIcon
                 iconName={passwordVisibility ? "eye-off" : "eye"}
                 onPressIcon={onPressVisibleIcon}
-                onChangeText={(text) => setPassword(text)}
+                onChangeText={(text) => {
+                  setPassword(text);
+                  setIsPasswordFieldEmpty(false);
+                }}
                 isFieldEmpty={isPasswordFieldEmpty}
                 textContentType="password"
               />
@@ -244,13 +267,17 @@ const SignUpScreen: FC = () => {
             </View>
             <View style={inputWrapper}>
               <DTextInput
+                value={confirmPassword}
                 placeholder="Confirm Password"
                 secureTextEntry={confirmPasswordVisibility}
                 placeholderTextColor={Colors.primary600}
                 enableIcon
                 iconName={confirmPasswordVisibility ? "eye-off" : "eye"}
                 onPressIcon={onPressConfirmPasswordVisibleIcon}
-                onChangeText={(text) => setConfirmPassword(text)}
+                onChangeText={(text) => {
+                  setConfirmPassword(text);
+                  setIsConfirmPasswordFieldEmpty(false);
+                }}
                 isFieldEmpty={isConfirmPasswordFieldEmpty}
                 textContentType="password"
               />
@@ -258,7 +285,12 @@ const SignUpScreen: FC = () => {
           </View>
           <View style={{ marginTop: 40, flex: 4, bottom: 0 }}>
             <View>
-              <DButton title="Sign Up" isPrimary onPress={onPressSignUp} />
+              <DButton
+                title="Sign Up"
+                isPrimary
+                onPress={onPressSignUp}
+                isLoading={isLoading}
+              />
             </View>
             <View style={dontHaveAccountTextWrapper}>
               <Text style={forgotPasswordText}>Already have an account?</Text>
