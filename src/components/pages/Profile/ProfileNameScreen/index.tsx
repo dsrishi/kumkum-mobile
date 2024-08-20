@@ -20,12 +20,15 @@ import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarS
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
+import { useToast } from "react-native-toast-notifications";
 
 const ProfileNameScreen: FC = () => {
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.ProfileNameScreen>["navigation"]
     >();
+
+  const toast = useToast();
 
   const [firstName, setFirstName] = useState<string>("");
   const [lastName, setLastName] = useState<string>("");
@@ -37,15 +40,13 @@ const ProfileNameScreen: FC = () => {
     useState<boolean>(false);
   const [isDisplayNameFieldEmpty, setIsDisplayNameFieldEmpty] =
     useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const navigateToGenderSelection = () => {
     navigation.navigate(ScreenNames.GenderSelectionScreen);
   };
 
   const onPressContinue = async () => {
-    setIsFirstNameFieldEmpty(false);
-    setIsLastNameFieldEmpty(false);
-    setIsDisplayNameFieldEmpty(false);
     if (!firstName) {
       setIsFirstNameFieldEmpty(true);
     }
@@ -56,6 +57,7 @@ const ProfileNameScreen: FC = () => {
       setIsDisplayNameFieldEmpty(true);
     }
     if (firstName && lastName && displayName) {
+      setIsLoading(true);
       await updateFirstName(firstName).then((res) => {
         if (res.data) {
           updateLastName(lastName).then((data) => {
@@ -66,15 +68,22 @@ const ProfileNameScreen: FC = () => {
                   setIsLastNameFieldEmpty(false);
                   setIsDisplayNameFieldEmpty(false);
                   navigateToGenderSelection();
+                  setIsLoading(false);
                 } else {
+                  toast.show("Display Name Already Taken!", {
+                    type: "danger",
+                  });
                   console.log(result.error);
+                  setIsLoading(false);
                 }
               });
             } else {
+              setIsLoading(false);
               console.log(data.error);
             }
           });
         } else {
+          setIsLoading(false);
           console.log(res.error);
         }
       });
@@ -143,7 +152,10 @@ const ProfileNameScreen: FC = () => {
                   placeholder="First Name"
                   placeholderTextColor={Colors.primary600}
                   value={firstName}
-                  onChangeText={setFirstName}
+                  onChangeText={(text) => {
+                    setFirstName(text);
+                    setIsFirstNameFieldEmpty(false);
+                  }}
                   textContentType="name"
                   isFieldEmpty={isFirstNameFieldEmpty}
                 />
@@ -151,7 +163,10 @@ const ProfileNameScreen: FC = () => {
                   placeholder="Last Name"
                   placeholderTextColor={Colors.primary600}
                   value={lastName}
-                  onChangeText={setLastName}
+                  onChangeText={(text) => {
+                    setLastName(text);
+                    setIsLastNameFieldEmpty(false);
+                  }}
                   textContentType="name"
                   isFieldEmpty={isLastNameFieldEmpty}
                 />
@@ -187,7 +202,10 @@ const ProfileNameScreen: FC = () => {
                     placeholder="Display Name"
                     placeholderTextColor={Colors.primary600}
                     value={displayName}
-                    onChangeText={setDisplayName}
+                    onChangeText={(text) => {
+                      setDisplayName(text);
+                      setIsDisplayNameFieldEmpty(false);
+                    }}
                     textContentType="name"
                     isFieldEmpty={isDisplayNameFieldEmpty}
                   />
@@ -259,7 +277,12 @@ const ProfileNameScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Continue" onPress={onPressContinue} isPrimary />
+            <DButton
+              title="Continue"
+              onPress={onPressContinue}
+              isPrimary
+              isLoading={isLoading}
+            />
           </View>
         </View>
       </View>
