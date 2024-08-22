@@ -1,0 +1,52 @@
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  ImageStyle,
+  Platform,
+  StyleSheet,
+  TextStyle,
+  ViewStyle,
+} from "react-native";
+
+interface Styles {
+  redLine: ViewStyle;
+  bottomBarContainer: ViewStyle;
+  textInputContainer: ViewStyle;
+  textInputWrapper: ViewStyle;
+  iconWrapper: ViewStyle;
+  iconInnerWrapper: ViewStyle;
+  iconView: ViewStyle;
+}
+
+export default (): Styles =>
+  StyleSheet.create({
+    redLine: {
+      borderWidth: 1,
+      borderColor: "red",
+    },
+    bottomBarContainer: {
+      flexDirection: "row",
+      paddingTop: 15,
+    },
+    textInputContainer: {
+      flex: 0.8,
+    },
+    textInputWrapper: {
+      borderWidth: 1,
+      borderColor: Colors.primary600,
+      borderRadius: 12,
+      height: 43,
+    },
+    iconWrapper: {
+      flex: 0.2,
+      alignSelf: "center",
+    },
+    iconInnerWrapper: {
+      backgroundColor: "red",
+      borderRadius: 12,
+      alignSelf: "center",
+    },
+    iconView: {
+      padding: 10,
+      alignSelf: "center",
+    },
+  });

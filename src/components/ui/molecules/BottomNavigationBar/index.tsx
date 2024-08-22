@@ -46,6 +46,9 @@ const BottomNavigationBar: FC<Props> = ({ screenName }) => {
           <Text style={menuText}>Profile</Text>
         </TouchableOpacity>
         <TouchableOpacity
+          onPress={() => {
+            navigation.navigate(ScreenNames.ChatMainScreen);
+          }}
           style={
             screenName === BottomNavigationScreens.MESSAGES
               ? selectedMenuItemWrapper
