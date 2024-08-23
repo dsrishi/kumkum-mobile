@@ -12,6 +12,9 @@ interface Styles {
   gradientView: ViewStyle;
   innerGradientView: ImageStyle;
   topGradientView: ViewStyle;
+  dateTimeView: ViewStyle;
+  dateText: TextStyle;
+  timeText: TextStyle;
 }
 
 export default (): Styles =>
@@ -35,5 +38,27 @@ export default (): Styles =>
       width: "100%",
       bottom: 50,
       paddingHorizontal: 20,
+    },
+    dateTimeView: {
+      flexDirection: "row",
+      marginTop: 20,
+      alignSelf: "center",
+    },
+    dateText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXXS,
+      color: Colors.primary300,
+      fontWeight: "400",
+      lineHeight: 12,
+      textAlign: "center",
+    },
+    timeText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXXS,
+      color: Colors.primary300,
+      fontWeight: "200",
+      lineHeight: 12,
+      textAlign: "center",
+      paddingLeft: 5,
     },
   });

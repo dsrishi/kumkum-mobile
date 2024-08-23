@@ -8,9 +8,10 @@ import styles from "./styles";
 
 interface Props {
   goBack: () => void;
+  goToSettings: () => void;
 }
 
-const ChatHeader: FC<Props> = ({ goBack }) => {
+const ChatHeader: FC<Props> = ({ goBack, goToSettings }) => {
   const {
     image,
     container,
@@ -44,7 +45,7 @@ const ChatHeader: FC<Props> = ({ goBack }) => {
         <View style={nameWrapper}>
           <Text style={nameText}>John Doe</Text>
         </View>
-        <View style={moreIconWrapper}>
+        <TouchableOpacity style={moreIconWrapper} onPress={goToSettings}>
           <View style={moreIconInnerWrapper}>
             <IconI
               style={moreIconView}
@@ -53,7 +54,7 @@ const ChatHeader: FC<Props> = ({ goBack }) => {
               color={Colors.primary300}
             />
           </View>
-        </View>
+        </TouchableOpacity>
       </View>
       <View style={redLine} />
     </View>

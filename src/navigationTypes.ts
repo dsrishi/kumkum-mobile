@@ -51,6 +51,7 @@ export enum ScreenNames {
   ProfileHoroscopeScreen = "ProfileHoroscopeScreen",
   ChatMainScreen = "ChatMainScreen",
   ChatScreen = "ChatScreen",
+  ChatSettingsScreen = "ChatSettingsScreen",
 }
 
 //Stack Parameter Lists
@@ -184,6 +185,7 @@ export type BottomNavigationStackParamList = {
     | undefined;
   [ScreenNames.ChatMainScreen]: undefined;
   [ScreenNames.ChatScreen]: undefined;
+  [ScreenNames.ChatSettingsScreen]: undefined;
 };
 
 //Screen Props

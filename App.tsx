@@ -10,6 +10,7 @@ import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
 import CareerScreen from "./src/components/pages/Profile/CareerScreen";
 import ChatMainScreen from "./src/components/pages/Chat/ChatMainScreen";
 import ChatScreen from "./src/components/pages/Chat/ChatScreen";
+import ChatSettingsScreen from "./src/components/pages/Chat/ChatSettingsScreen";
 import ConfirmBioScreen from "./src/components/pages/Profile/BioScreen/ConfirmBioScreen";
 import EditProfileScreen from "./src/components/pages/Profile/EditProfileScreen";
 import EducationScreen from "./src/components/pages/Profile/EducationScreen";
@@ -292,6 +293,11 @@ const App: FC = () => {
                 <Stack.Screen
                   name="ChatScreen"
                   component={ChatScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="ChatSettingsScreen"
+                  component={ChatSettingsScreen}
                   options={{ headerShown: false }}
                 />
               </Stack.Navigator>
