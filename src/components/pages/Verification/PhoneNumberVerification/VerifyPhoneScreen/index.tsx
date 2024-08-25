@@ -4,12 +4,16 @@ import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from "react-native-confirmation-code-field";
-import { Image, Text, Touchable, TouchableOpacity, View } from "react-native";
+import { Image, Text, TouchableOpacity, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 import {
   ScreenNames,
   VerificationScreenProps,
 } from "../../../../../navigationTypes";
+import {
+  sendOTPForPhoneVerification,
+  verifyOTPForPhoneVerification,
+} from "../../../../../services/supabase/SupabaseAuth";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
 import { Colors } from "../../../../../../globalStyles";
@@ -17,7 +21,6 @@ import DButton from "../../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
 import SuccessModal from "../../../../ui/organisms/SuccessModal";
 import styles from "./styles";
-import { verifyOTPForPhoneVerification } from "../../../../../services/supabase/SupabaseAuth";
 
 const VerifyPhoneScreen: FC = () => {
   const navigation =
@@ -27,7 +30,7 @@ const VerifyPhoneScreen: FC = () => {
 
   const route =
     useRoute<VerificationScreenProps<ScreenNames.VerifyPhoneScreen>["route"]>();
-  const CELL_COUNT = 4;
+  const CELL_COUNT = 6;
 
   const [secondsLeft, setSecondsLeft] = useState(60);
   const [value, setValue] = useState("");
@@ -65,6 +68,10 @@ const VerifyPhoneScreen: FC = () => {
   const navigateToSummaryScreen = () => {
     setSuccessModalVisible(false);
     navigation.navigate(ScreenNames.SummaryScreen);
+  };
+
+  const resendCode = () => {
+    sendOTPForPhoneVerification(route.params?.selectedNumber || "");
   };
 
   const onPressNext = () => {
@@ -159,7 +166,9 @@ const VerifyPhoneScreen: FC = () => {
                 Resend code in {formatTime(secondsLeft)}
               </Text>
             ) : (
-              <Text style={highlightedText}> Resend Code</Text>
+              <TouchableOpacity onPress={resendCode}>
+                <Text style={highlightedText}> Resend Code</Text>
+              </TouchableOpacity>
             )}
           </View>
         </View>

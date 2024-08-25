@@ -127,30 +127,32 @@ const MainProfileScreen: FC = () => {
             onPressEditProfile={navigateToEditProfile}
           />
         </View>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          style={{ flex: 1, bottom: 80, marginTop: -80 }}
-        >
-          <View style={profileDetailsSection}>
-            <ProfileDetailsSection profileDetails={profileData[0]} />
-          </View>
-          <View style={{ flex: 1, marginTop: 10 }}>
-            <View style={warningTextView}>
-              <IconI
-                name="warning-outline"
-                size={15}
-                color={Colors.primary000}
-              />
-              <Text style={warningText}>
-                Most users with completed profiles get more connections. Let's
-                make yours shine by adding some details!
-              </Text>
+        <View style={{ flex: 3, marginTop: 140 }}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            style={{ bottom: 80 }}
+          >
+            <View style={profileDetailsSection}>
+              <ProfileDetailsSection profileDetails={profileData[0]} />
             </View>
-          </View>
-          <View style={{ flex: 1, marginTop: 10 }}>
-            <ProfileTaskSection profileCompletion={35} />
-          </View>
-        </ScrollView>
+            <View style={{ flex: 1, marginTop: 10 }}>
+              <View style={warningTextView}>
+                <IconI
+                  name="warning-outline"
+                  size={15}
+                  color={Colors.primary000}
+                />
+                <Text style={warningText}>
+                  Most users with completed profiles get more connections. Let's
+                  make yours shine by adding some details!
+                </Text>
+              </View>
+            </View>
+            <View style={{ flex: 1, marginTop: 10 }}>
+              <ProfileTaskSection profileCompletion={35} />
+            </View>
+          </ScrollView>
+        </View>
         <View
           style={{
             bottom: 0,
