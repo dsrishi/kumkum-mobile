@@ -60,41 +60,47 @@ const LogInScreen: FC = () => {
   };
 
   const onPressLogIn = () => {
-    if (email && password && isEmail(email)) {
-      setIsLoading(true);
-      signInWithEmail(email, password).then((res) => {
-        if (res.error) {
-          setIsLoading(false);
-          toast.show("Invalid Credentials!", {
-            type: "danger",
-          });
-        } else {
-          AsyncStorage.setItem(
-            "access_token",
-            res.data.session?.access_token || ""
-          );
-          AsyncStorage.setItem("user_token", res.data.user?.id as string);
-          navigation.navigate(ScreenNames.MainProfileScreen);
-          setPassword("");
-          setEmail("");
-          setIsLoading(false);
-        }
-      });
-    } else if (email && password && isPhoneNumber(email)) {
-      setIsLoading(true);
-      signInWithPhone(email, password).then((res) => {
-        if (res.error) {
-          setIsLoading(false);
-          toast.show("Invalid Credentials!", {
-            type: "danger",
-          });
-        } else {
-          navigation.navigate(ScreenNames.MainProfileScreen);
-          setPassword("");
-          setEmail("");
-          setIsLoading(false);
-        }
-      });
+    if (email && password) {
+      if (isEmail(email)) {
+        setIsLoading(true);
+        signInWithEmail(email, password).then((res) => {
+          if (res.error) {
+            setIsLoading(false);
+            toast.show("Invalid Credentials!", {
+              type: "danger",
+            });
+          } else {
+            AsyncStorage.setItem(
+              "access_token",
+              res.data.session?.access_token || ""
+            );
+            AsyncStorage.setItem("user_token", res.data.user?.id as string);
+            navigation.navigate(ScreenNames.MainProfileScreen);
+            setPassword("");
+            setEmail("");
+            setIsLoading(false);
+          }
+        });
+      } else if (isPhoneNumber(email)) {
+        setIsLoading(true);
+        signInWithPhone(email, password).then((res) => {
+          if (res.error) {
+            setIsLoading(false);
+            toast.show("Invalid Credentials!", {
+              type: "danger",
+            });
+          } else {
+            navigation.navigate(ScreenNames.MainProfileScreen);
+            setPassword("");
+            setEmail("");
+            setIsLoading(false);
+          }
+        });
+      } else {
+        toast.show("Invalid Email or Phone Number!", {
+          type: "danger",
+        });
+      }
     }
     if (!email) {
       setIsEmailFieldEmpty(true);
