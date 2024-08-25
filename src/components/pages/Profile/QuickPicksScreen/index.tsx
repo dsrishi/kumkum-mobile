@@ -175,7 +175,7 @@ const QuickPicksScreen: FC = () => {
             </Text>
           </View>
         </View>
-        <View style={{ flex: 4 }}>
+        <View style={{ flex: 6 }}>
           {getQuickPickQuestionsAndAnswersWithQuestionType().length <= 0 ? (
             <ActivityIndicator
               style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
@@ -183,7 +183,10 @@ const QuickPicksScreen: FC = () => {
               color={Colors.primary1000}
             />
           ) : (
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              style={{ marginTop: 40 }}
+            >
               <View style={{ paddingBottom: 60 }}>
                 <QuestionSection
                   data={getQuickPickQuestionsAndAnswersWithQuestionType()}

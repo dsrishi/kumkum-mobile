@@ -119,7 +119,7 @@ const FavouriteScreen: FC = () => {
             </Text>
           </View>
         </View>
-        <View style={{ flex: 6 }}>
+        <View style={{ flex: 8 }}>
           {favoritesData.length <= 0 ? (
             <ActivityIndicator
               style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
