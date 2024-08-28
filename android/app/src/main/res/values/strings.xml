@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">UpViewDatingApp</string>
+    <string name="facebook_app_id">1495830727964453</string>
+    <string name="facebook_client_token">928f1d5bc4ef648d4686d8469a2beedf</string>
 </resources>

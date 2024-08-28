@@ -100,6 +100,10 @@ const SignUpScreen: FC = () => {
     });
   };
 
+  const navigateToSummaryScreen = () => {
+    navigation.navigate(ScreenNames.SummaryScreen);
+  };
+
   const onPressSignUp = () => {
     if (email && password && confirmPassword) {
       if (isEmail(email)) {
@@ -238,7 +242,9 @@ const SignUpScreen: FC = () => {
           <View style={{ flex: 8 }}>
             <Text style={heading}>Sign Up to Everfound</Text>
             <View style={socialLoginSection}>
-              <SocialLoginSection />
+              <SocialLoginSection
+                navigationFunction={navigateToSummaryScreen}
+              />
             </View>
             <View style={dividerWrapper}>
               <View style={filterDivider} />

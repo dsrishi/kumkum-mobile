@@ -49,6 +49,10 @@ const LogInScreen: FC = () => {
     });
   };
 
+  const navigateToSuggestionsScreen = () => {
+    navigation.navigate(ScreenNames.SuggestionsScreen);
+  };
+
   const isEmail = (email: string) => {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailPattern.test(email);
@@ -139,7 +143,9 @@ const LogInScreen: FC = () => {
           <View style={{ flex: 6 }}>
             <Text style={heading}>Log In to Everfound</Text>
             <View style={socialLoginSection}>
-              <SocialLoginSection />
+              <SocialLoginSection
+                navigationFunction={navigateToSuggestionsScreen}
+              />
             </View>
             <View style={dividerWrapper}>
               <View style={filterDivider} />

@@ -1,10 +1,15 @@
+import { AccessToken, LoginManager } from "react-native-fbsdk-next";
 import {
   GoogleSignin,
   statusCodes,
 } from "@react-native-google-signin/google-signin";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { GoogleAuth } from "../../constants";
+import { Platform } from "react-native";
+import appleAuth from "@invertase/react-native-apple-authentication";
 import { supabase } from "../../api/Supabase";
+import { v4 as uuidv4 } from "uuid";
 
 //Authentication with email and password
 
@@ -128,7 +133,7 @@ export const updatePassword = async (newPassword: string) => {
 
 //Authentication with Google
 
-export const signInWithGoogle = async () => {
+export const signInWithGoogle = async (navigationFunction: () => void) => {
   GoogleSignin.configure({
     //scopes: ["https://www.googleapis.com/auth/drive.readonly"],
     webClientId: GoogleAuth.CLIENT_ID_IOS,
@@ -137,11 +142,25 @@ export const signInWithGoogle = async () => {
   try {
     await GoogleSignin.hasPlayServices();
     const userInfo = await GoogleSignin.signIn();
+
+    console.log("User Info: ", userInfo);
+
     if (userInfo.idToken) {
       const { data, error } = await supabase.auth.signInWithIdToken({
         provider: "google",
         token: userInfo.idToken,
       });
+      if (error) {
+        console.error("Error signing in with Google:", error.message);
+      } else {
+        console.log("Successfully signed in with Google:", data);
+        await AsyncStorage.setItem("user_token", data.user.id as string);
+        await AsyncStorage.setItem(
+          "access_token",
+          data.session.access_token || ""
+        );
+        navigationFunction();
+      }
     } else {
       throw new Error("no ID token present!");
     }
@@ -158,11 +177,99 @@ export const signInWithGoogle = async () => {
   }
 };
 
-//Authentication with Facebook
-export const signInWithFacebook = async () => {
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "facebook",
-  });
+//Authentication with Apple
 
-  return { data, error };
+export const signInWithApple = async (navigationFunction: () => void) => {
+  if (Platform.OS !== "ios") {
+    return;
+  }
+
+  try {
+    const rawNonce = uuidv4();
+    const appleAuthRequestResponse = await appleAuth.performRequest({
+      requestedOperation: appleAuth.Operation.LOGIN,
+      requestedScopes: [appleAuth.Scope.EMAIL, appleAuth.Scope.FULL_NAME],
+      nonce: rawNonce,
+    });
+
+    const credentialState = await appleAuth.getCredentialStateForUser(
+      appleAuthRequestResponse.user
+    );
+
+    const { identityToken, email, fullName } = appleAuthRequestResponse;
+
+    if (identityToken && credentialState === appleAuth.State.AUTHORIZED) {
+      const { data, error } = await supabase.auth.signInWithIdToken({
+        provider: "apple",
+        token: identityToken,
+        nonce: rawNonce,
+      });
+
+      if (error) {
+        console.error("Error signing in with Apple:", error.message);
+        // Handle the error appropriately (e.g., show an error message).
+      } else {
+        await AsyncStorage.setItem("user_token", data.user.id as string);
+        await AsyncStorage.setItem(
+          "access_token",
+          data.session.access_token || ""
+        );
+        navigationFunction();
+
+        // Determine if this is a sign-up or sign-in based on the availability of email/fullName
+      }
+    } else {
+      throw new Error("No identityToken.");
+    }
+  } catch (e: any) {
+    if (e.code === appleAuth.Error.CANCELED) {
+      // User canceled the sign-in flow
+      console.log("User canceled Apple Sign-In");
+    } else {
+      // Handle other errors
+      console.error("Apple Sign-In Error:", e.message);
+    }
+  }
+};
+
+//Authentication with Facebook
+export const signInWithFacebook = async (navigationFunction: () => void) => {
+  try {
+    // Initiate Facebook login
+    const result = await LoginManager.logInWithPermissions([
+      "public_profile",
+      "email",
+    ]);
+    if (result.isCancelled) {
+      throw new Error("User cancelled the login");
+    }
+
+    // Get the access token
+    const token = await AccessToken.getCurrentAccessToken();
+    if (!token) {
+      throw new Error("Failed to get access token");
+    }
+
+    // Authenticate with Supabase
+    const { accessToken } = token;
+    if (!accessToken) {
+      throw new Error("No access token");
+    }
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "facebook",
+    });
+
+    if (error) {
+      console.error("Facebook login failed:", error);
+      throw error;
+    }
+    if (data) {
+      console.log("Facebook login successful:", data);
+      navigationFunction();
+    }
+
+    // Navigate based on the button clicked
+  } catch (error) {
+    console.error("Facebook login failed:", error);
+  }
 };
