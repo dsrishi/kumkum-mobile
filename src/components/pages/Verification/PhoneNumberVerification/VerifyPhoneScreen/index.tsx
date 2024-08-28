@@ -16,6 +16,7 @@ import {
 } from "../../../../../services/supabase/SupabaseAuth";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
@@ -76,7 +77,24 @@ const VerifyPhoneScreen: FC = () => {
 
   const onPressNext = () => {
     if (route.params?.selectedNumber) {
-      verifyOTPForPhoneVerification(route.params?.selectedNumber, value);
+      verifyOTPForPhoneVerification(route.params?.selectedNumber, value).then(
+        (response) => {
+          if (response.error) {
+            console.log("Error verifying OTP", response.error);
+          }
+          if (response.data.session?.access_token) {
+            AsyncStorage.setItem(
+              "access_token",
+              response.data.session?.access_token || ""
+            );
+            AsyncStorage.setItem(
+              "refresh_token",
+              response.data.session.refresh_token
+            );
+            setSuccessModalVisible(true);
+          }
+        }
+      );
       setSuccessModalVisible(true);
     }
   };

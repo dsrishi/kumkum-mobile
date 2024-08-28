@@ -159,6 +159,7 @@ export const signInWithGoogle = async (navigationFunction: () => void) => {
           "access_token",
           data.session.access_token || ""
         );
+        await AsyncStorage.setItem("refresh_token", data.session.refresh_token);
         navigationFunction();
       }
     } else {
@@ -214,6 +215,7 @@ export const signInWithApple = async (navigationFunction: () => void) => {
           "access_token",
           data.session.access_token || ""
         );
+        await AsyncStorage.setItem("refresh_token", data.session.refresh_token);
         navigationFunction();
 
         // Determine if this is a sign-up or sign-in based on the availability of email/fullName
@@ -265,11 +267,30 @@ export const signInWithFacebook = async (navigationFunction: () => void) => {
     }
     if (data) {
       console.log("Facebook login successful:", data);
+      // await AsyncStorage.setItem("user_token", data.user.id as string);
+      // await AsyncStorage.setItem(
+      //   "access_token",
+      //   data.session.access_token || ""
+      // );
+      // await AsyncStorage.setItem("refresh_token", data.session.refresh_token);
       navigationFunction();
     }
 
     // Navigate based on the button clicked
   } catch (error) {
     console.error("Facebook login failed:", error);
+  }
+};
+
+//Logout
+export const signOutUser = async () => {
+  const { error } = await supabase.auth.signOut();
+
+  if (!error) {
+    await AsyncStorage.removeItem("user_token");
+    await AsyncStorage.removeItem("access_token");
+    await AsyncStorage.removeItem("refresh_token");
+
+    return true;
   }
 };

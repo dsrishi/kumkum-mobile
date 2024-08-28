@@ -78,6 +78,10 @@ const LogInScreen: FC = () => {
               "access_token",
               res.data.session?.access_token || ""
             );
+            AsyncStorage.setItem(
+              "refresh_token",
+              res.data.session?.refresh_token || ""
+            );
             AsyncStorage.setItem("user_token", res.data.user?.id as string);
             navigation.navigate(ScreenNames.MainProfileScreen);
             setPassword("");
@@ -94,6 +98,15 @@ const LogInScreen: FC = () => {
               type: "danger",
             });
           } else {
+            AsyncStorage.setItem(
+              "access_token",
+              res.data.session?.access_token || ""
+            );
+            AsyncStorage.setItem(
+              "refresh_token",
+              res.data.session?.refresh_token || ""
+            );
+            AsyncStorage.setItem("user_token", res.data.user?.id as string);
             navigation.navigate(ScreenNames.MainProfileScreen);
             setPassword("");
             setEmail("");
