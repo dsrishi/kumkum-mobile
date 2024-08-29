@@ -22,7 +22,6 @@ const SocialLoginSection: FC<Props> = ({ navigationFunction }) => {
           onPress={() => {
             signInWithGoogle(navigationFunction);
           }}
-          disabled={true}
         >
           <Image
             style={iconWrapper}

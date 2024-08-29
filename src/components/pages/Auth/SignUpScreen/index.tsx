@@ -119,9 +119,15 @@ const SignUpScreen: FC = () => {
           signUpWithEmail(email, password).then((response) => {
             if (response.error) {
               setIsLoading(false);
-              toast.show("Something went wrong!", {
-                type: "danger",
-              });
+              if (response.error.message === "User already registered") {
+                toast.show("User already exists!", {
+                  type: "danger",
+                });
+              } else {
+                toast.show("Something went wrong!", {
+                  type: "danger",
+                });
+              }
               console.log(response.error);
             } else {
               AsyncStorage.setItem("user_token", response.user?.id as string);
@@ -143,7 +149,7 @@ const SignUpScreen: FC = () => {
         ) {
           setIsLoading(false);
           toast.show("Password does not meet the requirements!", {
-            type: "warning",
+            type: "danger",
           });
         } else if (password !== confirmPassword) {
           setIsLoading(false);

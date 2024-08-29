@@ -8,6 +8,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { GoogleAuth } from "../../constants";
 import { Platform } from "react-native";
 import appleAuth from "@invertase/react-native-apple-authentication";
+import { sha256 } from "react-native-sha256";
 import { supabase } from "../../api/Supabase";
 import { v4 as uuidv4 } from "uuid";
 
@@ -135,7 +136,6 @@ export const updatePassword = async (newPassword: string) => {
 
 export const signInWithGoogle = async (navigationFunction: () => void) => {
   GoogleSignin.configure({
-    //scopes: ["https://www.googleapis.com/auth/drive.readonly"],
     webClientId: GoogleAuth.CLIENT_ID_IOS,
   });
 
@@ -143,12 +143,15 @@ export const signInWithGoogle = async (navigationFunction: () => void) => {
     await GoogleSignin.hasPlayServices();
     const userInfo = await GoogleSignin.signIn();
 
-    console.log("User Info: ", userInfo);
+    const nonce = uuidv4();
+
+    const hashedNonce = await sha256(nonce);
 
     if (userInfo.idToken) {
       const { data, error } = await supabase.auth.signInWithIdToken({
         provider: "google",
         token: userInfo.idToken,
+        nonce: hashedNonce,
       });
       if (error) {
         console.error("Error signing in with Google:", error.message);
