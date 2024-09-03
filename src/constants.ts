@@ -25,8 +25,9 @@ export enum GoogleApiKey {
 }
 
 export enum GoogleAuth {
-  CLIENT_ID_IOS = "3691519826-kka3r49m03ro15hepb1d8prunvojetdj",
-  CLIENT_ID_ANDROID = "3691519826-4lftu3tfh7ru9e3kfvbgvntqltes719u",
+  CLIENT_ID_IOS = "3691519826-kka3r49m03ro15hepb1d8prunvojetdj.apps.googleusercontent.com",
+  CLIENT_ID_ANDROID = "3691519826-4lftu3tfh7ru9e3kfvbgvntqltes719u.apps.googleusercontent.com",
+  WEB_CLIENT_ID = "3691519826-95kej3qehtfk8goavsj6h0vq9torn9ss.apps.googleusercontent.com",
 }
 
 export enum FacebookAuth {

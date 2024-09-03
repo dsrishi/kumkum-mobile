@@ -49,6 +49,10 @@ const LogInScreen: FC = () => {
     });
   };
 
+  const navigateToSuggestionsScreen = () => {
+    navigation.navigate(ScreenNames.SuggestionsScreen);
+  };
+
   const isEmail = (email: string) => {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailPattern.test(email);
@@ -74,6 +78,10 @@ const LogInScreen: FC = () => {
               "access_token",
               res.data.session?.access_token || ""
             );
+            AsyncStorage.setItem(
+              "refresh_token",
+              res.data.session?.refresh_token || ""
+            );
             AsyncStorage.setItem("user_token", res.data.user?.id as string);
             navigation.navigate(ScreenNames.MainProfileScreen);
             setPassword("");
@@ -90,6 +98,15 @@ const LogInScreen: FC = () => {
               type: "danger",
             });
           } else {
+            AsyncStorage.setItem(
+              "access_token",
+              res.data.session?.access_token || ""
+            );
+            AsyncStorage.setItem(
+              "refresh_token",
+              res.data.session?.refresh_token || ""
+            );
+            AsyncStorage.setItem("user_token", res.data.user?.id as string);
             navigation.navigate(ScreenNames.MainProfileScreen);
             setPassword("");
             setEmail("");
@@ -139,7 +156,9 @@ const LogInScreen: FC = () => {
           <View style={{ flex: 6 }}>
             <Text style={heading}>Log In to Everfound</Text>
             <View style={socialLoginSection}>
-              <SocialLoginSection />
+              <SocialLoginSection
+                navigationFunction={navigateToSuggestionsScreen}
+              />
             </View>
             <View style={dividerWrapper}>
               <View style={filterDivider} />

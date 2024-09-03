@@ -1,18 +1,28 @@
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Image, Platform, Text, TouchableOpacity, View } from "react-native";
 import React, { FC } from "react";
 import {
+  signInWithApple,
   signInWithFacebook,
   signInWithGoogle,
 } from "../../../../services/supabase/SupabaseAuth";
 
 import styles from "./styles";
 
-const SocialLoginSection: FC = () => {
+interface Props {
+  navigationFunction: () => void;
+}
+
+const SocialLoginSection: FC<Props> = ({ navigationFunction }) => {
   const { buttonOuterView, iconWrapper, iconText } = styles();
   return (
     <View>
       <View>
-        <TouchableOpacity style={buttonOuterView}>
+        <TouchableOpacity
+          style={buttonOuterView}
+          onPress={() => {
+            signInWithGoogle(navigationFunction);
+          }}
+        >
           <Image
             style={iconWrapper}
             resizeMode="contain"
@@ -20,7 +30,13 @@ const SocialLoginSection: FC = () => {
           />
           <Text style={iconText}>Continue with Google</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={buttonOuterView}>
+        <TouchableOpacity
+          style={buttonOuterView}
+          onPress={() => {
+            signInWithFacebook(navigationFunction);
+          }}
+          disabled={true}
+        >
           <Image
             style={iconWrapper}
             resizeMode="contain"
@@ -28,7 +44,13 @@ const SocialLoginSection: FC = () => {
           />
           <Text style={iconText}>Continue with Facebook</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={buttonOuterView}>
+        <TouchableOpacity
+          style={buttonOuterView}
+          onPress={() => {
+            signInWithApple(navigationFunction);
+          }}
+          disabled={Platform.OS === "android"}
+        >
           <Image
             style={iconWrapper}
             resizeMode="contain"
