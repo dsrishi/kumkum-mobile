@@ -1,3 +1,5 @@
+import "react-native-get-random-values";
+
 import { AccessToken, LoginManager } from "react-native-fbsdk-next";
 import {
   GoogleSignin,
@@ -136,7 +138,8 @@ export const updatePassword = async (newPassword: string) => {
 
 export const signInWithGoogle = async (navigationFunction: () => void) => {
   GoogleSignin.configure({
-    webClientId: GoogleAuth.CLIENT_ID_IOS,
+    webClientId: GoogleAuth.WEB_CLIENT_ID,
+    //iosClientId: GoogleAuth.CLIENT_ID_IOS,
   });
 
   try {
