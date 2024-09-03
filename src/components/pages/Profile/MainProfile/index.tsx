@@ -52,6 +52,10 @@ const MainProfileScreen: FC = () => {
     });
   };
 
+  const navigateToSettings = () => {
+    navigation.navigate(ScreenNames.SettingsScreen);
+  };
+
   const fetchProfileData = async () => {
     await getProfileData().then((res) => {
       if (res.error) {
@@ -125,6 +129,7 @@ const MainProfileScreen: FC = () => {
           <ProfileOptions
             onPressPreview={showProfilePreviewModal}
             onPressEditProfile={navigateToEditProfile}
+            onPressSettings={navigateToSettings}
           />
         </View>
         <View style={{ flex: 3, marginTop: 140 }}>
