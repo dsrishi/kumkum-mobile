@@ -12,6 +12,7 @@ interface Props {
   title2?: string;
   description1?: string;
   description2?: string;
+  handleEdit?: () => void;
   option1?: string;
   option2?: string;
   isQuestion?: boolean;
@@ -24,6 +25,7 @@ const EditProfileMultipleCard: FC<Props> = ({
   title2,
   description1,
   description2,
+  handleEdit,
   option1,
   option2,
   isQuestion = false,
@@ -79,7 +81,7 @@ const EditProfileMultipleCard: FC<Props> = ({
           }}
         >
           {enableEdit ? (
-            <TouchableOpacity style={primaryIconWrapper}>
+            <TouchableOpacity onPress={handleEdit}  style={primaryIconWrapper}>
               <IconA
                 style={{ padding: 10 }}
                 name={"edit"}

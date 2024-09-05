@@ -132,6 +132,17 @@ export const updateRole = async (value: string) => {
   return { data, error };
 };
 
+export const updateFirstAndLastName = async (firstNameValue: string,lastNameValue: string | undefined) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ firstName: firstNameValue, lastName : lastNameValue? lastNameValue : "" })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
 export const updateFirstName = async (value: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -163,6 +174,51 @@ export const updateDisplayName = async (value: string) => {
     .select();
 
   return { data, error };
+};
+
+export const findDisplayName = async (value: string) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select('*')
+    .eq("displayName", value?.trim()?.toLowerCase())
+    .single();
+
+    if (data || error) {
+      return { data, error };
+    } else {
+      return null;
+    }
+}
+
+export const findEmailIsExistOrNot = async (value: string) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select('*')
+    .eq("email", value?.trim()?.toLowerCase())
+    .single();
+
+    if (data) {
+      return true;
+    } else {
+      return false;
+    }
+}
+
+export const updateDisplayNameWithValidate = async (value: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const findData = await findDisplayName(value)
+  if(findData){
+    return { data: findData?.data, error: "Sorry, that name's taken. Please try another" };
+  }
+  else{
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ displayName: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+  }
 };
 
 export const updateGender = async (value: string) => {

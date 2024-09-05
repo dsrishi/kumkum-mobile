@@ -2,11 +2,51 @@ import { Text, View } from "react-native";
 
 import EditProfileCard from "../../molecules/EditProfileCard";
 import EditProfileMultipleCard from "../../molecules/EditProfileMultipleCard";
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 import styles from "./styles";
+import EditProfileModal from "../../molecules/EditProfileModal";
+import { MainProfileType } from "../../../../dataTypes";
+import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
 
 const SparksSection: FC = () => {
   const { heading, headingWrapper, subheading, whiteDivider } = styles();
+  const [modalVisible, setModalVisible] = useState<boolean>(false);
+  const [editTitle, setEditTitle] = useState<string>("");
+  const [profileData, setProfileData] = useState<MainProfileType>();
+  const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
+  const fetchProfileData = async () => {
+    await getProfileData()
+      .then((res) => {
+        if (res.data) {
+          const data = { ...res.data[0] };
+          setProfileData(data);
+        } else {
+          console.log("Error fetching profile data");
+        }
+      })
+      .catch((err) => {
+        console.log("Error fetching profile data");
+      });
+  };
+
+  useEffect(() => {
+    fetchProfileData();
+  }, []);
+
+  useEffect(() => {
+    if (updateCompleted) {
+      fetchProfileData();
+      setUpdateCompleted(false);
+    }
+  }, [updateCompleted]);
+
+  const hideInfoModal = () => {
+    setModalVisible(false);
+  };
+  const handleEdit = (property: string) => {
+    setEditTitle(property);
+    setModalVisible(true);
+  };
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1, marginTop: 10 }}>
@@ -17,6 +57,7 @@ const SparksSection: FC = () => {
       <EditProfileCard
         title="What type of relationship are you looking for?"
         option="Something casual"
+        // handleEdit={() => handleEdit("the type of relationship looking for")}
         isQuestion
         enableEdit
       />
@@ -82,6 +123,14 @@ const SparksSection: FC = () => {
         enableEdit
       />
       <View style={whiteDivider}></View>
+
+      <EditProfileModal
+        title={editTitle}
+        visible={modalVisible}
+        hideModal={hideInfoModal}
+        profileData={profileData!}
+        setUpdateCompleted={setUpdateCompleted}
+      />
     </View>
   );
 };

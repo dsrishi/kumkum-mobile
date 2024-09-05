@@ -49,6 +49,8 @@ import VerifyPhoneScreen from "./src/components/pages/Verification/PhoneNumberVe
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { gqlClient } from "./src/api/ApolloClient";
 import { supabase } from "./src/api/Supabase";
+import VerifyEditEmailScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditEmailScreen";
+import VerifyEditPhoneScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditPhoneScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -215,6 +217,16 @@ const App: FC = () => {
                 <Stack.Screen
                   name="HoroscopeDetailsScreen"
                   component={HoroscopeDetailsScreen}
+                  options={{ headerShown: false }}
+                />
+                  <Stack.Screen
+                  name="VerifyEditEmailScreen"
+                  component={VerifyEditEmailScreen}
+                  options={{ headerShown: false }}
+                />
+                 <Stack.Screen
+                  name="VerifyEditPhoneScreen"
+                  component={VerifyEditPhoneScreen}
                   options={{ headerShown: false }}
                 />
                 <Stack.Screen

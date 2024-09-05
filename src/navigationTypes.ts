@@ -19,8 +19,10 @@ export enum ScreenNames {
   ResetPasswordScreen = "ResetPasswordScreen",
   SelectEmailScreen = "SelectEmailScreen",
   VerifyEmailScreen = "VerifyEmailScreen",
+  VerifyEditEmailScreen = "VerifyEditEmailScreen",
   SelectNumberScreen = "SelectNumberScreen",
   VerifyPhoneScreen = "VerifyPhoneScreen",
+  VerifyEditPhoneScreen = "VerifyEditPhoneScreen",
   SummaryScreen = "SummaryScreen",
   SelectRoleScreen = "SelectRoleScreen",
   ShareLocationScreen = "ShareLocationScreen",
@@ -144,6 +146,16 @@ export type CreateProfileStackParamList = {
       }
     | undefined;
   [ScreenNames.SelectHeightScreen]: undefined;
+  [ScreenNames.VerifyEditEmailScreen]:
+  | {
+      selectedEmail: string | undefined;
+    }
+  | undefined;
+  [ScreenNames.VerifyEditPhoneScreen]:
+  | {
+    selectedNumber: string | undefined;
+    }
+  | undefined;
   [ScreenNames.QuickPicksScreen]: undefined;
   [ScreenNames.FavouriteScreen]:
     | {

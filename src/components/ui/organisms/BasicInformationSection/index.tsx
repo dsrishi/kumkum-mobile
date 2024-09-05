@@ -2,17 +2,59 @@ import { Text, View } from "react-native";
 
 import EditProfileCard from "../../molecules/EditProfileCard";
 import EditProfileMultipleCard from "../../molecules/EditProfileMultipleCard";
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 import ImageSectionList from "../ImageSectionList";
-import { ProfilePictureType } from "../../../../dataTypes";
+import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
 import styles from "./styles";
+import dayjs from "dayjs";
+import EditProfileModal from "../../molecules/EditProfileModal";
+import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
 
 interface Props {
   images: ProfilePictureType[];
 }
 
 const BasicInformationSection: FC<Props> = ({ images }) => {
+  const [profileData, setProfileData] = useState<MainProfileType>();
+  const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
+  const fetchProfileData = async () => {
+    await getProfileData().then((res) => {
+      if (res.data) {
+        const data = {...res.data[0]};
+        setProfileData(data);
+      }else{
+        console.log("Error fetching profile data");
+      }
+    }
+    ).catch((err) => {
+      console.log("Error fetching profile data");
+    })
+  }
+
+  useEffect(() => {
+    fetchProfileData();
+  }, []);
+
+  useEffect(() => {
+    if(updateCompleted){
+      fetchProfileData();
+      setUpdateCompleted(false);
+    }
+    
+  }, [updateCompleted]);
+
   const { heading, headingWrapper, subheading, whiteDivider } = styles();
+  const [modalVisible, setModalVisible] = useState<boolean>(false);
+  const [editTitle, setEditTitle] = useState<string>("");
+
+  const hideInfoModal = () => {
+    setModalVisible(false);
+  };
+  const handleEdit = (property: string) => {
+    setEditTitle(property);
+    setModalVisible(true);
+  };
+ 
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1, marginTop: 10 }}>
@@ -27,7 +69,12 @@ const BasicInformationSection: FC<Props> = ({ images }) => {
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Bio"
-        description="Hiking enthusiast & sushi lover 🍥🥢 seeks a partner-in-crime! Software Engineer seeking active & kind partner. Up for adventures 🏂 (weekends!) & relaxation (movie nights - sci-fi fan!). Gym regular, open to serious relationship. 💌 Equality & environment matter!|"
+        description={
+          profileData?.bio
+            ? profileData.bio
+            : "Add a bio to tell your matches more about yourself."
+        }
+        handleEdit={() => handleEdit("Bio")}
         enableEdit
       />
       <View style={whiteDivider}></View>
@@ -36,6 +83,7 @@ const BasicInformationSection: FC<Props> = ({ images }) => {
         description="Verify your email to easily recover your account when needed."
         enableEdit
         enableVerifySuccess
+        handleEdit={() => handleEdit("Email Address")}
       />
       <View style={whiteDivider}></View>
       <EditProfileCard
@@ -43,11 +91,16 @@ const BasicInformationSection: FC<Props> = ({ images }) => {
         description="Verify your phone to help us fight fake profiles and build trust."
         enableEdit
         enableVerify
+        handleEdit={() => handleEdit("Phone Number")}
       />
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="For whom are you looking for a match?"
-        option="For Myself"
+        option={
+          profileData?.matchPref
+            ? profileData.matchPref
+            : "Add your match preference"
+        }
         enableQuestion
         isQuestion
       />
@@ -61,28 +114,49 @@ const BasicInformationSection: FC<Props> = ({ images }) => {
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Name"
-        option="Arvi Bhala Muththusami"
+        option={
+          profileData?.firstName
+            ? profileData.firstName +
+              (profileData?.lastName ? " " + profileData?.lastName : "")
+            : "Add your name"
+        }
         enableEdit
         isQuestion
+        handleEdit={() => handleEdit("Name")}
       />
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Display Name"
-        option="Bhala_sami"
+        option={
+          profileData?.displayName
+            ? profileData.displayName
+            : "Add a display name"
+        }
+        handleEdit={() => handleEdit("Display Name")}
         enableEdit
         isQuestion
       />
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Gender"
-        option="I’m a Man"
+        option={
+          profileData?.gender
+            ? "I’m a " + profileData?.gender
+            : "Add your gender"
+        }
+        handleEdit={() => handleEdit("Gender")}
         enableEdit
         isQuestion
       />
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Looking to connect with a"
-        option="Woman"
+        option={
+          profileData?.genderPref
+            ? profileData.genderPref
+            : "Add your prefer gender"
+        }
+        handleEdit={() => handleEdit("Gender Looking to connect with")}
         enableEdit
         isQuestion
       />
@@ -90,9 +164,22 @@ const BasicInformationSection: FC<Props> = ({ images }) => {
       <EditProfileMultipleCard
         title1="Birth Day"
         title2="Birth Day Visibility"
-        description1="12/02/1990"
+        description1={
+          profileData?.dateOfBirth
+            ? dayjs(profileData.dateOfBirth).format("MM/DD/YYYY")
+            : "Add your birth day"
+        }
+        // handleEdit={() => handleEdit("Birth Day Visibility")}
         description2="Not visible to the Public."
         enableEdit
+      />
+
+      <EditProfileModal
+        title={editTitle}
+        visible={modalVisible}
+        hideModal={hideInfoModal}
+        profileData={profileData!}
+        setUpdateCompleted={setUpdateCompleted}
       />
     </View>
   );

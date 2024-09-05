@@ -1,0 +1,579 @@
+import { Modal, Portal } from "react-native-paper";
+import { Text, View } from "react-native";
+import DButton from "../../atoms/DButton";
+import React, { FC, useMemo, useState } from "react";
+import styles from "./styles";
+import EditName from "./components/EditName";
+import { MainProfileType } from "../../../../dataTypes";
+import {
+  findEmailIsExistOrNot,
+  updateBirthDate,
+  updateBirthPlace,
+  updateCareer,
+  updateDisplayNameWithValidate,
+  updateEducation,
+  updateFirstAndLastName,
+  updateGender,
+  updateGenderPref,
+  updateReligion,
+  updateReligionPref,
+} from "../../../../services/ProfileServices/ProfileService";
+import dayjs from "dayjs";
+import { useToast } from "react-native-toast-notifications";
+import EditDisplayName from "./components/EditDisplayName";
+import EditGender from "./components/EditGender";
+import EditGenderLooking from "./components/EditGenderLooking";
+import EditEducation from "./components/EditEducation";
+import EditCareer from "./components/EditCareer";
+import EditReligion from "./components/EditReligion";
+import EditReligionLooking from "./components/EditReligionLooking";
+import EditBirthLocation from "./components/EditBirthLocation";
+import EditBirthTime from "./components/EditBirthTime";
+import EditRelationshipLooking from "./components/EditRelationshipLooking";
+import EditEmail from "./components/EditEmail";
+import { useNavigation } from "@react-navigation/native";
+import {
+  CreateProfileScreenProps,
+  ScreenNames,
+} from "../../../../navigationTypes";
+import EditPhoneNo from "./components/EditPhoneNo";
+import EditBio from "./components/EditBio";
+
+interface Props {
+  title?: string;
+  visible: boolean;
+  hideModal: () => void;
+  profileData: MainProfileType;
+  setUpdateCompleted: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+const EditProfileModal: FC<Props> = ({
+  title,
+  visible,
+  hideModal,
+  profileData,
+  setUpdateCompleted,
+}) => {
+  const { modalContainer, headingText, cancel } = styles();
+
+  const navigation =
+    useNavigation<
+      CreateProfileScreenProps<ScreenNames.EditProfileScreen>["navigation"]
+    >();
+
+  const [bio, setBio] = useState<string>("");
+  const [firstName, setFirstName] = useState<string>("");
+  const [lastName, setLastName] = useState<string | undefined>("");
+  const [displayName, setDisplayName] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [genderChecked, setGenderChecked] = useState<string>("");
+  const [genderLookingChecked, setGenderLookingChecked] = useState<string>("");
+  const [educationChecked, setEducationChecked] = useState<string>("");
+  const [career, setCareer] = useState<string>("");
+  const [careerInput, setCareerInput] = useState<string>("");
+  const [religion, setReligion] = useState<string>("");
+  const [religionLookingChecked, setReligionLookingChecked] =
+    useState<string>("");
+  const [birthLocation, setBirthLocation] = useState<string>("");
+  const [birthTime, setBirthTime] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [phone, setPhone] = useState<string>("");
+  const toast = useToast();
+
+  useMemo(() => {
+    setBio(profileData?.bio);
+    setFirstName(profileData?.firstName);
+    setLastName(profileData?.lastName ? profileData?.lastName : undefined);
+    setDisplayName(profileData?.displayName);
+    setGenderChecked(profileData?.gender);
+    setGenderLookingChecked(profileData?.genderPref);
+    setEducationChecked(profileData?.education);
+    if (profileData?.career === "not_listed") {
+      setCareerInput(profileData?.career);
+    } else {
+      setCareer(profileData?.career);
+    }
+    setReligion(profileData?.religion);
+    setReligionLookingChecked(profileData?.religionPref);
+    setBirthLocation(profileData?.birthPlace);
+    setBirthTime(dayjs(profileData?.birthPlace).format("YYYY-MM-DD HH:mm:ss"));
+    setEmail(profileData?.email);
+    setPhone("0750970000");
+  }, [profileData]);
+
+  const resetFields = () => {
+    setBio(profileData?.bio);
+    setFirstName(profileData?.firstName);
+    setLastName(profileData?.lastName ? profileData?.lastName : undefined);
+    setDisplayName(profileData?.displayName);
+    setGenderChecked(profileData?.gender);
+    setGenderLookingChecked(profileData?.genderPref);
+    setEducationChecked(profileData?.education);
+    if (profileData?.career === "not_listed") {
+      setCareerInput(profileData?.career);
+    } else {
+      setCareer(profileData?.career);
+    }
+    setReligion(profileData?.religion);
+    setReligionLookingChecked(profileData?.religionPref);
+    setBirthLocation(profileData?.birthPlace);
+    setBirthTime(dayjs(profileData?.birthPlace).format("YYYY-MM-DD HH:mm:ss"));
+    setEmail(profileData?.email);
+    setPhone("0750970000");
+  };
+
+  const handleUpdate = async () => {
+    if (title === "Name") {
+      setIsLoading(true);
+      await updateFirstAndLastName(firstName, lastName)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+
+    if (title === "Display Name") {
+      setIsLoading(true);
+      await updateDisplayNameWithValidate(displayName)
+        .then((res) => {
+          if (res.data) {
+            if (res.error) {
+              toast.show(res.error.toString(), {
+                type: "danger",
+              });
+            } else {
+              toast.show("Changes have been done successfully!", {
+                type: "success",
+              });
+              hideModal();
+              setUpdateCompleted(true);
+            }
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+
+    if (title === "Gender") {
+      setIsLoading(true);
+      await updateGender(genderChecked)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+
+    if (title === "Gender Looking to connect with") {
+      setIsLoading(true);
+      await updateGenderPref(genderLookingChecked)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+
+    if (title === "Education") {
+      setIsLoading(true);
+      await updateEducation(educationChecked)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+
+    if (title === "Career") {
+      setIsLoading(true);
+      await updateCareer(career === "not_listed" ? careerInput : career)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+    if (title === "Religion") {
+      setIsLoading(true);
+      await updateReligion(religion)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+    if (title === "Interested religion to connect with") {
+      setIsLoading(true);
+      await updateReligionPref(religionLookingChecked)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+    if (title === "Birth Location") {
+      setIsLoading(true);
+      await updateBirthPlace(birthLocation)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+    if (title === "Birth Time") {
+      setIsLoading(true);
+      await updateBirthDate(birthTime)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+  };
+
+  const setComponent = () => {
+    switch (title) {
+      case "Bio":
+        return (
+          <EditBio
+           value={bio}
+           setValue={setBio}
+          />
+        );
+      case "Name":
+        return (
+          <EditName
+            firstName={firstName}
+            lastName={lastName}
+            setFirstName={setFirstName}
+            setLastName={setLastName}
+          />
+        );
+      case "Display Name":
+        return (
+          <EditDisplayName
+            displayName={displayName}
+            setDisplayName={setDisplayName}
+          />
+        );
+      case "Gender":
+        return (
+          <EditGender checked={genderChecked} setChecked={setGenderChecked} />
+        );
+      case "Gender Looking to connect with":
+        return (
+          <EditGenderLooking
+            checked={genderLookingChecked}
+            setChecked={setGenderLookingChecked}
+          />
+        );
+      case "Education":
+        return (
+          <EditEducation
+            checked={educationChecked}
+            setChecked={setEducationChecked}
+          />
+        );
+      case "Career":
+        return (
+          <EditCareer
+            value={career}
+            setValue={setCareer}
+            inputValue={careerInput}
+            setInputValue={setCareerInput}
+          />
+        );
+      case "Religion":
+        return <EditReligion value={religion} setValue={setReligion} />;
+      case "Interested religion to connect with":
+        return (
+          <EditReligionLooking
+            checked={religionLookingChecked}
+            setChecked={setReligionLookingChecked}
+            religion={profileData?.religion}
+          />
+        );
+      case "Birth Location":
+        return (
+          <EditBirthLocation
+            value={birthLocation}
+            setValue={setBirthLocation}
+          />
+        );
+      case "Birth Time":
+        return (
+          <EditBirthTime
+            dateOfBirth={profileData?.dateOfBirth}
+            setValue={setBirthTime}
+          />
+        );
+      case "the type of relationship looking for":
+        return <EditRelationshipLooking />;
+      case "Email Address":
+        return <EditEmail value={profileData?.email} setValue={setEmail} />;
+      case "Phone Number":
+        return <EditPhoneNo value={"0750970000"} setValue={setPhone} />;
+      default:
+        break;
+    }
+  };
+
+  const navigateVerifyScreen = async () => {
+    if (title === "Email Address") {
+      setIsLoading(true);
+      await findEmailIsExistOrNot(email)
+        .then((res) => {
+          if (res) {
+            toast.show("The email address is already verified", {
+              type: "success",
+            });
+            hideModal();
+          } else {
+            navigation.navigate(ScreenNames.VerifyEditEmailScreen, {
+              selectedEmail: email,
+            });
+            resetFields();
+            hideModal();
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+
+    if (title === "Phone Number") {
+      navigation.navigate(ScreenNames.VerifyEditPhoneScreen, {
+        selectedNumber: phone,
+      });
+      resetFields();
+      hideModal();
+      // setIsLoading(true);
+      // await findEmailIsExistOrNot(email)
+      //   .then((res) => {
+      //     if (res) {
+      //       toast.show("The email address is already verified", {
+      //         type: "success",
+      //       });
+      //       hideModal();
+      //     } else {
+      //       navigation.navigate(ScreenNames.VerifyEditEmailScreen, {
+      //         selectedEmail: email,
+      //       });
+      //       resetFields();
+      //       hideModal();
+      //     }
+      //   })
+      //   .catch((err) => {
+      //     toast.show("Something went wrong!", {
+      //       type: "danger",
+      //     });
+      //   })
+      //   .finally(() => {
+      //     setIsLoading(false);
+      //   });
+    }
+  };
+
+  return (
+    <Portal>
+      <Modal
+        visible={visible}
+        onDismiss={() => {
+          resetFields();
+          hideModal();
+        }}
+        contentContainerStyle={modalContainer}
+      >
+        <View>{title && <Text style={headingText}>Edit {title}</Text>}</View>
+        <View style={{ paddingTop: 36 }}>{setComponent()}</View>
+        <View style={{ paddingHorizontal: 10, paddingVertical: 50 }}>
+          <DButton
+            title={
+              title === "Email Address" || title === "Phone Number"
+                ? "Next"
+                : "Save & Go back"
+            }
+            onPress={() => {
+              title === "Email Address" || title === "Phone Number"
+                ? navigateVerifyScreen()
+                : handleUpdate();
+            }}
+            isLoading={isLoading}
+            isPrimary
+          />
+          <Text
+            style={cancel}
+            onPress={() => {
+              resetFields();
+              hideModal();
+            }}
+          >
+            Discard changes & Go back
+          </Text>
+        </View>
+      </Modal>
+    </Portal>
+  );
+};
+
+export default EditProfileModal;

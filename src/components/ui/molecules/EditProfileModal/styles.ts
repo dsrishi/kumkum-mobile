@@ -1,0 +1,131 @@
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+
+interface Styles {
+  modalContainer: ViewStyle;
+  headingText: TextStyle;
+  cancel: TextStyle;
+  radioButtonItemWrapper: ViewStyle;
+  radioButtonText: TextStyle;
+  subHeading: TextStyle;
+
+  dropdown: ViewStyle;
+  placeholderStyle: TextStyle;
+  selectedTextStyle: TextStyle;
+  iconStyle: ImageStyle;
+  inputSearchStyle: TextStyle;
+  dropDownContainer: ViewStyle;
+  dropDownText: TextStyle;
+  inputWrapper: ViewStyle;
+  datePickerView: ViewStyle;
+}
+
+export default (): Styles =>
+  StyleSheet.create({
+    modalContainer: {
+      backgroundColor: Colors.secondary100,
+      borderRadius: 10,
+      marginHorizontal: 50,
+      paddingHorizontal: 20,
+      paddingTop: 26,
+      borderWidth: 0.2,
+      borderColor: Colors.primary300,
+    },
+    headingText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeMediumLarge,
+      color: Colors.primary300,
+      fontWeight: "700",
+      lineHeight: 28,
+      alignSelf: "flex-start",
+    },
+    cancel: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary1000,
+      fontWeight: "600",
+      lineHeight: 20,
+      marginTop: 24,
+      alignSelf: "center",
+    },
+    radioButtonItemWrapper: {
+      flexDirection: "row",
+      marginBottom: 10,
+    },
+    radioButtonText: {
+      color: Colors.primary300,
+      fontSize: FontSize.sizeSmall,
+      fontFamily: FontFamily.interRegular,
+      fontWeight: "400",
+      paddingLeft: 10,
+      alignSelf: "center",
+    },
+    subHeading: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary300,
+      fontWeight: "400",
+      paddingLeft: 10,
+    },
+
+    dropdown: {
+      height: 50,
+      borderRadius: 8,
+      borderBottomWidth: 1,
+      borderColor: Colors.primary400,
+      color: Colors.primary300,
+    },
+    icon: {
+      marginRight: 5,
+    },
+    placeholderStyle: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary600,
+      fontWeight: "300",
+      lineHeight: 16,
+      paddingLeft: 10,
+    },
+    selectedTextStyle: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary600,
+      fontWeight: "300",
+      lineHeight: 16,
+      paddingLeft: 20,
+    },
+    iconStyle: {
+      width: 20,
+      height: 20,
+    },
+    inputSearchStyle: {
+      color: '#fff',
+      height: 40,
+      fontSize: 16,
+      borderRadius: 8,
+    },
+    dropDownContainer: {
+      backgroundColor: Colors.primary900,
+      borderRadius: 8,
+      borderColor: Colors.primary400,
+      borderWidth: 0.5,
+      maxHeight: 200,
+    },
+    dropDownText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary500,
+      fontWeight: "300",
+      lineHeight: 20,
+    },
+    inputWrapper: {
+      marginBottom: 20,
+      paddingTop: 10,
+    },
+    datePickerView: {
+      maxWidth: "100%",
+      maxHeight: "50%",
+      alignSelf: "center",
+      padding: 60,
+    },
+  });
