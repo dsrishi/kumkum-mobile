@@ -1,7 +1,6 @@
 import "react-native-devsettings";
 
-import { NavigationContainer, useNavigation } from "@react-navigation/native";
-import React, { FC, useEffect } from "react";
+import React, { FC } from "react";
 
 import { ApolloProvider } from "@apollo/client";
 import BioScreen from "./src/components/pages/Profile/BioScreen/BioMainScreen";
@@ -25,6 +24,7 @@ import HoroscopeScreen from "./src/components/pages/Profile/HoroscopeScreen/Horo
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import MainProfileScreen from "./src/components/pages/Profile/MainProfile";
 import MatchScreen from "./src/components/pages/MatchScreen";
+import { NavigationContainer } from "@react-navigation/native";
 import { PaperProvider } from "react-native-paper";
 import PreferedReligionScreen from "./src/components/pages/Profile/ReligionScreen/PreferedReligionScreen";
 import ProfileDetailsScreen from "./src/components/pages/ProfileDetailsScreen";
@@ -41,6 +41,7 @@ import SelectHeightScreen from "./src/components/pages/Profile/HeightScreen";
 import SelectNumberScreen from "./src/components/pages/Verification/PhoneNumberVerification/SelectNumberScreen";
 import SelectReligionScreen from "./src/components/pages/Profile/ReligionScreen/SelectReligionScreen";
 import SelectRoleScreen from "./src/components/pages/Profile/SelectRoleScreen";
+import SettingsScreen from "./src/components/pages/SettingsScreen";
 import ShareLocationScreen from "./src/components/pages/Profile/ShareLocationScreen";
 import SignUpScreen from "./src/components/pages/Auth/SignUpScreen";
 import SplashScreen from "./src/components/pages/SplashScreen";
@@ -56,23 +57,6 @@ import { supabase } from "./src/api/Supabase";
 const Stack = createNativeStackNavigator();
 
 const App: FC = () => {
-  //const navigation = useNavigation();
-
-  // useEffect(() => {
-  //   const { data: authListener } = supabase.auth.onAuthStateChange(
-  //     (event, session) => {
-  //       if (event === "SIGNED_OUT" || event !== "TOKEN_REFRESHED") {
-  //         // If the session expires, navigate to the login screen
-  //         navigation.navigate("LogInScreen" as never);
-  //       }
-  //     }
-  //   );
-
-  //   // Clean up the listener when the component unmounts
-  //   return () => {
-  //     authListener.subscription.unsubscribe();
-  //   };
-  // }, []);
   return (
     <ApolloProvider client={gqlClient}>
       <SafeAreaProvider>
@@ -283,6 +267,11 @@ const App: FC = () => {
                 <Stack.Screen
                   name="ProfileHoroscopeScreen"
                   component={ProfileHoroscopeScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="SettingsScreen"
+                  component={SettingsScreen}
                   options={{ headerShown: false }}
                 />
                 <Stack.Screen

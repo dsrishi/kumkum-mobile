@@ -155,7 +155,7 @@ const QuestionSection: FC<Props> = ({ data, setSelection }) => {
                 onValueChange={(value) =>
                   handleSwitchChange(questionItem.question.id, index, value)
                 }
-                thumbColor={Colors.secondary100}
+                thumbColor={"#575757"}
                 trackColor={
                   selectedOptions[index]?.preferNotToSay
                     ? { false: Colors.primary600, true: Colors.primary300 }

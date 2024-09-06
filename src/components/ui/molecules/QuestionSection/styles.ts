@@ -1,5 +1,11 @@
 import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
-import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+import {
+  ImageStyle,
+  Platform,
+  StyleSheet,
+  TextStyle,
+  ViewStyle,
+} from "react-native";
 
 interface Styles {
   container: ViewStyle;
@@ -82,9 +88,12 @@ export default (): Styles =>
       lineHeight: 20,
     },
     toggleView: {
-      transform: [{ scaleX: 0.6 }, { scaleY: 0.6 }],
+      transform: [
+        { scaleX: Platform.OS === "ios" ? 0.6 : 1 },
+        { scaleY: Platform.OS === "ios" ? 0.6 : 1 },
+      ],
       borderColor: Colors.primary600,
-      borderWidth: 0.8,
+      borderWidth: 1,
       borderRadius: 15,
     },
   });

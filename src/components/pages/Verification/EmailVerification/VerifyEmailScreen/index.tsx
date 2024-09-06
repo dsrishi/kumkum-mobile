@@ -10,6 +10,10 @@ import {
   ScreenNames,
   VerificationScreenProps,
 } from "../../../../../navigationTypes";
+import {
+  sendOTPForEmailVerification,
+  verifyOTPForEmailVerification,
+} from "../../../../../services/supabase/SupabaseAuth";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -19,7 +23,6 @@ import IconF from "react-native-vector-icons/Feather";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import SuccessModal from "../../../../ui/organisms/SuccessModal";
 import styles from "./styles";
-import { verifyOTPForEmailVerification } from "../../../../../services/supabase/SupabaseAuth";
 
 const VerifyEmailScreen: FC = () => {
   const navigation =
@@ -73,6 +76,10 @@ const VerifyEmailScreen: FC = () => {
     navigation.navigate(ScreenNames.SummaryScreen);
   };
 
+  const resendCode = () => {
+    sendOTPForEmailVerification(route.params?.selectedEmail || "");
+  };
+
   const onPressNext = () => {
     verifyOTPForEmailVerification(
       route?.params?.selectedEmail || "",
@@ -85,6 +92,10 @@ const VerifyEmailScreen: FC = () => {
         AsyncStorage.setItem(
           "access_token",
           response.data.session?.access_token || ""
+        );
+        AsyncStorage.setItem(
+          "refresh_token",
+          response.data.session.refresh_token
         );
         setSuccessModalVisible(true);
       }
@@ -177,7 +188,9 @@ const VerifyEmailScreen: FC = () => {
                   Resend code in {formatTime(secondsLeft)}
                 </Text>
               ) : (
-                <Text style={highlightedText}> Resend Code</Text>
+                <TouchableOpacity onPress={resendCode}>
+                  <Text style={highlightedText}>Resend Code</Text>
+                </TouchableOpacity>
               )}
             </View>
             {secondsLeft !== 0 ? null : (

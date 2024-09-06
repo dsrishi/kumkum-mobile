@@ -100,84 +100,111 @@ const SignUpScreen: FC = () => {
     });
   };
 
+  const navigateToSummaryScreen = () => {
+    navigation.navigate(ScreenNames.SummaryScreen);
+  };
+
   const onPressSignUp = () => {
-    if (email && password && confirmPassword && isEmail(email)) {
-      validatePassword(password);
-      if (
-        passwordValidation.lowercase === true &&
-        passwordValidation.uppercase === true &&
-        passwordValidation.number === true &&
-        passwordValidation.length === true &&
-        password === confirmPassword
-      ) {
-        setIsLoading(true);
-        signUpWithEmail(email, password).then((response) => {
-          if (response.error) {
-            setIsLoading(false);
-            toast.show("Something went wrong!", {
-              type: "danger",
-            });
-            console.log(response.error);
-          } else {
-            AsyncStorage.setItem("user_token", response.user?.id as string);
-            setEmail("");
-            setPassword("");
-            setConfirmPassword("");
-            setIsEmailFieldEmpty(false);
-            setIsPasswordFieldEmpty(false);
-            setIsConfirmPasswordFieldEmpty(false);
-            navigateToEmailVerificationScreen();
-            setIsLoading(false);
-          }
-        });
-      } else if (password !== confirmPassword) {
-        setIsLoading(false);
-        toast.show("Password do not match!", {
-          type: "danger",
-        });
+    if (email && password && confirmPassword) {
+      if (isEmail(email)) {
+        validatePassword(password);
+        if (
+          passwordValidation.lowercase === true &&
+          passwordValidation.uppercase === true &&
+          passwordValidation.number === true &&
+          passwordValidation.length === true &&
+          password === confirmPassword
+        ) {
+          setIsLoading(true);
+          signUpWithEmail(email, password).then((response) => {
+            if (response.error) {
+              setIsLoading(false);
+              if (response.error.message === "User already registered") {
+                toast.show("User already exists!", {
+                  type: "danger",
+                });
+              } else {
+                toast.show("Something went wrong!", {
+                  type: "danger",
+                });
+              }
+              console.log(response.error);
+            } else {
+              AsyncStorage.setItem("user_token", response.user?.id as string);
+              setEmail("");
+              setPassword("");
+              setConfirmPassword("");
+              setIsEmailFieldEmpty(false);
+              setIsPasswordFieldEmpty(false);
+              setIsConfirmPasswordFieldEmpty(false);
+              navigateToEmailVerificationScreen();
+              setIsLoading(false);
+            }
+          });
+        } else if (
+          !passwordValidation.lowercase ||
+          !passwordValidation.uppercase ||
+          !passwordValidation.number ||
+          !passwordValidation.length
+        ) {
+          setIsLoading(false);
+          toast.show("Password does not meet the requirements!", {
+            type: "danger",
+          });
+        } else if (password !== confirmPassword) {
+          setIsLoading(false);
+          toast.show("Password do not match!", {
+            type: "danger",
+          });
+        }
+      } else if (isPhoneNumber(email)) {
+        validatePassword(password);
+        if (
+          passwordValidation.lowercase === true &&
+          passwordValidation.uppercase === true &&
+          passwordValidation.number === true &&
+          passwordValidation.length === true &&
+          password === confirmPassword
+        ) {
+          setIsLoading(true);
+          signUpWithPhone(email, password).then((response) => {
+            if (response.error) {
+              setIsLoading(false);
+              toast.show("Something went wrong!", {
+                type: "danger",
+              });
+              console.log(response.error);
+            } else {
+              AsyncStorage.setItem("user_token", response.user?.id as string);
+              setEmail("");
+              setPassword("");
+              setConfirmPassword("");
+              setIsEmailFieldEmpty(false);
+              setIsPasswordFieldEmpty(false);
+              setIsConfirmPasswordFieldEmpty(false);
+              navigateToPhoneVerificationScreen();
+              setIsLoading(false);
+            }
+          });
+        } else if (
+          !passwordValidation.lowercase ||
+          !passwordValidation.uppercase ||
+          !passwordValidation.number ||
+          !passwordValidation.length
+        ) {
+          setIsLoading(false);
+          toast.show("Password does not meet the requirements!", {
+            type: "warning",
+          });
+        } else if (password !== confirmPassword) {
+          setIsLoading(false);
+          toast.show("Password do not match!", {
+            type: "danger",
+          });
+        }
       } else {
-        setIsLoading(false);
-        toast.show("Password does not meet the requirements!", {
-          type: "warning",
-        });
-      }
-    } else if (email && password && confirmPassword && isPhoneNumber(email)) {
-      validatePassword(password);
-      if (
-        passwordValidation.lowercase === true &&
-        passwordValidation.uppercase === true &&
-        passwordValidation.number === true &&
-        passwordValidation.length === true &&
-        password === confirmPassword
-      ) {
-        setIsLoading(true);
-        signUpWithPhone(email, password).then((response) => {
-          if (response.error) {
-            setIsLoading(false);
-            toast.show("Something went wrong!", {
-              type: "danger",
-            });
-            console.log(response.error);
-          } else {
-            setEmail("");
-            setPassword("");
-            setConfirmPassword("");
-            setIsEmailFieldEmpty(false);
-            setIsPasswordFieldEmpty(false);
-            setIsConfirmPasswordFieldEmpty(false);
-            navigateToPhoneVerificationScreen();
-            setIsLoading(false);
-          }
-        });
-      } else if (password !== confirmPassword) {
-        setIsLoading(false);
-        toast.show("Password do not match!", {
+        toast.show("Invalid Email or Phone Number!", {
           type: "danger",
-        });
-      } else {
-        setIsLoading(false);
-        toast.show("Password does not meet the requirements!", {
-          type: "warning",
         });
       }
     }
@@ -221,7 +248,9 @@ const SignUpScreen: FC = () => {
           <View style={{ flex: 8 }}>
             <Text style={heading}>Sign Up to Everfound</Text>
             <View style={socialLoginSection}>
-              <SocialLoginSection />
+              <SocialLoginSection
+                navigationFunction={navigateToSummaryScreen}
+              />
             </View>
             <View style={dividerWrapper}>
               <View style={filterDivider} />

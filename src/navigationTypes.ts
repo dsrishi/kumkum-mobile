@@ -52,6 +52,7 @@ export enum ScreenNames {
   ChatMainScreen = "ChatMainScreen",
   ChatScreen = "ChatScreen",
   ChatSettingsScreen = "ChatSettingsScreen",
+  SettingsScreen = "SettingsScreen",
 }
 
 //Stack Parameter Lists
@@ -84,6 +85,7 @@ export type AuthStackParamList = {
     | undefined;
   [ScreenNames.MainProfileScreen]: undefined;
   [ScreenNames.SuggestionsScreen]: undefined;
+  [ScreenNames.SummaryScreen]: undefined;
 };
 
 export type VerificationStackParamList = {
@@ -164,6 +166,7 @@ export type CreateProfileStackParamList = {
       }
     | undefined;
   [ScreenNames.SuggestionsScreen]: undefined;
+  [ScreenNames.SettingsScreen]: undefined;
 };
 
 export type BottomNavigationStackParamList = {

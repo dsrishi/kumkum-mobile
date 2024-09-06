@@ -4,20 +4,24 @@ import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from "react-native-confirmation-code-field";
-import { Image, Text, Touchable, TouchableOpacity, View } from "react-native";
+import { Image, Text, TouchableOpacity, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 import {
   ScreenNames,
   VerificationScreenProps,
 } from "../../../../../navigationTypes";
+import {
+  sendOTPForPhoneVerification,
+  verifyOTPForPhoneVerification,
+} from "../../../../../services/supabase/SupabaseAuth";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
 import SuccessModal from "../../../../ui/organisms/SuccessModal";
 import styles from "./styles";
-import { verifyOTPForPhoneVerification } from "../../../../../services/supabase/SupabaseAuth";
 
 const VerifyPhoneScreen: FC = () => {
   const navigation =
@@ -27,7 +31,7 @@ const VerifyPhoneScreen: FC = () => {
 
   const route =
     useRoute<VerificationScreenProps<ScreenNames.VerifyPhoneScreen>["route"]>();
-  const CELL_COUNT = 4;
+  const CELL_COUNT = 6;
 
   const [secondsLeft, setSecondsLeft] = useState(60);
   const [value, setValue] = useState("");
@@ -67,9 +71,30 @@ const VerifyPhoneScreen: FC = () => {
     navigation.navigate(ScreenNames.SummaryScreen);
   };
 
+  const resendCode = () => {
+    sendOTPForPhoneVerification(route.params?.selectedNumber || "");
+  };
+
   const onPressNext = () => {
     if (route.params?.selectedNumber) {
-      verifyOTPForPhoneVerification(route.params?.selectedNumber, value);
+      verifyOTPForPhoneVerification(route.params?.selectedNumber, value).then(
+        (response) => {
+          if (response.error) {
+            console.log("Error verifying OTP", response.error);
+          }
+          if (response.data.session?.access_token) {
+            AsyncStorage.setItem(
+              "access_token",
+              response.data.session?.access_token || ""
+            );
+            AsyncStorage.setItem(
+              "refresh_token",
+              response.data.session.refresh_token
+            );
+            setSuccessModalVisible(true);
+          }
+        }
+      );
       setSuccessModalVisible(true);
     }
   };
@@ -159,7 +184,9 @@ const VerifyPhoneScreen: FC = () => {
                 Resend code in {formatTime(secondsLeft)}
               </Text>
             ) : (
-              <Text style={highlightedText}> Resend Code</Text>
+              <TouchableOpacity onPress={resendCode}>
+                <Text style={highlightedText}> Resend Code</Text>
+              </TouchableOpacity>
             )}
           </View>
         </View>

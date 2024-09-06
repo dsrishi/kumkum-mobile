@@ -204,6 +204,7 @@ const SuggestionsScreen: FC = () => {
                 ref={flatListRef}
                 data={MatchProfileResponseType?.matchProfile?.data || []}
                 renderItem={renderCard}
+                scrollEnabled={false}
               />
             </GestureHandlerRootView>
             <View
