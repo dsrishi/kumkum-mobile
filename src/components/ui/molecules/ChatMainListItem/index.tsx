@@ -1,13 +1,15 @@
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
+import { Chat } from "../../../../dataTypes";
 import { FC } from "react";
 import styles from "./styles";
 
 interface Props {
+  chatItem: Chat;
   navigateToChatScreen: () => void;
 }
 
-const ChatMainListItem: FC<Props> = ({ navigateToChatScreen }) => {
+const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
   const {
     container,
     containerWrapper,
@@ -33,7 +35,7 @@ const ChatMainListItem: FC<Props> = ({ navigateToChatScreen }) => {
         </View>
         <View style={textWrapper}>
           <Text style={nameText}>Samir Prathapan</Text>
-          <Text style={messageText}>Okay See You !</Text>
+          <Text style={messageText}>{chatItem.lastMessage}</Text>
         </View>
         <View style={timeAndCountWrapper}>
           <Text style={timeText}>24 min</Text>

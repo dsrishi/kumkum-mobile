@@ -236,6 +236,28 @@ export type ProfilePictureType = {
   ProfileId: boolean;
 };
 
+export type ReqUserInfo = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+};
+
+export type Chat = {
+  id: String;
+  createdBy: String;
+  updatedBy: String;
+  createdOn: String;
+  updatedOn: String;
+  lastMessage: String;
+};
+
+export type ChatResponseDTO = {
+  success: Boolean;
+  message: String;
+  data: Chat;
+};
+
 export type textContentType =
   | "none"
   | "URL"

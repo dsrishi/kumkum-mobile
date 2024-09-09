@@ -1,17 +1,25 @@
+import { Chat } from "../../../../dataTypes";
 import ChatMainListItem from "../../molecules/ChatMainListItem";
 import { FC } from "react";
 import { View } from "react-native";
 
 interface Props {
   navigateToChat: () => void;
+  chatList: Chat[];
 }
 
-const ChatMainItemList: FC<Props> = ({ navigateToChat }) => {
+const ChatMainItemList: FC<Props> = ({ chatList, navigateToChat }) => {
+  console.log("Chat list", chatList);
   return (
     <View>
-      <ChatMainListItem navigateToChatScreen={navigateToChat} />
-      <ChatMainListItem navigateToChatScreen={navigateToChat} />
-      <ChatMainListItem navigateToChatScreen={navigateToChat} />
+      {chatList.map((chat, key) => (
+        <View key={key}>
+          <ChatMainListItem
+            chatItem={chat}
+            navigateToChatScreen={navigateToChat}
+          />
+        </View>
+      ))}
     </View>
   );
 };

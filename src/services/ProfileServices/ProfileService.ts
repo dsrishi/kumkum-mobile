@@ -89,6 +89,12 @@ export const getProfileData = async () => {
   return { data, error };
 };
 
+export const getProfileDataById = async (id: String) => {
+  const { data, error } = await supabase.from("profiles").select().eq("id", id);
+
+  return { data, error };
+};
+
 export const getUserBirthDate = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -105,6 +111,15 @@ export const getUploadedPictures = async () => {
     .from("profile_pictures")
     .select()
     .eq("profileId", getUserToken);
+
+  return { data, error };
+};
+
+export const getProfilePictureById = async (id: string) => {
+  const { data, error } = await supabase
+    .from("profile_pictures")
+    .select()
+    .eq("profileId", id);
 
   return { data, error };
 };
