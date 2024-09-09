@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Text, View,TouchableOpacity } from "react-native";
 
 import EditProfileCard from "../../molecules/EditProfileCard";
 import EditProfileMultipleCard from "../../molecules/EditProfileMultipleCard";
@@ -62,9 +62,9 @@ const BasicInformationSection: FC<Props> = ({ images }) => {
           <Text style={heading}>Basic Information</Text>
           <Text style={subheading}>Photos</Text>
         </View>
-        <View style={{ marginTop: 20 }}>
+        <TouchableOpacity onPress={() => handleEdit("Photos")} style={{ marginTop: 20 }}>
           <ImageSectionList images={images} />
-        </View>
+        </TouchableOpacity>
       </View>
       <View style={whiteDivider}></View>
       <EditProfileCard
@@ -169,8 +169,8 @@ const BasicInformationSection: FC<Props> = ({ images }) => {
             ? dayjs(profileData.dateOfBirth).format("MM/DD/YYYY")
             : "Add your birth day"
         }
-        // handleEdit={() => handleEdit("Birth Day Visibility")}
-        description2="Not visible to the Public."
+        handleEdit={() => handleEdit("Birth Day Visibility")}
+        description2={profileData?.dateOfBirthVisible ? "Visible to the Public." : "Not visible to the Public."}
         enableEdit
       />
 
@@ -179,6 +179,7 @@ const BasicInformationSection: FC<Props> = ({ images }) => {
         visible={modalVisible}
         hideModal={hideInfoModal}
         profileData={profileData!}
+        imageUrls={images}
         setUpdateCompleted={setUpdateCompleted}
       />
     </View>

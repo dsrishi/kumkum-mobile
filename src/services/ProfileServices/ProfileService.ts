@@ -77,6 +77,30 @@ export const addQuickPicksAndFavorites = async (
   return { data, error };
 };
 
+export const getProfileQuickPicks = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_quick_picks")
+    .select(`id, 
+      quickPickId, 
+      quickPickAnswerId,
+      profileId,
+      preferred,
+      quick_picks(
+      id,
+      question
+    ),
+    quick_pick_answers(
+    id,
+    quickPickId,
+    answer
+    )
+    `)
+    .eq("profileId", getUserToken);
+    
+  return { data, error };
+};
+
 //-----------------Get Functions-------------------//
 
 export const getProfileData = async () => {
@@ -114,9 +138,33 @@ export const getQuickPicsQuestions = async () => {
   return { data, error };
 };
 
+export const getQuickPicsQuestionById = async (id: string) => {
+  const { data, error } = await supabase.from("quick_picks").select('*')
+    .eq("id", id)
+  if (data) {
+    return { data, error };
+  }
+  else {
+    return null
+  }
+};
+
 export const getQuickPicsAnswers = async () => {
   const { data, error } = await supabase.from("quick_pick_answers").select();
   return { data, error };
+};
+
+export const getQuickPicsAnswersById = async (id: string, quickPickId: string) => {
+  const { data, error } = await supabase.from("quick_pick_answers").select('*')
+    .eq("id", id)
+    .eq("quickPickId", quickPickId)
+
+  if (data) {
+    return { data, error };
+  }
+  else {
+    return null
+  }
 };
 
 //-----------------Update Functions-------------------//
@@ -132,11 +180,11 @@ export const updateRole = async (value: string) => {
   return { data, error };
 };
 
-export const updateFirstAndLastName = async (firstNameValue: string,lastNameValue: string | undefined) => {
+export const updateFirstAndLastName = async (firstNameValue: string, lastNameValue: string | undefined) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
     .from("profiles")
-    .update({ firstName: firstNameValue, lastName : lastNameValue? lastNameValue : "" })
+    .update({ firstName: firstNameValue, lastName: lastNameValue ? lastNameValue : "" })
     .eq("id", getUserToken)
     .select();
 
@@ -183,11 +231,11 @@ export const findDisplayName = async (value: string) => {
     .eq("displayName", value?.trim()?.toLowerCase())
     .single();
 
-    if (data || error) {
-      return { data, error };
-    } else {
-      return null;
-    }
+  if (data || error) {
+    return { data, error };
+  } else {
+    return null;
+  }
 }
 
 export const findEmailIsExistOrNot = async (value: string) => {
@@ -197,27 +245,27 @@ export const findEmailIsExistOrNot = async (value: string) => {
     .eq("email", value?.trim()?.toLowerCase())
     .single();
 
-    if (data) {
-      return true;
-    } else {
-      return false;
-    }
+  if (data) {
+    return true;
+  } else {
+    return false;
+  }
 }
 
 export const updateDisplayNameWithValidate = async (value: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const findData = await findDisplayName(value)
-  if(findData){
+  if (findData) {
     return { data: findData?.data, error: "Sorry, that name's taken. Please try another" };
   }
-  else{
-  const { data, error } = await supabase
-    .from("profiles")
-    .update({ displayName: value })
-    .eq("id", getUserToken)
-    .select();
+  else {
+    const { data, error } = await supabase
+      .from("profiles")
+      .update({ displayName: value })
+      .eq("id", getUserToken)
+      .select();
 
-  return { data, error };
+    return { data, error };
   }
 };
 
@@ -325,6 +373,28 @@ export const updateHeight = async (value: number) => {
   const { data, error } = await supabase
     .from("profiles")
     .update({ height: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateBirthDateVisibility = async (value: boolean) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ dateOfBirthVisible: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateHoroscopePref = async (value: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ horoscopePref: value })
     .eq("id", getUserToken)
     .select();
 

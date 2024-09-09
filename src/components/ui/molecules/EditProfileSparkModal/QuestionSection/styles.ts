@@ -1,0 +1,100 @@
+
+import {
+  ImageStyle,
+  Platform,
+  StyleSheet,
+  TextStyle,
+  ViewStyle,
+} from "react-native";
+import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+
+interface Styles {
+  container: ViewStyle;
+  questionText: TextStyle;
+  optionsWrapper: ViewStyle;
+  optionText: TextStyle;
+  optionContainer: ViewStyle;
+  questionContainer: ViewStyle;
+  selectedOptionText: TextStyle;
+  selectedOptionContainer: ViewStyle;
+  toggleWrapper: ViewStyle;
+  toggleText: TextStyle;
+  toggleView: ViewStyle;
+}
+
+export default (): Styles =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+    },
+    questionText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary300,
+      fontWeight: "400",
+      paddingVertical: 10,
+    },
+    optionsWrapper: {
+      paddingTop: 10,
+      flexDirection: "row",
+      marginBottom: 8,
+      justifyContent: "space-between",
+    },
+    optionText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXS,
+      color: Colors.primary300,
+      fontWeight: "300",
+      lineHeight: 20,
+      paddingVertical: 10,
+      textAlign: "center",
+    },
+    selectedOptionText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXS,
+      color: Colors.primary300,
+      fontWeight: "300",
+      lineHeight: 20,
+      paddingVertical: 10,
+      textAlign: "center",
+    },
+    optionContainer: {
+      backgroundColor: Colors.primary400,
+      borderRadius: 50,
+      borderWidth: 0.5,
+      borderColor: Colors.primary600,
+      width: '48%',
+      alignSelf: "center",
+    },
+    selectedOptionContainer: {
+      backgroundColor: Colors.primary000,
+      borderRadius: 50,
+      borderWidth: 0.5,
+      borderColor: Colors.primary600,
+      width: '48%',
+    },
+    questionContainer: {
+      marginBottom: 20,
+    },
+    toggleWrapper: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    toggleText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXS,
+      color: Colors.primary500,
+      fontWeight: "200",
+      lineHeight: 20,
+    },
+    toggleView: {
+      transform: [
+        { scaleX: Platform.OS === "ios" ? 0.6 : 1 },
+        { scaleY: Platform.OS === "ios" ? 0.6 : 1 },
+      ],
+      borderColor: Colors.primary600,
+      borderWidth: 1,
+      borderRadius: 15,
+    },
+  });

@@ -24,8 +24,8 @@ const LogInScreen: FC = () => {
 
   const toast = useToast();
   const [passwordVisibility, setPasswordVisibility] = useState<boolean>(true);
-  const [email, setEmail] = useState<string>("k.sasmithan@gmail.com");
-  const [password, setPassword] = useState<string>("Sas@1234");
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
   const [isEmailFieldEmpty, setIsEmailFieldEmpty] = useState<boolean>(false);
   const [isPasswordFieldEmpty, setIsPasswordFieldEmpty] =
     useState<boolean>(false);

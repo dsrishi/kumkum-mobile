@@ -1,13 +1,15 @@
 import { Modal, Portal } from "react-native-paper";
-import { Text, View } from "react-native";
+import { Image, Text, View, TouchableOpacity } from "react-native";
 import DButton from "../../atoms/DButton";
 import React, { FC, useMemo, useState } from "react";
 import styles from "./styles";
 import EditName from "./components/EditName";
-import { MainProfileType } from "../../../../dataTypes";
+import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
 import {
   findEmailIsExistOrNot,
+  getImageUrl,
   updateBirthDate,
+  updateBirthDateVisibility,
   updateBirthPlace,
   updateCareer,
   updateDisplayNameWithValidate,
@@ -15,8 +17,12 @@ import {
   updateFirstAndLastName,
   updateGender,
   updateGenderPref,
+  updateHeight,
+  updateHoroscopePref,
   updateReligion,
   updateReligionPref,
+  uploadAndGetImageUrls,
+  uploadProfilePicture,
 } from "../../../../services/ProfileServices/ProfileService";
 import dayjs from "dayjs";
 import { useToast } from "react-native-toast-notifications";
@@ -29,7 +35,6 @@ import EditReligion from "./components/EditReligion";
 import EditReligionLooking from "./components/EditReligionLooking";
 import EditBirthLocation from "./components/EditBirthLocation";
 import EditBirthTime from "./components/EditBirthTime";
-import EditRelationshipLooking from "./components/EditRelationshipLooking";
 import EditEmail from "./components/EditEmail";
 import { useNavigation } from "@react-navigation/native";
 import {
@@ -38,12 +43,17 @@ import {
 } from "../../../../navigationTypes";
 import EditPhoneNo from "./components/EditPhoneNo";
 import EditBio from "./components/EditBio";
+import EditHeight from "./components/EditHeight";
+import EditBirthDateVisibility from "./components/EditBirthDateVisibility";
+import EditHoroscopePref from "./components/EditHoroscopePref";
+import EditPhotos from "./components/EditPhotos";
 
 interface Props {
   title?: string;
   visible: boolean;
   hideModal: () => void;
   profileData: MainProfileType;
+  imageUrls?: ProfilePictureType[];
   setUpdateCompleted: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
@@ -53,8 +63,9 @@ const EditProfileModal: FC<Props> = ({
   hideModal,
   profileData,
   setUpdateCompleted,
+  imageUrls
 }) => {
-  const { modalContainer, headingText, cancel } = styles();
+  const { modalContainer, headingText, headingBioText, cancel } = styles();
 
   const navigation =
     useNavigation<
@@ -76,8 +87,13 @@ const EditProfileModal: FC<Props> = ({
     useState<string>("");
   const [birthLocation, setBirthLocation] = useState<string>("");
   const [birthTime, setBirthTime] = useState<string>("");
+  const [birthDateVisible, setBirthDateVisible] = useState<boolean>(false);
+  const [horoscopePref, setHoroscopePref] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
+  const [height, setHeight] = useState<string>("");
+  const [urls, setUrls] = useState<ProfilePictureType[]>(imageUrls || []);
+  const [newImages, setNewImages] = useState<string[]>([]);
   const toast = useToast();
 
   useMemo(() => {
@@ -99,6 +115,9 @@ const EditProfileModal: FC<Props> = ({
     setBirthTime(dayjs(profileData?.birthPlace).format("YYYY-MM-DD HH:mm:ss"));
     setEmail(profileData?.email);
     setPhone("0750970000");
+    setHeight(profileData?.height?.toString());
+    setBirthDateVisible(profileData?.dateOfBirthVisible);
+    setHoroscopePref(profileData?.horoscopePref);
   }, [profileData]);
 
   const resetFields = () => {
@@ -120,6 +139,9 @@ const EditProfileModal: FC<Props> = ({
     setBirthTime(dayjs(profileData?.birthPlace).format("YYYY-MM-DD HH:mm:ss"));
     setEmail(profileData?.email);
     setPhone("0750970000");
+    setHeight(profileData?.height?.toString());
+    setBirthDateVisible(profileData?.dateOfBirthVisible);
+    setHoroscopePref(profileData?.horoscopePref);
   };
 
   const handleUpdate = async () => {
@@ -384,17 +406,117 @@ const EditProfileModal: FC<Props> = ({
           setIsLoading(false);
         });
     }
+
+    if (title === "Height") {
+      setIsLoading(true);
+      const _height = parseInt(height);
+      await updateHeight(_height)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+
+    if (title === "Birth Day Visibility") {
+      setIsLoading(true);
+      await updateBirthDateVisibility(birthDateVisible)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+
+    if (title === "Horoscope belief") {
+      setIsLoading(true);
+      await updateHoroscopePref(horoscopePref)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+
+    if(title === "Photos"){
+      if (newImages && newImages.length > 0) {
+        setIsLoading(true);
+        newImages?.map(async (image) => {
+          await uploadAndGetImageUrls(image).then(async (res) => {
+            if (res?.error) {
+              console.log("Error", res?.error);
+            } else {
+              if (res?.data) {
+                await getImageUrl(res?.data.path).then(async (result) => {
+                  await uploadProfilePicture(result.publicUrl).then((res) => {
+                    if (res.error) {
+                      console.log("Error", res.error);
+                    }
+                  });
+                });
+              }
+            }
+          });
+        });
+        setIsLoading(false);
+        hideModal();
+            setUpdateCompleted(true);
+      }
+    }
   };
 
   const setComponent = () => {
     switch (title) {
       case "Bio":
-        return (
-          <EditBio
-           value={bio}
-           setValue={setBio}
-          />
-        );
+        return <EditBio value={bio} setValue={setBio} />;
       case "Name":
         return (
           <EditName
@@ -462,12 +584,30 @@ const EditProfileModal: FC<Props> = ({
             setValue={setBirthTime}
           />
         );
-      case "the type of relationship looking for":
-        return <EditRelationshipLooking />;
       case "Email Address":
         return <EditEmail value={profileData?.email} setValue={setEmail} />;
       case "Phone Number":
         return <EditPhoneNo value={"0750970000"} setValue={setPhone} />;
+      case "Height":
+        return <EditHeight value={height} setValue={setHeight} />;
+      case "Birth Day Visibility":
+        return (
+          <EditBirthDateVisibility
+            dob={profileData?.dateOfBirth}
+            value={birthDateVisible}
+            setValue={setBirthDateVisible}
+          />
+        );
+      case "Horoscope belief":
+        return (
+          <EditHoroscopePref
+            checked={horoscopePref}
+            setChecked={setHoroscopePref}
+          />
+        );
+
+        case "Photos" : 
+        return <EditPhotos setNewUrls={setNewImages} urls={urls} setUrls={setUrls} />
       default:
         break;
     }
@@ -534,6 +674,10 @@ const EditProfileModal: FC<Props> = ({
     }
   };
 
+  const openAlTool = () => {
+    console.log("open");
+  };
+
   return (
     <Portal>
       <Modal
@@ -544,7 +688,38 @@ const EditProfileModal: FC<Props> = ({
         }}
         contentContainerStyle={modalContainer}
       >
-        <View>{title && <Text style={headingText}>Edit {title}</Text>}</View>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+          }}
+        >
+          {title && title === "Bio" ? (
+            <>
+              <Text style={headingBioText}>Edit {title}</Text>
+
+              <TouchableOpacity
+                onPress={openAlTool}
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 12,
+                  backgroundColor: "#FFFFFF26",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Image
+                  source={require("../../../../assets/ai.png")}
+                  style={{ width: 19, height: 19, alignSelf: "center" }}
+                />
+              </TouchableOpacity>
+            </>
+          ) : (
+            <Text style={headingText}>Edit {title}</Text>
+          )}
+        </View>
         <View style={{ paddingTop: 36 }}>{setComponent()}</View>
         <View style={{ paddingHorizontal: 10, paddingVertical: 50 }}>
           <DButton

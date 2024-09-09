@@ -4,22 +4,34 @@ import EditProfileCard from "../../molecules/EditProfileCard";
 import EditProfileMultipleCard from "../../molecules/EditProfileMultipleCard";
 import { FC, useEffect, useState } from "react";
 import styles from "./styles";
-import EditProfileModal from "../../molecules/EditProfileModal";
-import { MainProfileType } from "../../../../dataTypes";
-import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
+import {
+  ProfileQuickPickType,
+  QuickPickAnswerType,
+} from "../../../../dataTypes";
+import {
+  getProfileQuickPicks,
+} from "../../../../services/ProfileServices/ProfileService";
+import EditProfileSparkModal from "../../molecules/EditProfileSparkModal";
 
 const SparksSection: FC = () => {
   const { heading, headingWrapper, subheading, whiteDivider } = styles();
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   const [editTitle, setEditTitle] = useState<string>("");
-  const [profileData, setProfileData] = useState<MainProfileType>();
+  const [add, setAdd] = useState<boolean>(false);
+  const [profileQuickPickData, setProfileQuickPickData] = useState<
+    ProfileQuickPickType[]
+  >([]);
+
+  const [profileData, setProfileData] = useState<
+  ProfileQuickPickType
+>();
   const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
-  const fetchProfileData = async () => {
-    await getProfileData()
-      .then((res) => {
+  const [isEnablePreferNotToSay, setIsEnablePreferNotToSay] = useState<boolean>(false);
+  const fetchProfileQuickPicks = async () => {
+    await getProfileQuickPicks()
+      .then(async (res) => {
         if (res.data) {
-          const data = { ...res.data[0] };
-          setProfileData(data);
+          setProfileQuickPickData(res.data as unknown as ProfileQuickPickType[]);
         } else {
           console.log("Error fetching profile data");
         }
@@ -29,13 +41,14 @@ const SparksSection: FC = () => {
       });
   };
 
+
   useEffect(() => {
-    fetchProfileData();
+    fetchProfileQuickPicks();
   }, []);
 
   useEffect(() => {
     if (updateCompleted) {
-      fetchProfileData();
+      fetchProfileQuickPicks();
       setUpdateCompleted(false);
     }
   }, [updateCompleted]);
@@ -43,10 +56,63 @@ const SparksSection: FC = () => {
   const hideInfoModal = () => {
     setModalVisible(false);
   };
-  const handleEdit = (property: string) => {
+  const handleEdit = (question:string,property: string) => {
+    if(property === "Workout habit"){
+      setIsEnablePreferNotToSay(true)
+    }
+    if(property === "Body Shape"){
+      setIsEnablePreferNotToSay(true)
+    }
+    if(property === "Drink Habit"){
+      setIsEnablePreferNotToSay(true)
+    }
+    if(property === "Smoke Habit"){
+      setIsEnablePreferNotToSay(true)
+    }
     setEditTitle(property);
+    const _profileQuickPick = profileQuickPickData.find(
+      (item) => item.quick_picks?.question?.trim()?.toLowerCase() === question?.trim()?.toLowerCase()
+    );
+    setProfileData(_profileQuickPick)
     setModalVisible(true);
   };
+
+
+  const findProfileQuickPickByQuestion =  (question: string) : string[] => {
+    const _profileQuickPick = profileQuickPickData.find(
+      (item) => item.quick_picks?.question?.trim()?.toLowerCase() === question?.trim()?.toLowerCase()
+    );
+    const answers = _profileQuickPick?.quick_pick_answers;
+    const data = Array.isArray(answers) ? 
+    (answers && answers?.length > 0) ? answers!.map((item) => item.answer) : [] 
+    : [(_profileQuickPick?.quick_pick_answers as QuickPickAnswerType)?.answer];
+    return data
+  };
+
+  const wrapperEditComponent = (title: string, question: string) => {
+    const data = findProfileQuickPickByQuestion(title)[0]
+    return (<EditProfileCard
+        title={title}
+        option={data}
+        handleEdit={() => handleEdit(title,question)}
+        handleAdd={() => {setAdd(true); handleEdit(title,question);}}
+        isQuestion={data ? true : false}
+        enableEdit={data ? true : false}
+        enableAdd={data ? false : true}
+      />)
+  }
+
+  const wrapperEditMultipleComponent = () => {
+    const data = findProfileQuickPickByQuestion("What cause are You passionate About?")
+    return  <EditProfileMultipleCard
+    mainTitle="What cause are you most passionate about?"
+    option1={data[0] || ""}
+    option2={data[1] || ""}
+    handleEdit={() => handleEdit('What cause are you most passionate about?','Most passionate about?')}
+    isQuestion
+    enableEdit
+  />
+  }
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1, marginTop: 10 }}>
@@ -54,82 +120,43 @@ const SparksSection: FC = () => {
           <Text style={heading}>Sparks</Text>
         </View>
       </View>
-      <EditProfileCard
-        title="What type of relationship are you looking for?"
-        option="Something casual"
-        // handleEdit={() => handleEdit("the type of relationship looking for")}
-        isQuestion
-        enableEdit
-      />
+      {wrapperEditComponent("What type of relationship are you looking for?", "the type of relationship looking for")}
       <View style={whiteDivider}></View>
-      <EditProfileCard
-        title="What is your Marital status?"
-        option="Single"
-        isQuestion
-        enableEdit
-      />
+      {wrapperEditComponent("What is your Marital status?", "the Marital Status")}
       <View style={whiteDivider}></View>
-      <EditProfileCard
-        title="What is your ideal partner's marital status?"
-        option="Single"
-        isQuestion
-        enableEdit
-      />
+      {wrapperEditComponent("What is your ideal partner's marital status?", "ideal Partner’s Marital Status")}
       <View style={whiteDivider}></View>
-      <EditProfileCard
-        title="Do you workout?"
-        option="Yes, often"
-        isQuestion
-        enableEdit
-      />
+      {wrapperEditComponent("Do you workout?", "Workout habit")}
       <View style={whiteDivider}></View>
-      <EditProfileCard title="What is your body shape?" enableAdd />
+      {wrapperEditComponent("What is your body shape?", "Body Shape")}
       <View style={whiteDivider}></View>
-      <EditProfileCard title="Do you Drink?" enableAdd />
+      {wrapperEditComponent("Do you Drink?", "Drink Habit")}
       <View style={whiteDivider}></View>
-      <EditProfileCard title="Do you Smoke?" enableAdd />
+      {wrapperEditComponent("Do you Smoke?", "Smoke Habit")}
       <View style={whiteDivider}></View>
-      <EditProfileCard
-        title="What's your favorite way to spend a weekend?"
-        option="Relaxing at home"
-        isQuestion
-        enableEdit
-      />
+      {wrapperEditComponent("What's your favorite way to spend a weekend?", "Favorite way to spend a weekend?")}
       <View style={whiteDivider}></View>
-      <EditProfileCard
-        title="What's your go-to method for relaxation?"
-        option="Spend time in nature"
-        isQuestion
-        enableEdit
-      />
+      {wrapperEditComponent("What's your go-to method for relaxation?", "Go-to method for relaxation?")}
       <View style={whiteDivider}></View>
-      <EditProfileCard
-        title="What outdoor activity do you enjoy the most?"
-        enableAdd
-      />
+      {
+        wrapperEditComponent("What outdoor activity do you enjoy the most?", "Outdoor activity do you enjoy the most?")
+      }
       <View style={whiteDivider}></View>
-      <EditProfileCard
-        title="Pick your favorite movie genre to watch on a cozy night in."
-        enableAdd
-      />
+      {wrapperEditComponent("Pick your favorite movie genre to watch on a cozy night in.", "Favorite movie genre to watch on a cozy night in.")}
       <View style={whiteDivider}></View>
-      <EditProfileCard title="What are your favorite cuisines?" enableAdd />
+      {wrapperEditComponent("What are your favorite cuisines?", "Favorite cuisines?")}
       <View style={whiteDivider}></View>
-      <EditProfileMultipleCard
-        mainTitle="What cause are you most passionate about?"
-        option1="Social justice"
-        option2="Animal welfare"
-        isQuestion
-        enableEdit
-      />
+      {wrapperEditMultipleComponent()}
       <View style={whiteDivider}></View>
 
-      <EditProfileModal
+      <EditProfileSparkModal
         title={editTitle}
         visible={modalVisible}
+        isAdd={add}
         hideModal={hideInfoModal}
         profileData={profileData!}
         setUpdateCompleted={setUpdateCompleted}
+        isEnablePreferNotToSay={isEnablePreferNotToSay}
       />
     </View>
   );

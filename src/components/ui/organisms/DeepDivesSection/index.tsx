@@ -48,6 +48,18 @@ const DeepDivesSection: FC = () => {
     setEditTitle(property);
     setModalVisible(true);
   };
+
+  const setHoroscopeBelief = (horoscopePref: string) => {
+    if (horoscopePref === "IDontBelieveInHoroscopes") {
+      return "I don't believe in horoscopes";
+    } else if (horoscopePref === "IStronglyBelieveInHoroscopes") {
+      return "I strongly believe in horoscopes";
+    } else if (horoscopePref === "IAmNotSureLetsGiveItATry") {
+      return "I am not sure, let's give it a try";
+    } else {
+      return "Add your horoscope belief";
+    }
+  };
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1, marginTop: 10 }}>
@@ -80,7 +92,11 @@ const DeepDivesSection: FC = () => {
       />
       <EditProfileCard
         title="Interested religion to connect with"
-        option={profileData?.religionPref === 'dosentMatter' ? `Doesn't matter` : profileData?.religionPref}
+        option={
+          profileData?.religionPref === "dosentMatter"
+            ? `Doesn't matter`
+            : profileData?.religionPref
+        }
         handleEdit={() => handleEdit("Interested religion to connect with")}
         isQuestion
         enableEdit
@@ -88,25 +104,36 @@ const DeepDivesSection: FC = () => {
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Believe in Horoscope"
-        option="I am not sure, let's give it a try"
-        // option={profileData?.religion}
-        // handleEdit={() => handleEdit("Horoscope belief")}
+        option={setHoroscopeBelief(profileData?.horoscopePref!)}
+        handleEdit={() => handleEdit("Horoscope belief")}
         isQuestion
         enableEdit
       />
       <View style={whiteDivider}></View>
-      <EditProfileCard
-        title="Birth Location"
-        option={profileData?.birthPlace}
-        handleEdit={() => handleEdit("Birth Location")}
-        isQuestion
-        enableEdit
-      />
+      {profileData?.horoscopePref !== "IDontBelieveInHoroscopes" && (
+        <>
+          <EditProfileCard
+            title="Birth Location"
+            option={profileData?.birthPlace}
+            handleEdit={() => handleEdit("Birth Location")}
+            isQuestion
+            enableEdit
+          />
+          <View style={whiteDivider}></View>
+          <EditProfileCard
+            title="Birth Time"
+            option={dayjs(profileData?.dateOfBirth).format("hh:mm A")}
+            handleEdit={() => handleEdit("Birth Time")}
+            isQuestion
+            enableEdit
+          />
+        </>
+      )}
       <View style={whiteDivider}></View>
       <EditProfileCard
-        title="Birth Time"
-        option={dayjs(profileData?.dateOfBirth).format("hh:mm A")}
-        handleEdit={() => handleEdit("Birth Time")}
+        title="Height(cm)"
+        option={profileData?.height?.toString()}
+        handleEdit={() => handleEdit("Height")}
         isQuestion
         enableEdit
       />

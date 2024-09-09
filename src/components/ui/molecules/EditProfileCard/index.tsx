@@ -16,6 +16,7 @@ interface Props {
   enableVerify?: boolean;
   enableVerifySuccess?: boolean;
   enableAdd?: boolean;
+  handleAdd?: () => void;
   enableQuestion?: boolean;
 }
 
@@ -29,6 +30,7 @@ const EditProfileCard: FC<Props> = ({
   enableVerify = false,
   enableVerifySuccess = false,
   enableAdd = false,
+  handleAdd,
   enableQuestion = false,
 }) => {
   const {
@@ -93,7 +95,7 @@ const EditProfileCard: FC<Props> = ({
             </TouchableOpacity>
           ) : null}
           {enableAdd ? (
-            <TouchableOpacity style={addIconWrapper}>
+            <TouchableOpacity style={addIconWrapper} onPress={handleAdd}>
               <IconA
                 style={{ padding: 10 }}
                 name={"plus"}

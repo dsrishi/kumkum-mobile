@@ -4,6 +4,7 @@ import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
 interface Styles {
   modalContainer: ViewStyle;
   headingText: TextStyle;
+  headingBioText: TextStyle;
   cancel: TextStyle;
   radioButtonItemWrapper: ViewStyle;
   radioButtonText: TextStyle;
@@ -38,6 +39,14 @@ export default (): Styles =>
       fontWeight: "700",
       lineHeight: 28,
       alignSelf: "flex-start",
+    },
+    headingBioText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeMediumLarge,
+      color: Colors.primary300,
+      fontWeight: "700",
+      lineHeight: 28,
+      alignSelf: "flex-end",
     },
     cancel: {
       fontFamily: FontFamily.interRegular,
