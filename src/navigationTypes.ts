@@ -1,4 +1,5 @@
 import {
+  ChatRoom,
   CoordinateType,
   HoroscopePersonDetailsType,
   MainProfileType,
@@ -53,6 +54,8 @@ export enum ScreenNames {
   ChatScreen = "ChatScreen",
   ChatSettingsScreen = "ChatSettingsScreen",
   SettingsScreen = "SettingsScreen",
+  MatchMainScreen = "MatchMainScreen",
+  PremiumScreen = "PremiumScreen",
 }
 
 //Stack Parameter Lists
@@ -187,8 +190,19 @@ export type BottomNavigationStackParamList = {
       }
     | undefined;
   [ScreenNames.ChatMainScreen]: undefined;
-  [ScreenNames.ChatScreen]: undefined;
-  [ScreenNames.ChatSettingsScreen]: undefined;
+  [ScreenNames.ChatScreen]:
+    | {
+        chatRoomDetails: ChatRoom | undefined;
+        userId: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.ChatSettingsScreen]:
+    | {
+        chatDetails: ChatRoom | undefined;
+      }
+    | undefined;
+  [ScreenNames.MatchMainScreen]: undefined;
+  [ScreenNames.PremiumScreen]: undefined;
 };
 
 //Screen Props

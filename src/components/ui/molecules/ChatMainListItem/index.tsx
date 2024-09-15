@@ -1,12 +1,12 @@
+import { Chat, ChatRoom } from "../../../../dataTypes";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
-import { Chat } from "../../../../dataTypes";
 import { FC } from "react";
 import styles from "./styles";
 
 interface Props {
-  chatItem: Chat;
-  navigateToChatScreen: () => void;
+  chatItem: ChatRoom;
+  navigateToChatScreen: (chatRoom: ChatRoom) => void;
 }
 
 const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
@@ -26,16 +26,30 @@ const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
   } = styles();
   return (
     <View style={container}>
-      <TouchableOpacity style={containerWrapper} onPress={navigateToChatScreen}>
+      <TouchableOpacity
+        style={containerWrapper}
+        onPress={() => {
+          navigateToChatScreen(chatItem);
+        }}
+      >
         <View style={imageWrapper}>
           <Image
             style={image}
-            source={require("../../../../assets/profile_card_preview.png")}
+            source={[
+              {
+                uri:
+                  String(
+                    chatItem.partner.profile_pictures[
+                      chatItem.partner.profile_pictures.length - 1
+                    ].blobUrl
+                  ) || "",
+              },
+            ]}
           />
         </View>
         <View style={textWrapper}>
-          <Text style={nameText}>Samir Prathapan</Text>
-          <Text style={messageText}>{chatItem.lastMessage}</Text>
+          <Text style={nameText}>{chatItem.partner.displayName}</Text>
+          <Text style={messageText}>{chatItem.chat.lastMessage}</Text>
         </View>
         <View style={timeAndCountWrapper}>
           <Text style={timeText}>24 min</Text>

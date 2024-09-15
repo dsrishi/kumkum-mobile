@@ -245,17 +245,44 @@ export type ReqUserInfo = {
 
 export type Chat = {
   id: String;
-  createdBy: String;
-  updatedBy: String;
-  createdOn: String;
-  updatedOn: String;
   lastMessage: String;
 };
 
 export type ChatResponseDTO = {
   success: Boolean;
   message: String;
-  data: Chat;
+  data: ChatRoom[];
+};
+
+export type ChatProfilePictureType = {
+  blobUrl: String;
+};
+
+export type PartnerType = {
+  displayName: String;
+  firstName: String;
+  id: String;
+  lastName: String;
+  profile_pictures: ChatProfilePictureType[];
+};
+
+export type ChatRoom = {
+  chat: Chat;
+  chatId: String;
+  partner: PartnerType;
+  profileId: String;
+};
+
+export type ChatMessage = {
+  chatId: string;
+  createdBy: string;
+  createdOn: string;
+  id: string;
+  message: string;
+  profileId: string;
+  timestamp: string;
+  updatedBy: string;
+  updatedOn: string;
 };
 
 export type textContentType =

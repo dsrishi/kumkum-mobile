@@ -23,10 +23,12 @@ import HoroscopeMainScreen from "./src/components/pages/Profile/HoroscopeScreen/
 import HoroscopeScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import MainProfileScreen from "./src/components/pages/Profile/MainProfile";
+import MatchMainScreen from "./src/components/pages/MatchListScreen/MatchListMainScreen";
 import MatchScreen from "./src/components/pages/MatchScreen";
 import { NavigationContainer } from "@react-navigation/native";
 import { PaperProvider } from "react-native-paper";
 import PreferedReligionScreen from "./src/components/pages/Profile/ReligionScreen/PreferedReligionScreen";
+import PremiumScreen from "./src/components/pages/PremiumScreen";
 import ProfileDetailsScreen from "./src/components/pages/ProfileDetailsScreen";
 import ProfileHoroscopeScreen from "./src/components/pages/ProfileHoroscopeScreen";
 import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
@@ -287,6 +289,16 @@ const App: FC = () => {
                 <Stack.Screen
                   name="ChatSettingsScreen"
                   component={ChatSettingsScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="MatchMainScreen"
+                  component={MatchMainScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="PremiumScreen"
+                  component={PremiumScreen}
                   options={{ headerShown: false }}
                 />
               </Stack.Navigator>

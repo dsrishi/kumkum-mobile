@@ -2,7 +2,7 @@ import {
   BottomNavigationScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { Chat, MainProfileType } from "../../../../dataTypes";
+import { Chat, ChatRoom, MainProfileType } from "../../../../dataTypes";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 import {
@@ -19,14 +19,17 @@ import { useNavigation } from "@react-navigation/native";
 
 const ChatMainScreen: FC = () => {
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
-  const [chatList, setChatList] = useState<Chat[]>([]);
+  const [chatList, setChatList] = useState<ChatRoom[]>([]);
   const navigation =
     useNavigation<
       BottomNavigationScreenProps<ScreenNames.ChatMainScreen>["navigation"]
     >();
 
-  const navigateToChat = () => {
-    navigation.navigate(ScreenNames.ChatScreen);
+  const navigateToChat = (chatRoomDetails: ChatRoom) => {
+    navigation.navigate(ScreenNames.ChatScreen, {
+      chatRoomDetails: chatRoomDetails,
+      userId: profileData[0].id,
+    });
   };
 
   const fetchSavedChatRooms = async () => {
@@ -38,7 +41,6 @@ const ChatMainScreen: FC = () => {
         if (res.data && res.data.length > 0) {
           getChatRooms(res.data[0].id).then((result) => {
             setChatList(result?.data || []);
-            console.log("Chat rooms", result);
           });
         }
       }
@@ -52,7 +54,7 @@ const ChatMainScreen: FC = () => {
         console.log("Error", res.error);
       } else if (res.data && res.data.length > 0) {
         const reqUser = res.data[0];
-        const partnerId = "00050776-6c88-4b25-971d-97252bf68eb5";
+        const partnerId = "cac74bb6-f8ed-4f8c-b839-3dd937a02900";
         createChatRoom(reqUser, partnerId).then((result) => {
           console.log("Chat room created", result);
         });
@@ -63,6 +65,8 @@ const ChatMainScreen: FC = () => {
   useEffect(() => {
     fetchSavedChatRooms();
   }, []);
+
+  console.log("Chat list new", chatList);
 
   const {
     container,

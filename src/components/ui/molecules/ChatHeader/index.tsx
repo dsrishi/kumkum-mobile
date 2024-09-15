@@ -1,5 +1,6 @@
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
+import { ChatRoom } from "../../../../dataTypes";
 import { Colors } from "../../../../../globalStyles";
 import { FC } from "react";
 import IconF from "react-native-vector-icons/Feather";
@@ -9,9 +10,10 @@ import styles from "./styles";
 interface Props {
   goBack: () => void;
   goToSettings: () => void;
+  chatDetails: ChatRoom;
 }
 
-const ChatHeader: FC<Props> = ({ goBack, goToSettings }) => {
+const ChatHeader: FC<Props> = ({ goBack, goToSettings, chatDetails }) => {
   const {
     image,
     container,
@@ -39,11 +41,20 @@ const ChatHeader: FC<Props> = ({ goBack, goToSettings }) => {
         <View style={imageWrapper}>
           <Image
             style={image}
-            source={require("../../../../assets/profile_card_preview.png")}
+            source={[
+              {
+                uri:
+                  String(
+                    chatDetails.partner.profile_pictures[
+                      chatDetails.partner.profile_pictures.length - 1
+                    ].blobUrl
+                  ) || "",
+              },
+            ]}
           />
         </View>
         <View style={nameWrapper}>
-          <Text style={nameText}>John Doe</Text>
+          <Text style={nameText}>{chatDetails.partner.displayName}</Text>
         </View>
         <TouchableOpacity style={moreIconWrapper} onPress={goToSettings}>
           <View style={moreIconInnerWrapper}>

@@ -1,11 +1,12 @@
-import { Chat } from "../../../../dataTypes";
+import { Chat, ChatRoom } from "../../../../dataTypes";
+
 import ChatMainListItem from "../../molecules/ChatMainListItem";
 import { FC } from "react";
 import { View } from "react-native";
 
 interface Props {
-  navigateToChat: () => void;
-  chatList: Chat[];
+  navigateToChat: (chatRoom: ChatRoom) => void;
+  chatList: ChatRoom[];
 }
 
 const ChatMainItemList: FC<Props> = ({ chatList, navigateToChat }) => {

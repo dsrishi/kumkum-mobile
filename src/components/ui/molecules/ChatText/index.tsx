@@ -7,9 +7,10 @@ import styles from "./styles";
 interface Props {
   message: string;
   isUser: boolean;
+  partnerImage: string;
 }
 
-const ChatText: FC<Props> = ({ message, isUser }) => {
+const ChatText: FC<Props> = ({ message, isUser, partnerImage }) => {
   const {
     container,
     chatWrapper,
@@ -26,7 +27,11 @@ const ChatText: FC<Props> = ({ message, isUser }) => {
         <View style={chatWrapper}>
           <Image
             style={image}
-            source={require("../../../../assets/profile_card_preview.png")}
+            source={[
+              {
+                uri: partnerImage || "",
+              },
+            ]}
           />
           <View style={chatTextWrapper}>
             <Text style={chatText}>{message}</Text>

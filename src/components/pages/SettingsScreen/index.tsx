@@ -2,10 +2,18 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ScrollView,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { Colors } from "../../../../globalStyles";
 import { FC } from "react";
+import IconA from "react-native-vector-icons/AntDesign";
 import IconF from "react-native-vector-icons/Feather";
 import IconM from "react-native-vector-icons/MaterialIcons";
 import { signOutUser } from "../../../services/supabase/SupabaseAuth";
@@ -44,6 +52,13 @@ const SettingsScreen: FC = () => {
     iconView,
     primaryIconWrapper,
     logOutText,
+    subHeading,
+    accountItemWrapper,
+    accountItemTitleWrapper,
+    accountItemIconWrapper,
+    whiteBorder,
+    itemDescription,
+    toggleView,
   } = styles();
   return (
     <View style={container}>
@@ -72,24 +87,249 @@ const SettingsScreen: FC = () => {
         <View style={headingWrapper}>
           <Text style={heading}>Settings</Text>
         </View>
-        <View style={{ flex: 8, marginTop: 30 }}>
-          <View
-            style={{
-              flexDirection: "row",
-            }}
+        <View style={{ flex: 6, marginTop: 10 }}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            style={{ maxHeight: "65%" }}
           >
-            <View style={{ alignSelf: "center", marginLeft: 8, flex: 0.8 }}>
-              <Text style={logOutText}>LogOut</Text>
+            <View style={{ flex: 1, marginLeft: 8 }}>
+              <Text style={subHeading}>Notifications Settings</Text>
+              <View>
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>New Message</Text>
+                    <Text style={itemDescription}>
+                      Notify me when I receive a new message from any match.
+                    </Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <Switch
+                      //value={}
+                      onValueChange={() => {}}
+                      thumbColor={"#575757"}
+                      //trackColor={false: Colors.primary600, true: Colors.primary300}
+                      style={[toggleView, { marginLeft: 10 }]}
+                    />
+                  </View>
+                </View>
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>Match is Online</Text>
+                    <Text style={itemDescription}>
+                      Notify me when any match who hasn’t started chatting comes
+                      online.
+                    </Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <Switch
+                      //value={}
+                      onValueChange={() => {}}
+                      thumbColor={"#575757"}
+                      //trackColor={false: Colors.primary600, true: Colors.primary300}
+                      style={[toggleView, { marginLeft: 10 }]}
+                    />
+                  </View>
+                </View>
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>New Profile Views</Text>
+                    <Text style={itemDescription}>
+                      Notify me instantly when someone views my profile.
+                    </Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <Switch
+                      //value={}
+                      onValueChange={() => {}}
+                      thumbColor={"#575757"}
+                      //trackColor={false: Colors.primary600, true: Colors.primary300}
+                      style={[toggleView, { marginLeft: 10 }]}
+                    />
+                  </View>
+                </View>
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>New Matches</Text>
+                    <Text style={itemDescription}>
+                      Notify me when I've matched with someone.
+                    </Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <Switch
+                      //value={}
+                      onValueChange={() => {}}
+                      thumbColor={"#575757"}
+                      //trackColor={false: Colors.primary600, true: Colors.primary300}
+                      style={[toggleView, { marginLeft: 10 }]}
+                    />
+                  </View>
+                </View>
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>Daily Suggestion Updates</Text>
+                    <Text style={itemDescription}>
+                      Notify me when my Daily suggestions list is updated.
+                    </Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <Switch
+                      //value={}
+                      onValueChange={() => {}}
+                      thumbColor={"#575757"}
+                      //trackColor={false: Colors.primary600, true: Colors.primary300}
+                      style={[toggleView, { marginLeft: 10 }]}
+                    />
+                  </View>
+                </View>
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>Membership Offers</Text>
+                    <Text style={itemDescription}>
+                      Notify me about available packages and discounts.
+                    </Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <Switch
+                      //value={}
+                      onValueChange={() => {}}
+                      thumbColor={"#575757"}
+                      //trackColor={false: Colors.primary600, true: Colors.primary300}
+                      style={[toggleView, { marginLeft: 10 }]}
+                    />
+                  </View>
+                </View>
+              </View>
+              <View style={whiteBorder} />
+              <Text style={subHeading}>Privacy Settings</Text>
+              <View style={accountItemWrapper}>
+                <View style={accountItemTitleWrapper}>
+                  <Text style={logOutText}>Photos</Text>
+                  <Text style={itemDescription}>
+                    Blur my photos for public view; unblur when matched.
+                  </Text>
+                </View>
+                <View style={accountItemIconWrapper}>
+                  <Switch
+                    //value={}
+                    onValueChange={() => {}}
+                    thumbColor={"#575757"}
+                    //trackColor={false: Colors.primary600, true: Colors.primary300}
+                    style={[toggleView, { marginLeft: 10 }]}
+                  />
+                </View>
+              </View>
+              <View style={whiteBorder} />
+              <Text style={subHeading}>Account Settings</Text>
+              <View style={accountItemWrapper}>
+                <View style={accountItemTitleWrapper}>
+                  <Text style={logOutText}>Unmatched Users</Text>
+                </View>
+                <View style={accountItemIconWrapper}>
+                  <TouchableOpacity
+                    style={primaryIconWrapper}
+                    //onPress={signOut}
+                  >
+                    <IconF
+                      style={{
+                        padding: 11,
+                        alignSelf: "center",
+                      }}
+                      name={"arrow-up-right"}
+                      size={23}
+                      color={Colors.primary000}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+              <View style={accountItemWrapper}>
+                <View style={accountItemTitleWrapper}>
+                  <Text style={logOutText}>
+                    Profiles I didn’t want to see again
+                  </Text>
+                </View>
+                <View style={accountItemIconWrapper}>
+                  <TouchableOpacity
+                    style={primaryIconWrapper}
+                    //onPress={signOut}
+                  >
+                    <IconF
+                      style={{
+                        padding: 11,
+                        alignSelf: "center",
+                      }}
+                      name={"arrow-up-right"}
+                      size={23}
+                      color={Colors.primary000}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+              <View style={whiteBorder} />
+              <View style={accountItemWrapper}>
+                <View style={accountItemTitleWrapper}>
+                  <Text style={logOutText}>Change Password</Text>
+                </View>
+                <View style={accountItemIconWrapper}>
+                  <TouchableOpacity
+                    style={primaryIconWrapper}
+                    //onPress={signOut}
+                  >
+                    <IconF
+                      style={{
+                        padding: 11,
+                        alignSelf: "center",
+                      }}
+                      name={"arrow-up-right"}
+                      size={23}
+                      color={Colors.primary000}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+              <View style={accountItemWrapper}>
+                <View style={accountItemTitleWrapper}>
+                  <Text style={logOutText}>LogOut</Text>
+                </View>
+                <View style={accountItemIconWrapper}>
+                  <TouchableOpacity
+                    style={primaryIconWrapper}
+                    onPress={signOut}
+                  >
+                    <IconM
+                      style={{
+                        padding: 11,
+                        alignSelf: "center",
+                      }}
+                      name={"logout"}
+                      size={20}
+                      color={Colors.primary000}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
+              <View style={accountItemWrapper}>
+                <View style={accountItemTitleWrapper}>
+                  <Text style={logOutText}>Delete Account</Text>
+                </View>
+                <View style={accountItemIconWrapper}>
+                  <TouchableOpacity
+                    style={primaryIconWrapper}
+                    //onPress={signOut}
+                  >
+                    <IconA
+                      style={{
+                        padding: 11,
+                        alignSelf: "center",
+                      }}
+                      name={"delete"}
+                      size={20}
+                      color={Colors.primary000}
+                    />
+                  </TouchableOpacity>
+                </View>
+              </View>
             </View>
-            <TouchableOpacity style={primaryIconWrapper} onPress={signOut}>
-              <IconM
-                style={{ padding: 10, alignSelf: "center" }}
-                name={"logout"}
-                size={25}
-                color={Colors.primary000}
-              />
-            </TouchableOpacity>
-          </View>
+          </ScrollView>
         </View>
       </View>
     </View>

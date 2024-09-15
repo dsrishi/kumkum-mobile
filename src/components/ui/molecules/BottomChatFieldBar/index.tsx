@@ -1,12 +1,18 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { FC, useState } from "react";
+import { Keyboard, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
 import DTextInput from "../../atoms/DTextInput";
-import { FC } from "react";
 import IconI from "react-native-vector-icons/Ionicons";
 import styles from "./styles";
 
-const BottomChatFieldBar: FC = () => {
+interface Props {
+  onSendMessage: (message: string) => void;
+  setLastMessage: (message: string) => void;
+}
+
+const BottomChatFieldBar: FC<Props> = ({ onSendMessage, setLastMessage }) => {
+  const [message, setMessage] = useState<string>("");
   const {
     redLine,
     bottomBarContainer,
@@ -23,13 +29,23 @@ const BottomChatFieldBar: FC = () => {
         <View style={textInputContainer}>
           <View style={textInputWrapper}>
             <DTextInput
+              value={message}
+              onChangeText={(text) => setMessage(text)}
               placeholder="Type your message here..."
               placeholderTextColor={Colors.primary600}
             />
           </View>
         </View>
         <View style={iconWrapper}>
-          <TouchableOpacity style={iconInnerWrapper}>
+          <TouchableOpacity
+            style={iconInnerWrapper}
+            onPress={() => {
+              onSendMessage(message);
+              setLastMessage(message);
+              setMessage("");
+              Keyboard.dismiss();
+            }}
+          >
             <IconI
               style={iconView}
               name={"send-sharp"}

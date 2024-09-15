@@ -98,16 +98,17 @@ export const getChatRoom = async (channelId: string) => {
 
 //Send chat message within the Room
 export const createChatMessage = async (
-  reqUser: ReqUserInfo,
+  reqUser: string,
   chatId: string,
   message: string
 ) => {
   try {
+    console.log("chatId", chatId);
     const { data, error } = await supabase
       .from("chat_messages")
       .insert([
         {
-          profileId: reqUser.id,
+          profileId: reqUser,
           chatId: chatId,
           message: message,
           timestamp: new Date(),
@@ -135,7 +136,12 @@ export const getChatMessages = async (chatId: string, userId: string) => {
       .channel(chatId)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "chat_messages" },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "chat_messages",
+          filter: `chatId=eq.${chatId}`,
+        },
         (payload) => {
           console.log("Message received!", payload);
           if (payload.new && payload.new.profileId === userId) {
@@ -159,8 +165,6 @@ export const getAllChatMessages = async (chatId: string) => {
       .select()
       .eq("chatId", chatId);
 
-    console.log("chatMessages", chatMessages);
-
     return {
       success: true,
       message: error ? "Failed to get chat messages" : "Chat messages fetched",
@@ -174,44 +178,32 @@ export const getAllChatMessages = async (chatId: string) => {
 //Get all saved chat rooms for user
 export const getChatRooms = async (userId: string) => {
   try {
-    const { data: chatUsers, error } = await supabase
+    const { data: chats, error } = await supabase
       .from("chat_users")
-      .select("chatId")
-      .eq("profileId", userId);
-
-    console.log("chatRooms", chatUsers);
+      .select(
+        `
+          chatId,
+          profileId,
+          chat:chats(id, lastMessage),
+          partner:profiles!inner(id, firstName, lastName, displayName, profile_pictures(blobUrl))
+        `
+      )
+      .neq("profileId", userId); // Exclude the reqUser's own profile from the result
 
     if (error) {
-      console.error("Failed to get chat Users");
+      console.error("Error fetching chats and partner profiles:", error);
       return {
         success: false,
-        message: "Failed to get chat Users",
+        message: "Failed to fetch chats",
         data: null,
       };
     }
 
-    const chatIds = chatUsers.map((chatRoom) => chatRoom.chatId);
-
-    const { data: chats, error: chatError } = await supabase
-      .from("chats")
-      .select()
-      .in("id", chatIds);
-
-    if (chatError) {
-      console.error("Failed to get chat rooms");
-      return {
-        success: false,
-        message: "Failed to get chat rooms",
-        data: null,
-      };
-    } else {
-      console.log("chatRooms", chats);
-      return {
-        success: true,
-        message: "Chat rooms fetched",
-        data: chats,
-      };
-    }
+    return {
+      success: true,
+      message: "Chats fetched successfully",
+      data: chats, // This contains chat info and partner's profile
+    };
   } catch (error) {
     console.error("Error getting chat rooms:", error);
   }

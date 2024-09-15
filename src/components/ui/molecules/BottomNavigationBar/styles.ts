@@ -42,7 +42,7 @@ export default (): Styles =>
     selectedMenuItemWrapper: {
       flexDirection: "column",
       alignItems: "center",
-      paddingHorizontal: 12,
+      paddingHorizontal: 10,
       paddingVertical: 8,
       backgroundColor: Colors.primary000,
       borderRadius: 10,
