@@ -158,7 +158,6 @@ export type CreateProfileStackParamList = {
         favoritesData: QuestionType[] | undefined;
       }
     | undefined;
-  [ScreenNames.BioScreen]: undefined;
   [ScreenNames.ConfirmBioScreen]: undefined;
   [ScreenNames.BioShareDetailsScreen]: undefined;
   [ScreenNames.MainProfileScreen]: undefined;

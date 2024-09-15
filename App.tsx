@@ -3,7 +3,6 @@ import "react-native-devsettings";
 import React, { FC } from "react";
 
 import { ApolloProvider } from "@apollo/client";
-import BioScreen from "./src/components/pages/Profile/BioScreen/BioMainScreen";
 import BioShareDetailsScreen from "./src/components/pages/Profile/BioScreen/BioShareDetailsScreen";
 import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
 import CareerScreen from "./src/components/pages/Profile/CareerScreen";
@@ -214,11 +213,6 @@ const App: FC = () => {
                 <Stack.Screen
                   name="FavouriteScreen"
                   component={FavouriteScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="BioScreen"
-                  component={BioScreen}
                   options={{ headerShown: false }}
                 />
                 <Stack.Screen

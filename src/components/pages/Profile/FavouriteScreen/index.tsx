@@ -38,7 +38,7 @@ const FavouriteScreen: FC = () => {
   }>({});
 
   const navigateToBiosScreen = () => {
-    navigation.navigate(ScreenNames.BioScreen);
+    navigation.navigate(ScreenNames.ConfirmBioScreen);
   };
 
   const onPressNext = () => {

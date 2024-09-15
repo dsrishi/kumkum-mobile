@@ -178,9 +178,7 @@ const ProfileDetailsSection: FC<Props> = ({
               <View style={{ flexDirection: "row" }}>
                 <Text>👋</Text>
                 <Text style={detailsText}>
-                  Bookworm by day, karaoke champion by night. Looking for
-                  someone who can appreciate both my quiet side and my love for
-                  belting out a good tune!
+                  {profileDetails?.bio || "No bio available"}
                 </Text>
               </View>
             </View>
