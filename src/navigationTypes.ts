@@ -56,6 +56,7 @@ export enum ScreenNames {
   SettingsScreen = "SettingsScreen",
   MatchMainScreen = "MatchMainScreen",
   PremiumScreen = "PremiumScreen",
+  FiltersScreen = "FiltersScreen",
 }
 
 //Stack Parameter Lists
@@ -202,6 +203,7 @@ export type BottomNavigationStackParamList = {
     | undefined;
   [ScreenNames.MatchMainScreen]: undefined;
   [ScreenNames.PremiumScreen]: undefined;
+  [ScreenNames.FiltersScreen]: undefined;
 };
 
 //Screen Props

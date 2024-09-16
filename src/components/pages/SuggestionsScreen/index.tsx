@@ -24,6 +24,7 @@ import { BottomNavigationScreens } from "../../../constants";
 import { Colors } from "../../../../globalStyles";
 import { GET_MATCH_PROFILES } from "../../../graphQl/HoroscopeQueries/matchProfiles";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import IconF from "react-native-vector-icons/Feather";
 import MainProfilePreviewCard from "../../ui/organisms/MainProfilePreviewCard";
 import { getProfileData } from "../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
@@ -170,6 +171,10 @@ const SuggestionsScreen: FC = () => {
     });
   };
 
+  const onClickFilters = () => {
+    navigation.navigate(ScreenNames.FiltersScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -179,6 +184,7 @@ const SuggestionsScreen: FC = () => {
     actionContainer,
     emojiText,
     actionText,
+    filterIconWrapper,
   } = styles();
   return (
     <View style={container}>
@@ -191,14 +197,40 @@ const SuggestionsScreen: FC = () => {
       </View>
       <View style={topGradientView}>
         {!MatchProfileResponseType?.matchProfile?.data ? (
-          <ActivityIndicator
-            style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
-            size="large"
-            color={Colors.primary1000}
-          />
+          <>
+            <TouchableOpacity
+              style={filterIconWrapper}
+              onPress={onClickFilters}
+            >
+              <IconF
+                style={{ padding: 10 }}
+                name={"sliders"}
+                size={20}
+                color={Colors.primary900}
+              />
+            </TouchableOpacity>
+            <ActivityIndicator
+              style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
+              size="large"
+              color={Colors.primary1000}
+            />
+          </>
         ) : (
           <>
-            <GestureHandlerRootView style={{ flex: 1, maxHeight: "80%" }}>
+            <TouchableOpacity
+              style={filterIconWrapper}
+              onPress={onClickFilters}
+            >
+              <IconF
+                style={{ padding: 10 }}
+                name={"sliders"}
+                size={20}
+                color={Colors.primary900}
+              />
+            </TouchableOpacity>
+            <GestureHandlerRootView
+              style={{ flex: 1, maxHeight: "80%", marginTop: -15 }}
+            >
               <FlatList
                 style={{ flex: 1 }}
                 ref={flatListRef}

@@ -14,6 +14,7 @@ import EditProfileScreen from "./src/components/pages/Profile/EditProfileScreen"
 import EducationScreen from "./src/components/pages/Profile/EducationScreen";
 import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpScreen";
 import FavouriteScreen from "./src/components/pages/Profile/FavouriteScreen";
+import FiltersScreen from "./src/components/pages/FiltersScreen";
 import GenderPreferenceScreen from "./src/components/pages/Profile/GenderPreferenceScreen";
 import GenderSelectionScreen from "./src/components/pages/Profile/GenderSelectionScreen";
 import GetStartScreen from "./src/components/pages/GetStartScreen";
@@ -293,6 +294,11 @@ const App: FC = () => {
                 <Stack.Screen
                   name="PremiumScreen"
                   component={PremiumScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="FiltersScreen"
+                  component={FiltersScreen}
                   options={{ headerShown: false }}
                 />
               </Stack.Navigator>

@@ -16,6 +16,7 @@ interface Styles {
   actionContainer: ViewStyle;
   emojiText: TextStyle;
   actionText: TextStyle;
+  filterIconWrapper: ViewStyle;
 }
 
 export default (): Styles =>
@@ -61,5 +62,10 @@ export default (): Styles =>
       textAlign: "center",
       fontWeight: "600",
       lineHeight: 20,
+    },
+    filterIconWrapper: {
+      alignSelf: "flex-end",
+      backgroundColor: Colors.primary300,
+      borderRadius: 12,
     },
   });

@@ -11,6 +11,45 @@ export enum BottomNavigationScreens {
   PREMIUM = "Premium",
 }
 
+export const religions = [
+  { label: "Hinduism", value: "Hinduism" },
+  { label: "Buddhism", value: "Buddhism" },
+  { label: "Islam", value: "Islam" },
+  { label: "Christianity", value: "Christianity" },
+  { label: "Jainism", value: "Jainism" },
+  { label: "Sikhism", value: "Sikhism" },
+  { label: "Judaism", value: "Judaism" },
+  { label: "Zoroastrianism", value: "Zoroastrianism" },
+  { label: "Atheism/Agnosticism", value: "Atheism/Agnosticism" },
+  { label: "Doesn’t matter", value: "Doesn’t matter" },
+];
+
+export const educations = [
+  { label: "School Education", value: "School" },
+  { label: "Vocational/Technical Education", value: "Vocational" },
+  { label: "Diploma/Certificate Course", value: "Diploma" },
+  { label: "Bachelor's Degree", value: "Bachelor's" },
+  { label: "Master's Degree", value: "Master's" },
+  { label: "Doctoral Degree", value: "Doctoral" },
+];
+
+export const careers = [
+  { label: "Software Engineer", value: "Software Engineer" },
+  { label: "Data Scientist", value: "Data Scientist" },
+  { label: "Mechanical Engineer", value: "Mechanical Engineer" },
+  { label: "Graphic Designer", value: "Graphic Designer" },
+  { label: "Marketing Manager", value: "Marketing Manager" },
+  { label: "Financial Analyst", value: "Financial Analyst" },
+  { label: "Civil Engineer", value: "Civil Engineer" },
+  { label: "Nurse Practitioner", value: "Nurse Practitioner" },
+  {
+    label: "Human Resources Specialist",
+    value: "Human Resources Specialist",
+  },
+  { label: "Project Manager", value: "Project Manager" },
+  { label: "My career is not listed", value: "not_listed" },
+];
+
 export enum supaBaseOptions {
   SUPABASE_URL = "https://sb-datingapp.upviewtech.com",
   SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ewogICJyb2xlIjogInNlcnZpY2Vfcm9sZSIsCiAgImlzcyI6ICJzdXBhYmFzZSIsCiAgImlhdCI6IDE3MTg1NjI2MDAsCiAgImV4cCI6IDE4NzYzMjkwMDAKfQ.KxxrlAfoEQHetZQTOqNplU6wLMyjX4hu6-ywSKR3AD4",
