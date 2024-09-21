@@ -285,6 +285,14 @@ export type ChatMessage = {
   updatedOn: string;
 };
 
+export type FilteredValues = {
+  filterDistance: number | null;
+  filterMaxAge: number | null;
+  filterMaxHeight: number | null;
+  filterMinAge: number | null;
+  filterMinHeight: number | null;
+};
+
 export type textContentType =
   | "none"
   | "URL"

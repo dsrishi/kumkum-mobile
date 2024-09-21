@@ -1,6 +1,7 @@
 import {
   ChatRoom,
   CoordinateType,
+  FilteredValues,
   HoroscopePersonDetailsType,
   MainProfileType,
   MatchProfileDataType,
@@ -203,7 +204,12 @@ export type BottomNavigationStackParamList = {
     | undefined;
   [ScreenNames.MatchMainScreen]: undefined;
   [ScreenNames.PremiumScreen]: undefined;
-  [ScreenNames.FiltersScreen]: undefined;
+  [ScreenNames.FiltersScreen]:
+    | {
+        location: string | undefined;
+        filteredValues: FilteredValues | undefined;
+      }
+    | undefined;
 };
 
 //Screen Props

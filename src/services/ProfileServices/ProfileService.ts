@@ -134,6 +134,18 @@ export const getQuickPicsAnswers = async () => {
   return { data, error };
 };
 
+export const getFilteredValues = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      "filterMinAge, filterMaxAge, filterMinHeight, filterMaxHeight, filterDistance"
+    )
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
 //-----------------Update Functions-------------------//
 
 export const updateRole = async (value: string) => {
@@ -306,6 +318,29 @@ export const updateBirthPlace = async (value: string) => {
   const { data, error } = await supabase
     .from("profiles")
     .update({ birthPlace: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateFilters = async (
+  filterMinAge: number,
+  filterMaxAge: number,
+  filterMinHeight: number,
+  filterMaxHeight: number,
+  filterDistance: number
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({
+      filterMinAge: filterMinAge,
+      filterMaxAge: filterMaxAge,
+      filterMinHeight: filterMinHeight,
+      filterMaxHeight: filterMaxHeight,
+      filterDistance: filterDistance,
+    })
     .eq("id", getUserToken)
     .select();
 

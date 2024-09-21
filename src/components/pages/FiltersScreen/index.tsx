@@ -2,6 +2,7 @@ import {
   BottomNavigationScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
+import { FilteredValues, LocationType } from "../../../dataTypes";
 import {
   Image,
   ScrollView,
@@ -11,7 +12,8 @@ import {
   View,
 } from "react-native";
 import { careers, educations, religions } from "../../../constants";
-import react, { FC, useState } from "react";
+import react, { FC, useEffect, useState } from "react";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
 import { Colors } from "../../../../globalStyles";
 import DButton from "../../ui/atoms/DButton";
@@ -20,22 +22,92 @@ import IconF from "react-native-vector-icons/Feather";
 import MultiSlider from "@ptomasroos/react-native-multi-slider";
 import Slider from "@react-native-community/slider";
 import styles from "./styles";
-import { useNavigation } from "@react-navigation/native";
+import { updateFilters } from "../../../services/ProfileServices/ProfileService";
 
 const FiltersScreen: FC = () => {
   const navigation =
     useNavigation<
       BottomNavigationScreenProps<ScreenNames.FiltersScreen>["navigation"]
     >();
-  const [distance, setDistance] = useState<number>(80);
-  const [age, setAge] = useState<number[]>([18, 50]);
-  const [height, setHeight] = useState<number[]>([80, 180]);
-  const [religion, setReligion] = useState<string>("");
+
+  const route =
+    useRoute<BottomNavigationScreenProps<ScreenNames.FiltersScreen>["route"]>();
+
+  const { location, filteredValues } = route.params as {
+    location: string;
+    filteredValues: FilteredValues;
+  };
+
+  const defaultFilteredValues = {
+    filterDistance: 80,
+    filterMaxAge: 50,
+    filterMaxHeight: 180,
+    filterMinAge: 18,
+    filterMinHeight: 80,
+  };
+
   const [isReligionFocus, setIsReligionFocus] = useState<boolean>(false);
-  const [education, setEducation] = useState<string>("");
   const [isEducationFocus, setIsEducationFocus] = useState<boolean>(false);
-  const [career, setCareer] = useState<string>("");
   const [isCareerFocus, setIsCareerFocus] = useState<boolean>(false);
+
+  //Constants to store values of filters
+  const [distance, setDistance] = useState<number>(
+    filteredValues.filterDistance || defaultFilteredValues.filterDistance
+  );
+  const [age, setAge] = useState<number[]>([
+    filteredValues.filterMinAge || defaultFilteredValues.filterMinAge,
+    filteredValues.filterMaxAge || defaultFilteredValues.filterMaxAge,
+  ]);
+  const [height, setHeight] = useState<number[]>([
+    filteredValues.filterMinHeight || defaultFilteredValues.filterMinHeight,
+    filteredValues.filterMaxHeight || defaultFilteredValues.filterMaxHeight,
+  ]);
+  const [religion, setReligion] = useState<string>("");
+  const [education, setEducation] = useState<string>("");
+  const [career, setCareer] = useState<string>("");
+
+  const applyFilters = async () => {
+    await updateFilters(age[0], age[1], height[0], height[1], distance).then(
+      (res) => {
+        if (res.data) {
+          console.log(res.data, "Filters updated successfully");
+          navigation.navigate(ScreenNames.SuggestionsScreen);
+        } else {
+          console.log("Error in updating filters", res.error);
+        }
+      }
+    );
+  };
+
+  const resetFilters = async () => {
+    await updateFilters(
+      defaultFilteredValues.filterMinAge,
+      defaultFilteredValues.filterMaxAge,
+      defaultFilteredValues.filterMinHeight,
+      defaultFilteredValues.filterMaxHeight,
+      defaultFilteredValues.filterDistance
+    ).then((res) => {
+      if (res.data) {
+        console.log(res.data, "Filters reset successful");
+        navigation.navigate(ScreenNames.SuggestionsScreen);
+      } else {
+        console.log("Error in resetting filters", res.error);
+      }
+    });
+    setDistance(defaultFilteredValues.filterDistance);
+    setAge([
+      defaultFilteredValues.filterMinAge,
+      defaultFilteredValues.filterMaxAge,
+    ]);
+    setHeight([
+      defaultFilteredValues.filterMinHeight,
+      defaultFilteredValues.filterMaxHeight,
+    ]);
+    setReligion("");
+    setEducation("");
+    setCareer("");
+  };
+
   const {
     container,
     gradientView,
@@ -92,12 +164,12 @@ const FiltersScreen: FC = () => {
           >
             <View style={contentView}>
               <Text style={subTitle}>Location</Text>
-              <Text style={contentText}>Current Location : Colombo</Text>
+              <Text style={contentText}>Current Location : {location}</Text>
             </View>
             <View style={contentView}>
               <Text style={subTitle}>Distance</Text>
               <Text style={contentText}>
-                Up to {parseFloat(distance.toFixed(2))}km away
+                Up to {Math.ceil(distance)}km away
               </Text>
               <Slider
                 style={{ width: "95%" }}
@@ -107,7 +179,7 @@ const FiltersScreen: FC = () => {
                 minimumTrackTintColor={Colors.primary000}
                 maximumTrackTintColor={Colors.primary400}
                 thumbTintColor={Colors.primary000}
-                onValueChange={(value) => setDistance(value)}
+                onValueChange={(value) => setDistance(Math.ceil(value))}
               />
             </View>
             <View style={contentView}>
@@ -295,8 +367,10 @@ const FiltersScreen: FC = () => {
         </View>
         <View style={footerView}>
           <View>
-            <DButton title="Apply Filters" onPress={() => {}} isPrimary />
-            <Text style={skipText}>Reset Filters</Text>
+            <DButton title="Apply Filters" onPress={applyFilters} isPrimary />
+            <Text style={skipText} onPress={resetFilters}>
+              Reset Filters
+            </Text>
           </View>
         </View>
       </View>

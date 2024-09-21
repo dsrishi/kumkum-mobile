@@ -12,12 +12,23 @@ import {
   ScreenNames,
 } from "../../../navigationTypes";
 import {
+  FilteredValues,
   HoroscopePersonDetailsType,
+  LocationType,
   MainProfileType,
   MatchProfileDataType,
   MatchProfileResponseType,
 } from "../../../dataTypes";
-import React, { FC, useEffect, useRef, useState } from "react";
+import React, { FC, useCallback, useEffect, useRef, useState } from "react";
+import {
+  fetchLocation,
+  getAddressFromCoordinates,
+} from "../../../helpers/LocationHelper/LocationHelper";
+import {
+  getFilteredValues,
+  getProfileData,
+} from "../../../services/ProfileServices/ProfileService";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../constants";
@@ -26,10 +37,8 @@ import { GET_MATCH_PROFILES } from "../../../graphQl/HoroscopeQueries/matchProfi
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import IconF from "react-native-vector-icons/Feather";
 import MainProfilePreviewCard from "../../ui/organisms/MainProfilePreviewCard";
-import { getProfileData } from "../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import useGqlQuery from "../../../graphQl/useGqlQuery";
-import { useNavigation } from "@react-navigation/native";
 
 const SuggestionsScreen: FC = () => {
   const navigation =
@@ -43,19 +52,66 @@ const SuggestionsScreen: FC = () => {
   const [currentProfileDetails, setCurrentProfileDetails] =
     React.useState<MatchProfileDataType>();
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
+  const [filterLocation, setFilterLocation] = useState<string>("");
+  const [filteredValues, setFilteredValues] = useState<FilteredValues>({
+    filterDistance: null,
+    filterMaxAge: null,
+    filterMaxHeight: null,
+    filterMinAge: null,
+    filterMinHeight: null,
+  });
 
   const navigateToMatchScreen = () => {
     navigation.navigate(ScreenNames.MatchScreen);
   };
 
-  const { data: MatchProfileResponseType, loading: boolean } = useGqlQuery(
-    GET_MATCH_PROFILES,
-    {
-      variables: {
-        distance: 90,
-      },
-    }
+  const fetchCurrentLocation = async () => {
+    const location: LocationType = (await fetchLocation()) as LocationType;
+    await getAddressFromCoordinates(
+      location.coords.latitude,
+      location.coords.longitude
+    ).then((res) => {
+      if (res) {
+        setFilterLocation(res);
+      } else {
+        console.log("Error in fetching address from coordinates");
+      }
+    });
+  };
+
+  const fetchFilteredValues = async () => {
+    await getFilteredValues().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        if (res?.data && res?.data?.length > 0) {
+          setFilteredValues(res.data[0]);
+        }
+      }
+    });
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchCurrentLocation();
+      fetchFilteredValues();
+      refetch();
+    }, [])
   );
+
+  const {
+    data: MatchProfileResponseType,
+    loading: boolean,
+    refetch,
+  } = useGqlQuery(GET_MATCH_PROFILES, {
+    variables: {
+      distance: filteredValues.filterDistance,
+      maxAge: filteredValues.filterMaxAge,
+      minAge: filteredValues.filterMinAge,
+      maxHeight: filteredValues.filterMaxHeight,
+      minHeight: filteredValues.filterMinHeight,
+    },
+  });
 
   const fetchProfileData = async () => {
     await getProfileData().then((res) => {
@@ -172,7 +228,10 @@ const SuggestionsScreen: FC = () => {
   };
 
   const onClickFilters = () => {
-    navigation.navigate(ScreenNames.FiltersScreen);
+    navigation.navigate(ScreenNames.FiltersScreen, {
+      location: filterLocation,
+      filteredValues: filteredValues,
+    });
   };
 
   const {

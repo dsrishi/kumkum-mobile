@@ -49,7 +49,7 @@ const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
         </View>
         <View style={textWrapper}>
           <Text style={nameText}>{chatItem.partner.displayName}</Text>
-          <Text style={messageText}>{chatItem.chat.lastMessage}</Text>
+          <Text style={messageText}>Last Message</Text>
         </View>
         <View style={timeAndCountWrapper}>
           <Text style={timeText}>24 min</Text>
