@@ -60,6 +60,9 @@ const SuggestionsScreen: FC = () => {
     filterMaxHeight: null,
     filterMinAge: null,
     filterMinHeight: null,
+    filterReligion: null,
+    filterEducation: null,
+    filterCareer: null,
   });
 
   const navigateToMatchScreen = (partnerId: string) => {
@@ -113,8 +116,13 @@ const SuggestionsScreen: FC = () => {
       minAge: filteredValues.filterMinAge,
       maxHeight: filteredValues.filterMaxHeight,
       minHeight: filteredValues.filterMinHeight,
+      religion: filteredValues.filterReligion,
+      education: filteredValues.filterEducation,
+      career: filteredValues.filterCareer,
     },
   });
+
+  console.log("MatchProfileResponseType", MatchProfileResponseType);
 
   const fetchProfileData = async () => {
     await getProfileData().then((res) => {

@@ -158,8 +158,18 @@ export const getFilteredValues = async () => {
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "filterMinAge, filterMaxAge, filterMinHeight, filterMaxHeight, filterDistance"
+      "filterMinAge, filterMaxAge, filterMinHeight, filterMaxHeight, filterDistance, filterReligion, filterEducation, filterCareer"
     )
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
+export const getPreferredReligion = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("religionPref")
     .eq("id", getUserToken);
 
   return { data, error };
@@ -348,7 +358,10 @@ export const updateFilters = async (
   filterMaxAge: number,
   filterMinHeight: number,
   filterMaxHeight: number,
-  filterDistance: number
+  filterDistance: number,
+  filterReligion: string,
+  filterEducation: string,
+  filterCareer: string
 ) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -359,6 +372,9 @@ export const updateFilters = async (
       filterMinHeight: filterMinHeight,
       filterMaxHeight: filterMaxHeight,
       filterDistance: filterDistance,
+      filterReligion: filterReligion,
+      filterEducation: filterEducation,
+      filterCareer: filterCareer,
     })
     .eq("id", getUserToken)
     .select();

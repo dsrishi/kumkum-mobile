@@ -12,6 +12,10 @@ import {
   View,
 } from "react-native";
 import { careers, educations, religions } from "../../../constants";
+import {
+  getPreferredReligion,
+  updateFilters,
+} from "../../../services/ProfileServices/ProfileService";
 import react, { FC, useEffect, useState } from "react";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
@@ -22,7 +26,6 @@ import IconF from "react-native-vector-icons/Feather";
 import MultiSlider from "@ptomasroos/react-native-multi-slider";
 import Slider from "@react-native-community/slider";
 import styles from "./styles";
-import { updateFilters } from "../../../services/ProfileServices/ProfileService";
 
 const FiltersScreen: FC = () => {
   const navigation =
@@ -44,6 +47,9 @@ const FiltersScreen: FC = () => {
     filterMaxHeight: 180,
     filterMinAge: 18,
     filterMinHeight: 80,
+    filterReligion: "",
+    filterEducation: "",
+    filterCareer: "",
   };
 
   const [isReligionFocus, setIsReligionFocus] = useState<boolean>(false);
@@ -63,20 +69,52 @@ const FiltersScreen: FC = () => {
     filteredValues.filterMaxHeight || defaultFilteredValues.filterMaxHeight,
   ]);
   const [religion, setReligion] = useState<string>("");
-  const [education, setEducation] = useState<string>("");
-  const [career, setCareer] = useState<string>("");
+  const [education, setEducation] = useState<string>(
+    filteredValues.filterEducation || defaultFilteredValues.filterEducation
+  );
+  const [career, setCareer] = useState<string>(
+    filteredValues.filterCareer || defaultFilteredValues.filterCareer
+  );
+
+  const [defaultReligion, setDefaultReligion] = useState<string>("");
+
+  const getDefaultReligion = async () => {
+    await getPreferredReligion().then((res) => {
+      if (res.data) {
+        setDefaultReligion(res.data[0].religionPref);
+        if (filteredValues.filterReligion === null) {
+          setReligion(res.data[0].religionPref);
+        } else {
+          setReligion(filteredValues.filterReligion);
+        }
+      } else {
+        console.log("Error in fetching religion", res.error);
+      }
+    });
+  };
+
+  useEffect(() => {
+    getDefaultReligion();
+  }, []);
 
   const applyFilters = async () => {
-    await updateFilters(age[0], age[1], height[0], height[1], distance).then(
-      (res) => {
-        if (res.data) {
-          console.log(res.data, "Filters updated successfully");
-          navigation.navigate(ScreenNames.SuggestionsScreen);
-        } else {
-          console.log("Error in updating filters", res.error);
-        }
+    await updateFilters(
+      age[0],
+      age[1],
+      height[0],
+      height[1],
+      distance,
+      religion,
+      education,
+      career
+    ).then((res) => {
+      if (res.data) {
+        console.log(res.data, "Filters updated successfully");
+        navigation.navigate(ScreenNames.SuggestionsScreen);
+      } else {
+        console.log("Error in updating filters", res.error);
       }
-    );
+    });
   };
 
   const resetFilters = async () => {
@@ -85,7 +123,10 @@ const FiltersScreen: FC = () => {
       defaultFilteredValues.filterMaxAge,
       defaultFilteredValues.filterMinHeight,
       defaultFilteredValues.filterMaxHeight,
-      defaultFilteredValues.filterDistance
+      defaultFilteredValues.filterDistance,
+      defaultReligion,
+      defaultFilteredValues.filterEducation,
+      defaultFilteredValues.filterCareer
     ).then((res) => {
       if (res.data) {
         console.log(res.data, "Filters reset successful");
@@ -103,9 +144,9 @@ const FiltersScreen: FC = () => {
       defaultFilteredValues.filterMinHeight,
       defaultFilteredValues.filterMaxHeight,
     ]);
-    setReligion("");
-    setEducation("");
-    setCareer("");
+    setReligion(defaultFilteredValues.filterReligion);
+    setEducation(defaultFilteredValues.filterEducation);
+    setCareer(defaultFilteredValues.filterCareer);
   };
 
   const {
@@ -312,7 +353,7 @@ const FiltersScreen: FC = () => {
                 valueField="value"
                 placeholder={"Choose an education level to connect with"}
                 searchPlaceholder="Search..."
-                value={religion}
+                value={education}
                 onFocus={() => setIsEducationFocus(true)}
                 onBlur={() => setIsEducationFocus(false)}
                 onChange={(item) => {

@@ -291,6 +291,9 @@ export type FilteredValues = {
   filterMaxHeight: number | null;
   filterMinAge: number | null;
   filterMinHeight: number | null;
+  filterReligion: string | null;
+  filterEducation: string | null;
+  filterCareer: string | null;
 };
 
 export type textContentType =
