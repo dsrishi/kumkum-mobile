@@ -28,7 +28,10 @@ const MatchScreen: FC = () => {
   const route =
     useRoute<BottomNavigationScreenProps<ScreenNames.MatchScreen>["route"]>();
 
-  const { partnerId } = route.params as { partnerId: string };
+  const { partnerId, percentage } = route.params as {
+    partnerId: string;
+    percentage: number;
+  };
 
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
   const [partnerProfileData, setPartnerProfileData] = useState<
@@ -40,8 +43,6 @@ const MatchScreen: FC = () => {
   const [partnerUploadPictures, setPartnerUploadPictures] = useState<
     ProfilePictureType[]
   >([]);
-
-  console.log("partnerId", partnerId);
 
   const fetchProfileData = async () => {
     await getProfileData().then((res) => {
@@ -150,7 +151,7 @@ const MatchScreen: FC = () => {
                 style={cardImage}
                 resizeMode="cover"
                 source={{
-                  uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+                  uri: uploadPictures[uploadPictures?.length - 1]?.blobUrl,
                 }}
               />
               <View
@@ -162,7 +163,7 @@ const MatchScreen: FC = () => {
                   paddingLeft: 10,
                 }}
               >
-                <Text style={cardNameText}>{profileData[0].displayName}</Text>
+                <Text style={cardNameText}>{profileData[0]?.displayName}</Text>
                 <Text style={cardYrsText}>
                   {calculateAge(profileData[0]?.dateOfBirth)}yrs
                 </Text>
@@ -178,7 +179,7 @@ const MatchScreen: FC = () => {
               />
               <View style={cardTextWrapper}>
                 <Text style={cardNameText}>
-                  {partnerProfileData[0].displayName}
+                  {partnerProfileData[0]?.displayName}
                 </Text>
                 <Text style={cardYrsText}>
                   {calculateAge(partnerProfileData[0]?.dateOfBirth)}yrs
@@ -188,7 +189,7 @@ const MatchScreen: FC = () => {
                 <IconI name={"heart"} size={70} color={Colors.primary000} />
               </View>
               <View style={percentageTextWrapper}>
-                <Text style={matchPercentageText}>73%</Text>
+                <Text style={matchPercentageText}>{percentage}%</Text>
               </View>
             </View>
           </View>

@@ -65,9 +65,10 @@ const SuggestionsScreen: FC = () => {
     filterCareer: null,
   });
 
-  const navigateToMatchScreen = (partnerId: string) => {
+  const navigateToMatchScreen = (partnerId: string, percentage: number) => {
     navigation.navigate(ScreenNames.MatchScreen, {
       partnerId: partnerId,
+      percentage: percentage,
     });
   };
 
@@ -109,20 +110,27 @@ const SuggestionsScreen: FC = () => {
     data: MatchProfileResponseType,
     loading: boolean,
     refetch,
+    error,
   } = useGqlQuery(GET_MATCH_PROFILES, {
     variables: {
-      distance: filteredValues.filterDistance,
-      maxAge: filteredValues.filterMaxAge,
-      minAge: filteredValues.filterMinAge,
-      maxHeight: filteredValues.filterMaxHeight,
-      minHeight: filteredValues.filterMinHeight,
-      religion: filteredValues.filterReligion,
-      education: filteredValues.filterEducation,
-      career: filteredValues.filterCareer,
+      // distance: filteredValues.filterDistance,
+      // maxAge: filteredValues.filterMaxAge,
+      // minAge: filteredValues.filterMinAge,
+      // maxHeight: filteredValues.filterMaxHeight,
+      // minHeight: filteredValues.filterMinHeight,
+      // religion: filteredValues.filterReligion,
+      // education: filteredValues.filterEducation,
+      // career: filteredValues.filterCareer,
+      distance: null,
+      maxAge: null,
+      minAge: null,
+      maxHeight: null,
+      minHeight: null,
+      religion: null,
+      education: null,
+      career: null,
     },
   });
-
-  console.log("MatchProfileResponseType", MatchProfileResponseType);
 
   const fetchProfileData = async () => {
     await getProfileData().then((res) => {

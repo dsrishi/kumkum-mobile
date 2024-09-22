@@ -3,6 +3,7 @@ import {
   ScreenNames,
 } from "../../../navigationTypes";
 import {
+  Dimensions,
   Image,
   ScrollView,
   Switch,
@@ -90,7 +91,7 @@ const SettingsScreen: FC = () => {
         <View style={{ flex: 6, marginTop: 10 }}>
           <ScrollView
             showsVerticalScrollIndicator={false}
-            style={{ maxHeight: "65%" }}
+            style={{ maxHeight: Dimensions.get("window").height - 250 }}
           >
             <View style={{ flex: 1, marginLeft: 8 }}>
               <Text style={subHeading}>Notifications Settings</Text>

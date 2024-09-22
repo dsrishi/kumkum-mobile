@@ -1,7 +1,7 @@
 import { gql } from "@apollo/client";
 
 export const GET_MATCH_PROFILES = gql(`
-    query GetMatchProfiles($distance: Float!, $maxAge: Float!, $minAge: Float!, $maxHeight: Float!, $minHeight: Float!, $religion: String!, $education: String!, $career: String!) {
+    query GetMatchProfiles($distance: Float, $maxAge: Float, $minAge: Float, $maxHeight: Float, $minHeight: Float, $religion: String, $education: String, $career: String) {
         matchProfile(
             filterInput: {
                 distance: $distance

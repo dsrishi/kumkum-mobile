@@ -26,7 +26,7 @@ interface Props {
   onSwipe: () => void;
   onPressHoroscope: () => void;
   onPressViewMore: () => void;
-  navigateToMatchScreen: (partnerId: string) => void;
+  navigateToMatchScreen: (partnerId: string, percentage: number) => void;
 }
 
 const MainProfilePreviewCard: FC<Props> = ({
@@ -88,7 +88,7 @@ const MainProfilePreviewCard: FC<Props> = ({
             console.log(res.data.createInteraction.data.message);
             if (res.data.createInteraction.data.message === "It's a Match") {
               console.log("It's a match");
-              navigateToMatchScreen(item.profile.id);
+              navigateToMatchScreen(item.profile.id, item.percentage);
             }
           }
         });

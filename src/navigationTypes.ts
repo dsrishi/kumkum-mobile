@@ -186,6 +186,7 @@ export type BottomNavigationStackParamList = {
   [ScreenNames.MatchScreen]:
     | {
         partnerId: string | undefined;
+        percentage: number | undefined;
       }
     | undefined;
   [ScreenNames.ProfileHoroscopeScreen]:
