@@ -11,6 +11,13 @@ export enum BottomNavigationScreens {
   PREMIUM = "Premium",
 }
 
+export enum InteractionType {
+  LIKE = "LIKE",
+  DISLIKE = "DISLIKE",
+  SUPER_LIKE = "SUPER_LIKE",
+  SUPER_DISLIKE = "SUPER_DISLIKE",
+}
+
 export const religions = [
   { label: "Hinduism", value: "Hinduism" },
   { label: "Buddhism", value: "Buddhism" },

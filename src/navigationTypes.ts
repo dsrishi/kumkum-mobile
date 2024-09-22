@@ -183,7 +183,11 @@ export type BottomNavigationStackParamList = {
         girlDetails: HoroscopePersonDetailsType | undefined;
       }
     | undefined;
-  [ScreenNames.MatchScreen]: undefined;
+  [ScreenNames.MatchScreen]:
+    | {
+        partnerId: string | undefined;
+      }
+    | undefined;
   [ScreenNames.ProfileHoroscopeScreen]:
     | {
         boyDetails: HoroscopePersonDetailsType | undefined;

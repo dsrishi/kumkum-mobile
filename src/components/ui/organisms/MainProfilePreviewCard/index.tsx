@@ -8,21 +8,25 @@ import Animated, {
 import { Dimensions, Image, TouchableOpacity, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 
+import { CREATE_INTERACTION } from "../../../../graphQl/MatchQueries/createInteraction";
 import { Colors } from "../../../../../globalStyles";
 import { FC } from "react";
 import IconI from "react-native-vector-icons/Ionicons";
 import IconMC from "react-native-vector-icons/MaterialCommunityIcons";
 import IconO from "react-native-vector-icons/Octicons";
+import { InteractionType } from "../../../../constants";
 import { MatchProfileDataType } from "../../../../dataTypes";
 import { Text } from "react-native-paper";
 import { calculateAge } from "../../../../helpers/Utils/Utils";
 import styles from "./styles";
+import useGqlMutation from "../../../../graphQl/useGqlMutations";
 
 interface Props {
   item: MatchProfileDataType;
   onSwipe: () => void;
   onPressHoroscope: () => void;
   onPressViewMore: () => void;
+  navigateToMatchScreen: (partnerId: string) => void;
 }
 
 const MainProfilePreviewCard: FC<Props> = ({
@@ -30,6 +34,7 @@ const MainProfilePreviewCard: FC<Props> = ({
   onSwipe,
   onPressHoroscope,
   onPressViewMore,
+  navigateToMatchScreen,
 }) => {
   const clamp = (val: number, min: number, max: number) => {
     return Math.min(Math.max(val, min), max);
@@ -62,6 +67,36 @@ const MainProfilePreviewCard: FC<Props> = ({
   const dislikeAnimatedStyles = useAnimatedStyle(() => ({
     opacity: dislikeOpacity.value,
   }));
+
+  const [interaction, { loading, data, error, reset }] =
+    useGqlMutation(CREATE_INTERACTION);
+
+  const createInteraction = async (interactionType: InteractionType) => {
+    try {
+      if (!loading && !error) {
+        console.log("partner Id", item.profile.id);
+        const variables = {
+          createInteractionInput: {
+            partnerId: item.profile.id,
+            interactionType: interactionType,
+          },
+        };
+        await interaction({
+          variables,
+        }).then((res) => {
+          if (res.data) {
+            console.log(res.data.createInteraction.data.message);
+            if (res.data.createInteraction.data.message === "It's a Match") {
+              console.log("It's a match");
+              navigateToMatchScreen(item.profile.id);
+            }
+          }
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const relocateTo = (x: number, y: number) => {
     translationX.value = withSpring(x);
@@ -131,10 +166,12 @@ const MainProfilePreviewCard: FC<Props> = ({
 
       if (isSwipeToTopRight(dx, dy)) {
         opacity.value = withTiming(0, { duration: 300 }, () => {
+          runOnJS(createInteraction)(InteractionType.LIKE);
           runOnJS(onSwipe)();
         });
       } else if (isSwipeToBottomLeft(dx, dy)) {
         opacity.value = withTiming(0, { duration: 300 }, () => {
+          runOnJS(createInteraction)(InteractionType.DISLIKE);
           runOnJS(onSwipe)();
         });
       } else if (isSwipeUp(dx, dy) || isSwipeToTopLeft(dx, dy)) {

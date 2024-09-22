@@ -77,6 +77,25 @@ export const addQuickPicksAndFavorites = async (
   return { data, error };
 };
 
+export const addInteraction = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("interactions")
+    .insert({
+      createdBy: getUserToken,
+      updatedBy: getUserToken,
+      createdOn: new Date(),
+      updatedOn: new Date(),
+      interactionType: 3,
+      hasMatchedHoroScope: false,
+      userId: getUserToken,
+      partnerId: "2709cd1d-c1a4-45b3-a1df-c710f9f122a4",
+    })
+    .select();
+
+  return { data, error };
+};
+
 //-----------------Get Functions-------------------//
 
 export const getProfileData = async () => {

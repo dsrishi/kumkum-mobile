@@ -21,13 +21,14 @@ import {
 } from "../../../dataTypes";
 import React, { FC, useCallback, useEffect, useRef, useState } from "react";
 import {
-  fetchLocation,
-  getAddressFromCoordinates,
-} from "../../../helpers/LocationHelper/LocationHelper";
-import {
+  addInteraction,
   getFilteredValues,
   getProfileData,
 } from "../../../services/ProfileServices/ProfileService";
+import {
+  fetchLocation,
+  getAddressFromCoordinates,
+} from "../../../helpers/LocationHelper/LocationHelper";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
@@ -61,8 +62,10 @@ const SuggestionsScreen: FC = () => {
     filterMinHeight: null,
   });
 
-  const navigateToMatchScreen = () => {
-    navigation.navigate(ScreenNames.MatchScreen);
+  const navigateToMatchScreen = (partnerId: string) => {
+    navigation.navigate(ScreenNames.MatchScreen, {
+      partnerId: partnerId,
+    });
   };
 
   const fetchCurrentLocation = async () => {
@@ -156,6 +159,7 @@ const SuggestionsScreen: FC = () => {
         onSwipe={() => handleSwipe(index)}
         onPressHoroscope={navigateToProfileHoroscopeScreen}
         onPressViewMore={navigateToProfileDetails}
+        navigateToMatchScreen={navigateToMatchScreen}
       />
     );
   };
@@ -234,6 +238,16 @@ const SuggestionsScreen: FC = () => {
     });
   };
 
+  // const addInteractionsTemp = async () => {
+  //   await addInteraction().then((res) => {
+  //     if (res.error) {
+  //       console.log("Error", res.error);
+  //     } else {
+  //       console.log("Interaction added", res.data);
+  //     }
+  //   });
+  // };
+
   const {
     container,
     gradientView,
@@ -307,7 +321,7 @@ const SuggestionsScreen: FC = () => {
                   <Text style={actionText}>Super Dislike</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  onPress={navigateToMatchScreen}
+                  onPress={() => {}}
                   style={[actionContainer, { paddingLeft: 30 }]}
                 >
                   <Text style={emojiText}>😍</Text>
