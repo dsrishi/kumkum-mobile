@@ -222,7 +222,7 @@ const MainProfilePreviewCard: FC<Props> = ({
       <Animated.View style={[animatedStyles, modalContainer]}>
         {/* <ScrollView style={{ height: "100%" }}> */}
         <View style={modalWrapper}>
-          <View style={{ flex: 1 }}>
+          <View>
             <Animated.View style={[likeActionWrapper, likeAnimatedStyles]}>
               <Text style={likeActionEmoji}>🤩</Text>
               <Text style={likeActionText}>Like</Text>
@@ -233,28 +233,30 @@ const MainProfilePreviewCard: FC<Props> = ({
               <Text style={likeActionEmoji}>🙃</Text>
               <Text style={likeActionText}>Dislike</Text>
             </Animated.View>
-            <View style={{ flex: 1 }}>
+            <View>
               <Image
                 style={imageContainer}
                 source={require("../../../../assets/profile_card_preview.png")}
               />
-            </View>
-            <View style={imageContentContainer}>
-              <View style={{ flexDirection: "column" }}>
-                <Text style={contentTitleText}>{item.profile.displayName}</Text>
-                <View>
-                  <Text style={subContentText}>
-                    Profile Completion - {item.percentage}%
+              <View style={imageContentContainer}>
+                <View style={{ flexDirection: "column" }}>
+                  <Text style={contentTitleText}>
+                    {item.profile.displayName}
                   </Text>
+                  <View>
+                    <Text style={subContentText}>
+                      Profile Completion - {item.percentage}%
+                    </Text>
+                  </View>
                 </View>
-              </View>
-              <View>
-                <TouchableOpacity
-                  style={percentageWrapper}
-                  onPress={onPressViewMore}
-                >
-                  <Text style={percentageText}>View More</Text>
-                </TouchableOpacity>
+                <View>
+                  <TouchableOpacity
+                    style={percentageWrapper}
+                    onPress={onPressViewMore}
+                  >
+                    <Text style={percentageText}>View More</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
           </View>

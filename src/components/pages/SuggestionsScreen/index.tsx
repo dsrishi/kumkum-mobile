@@ -38,6 +38,7 @@ import { GET_MATCH_PROFILES } from "../../../graphQl/HoroscopeQueries/matchProfi
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import IconF from "react-native-vector-icons/Feather";
 import MainProfilePreviewCard from "../../ui/organisms/MainProfilePreviewCard";
+import WarningModal from "../../ui/organisms/WarningModal";
 import styles from "./styles";
 import useGqlQuery from "../../../graphQl/useGqlQuery";
 
@@ -54,6 +55,9 @@ const SuggestionsScreen: FC = () => {
     React.useState<MatchProfileDataType>();
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
   const [filterLocation, setFilterLocation] = useState<string>("");
+  const [swipeCount, setSwipeCount] = useState<number>(0);
+  const [freeSwipeLimitModalVisible, setFreeSwipeLimitModalVisible] =
+    useState<boolean>(false);
   const [filteredValues, setFilteredValues] = useState<FilteredValues>({
     filterDistance: null,
     filterMaxAge: null,
@@ -106,6 +110,14 @@ const SuggestionsScreen: FC = () => {
     }, [])
   );
 
+  useFocusEffect(
+    useCallback(() => {
+      if (freeSwipeLimitModalVisible || swipeCount > 5) {
+        setFreeSwipeLimitModalVisible(true);
+      }
+    }, [swipeCount, freeSwipeLimitModalVisible])
+  );
+
   const {
     data: MatchProfileResponseType,
     loading: boolean,
@@ -150,7 +162,12 @@ const SuggestionsScreen: FC = () => {
   }, [MatchProfileResponseType]);
 
   const handleSwipe = (index: number) => {
+    setSwipeCount(swipeCount + 1);
+    if (swipeCount === 5) {
+      setFreeSwipeLimitModalVisible(true);
+    }
     if (
+      swipeCount <= 5 &&
       flatListRef.current &&
       currentIndex.current <
         MatchProfileResponseType?.matchProfile?.data?.length
@@ -178,6 +195,10 @@ const SuggestionsScreen: FC = () => {
         navigateToMatchScreen={navigateToMatchScreen}
       />
     );
+  };
+
+  const hideFreeSwipeLimitModal = () => {
+    setFreeSwipeLimitModalVisible(false);
   };
 
   const fetchGirlAndBoyDetails = () => {
@@ -245,6 +266,10 @@ const SuggestionsScreen: FC = () => {
       boyDetails: boyDetails,
       girlDetails: girlDetails,
     });
+  };
+
+  const navigateToPremiumScreen = () => {
+    navigation.navigate(ScreenNames.PremiumScreen);
   };
 
   const onClickFilters = () => {
@@ -359,6 +384,18 @@ const SuggestionsScreen: FC = () => {
             screenName={BottomNavigationScreens.SUGGESTIONS}
           />
         </View>
+        <WarningModal
+          visible={freeSwipeLimitModalVisible}
+          hideModal={hideFreeSwipeLimitModal}
+          onPressButton={navigateToPremiumScreen}
+          title={"You've reached your Profile view limit for today."}
+          descriptionValue={
+            "Check back tomorrow, or upgrade to Premium for more profiles."
+          }
+          buttonTitle={"Upgrade to Premium"}
+          skipTextEnabled={true}
+          skipTextValue={"I’ll be back Tomorrow"}
+        />
       </View>
     </View>
   );
