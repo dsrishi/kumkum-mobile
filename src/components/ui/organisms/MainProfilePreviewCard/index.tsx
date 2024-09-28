@@ -6,7 +6,11 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Dimensions, Image, TouchableOpacity, View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import {
+  Gesture,
+  GestureDetector,
+  ScrollView,
+} from "react-native-gesture-handler";
 
 import { CREATE_INTERACTION } from "../../../../graphQl/MatchQueries/createInteraction";
 import { Colors } from "../../../../../globalStyles";
@@ -216,6 +220,7 @@ const MainProfilePreviewCard: FC<Props> = ({
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[animatedStyles, modalContainer]}>
+        {/* <ScrollView style={{ height: "100%" }}> */}
         <View style={modalWrapper}>
           <View style={{ flex: 1 }}>
             <Animated.View style={[likeActionWrapper, likeAnimatedStyles]}>
@@ -335,6 +340,7 @@ const MainProfilePreviewCard: FC<Props> = ({
             </View>
           </View>
         </View>
+        {/* </ScrollView> */}
       </Animated.View>
     </GestureDetector>
   );

@@ -3,7 +3,15 @@ import {
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
-import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  Keyboard,
+  Pressable,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
@@ -96,12 +104,12 @@ const ConfirmBioScreen: FC = () => {
             <Text style={navigationText}>Back</Text>
           </TouchableOpacity>
         </View>
-        <View style={headingWrapper}>
+        <Pressable style={headingWrapper} onPress={Keyboard.dismiss}>
           <Text style={heading}>
             You're almost done! Let's create a bio that stands out.
           </Text>
-        </View>
-        <View style={{ flex: 5 }}>
+        </Pressable>
+        <Pressable style={{ flex: 5 }} onPress={Keyboard.dismiss}>
           <View style={addImageWrapper}>
             <TouchableOpacity
               style={aiButtonWrapper}
@@ -139,10 +147,11 @@ const ConfirmBioScreen: FC = () => {
               value={generatedBio}
               placeholder="Type your bio"
               placeholderTextColor={Colors.primary600}
+              maxLength={250}
             />
             <Text style={maxWordCountText}>(Max: 250 Characters)</Text>
           </View>
-        </View>
+        </Pressable>
         <View
           style={{
             bottom: 0,

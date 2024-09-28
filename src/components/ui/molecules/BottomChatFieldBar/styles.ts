@@ -34,7 +34,7 @@ export default (): Styles =>
       borderWidth: 1,
       borderColor: Colors.primary600,
       borderRadius: 12,
-      height: 43,
+      height: 50,
     },
     iconWrapper: {
       flex: 0.2,

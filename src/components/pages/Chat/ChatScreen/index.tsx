@@ -7,10 +7,11 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   Text,
   View,
 } from "react-native";
-import React, { FC, useEffect, useState } from "react";
+import React, { FC, useEffect, useRef, useState } from "react";
 import {
   createChatMessage,
   getAllChatMessages,
@@ -27,6 +28,7 @@ import styles from "./styles";
 import { supabase } from "../../../../api/Supabase";
 
 const ChatScreen: FC = () => {
+  const scrollViewRef = useRef<ScrollView>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [lastMessage, setLastMessage] = useState<string>("");
 
@@ -43,29 +45,16 @@ const ChatScreen: FC = () => {
     userId: string;
   };
 
-  const allMessages: ChatMessage[] = [];
-
   const fetchAllChatMessages = async () => {
-    await getAllChatMessages(String(chatRoomDetails.chat.id)).then((res) => {
-      if (res?.success) {
-        res?.data?.map((message) => {
-          allMessages.push(message);
-        });
-        setMessages(allMessages);
-      }
-      console.log("All chat messages", res);
-    });
+    const res = await getAllChatMessages(String(chatRoomDetails.chatId));
+
+    if (res?.success) {
+      setMessages(res?.data ?? []);
+    }
+    console.log("All chat messages", res);
   };
 
-  // const subscribeToChatMessages = async () => {
-  //   await getChatMessages(String(chatRoomDetails?.chatId), userId);
-  // };
-
   const subscribeToChatMessages = async () => {
-    console.log("Subscribing to chat messages");
-    // console.log("chatId", String(chatRoomDetails?.chatId));
-    // console.log("userId", userId);
-    // console.log("partner", chatRoomDetails.partner.id);
     const channelsMessage = await supabase
       .channel(String(chatRoomDetails?.chatId))
       .on(
@@ -74,11 +63,16 @@ const ChatScreen: FC = () => {
         (payload) => {
           console.log("Message received!", payload);
 
-          if (payload.new && payload.new.profileId === userId) {
-            console.log("My Own Message", payload.new.message);
-          } else {
-            console.log("Other User Message", payload.new.message);
-          }
+          // if (payload.new && payload.new.profileId === userId) {
+          //   console.log("My Own Message", payload.new);
+          // } else {
+          //   console.log("Other User Message", payload.new);
+          // }
+
+          setMessages((prevMessages) => [
+            ...prevMessages,
+            payload.new as ChatMessage,
+          ]);
         }
       )
       .subscribe();
@@ -89,12 +83,14 @@ const ChatScreen: FC = () => {
   };
 
   useEffect(() => {
+    if (scrollViewRef.current) {
+      scrollViewRef.current.scrollToEnd({ animated: true });
+    }
+  }, [messages]);
+
+  useEffect(() => {
     fetchAllChatMessages();
     subscribeToChatMessages();
-
-    // return () => {
-    //   supabase.removeChannel(subscription);
-    // };
   }, []);
 
   const sendChatMessage = async (message: string) => {
@@ -149,12 +145,13 @@ const ChatScreen: FC = () => {
           />
         </View>
         <KeyboardAwareScrollView
+          ref={scrollViewRef}
           contentContainerStyle={{ flexGrow: 1 }}
-          style={{ maxHeight: "80%" }}
+          style={{ height: "100%" }}
         >
           {/* Disappearing Message for the First Time */}
           <ChatInitialDisappearingMessage isFirstTime={false} />
-          <View>
+          <View style={{ flex: 1 }}>
             <View style={dateTimeView}>
               <Text style={dateText}>Today</Text>
               <Text style={timeText}>1:00 PM</Text>
@@ -177,13 +174,14 @@ const ChatScreen: FC = () => {
           </View>
         </KeyboardAwareScrollView>
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "position" : "height"}
           keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 0} // Adjust offset if needed
-          style={{ flex: 1, justifyContent: "flex-end" }}
+          style={{
+            justifyContent: "flex-end",
+          }}
         >
           <View
             style={{
-              bottom: 10,
               width: "100%",
               alignSelf: "center",
             }}
