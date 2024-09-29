@@ -198,7 +198,7 @@ const VerifyPhoneScreen: FC = () => {
             alignSelf: "center",
           }}
         >
-          {secondsLeft === 0 || value.length === 4 ? (
+          {secondsLeft === 0 || value.length === 6 ? (
             <View>
               <DButton title="Verify" isPrimary onPress={onPressNext} />
             </View>

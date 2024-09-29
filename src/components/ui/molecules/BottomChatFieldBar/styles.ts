@@ -26,6 +26,7 @@ export default (): Styles =>
     bottomBarContainer: {
       flexDirection: "row",
       paddingTop: 15,
+      backgroundColor: Colors.primary900,
     },
     textInputContainer: {
       flex: 0.8,
