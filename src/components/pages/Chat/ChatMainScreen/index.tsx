@@ -48,19 +48,19 @@ const ChatMainScreen: FC = () => {
   };
 
   // Temporary function for create room for chat (Testing only)
-  const createMessageRoom = async () => {
-    await getProfileData().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else if (res.data && res.data.length > 0) {
-        const reqUser = res.data[0];
-        const partnerId = "cac74bb6-f8ed-4f8c-b839-3dd937a02900";
-        createChatRoom(reqUser, partnerId).then((result) => {
-          console.log("Chat room created", result);
-        });
-      }
-    });
-  };
+  // const createMessageRoom = async () => {
+  //   await getProfileData().then((res) => {
+  //     if (res.error) {
+  //       console.log("Error", res.error);
+  //     } else if (res.data && res.data.length > 0) {
+  //       const reqUser = res.data[0];
+  //       const partnerId = "ffa62f8e-212b-4038-87ae-292156e2a819";
+  //       createChatRoom(reqUser, partnerId).then((result) => {
+  //         console.log("Chat room created", result);
+  //       });
+  //     }
+  //   });
+  // };
 
   useEffect(() => {
     fetchSavedChatRooms();
@@ -86,7 +86,7 @@ const ChatMainScreen: FC = () => {
         />
       </View>
       <View style={topGradientView}>
-        <TouchableOpacity onPress={createMessageRoom} style={headingWrapper}>
+        <TouchableOpacity onPress={() => {}} style={headingWrapper}>
           <Text style={heading}>Messages</Text>
         </TouchableOpacity>
         <View style={{ flex: 9 }}>
