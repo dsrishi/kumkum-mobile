@@ -72,6 +72,10 @@ const SelectHeightScreen: FC = () => {
     }
   };
 
+  const skipToQuickPicks = () => {
+    navigation.navigate(ScreenNames.QuickPicksScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -195,7 +199,7 @@ const SelectHeightScreen: FC = () => {
         >
           <View>
             <DButton title="Next" onPress={onPressNext} isPrimary />
-            <Text style={skipText} onPress={() => {}}>
+            <Text style={skipText} onPress={skipToQuickPicks}>
               I'll do this later.
             </Text>
           </View>

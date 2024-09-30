@@ -138,6 +138,7 @@ export const updatePassword = async (newPassword: string) => {
 
 export const signInWithGoogle = async (navigationFunction: () => void) => {
   GoogleSignin.configure({
+    offlineAccess: true,
     webClientId: GoogleAuth.WEB_CLIENT_ID,
     //iosClientId: GoogleAuth.CLIENT_ID_IOS,
   });
@@ -145,17 +146,13 @@ export const signInWithGoogle = async (navigationFunction: () => void) => {
   try {
     await GoogleSignin.hasPlayServices();
     const userInfo = await GoogleSignin.signIn();
-
-    const nonce = uuidv4();
-
-    const hashedNonce = await sha256(nonce);
-
+    console.log(userInfo);
     if (userInfo.idToken) {
       const { data, error } = await supabase.auth.signInWithIdToken({
         provider: "google",
         token: userInfo.idToken,
-        nonce: hashedNonce,
       });
+      console.log(error, data);
       if (error) {
         console.error("Error signing in with Google:", error.message);
       } else {
@@ -173,13 +170,13 @@ export const signInWithGoogle = async (navigationFunction: () => void) => {
     }
   } catch (error: any) {
     if (error.code === statusCodes.SIGN_IN_CANCELLED) {
-      // user cancelled the login flow
+      console.log("ERROR: SIGN_IN_CANCELLED");
     } else if (error.code === statusCodes.IN_PROGRESS) {
-      // operation (e.g. sign in) is in progress already
+      console.log("ERROR: IN_PROGRESS");
     } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
-      // play services not available or outdated
+      console.log("ERROR: PLAY_SERVICES_NOT_AVAILABLE");
     } else {
-      // some other error happened
+      console.log("ERROR: ", error);
     }
   }
 };

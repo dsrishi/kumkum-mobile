@@ -29,6 +29,7 @@ const SplashScreen: FC = () => {
 
         if (error) {
           console.log("Error restoring session:", error);
+          navigation.navigate(ScreenNames.GetStartScreen);
         } else {
           navigation.navigate(ScreenNames.SuggestionsScreen);
         }

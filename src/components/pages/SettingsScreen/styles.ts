@@ -19,6 +19,13 @@ interface Styles {
   navigationWrapper: ViewStyle;
   primaryIconWrapper: ViewStyle;
   logOutText: TextStyle;
+  subHeading: TextStyle;
+  accountItemWrapper: ViewStyle;
+  accountItemTitleWrapper: ViewStyle;
+  accountItemIconWrapper: ViewStyle;
+  whiteBorder: ViewStyle;
+  itemDescription: TextStyle;
+  toggleView: ViewStyle;
 }
 
 export default (): Styles =>
@@ -73,18 +80,60 @@ export default (): Styles =>
       flex: 1,
       paddingTop: 10,
     },
+    subHeading: {
+      fontFamily: FontFamily.interRegular,
+      fontWeight: "600",
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary300,
+      lineHeight: 20,
+      marginTop: 20,
+    },
+    accountItemWrapper: {
+      flexDirection: "row",
+      marginTop: 20,
+    },
+    accountItemTitleWrapper: {
+      alignSelf: "center",
+      flex: 0.8,
+    },
+    accountItemIconWrapper: {
+      flex: 0.2,
+    },
     logOutText: {
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeMedium,
-      color: Colors.primary300,
+      fontSize: FontSize.sizeXS,
+      color: Colors.primary500,
       fontWeight: "600",
       lineHeight: 16,
+      opacity: 0.75,
     },
     primaryIconWrapper: {
       borderRadius: 12,
       backgroundColor: Colors.primary400,
-      marginRight: 5,
-      flex: 0.2,
       alignSelf: "center",
+      justifyContent: "center",
+      width: 44,
+      height: 44,
+    },
+    whiteBorder: {
+      marginTop: 20,
+      borderBottomWidth: 0.6,
+      borderColor: Colors.primary400,
+    },
+    itemDescription: {
+      color: Colors.primary600,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXS,
+      fontWeight: "200",
+      lineHeight: 14,
+    },
+    toggleView: {
+      transform: [
+        { scaleX: Platform.OS === "ios" ? 0.6 : 1 },
+        { scaleY: Platform.OS === "ios" ? 0.6 : 1 },
+      ],
+      borderColor: Colors.primary600,
+      borderWidth: 1,
+      borderRadius: 15,
     },
   });

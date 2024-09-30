@@ -65,3 +65,34 @@ export const getCoordinates = async (address: string) => {
     console.error("Error fetching coordinates:", error);
   }
 };
+
+export const getAddressFromCoordinates = async (
+  latitude: number,
+  longitude: number
+) => {
+  const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GoogleApiKey.GOOGLE_API_KEY}`;
+
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (data.results && data.results.length > 0) {
+      if (
+        data.results[0].address_components.length > 0 &&
+        data.results[0].address_components[2]
+      ) {
+        return data.results[0].address_components[2].short_name; // Return the third result's formatted address
+      } else if (
+        data.results[0].address_components.length > 0 &&
+        data.results[0].address_components[1]
+      ) {
+        return data.results[0].address_components[1].short_name;
+      }
+    } else {
+      console.log("No results found");
+    }
+  } catch (error) {
+    console.error("Error fetching location data:", error);
+  }
+  return null;
+};

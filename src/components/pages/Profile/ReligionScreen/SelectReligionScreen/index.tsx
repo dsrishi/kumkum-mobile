@@ -54,6 +54,10 @@ const SelectReligionScreen: FC = () => {
     }
   };
 
+  const skipToHoroscope = () => {
+    navigation.navigate(ScreenNames.HoroscopeDetailsScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -161,7 +165,7 @@ const SelectReligionScreen: FC = () => {
         >
           <View>
             <DButton title="Next" onPress={onPressContinue} isPrimary />
-            <Text style={skipText} onPress={() => {}}>
+            <Text style={skipText} onPress={skipToHoroscope}>
               I'll do this later.
             </Text>
           </View>

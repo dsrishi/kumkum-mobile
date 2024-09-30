@@ -108,6 +108,7 @@ const ProfilePictureUploadScreen: FC = () => {
     heading,
     subHeading,
     addImageWrapper,
+    skipText,
   } = styles();
   return (
     <View style={container}>

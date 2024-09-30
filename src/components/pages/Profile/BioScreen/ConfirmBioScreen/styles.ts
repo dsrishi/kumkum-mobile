@@ -23,6 +23,10 @@ interface Styles {
   addImageWrapper: ViewStyle;
   addImageInnerWrapper: ViewStyle;
   maxWordCountText: TextStyle;
+  aiButtonWrapper: ViewStyle;
+  hoverInfoWrapper: ViewStyle;
+  hoverInfoText: TextStyle;
+  hoverInfoIconWrapper: ViewStyle;
 }
 
 export default (): Styles =>
@@ -132,5 +136,37 @@ export default (): Styles =>
       paddingBottom: 30,
       bottom: 0,
       position: "absolute",
+    },
+    aiButtonWrapper: {
+      position: "absolute",
+      right: 15,
+      top: 5,
+      backgroundColor: Colors.primary400,
+      borderRadius: 12,
+      zIndex: 1,
+    },
+    hoverInfoWrapper: {
+      position: "absolute",
+      flexDirection: "row",
+      zIndex: 1,
+      backgroundColor: Colors.primary400,
+      padding: 5,
+      borderRadius: 12,
+      right: 15,
+      top: 45,
+    },
+    hoverInfoText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary600,
+      fontWeight: "400",
+      lineHeight: 20,
+    },
+    hoverInfoIconWrapper: {
+      borderRadius: 999,
+      backgroundColor: Colors.secondary100,
+      marginLeft: 5,
+      justifyContent: "center",
+      alignSelf: "center",
     },
   });
