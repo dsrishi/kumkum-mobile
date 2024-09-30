@@ -69,6 +69,11 @@ const CareerScreen: FC = () => {
     { label: "Project Manager", value: "Project Manager" },
     { label: "My career is not listed", value: "not_listed" },
   ];
+
+  const skipToReligion = () => {
+    navigation.navigate(ScreenNames.SelectReligionScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -183,7 +188,7 @@ const CareerScreen: FC = () => {
         >
           <View>
             <DButton title="Next" onPress={onPressNext} isPrimary />
-            <Text style={skipText} onPress={() => {}}>
+            <Text style={skipText} onPress={skipToReligion}>
               I'll do this later.
             </Text>
           </View>

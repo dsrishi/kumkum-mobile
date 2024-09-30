@@ -33,6 +33,7 @@ export default (width: number, height: number): Styles =>
       padding: 20,
       marginTop: 20,
       marginBottom: 20,
+      minHeight: height - 330,
     },
     modalWrapper: {
       alignSelf: "center",
@@ -40,11 +41,10 @@ export default (width: number, height: number): Styles =>
       flex: 1,
     },
     imageContainer: {
-      height: height - 530,
+      height: height - 560,
       width: width - 70,
       borderTopLeftRadius: 16,
       borderTopRightRadius: 16,
-      marginLeft: 5,
     },
     imageContentContainer: {
       flexDirection: "row",
@@ -88,7 +88,7 @@ export default (width: number, height: number): Styles =>
     },
     descriptionWrapper: {
       flexDirection: "row",
-      paddingTop: 10,
+      marginTop: 20,
       alignSelf: "flex-start",
     },
     descriptionText: {

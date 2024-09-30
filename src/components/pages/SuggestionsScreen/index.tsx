@@ -12,23 +12,35 @@ import {
   ScreenNames,
 } from "../../../navigationTypes";
 import {
+  FilteredValues,
   HoroscopePersonDetailsType,
+  LocationType,
   MainProfileType,
   MatchProfileDataType,
   MatchProfileResponseType,
 } from "../../../dataTypes";
-import React, { FC, useEffect, useRef, useState } from "react";
+import React, { FC, useCallback, useEffect, useRef, useState } from "react";
+import {
+  addInteraction,
+  getFilteredValues,
+  getProfileData,
+} from "../../../services/ProfileServices/ProfileService";
+import {
+  fetchLocation,
+  getAddressFromCoordinates,
+} from "../../../helpers/LocationHelper/LocationHelper";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../constants";
 import { Colors } from "../../../../globalStyles";
 import { GET_MATCH_PROFILES } from "../../../graphQl/HoroscopeQueries/matchProfiles";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import IconF from "react-native-vector-icons/Feather";
 import MainProfilePreviewCard from "../../ui/organisms/MainProfilePreviewCard";
-import { getProfileData } from "../../../services/ProfileServices/ProfileService";
+import WarningModal from "../../ui/organisms/WarningModal";
 import styles from "./styles";
 import useGqlQuery from "../../../graphQl/useGqlQuery";
-import { useNavigation } from "@react-navigation/native";
 
 const SuggestionsScreen: FC = () => {
   const navigation =
@@ -42,19 +54,95 @@ const SuggestionsScreen: FC = () => {
   const [currentProfileDetails, setCurrentProfileDetails] =
     React.useState<MatchProfileDataType>();
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
+  const [filterLocation, setFilterLocation] = useState<string>("");
+  const [swipeCount, setSwipeCount] = useState<number>(0);
+  const [freeSwipeLimitModalVisible, setFreeSwipeLimitModalVisible] =
+    useState<boolean>(false);
+  const [filteredValues, setFilteredValues] = useState<FilteredValues>({
+    filterDistance: null,
+    filterMaxAge: null,
+    filterMaxHeight: null,
+    filterMinAge: null,
+    filterMinHeight: null,
+    filterReligion: null,
+    filterEducation: null,
+    filterCareer: null,
+  });
 
-  const navigateToMatchScreen = () => {
-    navigation.navigate(ScreenNames.MatchScreen);
+  const navigateToMatchScreen = (partnerId: string, percentage: number) => {
+    navigation.navigate(ScreenNames.MatchScreen, {
+      partnerId: partnerId,
+      percentage: percentage,
+    });
   };
 
-  const { data: MatchProfileResponseType, loading: boolean } = useGqlQuery(
-    GET_MATCH_PROFILES,
-    {
-      variables: {
-        distance: 90,
-      },
-    }
+  const fetchCurrentLocation = async () => {
+    const location: LocationType = (await fetchLocation()) as LocationType;
+    await getAddressFromCoordinates(
+      location.coords.latitude,
+      location.coords.longitude
+    ).then((res) => {
+      if (res) {
+        setFilterLocation(res);
+      } else {
+        console.log("Error in fetching address from coordinates");
+      }
+    });
+  };
+
+  const fetchFilteredValues = async () => {
+    await getFilteredValues().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        if (res?.data && res?.data?.length > 0) {
+          setFilteredValues(res.data[0]);
+        }
+      }
+    });
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchCurrentLocation();
+      fetchFilteredValues();
+      refetch();
+    }, [])
   );
+
+  useFocusEffect(
+    useCallback(() => {
+      if (freeSwipeLimitModalVisible || swipeCount > 5) {
+        setFreeSwipeLimitModalVisible(true);
+      }
+    }, [swipeCount, freeSwipeLimitModalVisible])
+  );
+
+  const {
+    data: MatchProfileResponseType,
+    loading: boolean,
+    refetch,
+    error,
+  } = useGqlQuery(GET_MATCH_PROFILES, {
+    variables: {
+      // distance: filteredValues.filterDistance,
+      // maxAge: filteredValues.filterMaxAge,
+      // minAge: filteredValues.filterMinAge,
+      // maxHeight: filteredValues.filterMaxHeight,
+      // minHeight: filteredValues.filterMinHeight,
+      // religion: filteredValues.filterReligion,
+      // education: filteredValues.filterEducation,
+      // career: filteredValues.filterCareer,
+      distance: null,
+      maxAge: null,
+      minAge: null,
+      maxHeight: null,
+      minHeight: null,
+      religion: null,
+      education: null,
+      career: null,
+    },
+  });
 
   const fetchProfileData = async () => {
     await getProfileData().then((res) => {
@@ -74,7 +162,12 @@ const SuggestionsScreen: FC = () => {
   }, [MatchProfileResponseType]);
 
   const handleSwipe = (index: number) => {
+    setSwipeCount(swipeCount + 1);
+    if (swipeCount === 5) {
+      setFreeSwipeLimitModalVisible(true);
+    }
     if (
+      swipeCount <= 5 &&
       flatListRef.current &&
       currentIndex.current <
         MatchProfileResponseType?.matchProfile?.data?.length
@@ -99,8 +192,13 @@ const SuggestionsScreen: FC = () => {
         onSwipe={() => handleSwipe(index)}
         onPressHoroscope={navigateToProfileHoroscopeScreen}
         onPressViewMore={navigateToProfileDetails}
+        navigateToMatchScreen={navigateToMatchScreen}
       />
     );
+  };
+
+  const hideFreeSwipeLimitModal = () => {
+    setFreeSwipeLimitModalVisible(false);
   };
 
   const fetchGirlAndBoyDetails = () => {
@@ -170,6 +268,27 @@ const SuggestionsScreen: FC = () => {
     });
   };
 
+  const navigateToPremiumScreen = () => {
+    navigation.navigate(ScreenNames.PremiumScreen);
+  };
+
+  const onClickFilters = () => {
+    navigation.navigate(ScreenNames.FiltersScreen, {
+      location: filterLocation,
+      filteredValues: filteredValues,
+    });
+  };
+
+  // const addInteractionsTemp = async () => {
+  //   await addInteraction().then((res) => {
+  //     if (res.error) {
+  //       console.log("Error", res.error);
+  //     } else {
+  //       console.log("Interaction added", res.data);
+  //     }
+  //   });
+  // };
+
   const {
     container,
     gradientView,
@@ -179,6 +298,7 @@ const SuggestionsScreen: FC = () => {
     actionContainer,
     emojiText,
     actionText,
+    filterIconWrapper,
   } = styles();
   return (
     <View style={container}>
@@ -191,14 +311,40 @@ const SuggestionsScreen: FC = () => {
       </View>
       <View style={topGradientView}>
         {!MatchProfileResponseType?.matchProfile?.data ? (
-          <ActivityIndicator
-            style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
-            size="large"
-            color={Colors.primary1000}
-          />
+          <>
+            <TouchableOpacity
+              style={filterIconWrapper}
+              onPress={onClickFilters}
+            >
+              <IconF
+                style={{ padding: 10 }}
+                name={"sliders"}
+                size={20}
+                color={Colors.primary900}
+              />
+            </TouchableOpacity>
+            <ActivityIndicator
+              style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
+              size="large"
+              color={Colors.primary1000}
+            />
+          </>
         ) : (
           <>
-            <GestureHandlerRootView style={{ flex: 1, maxHeight: "80%" }}>
+            <TouchableOpacity
+              style={filterIconWrapper}
+              onPress={onClickFilters}
+            >
+              <IconF
+                style={{ padding: 10 }}
+                name={"sliders"}
+                size={20}
+                color={Colors.primary900}
+              />
+            </TouchableOpacity>
+            <GestureHandlerRootView
+              style={{ flex: 1, maxHeight: "80%", marginTop: -15 }}
+            >
               <FlatList
                 style={{ flex: 1 }}
                 ref={flatListRef}
@@ -216,7 +362,7 @@ const SuggestionsScreen: FC = () => {
                   <Text style={actionText}>Super Dislike</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  onPress={navigateToMatchScreen}
+                  onPress={() => {}}
                   style={[actionContainer, { paddingLeft: 30 }]}
                 >
                   <Text style={emojiText}>😍</Text>
@@ -238,6 +384,18 @@ const SuggestionsScreen: FC = () => {
             screenName={BottomNavigationScreens.SUGGESTIONS}
           />
         </View>
+        <WarningModal
+          visible={freeSwipeLimitModalVisible}
+          hideModal={hideFreeSwipeLimitModal}
+          onPressButton={navigateToPremiumScreen}
+          title={"You've reached your Profile view limit for today."}
+          descriptionValue={
+            "Check back tomorrow, or upgrade to Premium for more profiles."
+          }
+          buttonTitle={"Upgrade to Premium"}
+          skipTextEnabled={true}
+          skipTextValue={"I’ll be back Tomorrow"}
+        />
       </View>
     </View>
   );

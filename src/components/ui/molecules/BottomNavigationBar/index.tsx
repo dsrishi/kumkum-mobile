@@ -46,6 +46,9 @@ const BottomNavigationBar: FC<Props> = ({ screenName }) => {
           <Text style={menuText}>Profile</Text>
         </TouchableOpacity>
         <TouchableOpacity
+          onPress={() => {
+            navigation.navigate(ScreenNames.ChatMainScreen);
+          }}
           style={
             screenName === BottomNavigationScreens.MESSAGES
               ? selectedMenuItemWrapper
@@ -69,6 +72,9 @@ const BottomNavigationBar: FC<Props> = ({ screenName }) => {
           <Text style={menuText}>Suggestions</Text>
         </TouchableOpacity>
         <TouchableOpacity
+          onPress={() => {
+            navigation.navigate(ScreenNames.MatchMainScreen);
+          }}
           style={
             screenName === BottomNavigationScreens.MATCHES
               ? selectedMenuItemWrapper
@@ -79,6 +85,9 @@ const BottomNavigationBar: FC<Props> = ({ screenName }) => {
           <Text style={menuText}>Matches</Text>
         </TouchableOpacity>
         <TouchableOpacity
+          onPress={() => {
+            navigation.navigate(ScreenNames.PremiumScreen);
+          }}
           style={
             screenName === BottomNavigationScreens.PREMIUM
               ? selectedMenuItemWrapper

@@ -35,6 +35,11 @@ const EducationScreen: FC = () => {
       });
     }
   };
+
+  const skipToCareer = () => {
+    navigation.navigate(ScreenNames.CareerScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -149,7 +154,7 @@ const EducationScreen: FC = () => {
         >
           <View>
             <DButton title="Next" onPress={onPressNext} isPrimary />
-            <Text style={skipText} onPress={() => {}}>
+            <Text style={skipText} onPress={skipToCareer}>
               I'll do this later.
             </Text>
           </View>

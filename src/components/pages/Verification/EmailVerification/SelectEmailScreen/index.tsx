@@ -43,6 +43,7 @@ const SelectEmailScreen: FC = () => {
     }
     if (validateEmail(email)) {
       if (email === route?.params?.enteredEmail) {
+        sendOTPForEmailVerification(email);
         setIsEmailFieldEmpty(false);
         navigateToVerifyEmailScreen();
       } else {

@@ -77,6 +77,25 @@ export const addQuickPicksAndFavorites = async (
   return { data, error };
 };
 
+export const addInteraction = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("interactions")
+    .insert({
+      createdBy: getUserToken,
+      updatedBy: getUserToken,
+      createdOn: new Date(),
+      updatedOn: new Date(),
+      interactionType: 3,
+      hasMatchedHoroScope: false,
+      userId: getUserToken,
+      partnerId: "2709cd1d-c1a4-45b3-a1df-c710f9f122a4",
+    })
+    .select();
+
+  return { data, error };
+};
+
 //-----------------Get Functions-------------------//
 
 export const getProfileData = async () => {
@@ -85,6 +104,12 @@ export const getProfileData = async () => {
     .from("profiles")
     .select()
     .eq("id", getUserToken);
+
+  return { data, error };
+};
+
+export const getProfileDataById = async (id: String) => {
+  const { data, error } = await supabase.from("profiles").select().eq("id", id);
 
   return { data, error };
 };
@@ -109,6 +134,15 @@ export const getUploadedPictures = async () => {
   return { data, error };
 };
 
+export const getProfilePictureById = async (id: string) => {
+  const { data, error } = await supabase
+    .from("profile_pictures")
+    .select()
+    .eq("profileId", id);
+
+  return { data, error };
+};
+
 export const getQuickPicsQuestions = async () => {
   const { data, error } = await supabase.from("quick_picks").select();
   return { data, error };
@@ -116,6 +150,28 @@ export const getQuickPicsQuestions = async () => {
 
 export const getQuickPicsAnswers = async () => {
   const { data, error } = await supabase.from("quick_pick_answers").select();
+  return { data, error };
+};
+
+export const getFilteredValues = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      "filterMinAge, filterMaxAge, filterMinHeight, filterMaxHeight, filterDistance, filterReligion, filterEducation, filterCareer"
+    )
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
+export const getPreferredReligion = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("religionPref")
+    .eq("id", getUserToken);
+
   return { data, error };
 };
 
@@ -291,6 +347,35 @@ export const updateBirthPlace = async (value: string) => {
   const { data, error } = await supabase
     .from("profiles")
     .update({ birthPlace: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateFilters = async (
+  filterMinAge: number,
+  filterMaxAge: number,
+  filterMinHeight: number,
+  filterMaxHeight: number,
+  filterDistance: number,
+  filterReligion: string,
+  filterEducation: string,
+  filterCareer: string
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({
+      filterMinAge: filterMinAge,
+      filterMaxAge: filterMaxAge,
+      filterMinHeight: filterMinHeight,
+      filterMaxHeight: filterMaxHeight,
+      filterDistance: filterDistance,
+      filterReligion: filterReligion,
+      filterEducation: filterEducation,
+      filterCareer: filterCareer,
+    })
     .eq("id", getUserToken)
     .select();
 

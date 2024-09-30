@@ -170,9 +170,15 @@ const SignUpScreen: FC = () => {
           signUpWithPhone(email, password).then((response) => {
             if (response.error) {
               setIsLoading(false);
-              toast.show("Something went wrong!", {
-                type: "danger",
-              });
+              if (response.error.message === "User already registered") {
+                toast.show("User already exists!", {
+                  type: "danger",
+                });
+              } else {
+                toast.show("Something went wrong!", {
+                  type: "danger",
+                });
+              }
               console.log(response.error);
             } else {
               AsyncStorage.setItem("user_token", response.user?.id as string);

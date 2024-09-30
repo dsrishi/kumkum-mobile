@@ -69,6 +69,10 @@ const HoroscopeDetailsScreen: FC = () => {
     }
   };
 
+  const skipToHightScreen = () => {
+    navigation.navigate(ScreenNames.SelectHeightScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -215,7 +219,7 @@ const HoroscopeDetailsScreen: FC = () => {
         >
           <View>
             <DButton title="Next" onPress={onPressNext} isPrimary />
-            <Text style={skipText} onPress={() => {}}>
+            <Text style={skipText} onPress={skipToHightScreen}>
               I'll do this later.
             </Text>
           </View>
