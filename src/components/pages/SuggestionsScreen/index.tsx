@@ -395,6 +395,7 @@ const SuggestionsScreen: FC = () => {
           buttonTitle={"Upgrade to Premium"}
           skipTextEnabled={true}
           skipTextValue={"I’ll be back Tomorrow"}
+          isCloseIconVisible={false}
         />
       </View>
     </View>

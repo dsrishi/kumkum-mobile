@@ -18,6 +18,7 @@ interface Props {
   skipTextEnabled?: boolean;
   skipTextValue?: string;
   onPressSkip?: () => void;
+  isCloseIconVisible?: boolean;
 }
 
 const WarningModal: FC<Props> = ({
@@ -31,6 +32,7 @@ const WarningModal: FC<Props> = ({
   skipTextValue,
   skipTextEnabled,
   onPressSkip,
+  isCloseIconVisible = true,
 }) => {
   const { modalContainer, closeIcon, headingText, description, skipText } =
     styles();
@@ -41,15 +43,18 @@ const WarningModal: FC<Props> = ({
         onDismiss={hideModal}
         contentContainerStyle={modalContainer}
       >
-        <View>
-          <IconF
-            style={closeIcon}
-            name={"x"}
-            size={18}
-            color={Colors.primary300}
-            onPress={hideModal}
-          />
-        </View>
+        {isCloseIconVisible ? (
+          <View>
+            <IconF
+              style={closeIcon}
+              name={"x"}
+              size={18}
+              color={Colors.primary300}
+              onPress={hideModal}
+            />
+          </View>
+        ) : null}
+
         <View style={{ paddingBottom: 10 }}>
           <Text style={headingText}>{title}</Text>
           <Text style={description}>{descriptionValue}</Text>
