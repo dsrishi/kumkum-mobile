@@ -13,6 +13,7 @@ import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarS
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
 import { updateGender } from "../../../../services/ProfileServices/ProfileService";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 
 const GenderSelectionScreen: FC = () => {
@@ -25,6 +26,7 @@ const GenderSelectionScreen: FC = () => {
   const onPressNext = async () => {
     await updateGender(checked).then((res) => {
       if (res.data) {
+        updateProfilePercentage(3);
         navigation.navigate(ScreenNames.GenderPreferenceScreen);
       } else {
         console.log(res.error);

@@ -9,6 +9,7 @@ import {
   updateLongitude,
 } from "../../../../services/ProfileServices/ProfileService";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
@@ -17,6 +18,7 @@ import { LocationType } from "../../../../dataTypes";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { fetchLocation } from "../../../../helpers/LocationHelper/LocationHelper";
 import styles from "./styles";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 
 const ShareLocationScreen: FC = () => {
@@ -36,6 +38,7 @@ const ShareLocationScreen: FC = () => {
         if (res.data) {
           updateLongitude(location.coords.longitude).then((result) => {
             if (result.data) {
+              updateProfilePercentage(5);
               navigation.navigate(ScreenNames.ProfileNameScreen);
               setIsLocationFetching(false);
             } else {

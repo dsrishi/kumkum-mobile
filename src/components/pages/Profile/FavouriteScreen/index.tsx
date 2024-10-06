@@ -21,6 +21,7 @@ import QuestionSection from "../../../ui/molecules/QuestionSection";
 import { QuestionType } from "../../../../dataTypes";
 import { addQuickPicksAndFavorites } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 
 const FavouriteScreen: FC = () => {
   const navigation =
@@ -39,6 +40,33 @@ const FavouriteScreen: FC = () => {
 
   const navigateToBiosScreen = () => {
     navigation.navigate(ScreenNames.ConfirmBioScreen);
+  };
+
+  //update profile percentage for each question
+  const updateProfilePercentageByQuestion = (selectedOption: any) => {
+    if (selectedOption.quickPickId === "71545a88-8877-465f-82fa-52cf36e12dcf") {
+      updateProfilePercentage(3);
+    } else if (
+      selectedOption.quickPickId === "773127a2-5c8a-411b-ba5e-8223113e4b2a"
+    ) {
+      updateProfilePercentage(3);
+    } else if (
+      selectedOption.quickPickId === "8e0fd0aa-1994-4486-ad25-1012f591e950"
+    ) {
+      updateProfilePercentage(3);
+    } else if (
+      selectedOption.quickPickId === "b5c7a7b6-5ea1-4dd2-835d-df729acfd5f7"
+    ) {
+      updateProfilePercentage(3);
+    } else if (
+      selectedOption.quickPickId === "286cff21-0c2f-4a05-bf01-1eaac5f149bf"
+    ) {
+      updateProfilePercentage(2);
+    } else if (
+      selectedOption.quickPickId === "aee59931-1291-4043-a9aa-16bbd3d35d20"
+    ) {
+      updateProfilePercentage(2);
+    }
   };
 
   const onPressNext = () => {
@@ -60,6 +88,7 @@ const FavouriteScreen: FC = () => {
         if (res.error) {
           console.log("Error", res.error);
         } else {
+          updateProfilePercentageByQuestion(selectedOption);
           console.log("Success", res.data);
         }
       });

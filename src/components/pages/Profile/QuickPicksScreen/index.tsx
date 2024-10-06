@@ -24,6 +24,7 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import QuestionSection from "../../../ui/molecules/QuestionSection";
 import styles from "./styles";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 
 const QuickPicksScreen: FC = () => {
@@ -103,6 +104,37 @@ const QuickPicksScreen: FC = () => {
     });
   };
 
+  //update profile percentage for each question
+  const updateProfilePercentageByQuestion = (selectedOption: any) => {
+    if (selectedOption.quickPickId === "3d2bff22-e5f3-4129-9c53-c21070811a22") {
+      updateProfilePercentage(4);
+    } else if (
+      selectedOption.quickPickId === "03977c9f-f351-4407-9bba-905fd4cbd14b"
+    ) {
+      updateProfilePercentage(3);
+    } else if (
+      selectedOption.quickPickId === "1d9e4eb5-acfb-47f8-923e-e2b38f0d6c41"
+    ) {
+      updateProfilePercentage(3);
+    } else if (
+      selectedOption.quickPickId === "2393f869-824f-4d39-b88c-922c058a313f"
+    ) {
+      updateProfilePercentage(3);
+    } else if (
+      selectedOption.quickPickId === "660d34f8-31f0-4a3c-bc88-78534d5820e6"
+    ) {
+      updateProfilePercentage(3);
+    } else if (
+      selectedOption.quickPickId === "cc6d19e8-a936-41f4-a93e-041aabc563f7"
+    ) {
+      updateProfilePercentage(2);
+    } else if (
+      selectedOption.quickPickId === "aea93db5-9c63-4f43-b5ae-7a11425edb68"
+    ) {
+      updateProfilePercentage(2);
+    }
+  };
+
   const onPressNext = () => {
     const selectedOptionsArray = Object.keys(selectedOptions).map((key) => {
       return {
@@ -121,6 +153,7 @@ const QuickPicksScreen: FC = () => {
         if (res.error) {
           console.log("Error", res.error);
         } else {
+          updateProfilePercentageByQuestion(selectedOption);
           console.log("Success", res.data);
         }
       });

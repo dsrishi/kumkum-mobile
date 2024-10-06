@@ -15,6 +15,7 @@ import WarningModal from "../../../ui/organisms/WarningModal";
 import moment from "moment";
 import styles from "./styles";
 import { updateBirthDate } from "../../../../services/ProfileServices/ProfileService";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 
 const BirthDayScreen: FC = () => {
@@ -67,6 +68,7 @@ const BirthDayScreen: FC = () => {
     if (isOlderThan18(date)) {
       updateBirthDate(birthdate).then((res) => {
         if (res.data) {
+          updateProfilePercentage(5);
           navigation.navigate(ScreenNames.ProfilePictureMainScreen);
         } else {
           console.log(res.error);

@@ -21,6 +21,7 @@ import IconI from "react-native-vector-icons/Ionicons";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
 import { updateBio } from "../../../../../services/ProfileServices/ProfileService";
+import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import useGqlQuery from "../../../../../graphQl/useGqlQuery";
 import { useNavigation } from "@react-navigation/native";
 
@@ -55,6 +56,7 @@ const ConfirmBioScreen: FC = () => {
       if (res.error) {
         console.log("Error", res.error);
       } else {
+        updateProfilePercentage(4);
         navigateToShareDetailsScreen();
       }
     });
