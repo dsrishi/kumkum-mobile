@@ -20,6 +20,7 @@ import GalleryImageSectionList from "../../../../ui/organisms/GalleryImageSectio
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import WarningModal from "../../../../ui/organisms/WarningModal";
 import styles from "./styles";
+import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 
 const ProfilePictureUploadScreen: FC = () => {
   const navigation =
@@ -95,6 +96,7 @@ const ProfilePictureUploadScreen: FC = () => {
           }
         });
       });
+      updateProfilePercentage(5);
       navigation.navigate(ScreenNames.EducationScreen);
     }
   };

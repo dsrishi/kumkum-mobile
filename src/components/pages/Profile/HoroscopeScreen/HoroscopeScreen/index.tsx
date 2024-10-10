@@ -21,6 +21,7 @@ import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressB
 import { SvgXml } from "react-native-svg";
 import styles from "./styles";
 import { updateBirthPlace } from "../../../../../services/ProfileServices/ProfileService";
+import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import useGqlMutation from "../../../../../graphQl/useGqlMutations";
 
 const HoroscopeScreen: FC = () => {
@@ -81,6 +82,7 @@ const HoroscopeScreen: FC = () => {
       if (res.error) {
         console.log("Error", res.error);
       } else {
+        updateProfilePercentage(4);
         navigateToHeightScreen();
       }
     });

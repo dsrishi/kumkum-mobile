@@ -12,6 +12,7 @@ import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarS
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
 import { updateEducation } from "../../../../services/ProfileServices/ProfileService";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 
 const EducationScreen: FC = () => {
@@ -30,6 +31,7 @@ const EducationScreen: FC = () => {
         if (res.error) {
           console.log(res.error);
         } else {
+          updateProfilePercentage(5);
           navigateToCareerScreen();
         }
       });
@@ -37,7 +39,7 @@ const EducationScreen: FC = () => {
   };
 
   const skipToCareer = () => {
-    navigation.navigate(ScreenNames.CareerScreen);
+    navigateToCareerScreen();
   };
 
   const {

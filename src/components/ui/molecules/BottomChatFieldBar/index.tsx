@@ -21,7 +21,7 @@ const BottomChatFieldBar: FC<Props> = ({ onSendMessage, setLastMessage }) => {
     iconWrapper,
     iconInnerWrapper,
     iconView,
-  } = styles();
+  } = styles(message);
   return (
     <View>
       <View style={redLine} />
@@ -36,24 +36,27 @@ const BottomChatFieldBar: FC<Props> = ({ onSendMessage, setLastMessage }) => {
             />
           </View>
         </View>
-        <View style={iconWrapper}>
-          <TouchableOpacity
-            style={iconInnerWrapper}
-            onPress={() => {
-              onSendMessage(message);
-              setLastMessage(message);
-              setMessage("");
-              Keyboard.dismiss();
-            }}
-          >
-            <IconI
-              style={iconView}
-              name={"send-sharp"}
-              size={20}
-              color={Colors.primary300}
-            />
-          </TouchableOpacity>
-        </View>
+        {message ? (
+          <View style={iconWrapper}>
+            <TouchableOpacity
+              style={iconInnerWrapper}
+              onPress={() => {
+                onSendMessage(message);
+                setLastMessage(message);
+                setMessage("");
+                Keyboard.dismiss();
+              }}
+              disabled={!message}
+            >
+              <IconI
+                style={iconView}
+                name={"send-sharp"}
+                size={20}
+                color={Colors.primary300}
+              />
+            </TouchableOpacity>
+          </View>
+        ) : null}
       </View>
     </View>
   );

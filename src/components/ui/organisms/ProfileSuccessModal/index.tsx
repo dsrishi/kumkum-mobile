@@ -10,6 +10,7 @@ import styles from "./styles";
 
 interface Props {
   profileImage: string;
+  profilePercentage: number;
   visible: boolean;
   hideModal: () => void;
   onPressButton: () => void;
@@ -17,6 +18,7 @@ interface Props {
 
 const ProfileSuccessModal: FC<Props> = ({
   profileImage,
+  profilePercentage,
   visible,
   hideModal,
   onPressButton,
@@ -46,7 +48,7 @@ const ProfileSuccessModal: FC<Props> = ({
         </View>
         <View style={{ alignSelf: "center" }}>
           <CircularProgressBar
-            progress={35}
+            progress={profilePercentage}
             size={100}
             imageSource={{
               uri: profileImage,

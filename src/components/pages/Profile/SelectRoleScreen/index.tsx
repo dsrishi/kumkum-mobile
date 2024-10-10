@@ -6,10 +6,12 @@ import { FC, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { ProgressBar, RadioButton } from "react-native-paper";
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { updateRole } from "../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 
@@ -21,6 +23,7 @@ const SelectRoleScreen: FC = () => {
   const [checked, setChecked] = useState("");
 
   const navigateToShareLocationScreen = () => {
+    updateProfilePercentage(3);
     navigation.navigate(ScreenNames.ShareLocationScreen);
   };
 

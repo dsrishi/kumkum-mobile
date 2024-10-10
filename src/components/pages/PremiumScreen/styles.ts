@@ -69,7 +69,7 @@ export default (selectedTab: string): Styles =>
     },
     innerContainer: {
       paddingTop: 40,
-      paddingHorizontal: 5,
+      paddingHorizontal: 4.5,
       borderRadius: 15,
       width: "90%", // Better for most screens
       alignSelf: "center",
@@ -110,7 +110,8 @@ export default (selectedTab: string): Styles =>
       lineHeight: 20,
     },
     tabContentContainer: {
-      paddingHorizontal: 26,
+      paddingRight: 25.8,
+      paddingLeft: 26,
       borderBottomLeftRadius: 10,
       borderBottomRightRadius: 10,
       borderTopRightRadius: selectedTab === "Free" ? 10 : 0,

@@ -13,6 +13,7 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
+import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import { updateReligionPref } from "../../../../../services/ProfileServices/ProfileService";
 
 const PreferedReligionScreen: FC = () => {
@@ -52,6 +53,7 @@ const PreferedReligionScreen: FC = () => {
         if (res.error) {
           console.log("Error", res.error);
         } else {
+          updateProfilePercentage(4);
           navigateToHoroscopeMainScreen();
         }
       });
@@ -60,6 +62,7 @@ const PreferedReligionScreen: FC = () => {
         if (res.error) {
           console.log("Error", res.error);
         } else {
+          updateProfilePercentage(4);
           navigateToHoroscopeMainScreen();
         }
       });

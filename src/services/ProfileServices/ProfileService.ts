@@ -175,6 +175,16 @@ export const getPreferredReligion = async () => {
   return { data, error };
 };
 
+export const getProfilePercentage = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("profilePercentage")
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
 //-----------------Update Functions-------------------//
 
 export const updateRole = async (value: string) => {
@@ -376,6 +386,17 @@ export const updateFilters = async (
       filterEducation: filterEducation,
       filterCareer: filterCareer,
     })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateProfileCompletePercentage = async (value: number) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ profilePercentage: value })
     .eq("id", getUserToken)
     .select();
 

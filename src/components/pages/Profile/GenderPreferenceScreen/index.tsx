@@ -12,6 +12,7 @@ import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarS
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
 import { updateGenderPref } from "../../../../services/ProfileServices/ProfileService";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 
 const GenderPreferenceScreen: FC = () => {
@@ -21,6 +22,7 @@ const GenderPreferenceScreen: FC = () => {
     >();
   const [checked, setChecked] = useState("");
   const navigateToBirthdayScreen = () => {
+    updateProfilePercentage(3);
     navigation.navigate(ScreenNames.BirthDayScreen);
   };
 
