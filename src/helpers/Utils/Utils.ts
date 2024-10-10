@@ -1,3 +1,8 @@
+import {
+  getProfilePercentage,
+  updateProfileCompletePercentage,
+} from "../../services/ProfileServices/ProfileService";
+
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 //Calculate age from date of birth
@@ -8,13 +13,68 @@ export const calculateAge = (dob: string) => {
   return Math.abs(age_dt.getUTCFullYear() - 1970);
 };
 
+// export const updateProfilePercentage = async (screenPoints: number) => {
+//   await getProfilePercentage().then(async (res) => {
+//     if (res.error) {
+//       console.log("Error in getting profile percentage", res.error);
+//     } else {
+//       // return res.data;
+//       if (res.data) {
+//         console.log(res.data[0].profilePercentage, "prev percentage");
+//         const profilePercentage = res.data[0].profilePercentage
+//           ? res.data[0].profilePercentage
+//           : 0;
+//         console.log("profilePercentage", profilePercentage);
+//         console.log("screenPoints", screenPoints);
+//         if (screenPoints) {
+//           const updatedProfilePercentage =
+//             parseInt(profilePercentage) + screenPoints;
+//           await updateProfileCompletePercentage(updatedProfilePercentage);
+//         }
+//       }
+//     }
+//   });
+// };
 export const updateProfilePercentage = async (screenPoints: number) => {
-  const profilePercentage = await AsyncStorage.getItem("profile_percentage");
-  if (profilePercentage) {
-    const updatedProfilePercentage = parseInt(profilePercentage) + screenPoints;
-    await AsyncStorage.setItem(
-      "profile_percentage",
-      updatedProfilePercentage.toString()
-    );
+  try {
+    let res = await getProfilePercentage();
+
+    if (res.error) {
+      console.log("Error in getting profile percentage", res.error);
+      return;
+    }
+
+    if (res.data) {
+      let profilePercentage = res.data[0].profilePercentage
+        ? parseInt(res.data[0].profilePercentage)
+        : 0;
+
+      console.log(res.data[0].profilePercentage, "prev percentage");
+      console.log("Initial profilePercentage:", profilePercentage);
+      console.log("screenPoints:", screenPoints);
+
+      if (screenPoints) {
+        profilePercentage += screenPoints;
+
+        console.log("Updated profilePercentage:", profilePercentage);
+
+        // Update the percentage and refetch updated data
+        await updateProfileCompletePercentage(profilePercentage);
+
+        // Refetch the updated profile percentage
+        res = await getProfilePercentage();
+        if (res.data) {
+          profilePercentage = res.data[0].profilePercentage
+            ? parseInt(res.data[0].profilePercentage)
+            : 0;
+          console.log(
+            "Refetched profilePercentage after update:",
+            profilePercentage
+          );
+        }
+      }
+    }
+  } catch (error) {
+    console.error("Error in updating profile percentage:", error);
   }
 };

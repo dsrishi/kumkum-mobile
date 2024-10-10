@@ -74,7 +74,13 @@ const WarningModal: FC<Props> = ({
             isPrimary
           />
           {skipTextEnabled ? (
-            <Text style={skipText} onPress={onPressSkip}>
+            <Text
+              style={skipText}
+              onPress={() => {
+                onPressSkip && onPressSkip();
+                hideModal();
+              }}
+            >
               {skipTextValue}
             </Text>
           ) : null}

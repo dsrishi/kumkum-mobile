@@ -168,9 +168,6 @@ const ConfirmBioScreen: FC = () => {
               onPress={onPressContinue}
               isPrimary
             />
-            <Text style={skipText} onPress={() => {}}>
-              I'll do this later.
-            </Text>
           </View>
         </View>
       </View>

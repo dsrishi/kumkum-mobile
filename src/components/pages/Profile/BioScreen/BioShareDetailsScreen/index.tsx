@@ -12,6 +12,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import {
+  getProfilePercentage,
+  getUploadedPictures,
+} from "../../../../../services/ProfileServices/ProfileService";
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
@@ -20,7 +24,6 @@ import IconF from "react-native-vector-icons/Feather";
 import { ProfilePictureType } from "../../../../../dataTypes";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import ProfileSuccessModal from "../../../../ui/organisms/ProfileSuccessModal";
-import { getUploadedPictures } from "../../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
@@ -31,9 +34,22 @@ const BioShareDetailsScreen: FC = () => {
     >();
 
   const [visibleSuccessModal, setVisibleSuccessModal] = useState(false);
+  const [profilePercentage, setProfilePercentage] = useState<number>(0);
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []
   );
+
+  const getProfilePercentageData = async () => {
+    await getProfilePercentage().then((res) => {
+      if (res.error) {
+        console.log("Error in getting profile percentage", res.error);
+      } else {
+        if (res.data) {
+          setProfilePercentage(res.data[0].profilePercentage || 0);
+        }
+      }
+    });
+  };
 
   const onPressConfirm = () => {
     setVisibleSuccessModal(true);
@@ -58,6 +74,7 @@ const BioShareDetailsScreen: FC = () => {
 
   useEffect(() => {
     fetchUploadPictures();
+    getProfilePercentageData();
   }, []);
 
   const {
@@ -188,6 +205,7 @@ const BioShareDetailsScreen: FC = () => {
         </View>
         <ProfileSuccessModal
           profileImage={uploadPictures[uploadPictures.length - 1]?.blobUrl}
+          profilePercentage={profilePercentage}
           visible={visibleSuccessModal}
           hideModal={hideSuccessModal}
           onPressButton={navigateToMainProfile}

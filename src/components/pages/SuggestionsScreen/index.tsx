@@ -272,6 +272,10 @@ const SuggestionsScreen: FC = () => {
     navigation.navigate(ScreenNames.PremiumScreen);
   };
 
+  const navigateToProfileScreen = () => {
+    navigation.navigate(ScreenNames.MainProfileScreen);
+  };
+
   const onClickFilters = () => {
     navigation.navigate(ScreenNames.FiltersScreen, {
       location: filterLocation,
@@ -395,6 +399,7 @@ const SuggestionsScreen: FC = () => {
           buttonTitle={"Upgrade to Premium"}
           skipTextEnabled={true}
           skipTextValue={"I’ll be back Tomorrow"}
+          onPressSkip={navigateToProfileScreen}
           isCloseIconVisible={false}
         />
       </View>

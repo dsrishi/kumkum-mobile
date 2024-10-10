@@ -75,7 +75,9 @@ const ProfilePreviewModal: FC<Props> = ({
               </View>
               <View>
                 <View style={percentageWrapper}>
-                  <Text style={percentageText}>34%</Text>
+                  <Text style={percentageText}>
+                    {profileData[0]?.profilePercentage}%
+                  </Text>
                 </View>
               </View>
             </View>

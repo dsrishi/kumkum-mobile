@@ -54,6 +54,10 @@ const ShareLocationScreen: FC = () => {
     }
   };
 
+  const skipToProfileNameScreen = () => {
+    navigation.navigate(ScreenNames.ProfileNameScreen);
+  };
+
   const hideInfoModal = () => {
     setInfoModalVisible(false);
   };
@@ -133,7 +137,9 @@ const ShareLocationScreen: FC = () => {
               isPrimary
               isLoading={isLocationFetching}
             />
-            <Text style={skipText}>No Thanks!</Text>
+            <Text style={skipText} onPress={skipToProfileNameScreen}>
+              No Thanks!
+            </Text>
           </View>
         </View>
         <InfoModal
