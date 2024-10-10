@@ -61,6 +61,7 @@ const MainProfileScreen: FC = () => {
       if (res.error) {
         console.log("Error", res.error);
       } else {
+        console.log("Profile Data", res.data);
         setProfileData(res.data || []);
       }
     });
@@ -116,7 +117,7 @@ const MainProfileScreen: FC = () => {
         <View style={profileImageSection}>
           <View style={{ alignSelf: "center" }}>
             <CircularProgressBar
-              progress={35}
+              progress={profileData[0]?.profilePercentage || 0}
               size={100}
               imageSource={{
                 uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,

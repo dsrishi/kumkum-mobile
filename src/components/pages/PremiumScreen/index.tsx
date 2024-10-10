@@ -96,10 +96,10 @@ const PremiumScreen: FC = () => {
                     Unlimited Chats with Mutual Matches
                   </Text>
                 </View>
-                <View style={contentTextItemWrapper}>
+                {/* <View style={contentTextItemWrapper}>
                   <IconF name={"check"} size={18} color={Colors.secondary000} />
                   <Text style={contentText}>Undo Last Swipe if accidental</Text>
-                </View>
+                </View> */}
                 <View style={subscribeContentWrapper}>
                   <View
                     style={{
@@ -148,10 +148,10 @@ const PremiumScreen: FC = () => {
                     Unlimited Chats with Mutual Matches
                   </Text>
                 </View>
-                <View style={contentTextItemWrapper}>
+                {/* <View style={contentTextItemWrapper}>
                   <IconF name={"check"} size={18} color={Colors.secondary000} />
                   <Text style={contentText}>Undo Last Swipe if accidental</Text>
-                </View>
+                </View> */}
                 <View
                   style={{
                     alignItems: "center",

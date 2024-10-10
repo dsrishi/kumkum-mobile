@@ -1,4 +1,4 @@
-import { Image, Text, View } from "react-native";
+import { Image, Keyboard, Pressable, Text, View } from "react-native";
 import React, { FC, useState } from "react";
 import {
   ScreenNames,
@@ -78,10 +78,11 @@ const SelectEmailScreen: FC = () => {
             Verify your email to easily recover your account when needed.
           </Text>
         </View>
-        <View
+        <Pressable
           style={{
             flex: 7,
           }}
+          onPress={Keyboard.dismiss}
         >
           <View>
             <DTextInput
@@ -93,10 +94,10 @@ const SelectEmailScreen: FC = () => {
               isFieldEmpty={isEmailFieldEmpty}
             />
             <Text style={supportText}>
-              We'll send a 4-digit code to this email.
+              We'll send a 6-digit code to this email.
             </Text>
           </View>
-        </View>
+        </Pressable>
         <View
           style={{
             bottom: 0,
@@ -107,7 +108,6 @@ const SelectEmailScreen: FC = () => {
         >
           <View>
             <DButton title="Next" onPress={onPressNext} isPrimary />
-            <Text style={skipText}>I'll do this later</Text>
           </View>
         </View>
       </View>

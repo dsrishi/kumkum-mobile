@@ -163,6 +163,7 @@ export const signInWithGoogle = async (navigationFunction: () => void) => {
           data.session.access_token || ""
         );
         await AsyncStorage.setItem("refresh_token", data.session.refresh_token);
+        await AsyncStorage.setItem("profile_percentage", "0" as string);
         navigationFunction();
       }
     } else {
@@ -219,6 +220,7 @@ export const signInWithApple = async (navigationFunction: () => void) => {
           data.session.access_token || ""
         );
         await AsyncStorage.setItem("refresh_token", data.session.refresh_token);
+        await AsyncStorage.setItem("profile_percentage", "0" as string);
         navigationFunction();
 
         // Determine if this is a sign-up or sign-in based on the availability of email/fullName

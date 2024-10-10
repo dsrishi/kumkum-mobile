@@ -1,4 +1,4 @@
-import { Image, Keyboard, Text, View } from "react-native";
+import { Image, Keyboard, Pressable, Text, View } from "react-native";
 import React, { FC, useRef, useState } from "react";
 import {
   ScreenNames,
@@ -84,10 +84,11 @@ const SelectNumberScreen: FC = () => {
             Verify your phone to help us fight fake profiles and build trust.
           </Text>
         </View>
-        <View
+        <Pressable
           style={{
             flex: 7,
           }}
+          onPress={Keyboard.dismiss}
         >
           <View>
             <PhoneInput
@@ -115,11 +116,11 @@ const SelectNumberScreen: FC = () => {
               textContainerStyle={numberContainer}
             />
             <Text style={supportText}>
-              We'll send a 4-digit verification code to the number you provide
+              We'll send a 6-digit verification code to the number you provide
               here.
             </Text>
           </View>
-        </View>
+        </Pressable>
         <View
           style={{
             bottom: 0,
@@ -130,7 +131,6 @@ const SelectNumberScreen: FC = () => {
         >
           <View>
             <DButton title="Next" onPress={onPressNext} isPrimary />
-            <Text style={skipText}>I'll do this later</Text>
           </View>
         </View>
       </View>

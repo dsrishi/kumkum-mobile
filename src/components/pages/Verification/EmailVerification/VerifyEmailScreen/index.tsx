@@ -97,6 +97,7 @@ const VerifyEmailScreen: FC = () => {
           "refresh_token",
           response.data.session.refresh_token
         );
+        AsyncStorage.setItem("profile_percentage", "0" as string);
         setSuccessModalVisible(true);
       }
     });

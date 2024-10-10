@@ -228,6 +228,7 @@ export type MainProfileType = {
   genderPref: string;
   religionPref: string;
   birthPlace: string;
+  profilePercentage: number;
 };
 
 export type ProfilePictureType = {

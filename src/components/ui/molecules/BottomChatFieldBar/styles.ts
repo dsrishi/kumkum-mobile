@@ -17,7 +17,7 @@ interface Styles {
   iconView: ViewStyle;
 }
 
-export default (): Styles =>
+export default (message: string): Styles =>
   StyleSheet.create({
     redLine: {
       borderWidth: 1,
@@ -29,7 +29,7 @@ export default (): Styles =>
       backgroundColor: Colors.primary900,
     },
     textInputContainer: {
-      flex: 0.8,
+      flex: message ? 0.8 : 1,
     },
     textInputWrapper: {
       borderWidth: 1,

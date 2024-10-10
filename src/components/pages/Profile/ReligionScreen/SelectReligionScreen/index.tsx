@@ -11,6 +11,7 @@ import { Dropdown } from "react-native-element-dropdown";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
+import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import { updateReligion } from "../../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 
@@ -48,6 +49,7 @@ const SelectReligionScreen: FC = () => {
         if (res.error) {
           console.log("Error", res.error);
         } else {
+          updateProfilePercentage(4);
           navigateToPreferredReligionScreen();
         }
       });

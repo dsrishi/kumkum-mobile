@@ -24,6 +24,7 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import QuestionSection from "../../../ui/molecules/QuestionSection";
 import styles from "./styles";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 
 const QuickPicksScreen: FC = () => {
@@ -37,6 +38,7 @@ const QuickPicksScreen: FC = () => {
   }>({});
   const [quickPicksQuestions, setQuickPicksQuestions] = useState<any[]>([]);
   const [quickPicksAnswers, setQuickPicksAnswers] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const fetchQuickPicksQuestions = async () => {
     await getQuickPicsQuestions().then((res) => {
@@ -103,7 +105,41 @@ const QuickPicksScreen: FC = () => {
     });
   };
 
-  const onPressNext = () => {
+  //update profile percentage for each question
+  const updateProfilePercentageByQuestion = (selectedOption: any): number => {
+    if (selectedOption.quickPickId === "3d2bff22-e5f3-4129-9c53-c21070811a22") {
+      return 4;
+    } else if (
+      selectedOption.quickPickId === "03977c9f-f351-4407-9bba-905fd4cbd14b"
+    ) {
+      return 3;
+    } else if (
+      selectedOption.quickPickId === "1d9e4eb5-acfb-47f8-923e-e2b38f0d6c41"
+    ) {
+      return 3;
+    } else if (
+      selectedOption.quickPickId === "2393f869-824f-4d39-b88c-922c058a313f"
+    ) {
+      return 3;
+    } else if (
+      selectedOption.quickPickId === "660d34f8-31f0-4a3c-bc88-78534d5820e6"
+    ) {
+      return 3;
+    } else if (
+      selectedOption.quickPickId === "cc6d19e8-a936-41f4-a93e-041aabc563f7"
+    ) {
+      return 2;
+    } else if (
+      selectedOption.quickPickId === "aea93db5-9c63-4f43-b5ae-7a11425edb68"
+    ) {
+      return 2;
+    } else {
+      return 0;
+    }
+  };
+
+  const onPressNext = async () => {
+    setIsLoading(true);
     const selectedOptionsArray = Object.keys(selectedOptions).map((key) => {
       return {
         quickPickId: selectedOptions[key].questionId,
@@ -111,21 +147,29 @@ const QuickPicksScreen: FC = () => {
         preferred: false,
       };
     });
+    for (const selectedOption of selectedOptionsArray) {
+      try {
+        const res = await addQuickPicksAndFavorites(
+          selectedOption.quickPickId,
+          selectedOption.quickPickAnswerId,
+          selectedOption.preferred
+        );
 
-    selectedOptionsArray.map((selectedOption) => {
-      addQuickPicksAndFavorites(
-        selectedOption.quickPickId,
-        selectedOption.quickPickAnswerId,
-        selectedOption.preferred
-      ).then((res) => {
         if (res.error) {
+          setIsLoading(false);
           console.log("Error", res.error);
         } else {
+          const value: number =
+            updateProfilePercentageByQuestion(selectedOption);
+          await updateProfilePercentage(value); // Ensure this completes before the next iteration
           console.log("Success", res.data);
         }
-      });
-    });
-
+      } catch (error) {
+        setIsLoading(false);
+        console.error("Error during processing:", error);
+      }
+    }
+    setIsLoading(false);
     navigateToFavouritesScreen();
   };
 
@@ -202,7 +246,12 @@ const QuickPicksScreen: FC = () => {
                 }}
               >
                 <View>
-                  <DButton title="Next" onPress={onPressNext} isPrimary />
+                  <DButton
+                    title="Next"
+                    onPress={onPressNext}
+                    isPrimary
+                    isLoading={isLoading}
+                  />
                 </View>
               </View>
             </ScrollView>

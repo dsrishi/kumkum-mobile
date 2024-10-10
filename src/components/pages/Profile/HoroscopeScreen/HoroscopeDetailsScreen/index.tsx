@@ -18,6 +18,7 @@ import { getCoordinates } from "../../../../../helpers/LocationHelper/LocationHe
 import { getUserBirthDate } from "../../../../../services/ProfileServices/ProfileService";
 import moment from "moment";
 import styles from "./styles";
+import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 
@@ -61,6 +62,7 @@ const HoroscopeDetailsScreen: FC = () => {
         "T" +
         moment(time).format("HH:mm:ss");
 
+      updateProfilePercentage(4);
       navigateToHoroscopeScreen(coordinates, birthDateAndTime, location);
     } else {
       toast.show("Missing Details!", {

@@ -158,7 +158,7 @@ const ProfilePictureMainScreen: FC = () => {
             </View>
           </TouchableOpacity>
         </View>
-        <View
+        {/* <View
           style={{
             bottom: 0,
             position: "absolute",
@@ -176,7 +176,7 @@ const ProfilePictureMainScreen: FC = () => {
               I'll do this later.
             </Text>
           </View>
-        </View>
+        </View> */}
         <WarningModal
           visible={warningModalVisible}
           hideModal={hideWarningModal}

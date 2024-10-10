@@ -13,6 +13,7 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
 import { updateCareer } from "../../../../services/ProfileServices/ProfileService";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 
 const CareerScreen: FC = () => {
@@ -36,6 +37,7 @@ const CareerScreen: FC = () => {
           if (res.error) {
             console.log(res.error);
           } else {
+            updateProfilePercentage(5);
             navigateToReligionScreen();
           }
         });
@@ -46,6 +48,7 @@ const CareerScreen: FC = () => {
           if (res.error) {
             console.log(res.error);
           } else {
+            updateProfilePercentage(5);
             navigateToReligionScreen();
           }
         });
@@ -71,7 +74,7 @@ const CareerScreen: FC = () => {
   ];
 
   const skipToReligion = () => {
-    navigation.navigate(ScreenNames.SelectReligionScreen);
+    navigateToReligionScreen();
   };
 
   const {
