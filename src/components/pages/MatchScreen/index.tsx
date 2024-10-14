@@ -17,6 +17,7 @@ import { Colors } from "../../../../globalStyles";
 import DButton from "../../ui/atoms/DButton";
 import IconI from "react-native-vector-icons/Ionicons";
 import { calculateAge } from "../../../helpers/Utils/Utils";
+import { createChatRoom } from "../../../services/ChatServices/ChatService";
 import styles from "./styles";
 
 const MatchScreen: FC = () => {
@@ -80,6 +81,24 @@ const MatchScreen: FC = () => {
         console.log("Error", res.error);
       } else {
         setPartnerUploadPictures(res.data || []);
+      }
+    });
+  };
+
+  //function for create room for chat
+  const createMessageRoom = async () => {
+    const reqUserInfo = {
+      id: profileData[0].id,
+      firstName: profileData[0].firstName,
+      lastName: profileData[0].lastName,
+      email: profileData[0].email,
+    };
+    await createChatRoom(reqUserInfo, partnerId).then((result) => {
+      if (result && result.success) {
+        navigation.navigate(ScreenNames.ChatMainScreen);
+        console.log("Chat room created", result);
+      } else {
+        console.log("Failed to create chat room");
       }
     });
   };
@@ -196,7 +215,11 @@ const MatchScreen: FC = () => {
         </View>
         <View style={footerView}>
           <View>
-            <DButton title="Start Chatting Now" isPrimary />
+            <DButton
+              title="Start Chatting Now"
+              onPress={createMessageRoom}
+              isPrimary
+            />
             <Text
               style={skipText}
               onPress={() => {
