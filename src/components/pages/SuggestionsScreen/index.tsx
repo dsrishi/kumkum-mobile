@@ -38,6 +38,7 @@ import { GET_MATCH_PROFILES } from "../../../graphQl/HoroscopeQueries/matchProfi
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import IconF from "react-native-vector-icons/Feather";
 import MainProfilePreviewCard from "../../ui/organisms/MainProfilePreviewCard";
+import NoFoundModal from "../../ui/organisms/NoFoundModal";
 import WarningModal from "../../ui/organisms/WarningModal";
 import styles from "./styles";
 import useGqlQuery from "../../../graphQl/useGqlQuery";
@@ -58,6 +59,7 @@ const SuggestionsScreen: FC = () => {
   const [swipeCount, setSwipeCount] = useState<number>(0);
   const [freeSwipeLimitModalVisible, setFreeSwipeLimitModalVisible] =
     useState<boolean>(false);
+  const [noFoundModalVisible, setNoFoundModalVisible] = useState<boolean>(true);
   const [filteredValues, setFilteredValues] = useState<FilteredValues>({
     filterDistance: null,
     filterMaxAge: null,
@@ -110,14 +112,6 @@ const SuggestionsScreen: FC = () => {
     }, [])
   );
 
-  useFocusEffect(
-    useCallback(() => {
-      if (freeSwipeLimitModalVisible || swipeCount > 5) {
-        setFreeSwipeLimitModalVisible(true);
-      }
-    }, [swipeCount, freeSwipeLimitModalVisible])
-  );
-
   const {
     data: MatchProfileResponseType,
     loading: boolean,
@@ -143,6 +137,23 @@ const SuggestionsScreen: FC = () => {
       career: null,
     },
   });
+
+  useFocusEffect(
+    useCallback(() => {
+      if (freeSwipeLimitModalVisible || swipeCount > 5) {
+        setFreeSwipeLimitModalVisible(true);
+      }
+      if (MatchProfileResponseType?.matchProfile?.data.length === swipeCount) {
+        setNoFoundModalVisible(true);
+      } else {
+        setNoFoundModalVisible(false);
+      }
+    }, [
+      swipeCount,
+      freeSwipeLimitModalVisible,
+      MatchProfileResponseType?.matchProfile?.data.length,
+    ])
+  );
 
   const fetchProfileData = async () => {
     await getProfileData().then((res) => {
@@ -277,6 +288,7 @@ const SuggestionsScreen: FC = () => {
   };
 
   const onClickFilters = () => {
+    setNoFoundModalVisible(false);
     navigation.navigate(ScreenNames.FiltersScreen, {
       location: filterLocation,
       filteredValues: filteredValues,
@@ -346,34 +358,56 @@ const SuggestionsScreen: FC = () => {
                 color={Colors.primary900}
               />
             </TouchableOpacity>
-            <GestureHandlerRootView
-              style={{ flex: 1, maxHeight: "80%", marginTop: -15 }}
-            >
-              <FlatList
-                style={{ flex: 1 }}
-                ref={flatListRef}
-                data={MatchProfileResponseType?.matchProfile?.data || []}
-                renderItem={renderCard}
-                scrollEnabled={false}
-              />
-            </GestureHandlerRootView>
-            <View
-              style={{ bottom: 80, position: "absolute", alignSelf: "center" }}
-            >
-              <View style={actionWrapper}>
-                <TouchableOpacity style={actionContainer}>
-                  <Text style={emojiText}>🥴</Text>
-                  <Text style={actionText}>Super Dislike</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => {}}
-                  style={[actionContainer, { paddingLeft: 30 }]}
+            {MatchProfileResponseType?.matchProfile?.data.length !==
+            swipeCount ? (
+              <>
+                <GestureHandlerRootView
+                  style={{ flex: 1, maxHeight: "80%", marginTop: -15 }}
                 >
-                  <Text style={emojiText}>😍</Text>
-                  <Text style={actionText}>Super Like</Text>
-                </TouchableOpacity>
+                  <FlatList
+                    style={{ flex: 1 }}
+                    ref={flatListRef}
+                    data={MatchProfileResponseType?.matchProfile?.data || []}
+                    renderItem={renderCard}
+                    scrollEnabled={false}
+                  />
+                </GestureHandlerRootView>
+                <View
+                  style={{
+                    bottom: 80,
+                    position: "absolute",
+                    alignSelf: "center",
+                  }}
+                >
+                  <View style={actionWrapper}>
+                    <TouchableOpacity style={actionContainer}>
+                      <Text style={emojiText}>🥴</Text>
+                      <Text style={actionText}>Super Dislike</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => {}}
+                      style={[actionContainer, { paddingLeft: 30 }]}
+                    >
+                      <Text style={emojiText}>😍</Text>
+                      <Text style={actionText}>Super Like</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </>
+            ) : (
+              <View>
+                <NoFoundModal
+                  visible={noFoundModalVisible}
+                  title={"We are Sorry!"}
+                  descriptionText={
+                    "No profiles match your current filters. Try expanding your search criteria."
+                  }
+                  buttonTitle={"Got it"}
+                  hideModal={() => {}}
+                  onPressButton={onClickFilters}
+                />
               </View>
-            </View>
+            )}
           </>
         )}
         <View

@@ -39,8 +39,8 @@ const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
               {
                 uri:
                   String(
-                    chatItem.partner.profile_pictures[
-                      chatItem.partner.profile_pictures.length - 1
+                    chatItem?.partner?.profile_pictures[
+                      chatItem?.partner?.profile_pictures?.length - 1
                     ].blobUrl
                   ) || "",
               },
@@ -48,7 +48,7 @@ const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
           />
         </View>
         <View style={textWrapper}>
-          <Text style={nameText}>{chatItem.partner.displayName}</Text>
+          <Text style={nameText}>{chatItem?.partner?.displayName}</Text>
           <Text style={messageText}>Last Message</Text>
         </View>
         <View style={timeAndCountWrapper}>
