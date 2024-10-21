@@ -95,8 +95,8 @@ const SignUpScreen: FC = () => {
   };
 
   const navigateToPhoneVerificationScreen = () => {
-    navigation.navigate(ScreenNames.SelectNumberScreen, {
-      enteredEmail: email,
+    navigation.navigate(ScreenNames.VerifyPhoneScreen, {
+      selectedNumber: email,
     });
   };
 
