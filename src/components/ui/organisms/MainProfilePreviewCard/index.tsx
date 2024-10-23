@@ -6,22 +6,26 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Dimensions, Image, TouchableOpacity, View } from "react-native";
+import { FC, useEffect, useState } from "react";
 import {
   Gesture,
   GestureDetector,
   ScrollView,
 } from "react-native-gesture-handler";
+import {
+  MatchProfileDataType,
+  ProfilePictureType,
+} from "../../../../dataTypes";
 
 import { CREATE_INTERACTION } from "../../../../graphQl/MatchQueries/createInteraction";
 import { Colors } from "../../../../../globalStyles";
-import { FC } from "react";
 import IconI from "react-native-vector-icons/Ionicons";
 import IconMC from "react-native-vector-icons/MaterialCommunityIcons";
 import IconO from "react-native-vector-icons/Octicons";
 import { InteractionType } from "../../../../constants";
-import { MatchProfileDataType } from "../../../../dataTypes";
 import { Text } from "react-native-paper";
 import { calculateAge } from "../../../../helpers/Utils/Utils";
+import { getProfilePictureById } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import useGqlMutation from "../../../../graphQl/useGqlMutations";
 
@@ -40,6 +44,23 @@ const MainProfilePreviewCard: FC<Props> = ({
   onPressViewMore,
   navigateToMatchScreen,
 }) => {
+  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+    []
+  );
+  useEffect(() => {
+    const fetchUploadPictures = async () => {
+      await getProfilePictureById(item.profile.id).then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          setUploadPictures(res.data || []);
+        }
+      });
+    };
+
+    fetchUploadPictures();
+  }, []);
+
   const clamp = (val: number, min: number, max: number) => {
     return Math.min(Math.max(val, min), max);
   };
@@ -236,7 +257,9 @@ const MainProfilePreviewCard: FC<Props> = ({
             <View>
               <Image
                 style={imageContainer}
-                source={require("../../../../assets/profile_card_preview.png")}
+                source={{
+                  uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+                }}
               />
               <View style={imageContentContainer}>
                 <View style={{ flexDirection: "column" }}>

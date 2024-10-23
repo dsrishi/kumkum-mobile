@@ -364,14 +364,14 @@ export const updateBirthPlace = async (value: string) => {
 };
 
 export const updateFilters = async (
-  filterMinAge: number,
-  filterMaxAge: number,
-  filterMinHeight: number,
-  filterMaxHeight: number,
-  filterDistance: number,
-  filterReligion: string,
-  filterEducation: string,
-  filterCareer: string
+  filterMinAge: number | null,
+  filterMaxAge: number | null,
+  filterMinHeight: number | null,
+  filterMaxHeight: number | null,
+  filterDistance: number | null,
+  filterReligion: string | null,
+  filterEducation: string | null,
+  filterCareer: string | null
 ) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase

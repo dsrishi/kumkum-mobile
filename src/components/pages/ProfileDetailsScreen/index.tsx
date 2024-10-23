@@ -10,21 +10,23 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { FC, useEffect, useState } from "react";
 import {
   HoroscopePersonDetailsType,
   MainProfileType,
   MatchProfileDataType,
+  ProfilePictureType,
 } from "../../../dataTypes";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../constants";
 import { Colors } from "../../../../globalStyles";
-import { FC } from "react";
 import IconF from "react-native-vector-icons/Feather";
 import IconO from "react-native-vector-icons/Octicons";
 import ProfileDetailsSection from "../../ui/molecules/ProfileDetailsSection";
 import ProfileImageCarousel from "../../ui/molecules/ProfileImageCarosel";
+import { getProfilePictureById } from "../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 
 const ProfileDetailsScreen: FC = () => {
@@ -44,6 +46,10 @@ const ProfileDetailsScreen: FC = () => {
     girlDetails: HoroscopePersonDetailsType;
   };
 
+  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+    []
+  );
+
   const width = Dimensions.get("window").width;
 
   const navigateToProfileHoroscopeScreen = () => {
@@ -52,6 +58,20 @@ const ProfileDetailsScreen: FC = () => {
       girlDetails: girlDetails,
     });
   };
+
+  useEffect(() => {
+    const fetchUploadPictures = async () => {
+      await getProfilePictureById(profileData.profile.id).then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          setUploadPictures(res.data || []);
+        }
+      });
+    };
+
+    fetchUploadPictures();
+  }, []);
 
   const {
     container,
@@ -100,7 +120,7 @@ const ProfileDetailsScreen: FC = () => {
             style={{ maxHeight: "90%" }}
           >
             <View style={carouselContainer}>
-              <ProfileImageCarousel />
+              <ProfileImageCarousel profileImages={uploadPictures} />
             </View>
             <View style={imageContentContainer}>
               <View style={{ flexDirection: "column" }}>

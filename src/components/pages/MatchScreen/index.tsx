@@ -88,7 +88,7 @@ const MatchScreen: FC = () => {
     fetchProfileData();
     fetchPartnerProfileData();
     fetchUploadPictures();
-    //fetchPartnerUploadPictures();
+    fetchPartnerUploadPictures();
   }, []);
 
   const {
@@ -175,7 +175,10 @@ const MatchScreen: FC = () => {
               <Image
                 style={cardImage}
                 resizeMode="cover"
-                source={require("../../../assets/profile_image_preview_2.png")}
+                source={{
+                  uri: partnerUploadPictures[partnerUploadPictures.length - 1]
+                    ?.blobUrl,
+                }}
               />
               <View style={cardTextWrapper}>
                 <Text style={cardNameText}>

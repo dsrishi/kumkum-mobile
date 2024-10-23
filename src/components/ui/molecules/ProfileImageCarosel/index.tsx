@@ -9,10 +9,15 @@ import {
 import { FC, useRef } from "react";
 
 import { Colors } from "../../../../../globalStyles";
+import { ProfilePictureType } from "../../../../dataTypes";
 import { SafeAreaView } from "react-native-safe-area-context";
 import styles from "./styles";
 
-const ProfileImageCarousel: FC = () => {
+interface Props {
+  profileImages: ProfilePictureType[];
+}
+
+const ProfileImageCarousel: FC<Props> = ({ profileImages }) => {
   const {
     container,
     scrollContainer,
@@ -25,17 +30,17 @@ const ProfileImageCarousel: FC = () => {
   const scrollX = useRef(new Animated.Value(0)).current;
   const windowWidth = Dimensions.get("screen").width;
 
-  const images: { imageUri: string }[] = [
-    {
-      imageUri: require("../../../../assets/profile_card_preview.png"),
-    },
-    {
-      imageUri: require("../../../../assets/profile_card_preview.png"),
-    },
-    {
-      imageUri: require("../../../../assets/profile_card_preview.png"),
-    },
-  ];
+  // const images: { imageUri: string }[] = [
+  //   {
+  //     imageUri: require("../../../../assets/profile_card_preview.png"),
+  //   },
+  //   {
+  //     imageUri: require("../../../../assets/profile_card_preview.png"),
+  //   },
+  //   {
+  //     imageUri: require("../../../../assets/profile_card_preview.png"),
+  //   },
+  // ];
 
   return (
     <SafeAreaView style={container}>
@@ -58,11 +63,13 @@ const ProfileImageCarousel: FC = () => {
           )}
           scrollEventThrottle={1}
         >
-          {images.map((image, imageIndex) => {
+          {profileImages.map((image, imageIndex) => {
             return (
               <View style={imageWrapper} key={imageIndex}>
                 <ImageBackground
-                  source={image.imageUri}
+                  source={{
+                    uri: image?.blobUrl,
+                  }}
                   style={card}
                 ></ImageBackground>
               </View>
@@ -70,7 +77,7 @@ const ProfileImageCarousel: FC = () => {
           })}
         </ScrollView>
         <View style={indicatorContainer}>
-          {images.map((image, imageIndex) => {
+          {profileImages.map((image, imageIndex) => {
             const width = scrollX.interpolate({
               inputRange: [
                 windowWidth * (imageIndex - 1),
