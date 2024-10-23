@@ -95,8 +95,8 @@ const SignUpScreen: FC = () => {
   };
 
   const navigateToPhoneVerificationScreen = () => {
-    navigation.navigate(ScreenNames.SelectNumberScreen, {
-      enteredEmail: email,
+    navigation.navigate(ScreenNames.VerifyPhoneScreen, {
+      selectedNumber: email,
     });
   };
 
@@ -268,7 +268,7 @@ const SignUpScreen: FC = () => {
             <View style={inputWrapper}>
               <DTextInput
                 value={email}
-                placeholder="Phone number or Email"
+                placeholder="Email or phone number (e.g., +94 XXX XXX XXX)"
                 placeholderTextColor={Colors.primary600}
                 onChangeText={(text) => {
                   setEmail(text);

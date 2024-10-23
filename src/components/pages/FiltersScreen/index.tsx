@@ -42,11 +42,11 @@ const FiltersScreen: FC = () => {
   };
 
   const defaultFilteredValues = {
-    filterDistance: 80,
-    filterMaxAge: 50,
-    filterMaxHeight: 180,
-    filterMinAge: 18,
-    filterMinHeight: 80,
+    filterDistance: 0,
+    filterMaxAge: 0,
+    filterMaxHeight: 0,
+    filterMinAge: 0,
+    filterMinHeight: 0,
     filterReligion: "",
     filterEducation: "",
     filterCareer: "",
@@ -119,14 +119,22 @@ const FiltersScreen: FC = () => {
 
   const resetFilters = async () => {
     await updateFilters(
-      defaultFilteredValues.filterMinAge,
-      defaultFilteredValues.filterMaxAge,
-      defaultFilteredValues.filterMinHeight,
-      defaultFilteredValues.filterMaxHeight,
-      defaultFilteredValues.filterDistance,
-      defaultReligion,
-      defaultFilteredValues.filterEducation,
-      defaultFilteredValues.filterCareer
+      // defaultFilteredValues.filterMinAge,
+      // defaultFilteredValues.filterMaxAge,
+      // defaultFilteredValues.filterMinHeight,
+      // defaultFilteredValues.filterMaxHeight,
+      // defaultFilteredValues.filterDistance,
+      // defaultReligion,
+      // defaultFilteredValues.filterEducation,
+      // defaultFilteredValues.filterCareer
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
     ).then((res) => {
       if (res.data) {
         console.log(res.data, "Filters reset successful");
