@@ -91,6 +91,11 @@ export type AuthStackParamList = {
   [ScreenNames.MainProfileScreen]: undefined;
   [ScreenNames.SuggestionsScreen]: undefined;
   [ScreenNames.SummaryScreen]: undefined;
+  [ScreenNames.VerifyPhoneScreen]:
+    | {
+        selectedNumber: string | undefined;
+      }
+    | undefined;
 };
 
 export type VerificationStackParamList = {

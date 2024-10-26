@@ -40,8 +40,8 @@ const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
                 uri:
                   String(
                     chatItem?.partner?.profile_pictures[
-                      chatItem.partner.profile_pictures.length - 1
-                    ]?.blobUrl
+                      chatItem?.partner?.profile_pictures?.length - 1
+                    ].blobUrl
                   ) || "",
               },
             ]}

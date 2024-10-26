@@ -119,22 +119,22 @@ const SuggestionsScreen: FC = () => {
     error,
   } = useGqlQuery(GET_MATCH_PROFILES, {
     variables: {
-      // distance: filteredValues.filterDistance,
-      // maxAge: filteredValues.filterMaxAge,
-      // minAge: filteredValues.filterMinAge,
-      // maxHeight: filteredValues.filterMaxHeight,
-      // minHeight: filteredValues.filterMinHeight,
-      // religion: filteredValues.filterReligion,
-      // education: filteredValues.filterEducation,
-      // career: filteredValues.filterCareer,
-      distance: null,
-      maxAge: null,
-      minAge: null,
-      maxHeight: null,
-      minHeight: null,
-      religion: null,
-      education: null,
-      career: null,
+      distance: filteredValues.filterDistance,
+      maxAge: filteredValues.filterMaxAge,
+      minAge: filteredValues.filterMinAge,
+      maxHeight: filteredValues.filterMaxHeight,
+      minHeight: filteredValues.filterMinHeight,
+      religion: filteredValues.filterReligion,
+      education: filteredValues.filterEducation,
+      career: filteredValues.filterCareer,
+      // distance: null,
+      // maxAge: null,
+      // minAge: null,
+      // maxHeight: null,
+      // minHeight: null,
+      // religion: null,
+      // education: null,
+      // career: null,
     },
   });
 
@@ -143,7 +143,10 @@ const SuggestionsScreen: FC = () => {
       if (freeSwipeLimitModalVisible || swipeCount > 5) {
         setFreeSwipeLimitModalVisible(true);
       }
-      if (MatchProfileResponseType?.matchProfile?.data.length === swipeCount) {
+      if (
+        MatchProfileResponseType?.matchProfile?.data.length === swipeCount ||
+        MatchProfileResponseType?.matchProfile?.data.length === 0
+      ) {
         setNoFoundModalVisible(true);
       } else {
         setNoFoundModalVisible(false);
@@ -151,6 +154,7 @@ const SuggestionsScreen: FC = () => {
     }, [
       swipeCount,
       freeSwipeLimitModalVisible,
+      noFoundModalVisible,
       MatchProfileResponseType?.matchProfile?.data.length,
     ])
   );
@@ -359,7 +363,8 @@ const SuggestionsScreen: FC = () => {
               />
             </TouchableOpacity>
             {MatchProfileResponseType?.matchProfile?.data.length !==
-            swipeCount ? (
+              swipeCount &&
+            MatchProfileResponseType?.matchProfile?.data.length !== 0 ? (
               <>
                 <GestureHandlerRootView
                   style={{ flex: 1, maxHeight: "80%", marginTop: -15 }}
