@@ -1,10 +1,12 @@
 import { Image, Text, View } from "react-native";
-import React, { FC } from "react";
+import React, { FC, useEffect, useState } from "react";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../atoms/DButton";
 import IconI from "react-native-vector-icons/Ionicons";
+import { ProfilePictureType } from "../../../../dataTypes";
 import { calculateAge } from "../../../../helpers/Utils/Utils";
+import { getProfilePictureById } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 
 interface Props {
@@ -34,13 +36,34 @@ const MatchCard: FC<Props> = ({
     detailRowWrapper,
     detailsText,
   } = styles();
+
+  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+    []
+  );
+
+  useEffect(() => {
+    const fetchUploadPictures = async () => {
+      await getProfilePictureById(id).then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          setUploadPictures(res.data || []);
+        }
+      });
+    };
+
+    fetchUploadPictures();
+  }, []);
+
   return (
     <View style={cardContainer}>
       <View style={matchCardInner}>
         <Image
           style={cardImage}
           resizeMode="cover"
-          source={require("../../../../assets/profile_image_preview_2.png")}
+          source={{
+            uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+          }}
         />
         <View style={cardTextWrapper}>
           <View

@@ -21,7 +21,6 @@ const MatchMainScreen: FC = () => {
     useNavigation<
       BottomNavigationScreenProps<ScreenNames.MatchMainScreen>["navigation"]
     >();
-  const isNoDataAvailable: boolean = false;
 
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
 
@@ -79,7 +78,7 @@ const MatchMainScreen: FC = () => {
         />
       </View>
       <View style={topGradientView}>
-        {isNoDataAvailable ? (
+        {!matchedProfiles.matches.data.length ? (
           <View style={headingWrapper}>
             <Text style={heading}>No active matches! 👀</Text>
             <Text style={subHeading}>
