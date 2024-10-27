@@ -78,7 +78,7 @@ const MatchMainScreen: FC = () => {
         />
       </View>
       <View style={topGradientView}>
-        {!matchedProfiles.matches.data.length ? (
+        {!matchedProfiles?.matches?.data?.length ? (
           <View style={headingWrapper}>
             <Text style={heading}>No active matches! 👀</Text>
             <Text style={subHeading}>
