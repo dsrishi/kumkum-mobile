@@ -1,12 +1,29 @@
 import { Image, Text, View } from "react-native";
-import React, { FC } from "react";
+import React, { FC, useEffect, useState } from "react";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../atoms/DButton";
 import IconI from "react-native-vector-icons/Ionicons";
+import { ProfilePictureType } from "../../../../dataTypes";
+import { calculateAge } from "../../../../helpers/Utils/Utils";
+import { getProfilePictureById } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 
-const MatchCard: FC = () => {
+interface Props {
+  id: string;
+  displayName: string;
+  dateOfBirth: string;
+  bio: string;
+  onPressChat: (id: string) => void;
+}
+
+const MatchCard: FC<Props> = ({
+  id,
+  displayName,
+  dateOfBirth,
+  bio,
+  onPressChat,
+}) => {
   const {
     cardContainer,
     matchCardInner,
@@ -19,13 +36,34 @@ const MatchCard: FC = () => {
     detailRowWrapper,
     detailsText,
   } = styles();
+
+  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+    []
+  );
+
+  useEffect(() => {
+    const fetchUploadPictures = async () => {
+      await getProfilePictureById(id).then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          setUploadPictures(res.data || []);
+        }
+      });
+    };
+
+    fetchUploadPictures();
+  }, []);
+
   return (
     <View style={cardContainer}>
       <View style={matchCardInner}>
         <Image
           style={cardImage}
           resizeMode="cover"
-          source={require("../../../../assets/profile_image_preview_2.png")}
+          source={{
+            uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+          }}
         />
         <View style={cardTextWrapper}>
           <View
@@ -36,8 +74,8 @@ const MatchCard: FC = () => {
               marginBottom: 10,
             }}
           >
-            <Text style={cardNameText}>Nim_89R</Text>
-            <Text style={cardYrsText}>36yrs</Text>
+            <Text style={cardNameText}>{displayName}</Text>
+            <Text style={cardYrsText}>{calculateAge(dateOfBirth)}yrs</Text>
           </View>
           <View style={{ flex: 0.2, marginRight: 10 }}>
             <View>
@@ -52,15 +90,17 @@ const MatchCard: FC = () => {
       <View style={detailRowWrapper}>
         <View style={{ flexDirection: "row" }}>
           <Text>👋</Text>
-          <Text style={detailsText}>
-            Bookworm by day, karaoke champion by night. Looking for someone who
-            can appreciate both my quiet side and my love for belting out a good
-            tune!
-          </Text>
+          <Text style={detailsText}>{bio}</Text>
         </View>
       </View>
       <View style={{ marginVertical: 10, marginHorizontal: 10 }}>
-        <DButton title="Start Chatting Now" isPrimary />
+        <DButton
+          title="Start Chatting Now"
+          isPrimary
+          onPress={() => {
+            onPressChat(id);
+          }}
+        />
       </View>
     </View>
   );

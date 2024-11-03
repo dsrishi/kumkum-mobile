@@ -51,7 +51,6 @@ const ChatScreen: FC = () => {
     if (res?.success) {
       setMessages(res?.data ?? []);
     }
-    console.log("All chat messages", res);
   };
 
   const subscribeToChatMessages = async () => {
@@ -61,14 +60,6 @@ const ChatScreen: FC = () => {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "chat_messages" },
         (payload) => {
-          console.log("Message received!", payload);
-
-          // if (payload.new && payload.new.profileId === userId) {
-          //   console.log("My Own Message", payload.new);
-          // } else {
-          //   console.log("Other User Message", payload.new);
-          // }
-
           setMessages((prevMessages) => [
             ...prevMessages,
             payload.new as ChatMessage,
@@ -76,8 +67,6 @@ const ChatScreen: FC = () => {
         }
       )
       .subscribe();
-
-    console.log("Subscription object", channelsMessage);
 
     return channelsMessage;
   };

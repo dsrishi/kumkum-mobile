@@ -15,6 +15,7 @@ import { BottomNavigationScreens } from "../../../../constants";
 import ChatMainItemList from "../../../ui/organisms/ChatMainItemList";
 import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
+import { supabase } from "../../../../api/Supabase";
 import { useNavigation } from "@react-navigation/native";
 
 const ChatMainScreen: FC = () => {
@@ -47,6 +48,38 @@ const ChatMainScreen: FC = () => {
     });
   };
 
+  const subscribeToChatRooms = async () => {
+    const channel = supabase
+      .channel(profileData[0].id)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "chat_users" },
+        async (payload) => {
+          if (payload.new && payload.new.profileId === profileData[0].id) {
+            const chatId = payload.new.chatId;
+            const { error: chatError, data: chatData } = await supabase
+              .from("chats")
+              .select()
+              .eq("id", chatId)
+              .single();
+
+            if (chatData) {
+              setChatList((prevChatList) => [...prevChatList, chatData]);
+            } else {
+              console.error("No chat room data found");
+            }
+          } else {
+            console.log(
+              "Change received, but profileId does not match the channel id."
+            );
+          }
+        }
+      )
+      .subscribe();
+
+    return channel;
+  };
+
   // Temporary function for create room for chat (Testing only)
   // const createMessageRoom = async () => {
   //   await getProfileData().then((res) => {
@@ -66,7 +99,9 @@ const ChatMainScreen: FC = () => {
     fetchSavedChatRooms();
   }, []);
 
-  console.log("Chat list new", chatList);
+  useEffect(() => {
+    subscribeToChatRooms();
+  }, [profileData]);
 
   const {
     container,
