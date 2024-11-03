@@ -268,7 +268,7 @@ const MainProfilePreviewCard: FC<Props> = ({
                   </Text>
                   <View>
                     <Text style={subContentText}>
-                      Profile Completion - {item.percentage}%
+                      Profile Completion - {item.profile.profilePercentage}%
                     </Text>
                   </View>
                 </View>
