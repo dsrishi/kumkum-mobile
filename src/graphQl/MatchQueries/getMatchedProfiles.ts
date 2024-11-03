@@ -9,6 +9,7 @@ export const GET_MATCHED_PROFILES = gql(`
               	displayName
               	dateOfBirth
               	bio
+                score
             }
         }
     }        

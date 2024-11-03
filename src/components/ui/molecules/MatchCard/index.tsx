@@ -1,4 +1,4 @@
-import { Image, Text, View } from "react-native";
+import { ImageBackground, Text, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 
 import { Colors } from "../../../../../globalStyles";
@@ -14,6 +14,7 @@ interface Props {
   displayName: string;
   dateOfBirth: string;
   bio: string;
+  percentage: number;
   onPressChat: (id: string) => void;
 }
 
@@ -22,6 +23,7 @@ const MatchCard: FC<Props> = ({
   displayName,
   dateOfBirth,
   bio,
+  percentage,
   onPressChat,
 }) => {
   const {
@@ -58,9 +60,9 @@ const MatchCard: FC<Props> = ({
   return (
     <View style={cardContainer}>
       <View style={matchCardInner}>
-        <Image
+        <ImageBackground
           style={cardImage}
-          resizeMode="cover"
+          imageStyle={{ resizeMode: "cover", height: 350 }}
           source={{
             uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
           }}
@@ -81,7 +83,7 @@ const MatchCard: FC<Props> = ({
             <View>
               <IconI name={"heart"} size={50} color={Colors.primary000} />
               <View style={percentageTextWrapper}>
-                <Text style={matchPercentageText}>73%</Text>
+                <Text style={matchPercentageText}>{percentage}%</Text>
               </View>
             </View>
           </View>

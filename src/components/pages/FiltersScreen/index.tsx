@@ -2,8 +2,8 @@ import {
   BottomNavigationScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
-import { FilteredValues, LocationType } from "../../../dataTypes";
 import {
+  Dimensions,
   Image,
   ScrollView,
   Switch,
@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { FilteredValues, LocationType } from "../../../dataTypes";
 import { careers, educations, religions } from "../../../constants";
 import {
   getPreferredReligion,
@@ -238,8 +239,8 @@ const FiltersScreen: FC = () => {
               </Text>
               <MultiSlider
                 values={[age[0], age[1]]}
-                containerStyle={{ paddingHorizontal: 5 }}
-                sliderLength={330}
+                containerStyle={{ paddingHorizontal: 15 }}
+                sliderLength={Dimensions.get("window").width - 78}
                 trackStyle={{ height: 4 }}
                 onValuesChange={(values) => setAge(values)}
                 min={5}
@@ -289,8 +290,8 @@ const FiltersScreen: FC = () => {
               </Text>
               <MultiSlider
                 values={[height[0], height[1]]}
-                containerStyle={{ paddingHorizontal: 5 }}
-                sliderLength={330}
+                containerStyle={{ paddingHorizontal: 15 }}
+                sliderLength={Dimensions.get("window").width - 78}
                 trackStyle={{ height: 4 }}
                 onValuesChange={(values) => setHeight(values)}
                 min={5}

@@ -125,6 +125,7 @@ export type VerificationStackParamList = {
 
 export type CreateProfileStackParamList = {
   [ScreenNames.LogInScreen]: undefined;
+  [ScreenNames.SignUpScreen]: undefined;
   [ScreenNames.SummaryScreen]: undefined;
   [ScreenNames.SelectRoleScreen]: undefined;
   [ScreenNames.ShareLocationScreen]: undefined;

@@ -54,7 +54,6 @@ import VerifyEmailScreen from "./src/components/pages/Verification/EmailVerifica
 import VerifyPhoneScreen from "./src/components/pages/Verification/PhoneNumberVerification/VerifyPhoneScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { gqlClient } from "./src/api/ApolloClient";
-import { supabase } from "./src/api/Supabase";
 
 const Stack = createNativeStackNavigator();
 

@@ -3,7 +3,8 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { Image, ScrollView, Text, View } from "react-native";
-import React, { FC, useEffect, useState } from "react";
+import React, { FC, useCallback, useEffect, useState } from "react";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../../constants";
@@ -14,7 +15,6 @@ import { createChatRoom } from "../../../../services/ChatServices/ChatService";
 import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import useGqlQuery from "../../../../graphQl/useGqlQuery";
-import { useNavigation } from "@react-navigation/native";
 
 const MatchMainScreen: FC = () => {
   const navigation =
@@ -24,8 +24,11 @@ const MatchMainScreen: FC = () => {
 
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
 
-  const { data: matchedProfiles, loading: matchedProfilesLoading } =
-    useGqlQuery(GET_MATCHED_PROFILES);
+  const {
+    data: matchedProfiles,
+    loading: matchedProfilesLoading,
+    refetch,
+  } = useGqlQuery(GET_MATCHED_PROFILES);
 
   const fetchProfileData = async () => {
     await getProfileData().then((res) => {
@@ -37,9 +40,12 @@ const MatchMainScreen: FC = () => {
     });
   };
 
-  useEffect(() => {
-    fetchProfileData();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchProfileData();
+      refetch();
+    }, [])
+  );
 
   //function for create room for chat
   const createMessageRoom = async (id: string) => {
@@ -111,6 +117,7 @@ const MatchMainScreen: FC = () => {
                   displayName={profile.displayName}
                   dateOfBirth={profile.dateOfBirth}
                   bio={profile.bio}
+                  percentage={profile.score}
                   onPressChat={createMessageRoom}
                 />
               ))}

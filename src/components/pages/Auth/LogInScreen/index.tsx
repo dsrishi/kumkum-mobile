@@ -83,7 +83,7 @@ const LogInScreen: FC = () => {
               res.data.session?.refresh_token || ""
             );
             AsyncStorage.setItem("user_token", res.data.user?.id as string);
-            navigation.navigate(ScreenNames.MainProfileScreen);
+            navigation.navigate(ScreenNames.SuggestionsScreen);
             setPassword("");
             setEmail("");
             setIsLoading(false);
@@ -107,7 +107,7 @@ const LogInScreen: FC = () => {
               res.data.session?.refresh_token || ""
             );
             AsyncStorage.setItem("user_token", res.data.user?.id as string);
-            navigation.navigate(ScreenNames.MainProfileScreen);
+            navigation.navigate(ScreenNames.SuggestionsScreen);
             setPassword("");
             setEmail("");
             setIsLoading(false);
@@ -170,7 +170,7 @@ const LogInScreen: FC = () => {
             <View style={inputWrapper}>
               <DTextInput
                 value={email}
-                placeholder="Phone number or Email"
+                placeholder="Email or phone number (e.g., 94 XXX XXX XXX)"
                 placeholderTextColor={Colors.primary600}
                 onChangeText={(text) => {
                   setEmail(text);

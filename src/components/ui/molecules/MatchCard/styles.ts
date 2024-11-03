@@ -33,7 +33,7 @@ export default (): Styles =>
     },
     matchCardInner: {
       width: "100%",
-      height: 250,
+      height: 270,
       borderColor: Colors.secondary000,
       borderRadius: 16,
       borderWidth: 3,
@@ -41,8 +41,9 @@ export default (): Styles =>
     },
     cardImage: {
       width: "100%",
-      height: 243,
+      height: 263,
       borderRadius: 16,
+      overflow: "hidden",
     },
     cardNameText: {
       fontFamily: FontFamily.interRegular,
