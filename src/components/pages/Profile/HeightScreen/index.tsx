@@ -3,7 +3,15 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useState } from "react";
-import { Image, Platform, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  Keyboard,
+  Platform,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
@@ -143,7 +151,10 @@ const SelectHeightScreen: FC = () => {
         <View style={{ flex: 1 }}>
           <Text style={subHeading}>Enter your Height</Text>
         </View>
-        <View style={{ flex: 8, flexDirection: "row", alignSelf: "center" }}>
+        <Pressable
+          onPress={Keyboard.dismiss}
+          style={{ flex: 8, flexDirection: "row", alignSelf: "center" }}
+        >
           <View style={{ flex: 0.3, paddingRight: 5, paddingTop: 2 }}>
             <DTextInput
               placeholder={value === "feetInches" ? "Feet" : "00"}
@@ -192,7 +203,7 @@ const SelectHeightScreen: FC = () => {
               }}
             />
           </View>
-        </View>
+        </Pressable>
         <View
           style={{
             bottom: 0,

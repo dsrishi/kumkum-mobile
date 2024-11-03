@@ -11,13 +11,17 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { FC, useState } from "react";
+import {
+  deleteAccount,
+  signOutUser,
+} from "../../../services/supabase/SupabaseAuth";
 
 import { Colors } from "../../../../globalStyles";
-import { FC } from "react";
 import IconA from "react-native-vector-icons/AntDesign";
 import IconF from "react-native-vector-icons/Feather";
 import IconM from "react-native-vector-icons/MaterialIcons";
-import { signOutUser } from "../../../services/supabase/SupabaseAuth";
+import WarningModal from "../../ui/organisms/WarningModal";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
@@ -28,7 +32,27 @@ const SettingsScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.SettingsScreen>["navigation"]
     >();
 
+  const [isDeleteAccountModalVisible, setIsDeleteAccountModalVisible] =
+    useState(false);
+
   const toast = useToast();
+
+  const hideDeleteAccountModal = () => {
+    setIsDeleteAccountModalVisible(false);
+  };
+
+  const deleteUserAccount = async () => {
+    const isDeleted = await deleteAccount();
+    if (isDeleted) {
+      hideDeleteAccountModal();
+      navigation.navigate(ScreenNames.SignUpScreen);
+    } else {
+      hideDeleteAccountModal();
+      toast.show("Something went wrong!", {
+        type: "danger",
+      });
+    }
+  };
 
   const signOut = async () => {
     const isSignedOut = await signOutUser();
@@ -315,7 +339,9 @@ const SettingsScreen: FC = () => {
                 <View style={accountItemIconWrapper}>
                   <TouchableOpacity
                     style={primaryIconWrapper}
-                    //onPress={signOut}
+                    onPress={() => {
+                      setIsDeleteAccountModalVisible(true);
+                    }}
                   >
                     <IconA
                       style={{
@@ -332,6 +358,20 @@ const SettingsScreen: FC = () => {
             </View>
           </ScrollView>
         </View>
+        <WarningModal
+          visible={isDeleteAccountModalVisible}
+          hideModal={hideDeleteAccountModal}
+          onPressButton={deleteUserAccount}
+          title={"Are you sure you want to delete this account?"}
+          descriptionValue={
+            "All your profile data and connections will be lost permanently"
+          }
+          buttonTitle={"Delete Account"}
+          skipTextEnabled={true}
+          skipTextValue={"Cancel & Go Back"}
+          onPressSkip={hideDeleteAccountModal}
+          isCloseIconVisible={false}
+        />
       </View>
     </View>
   );

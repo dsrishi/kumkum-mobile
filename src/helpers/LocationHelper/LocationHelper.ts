@@ -8,9 +8,20 @@ import axios from "axios";
 export const getLocationPermission = async () => {
   let permissionStatus;
   if (Platform.OS === "ios") {
-    permissionStatus = await request(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
+    // Check current status
+    permissionStatus = await check(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
+
+    if (permissionStatus !== RESULTS.GRANTED) {
+      permissionStatus = await request(PERMISSIONS.IOS.LOCATION_WHEN_IN_USE);
+    }
   } else {
-    permissionStatus = await request(PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION);
+    permissionStatus = await check(PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION);
+
+    if (permissionStatus !== RESULTS.GRANTED) {
+      permissionStatus = await request(
+        PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION
+      );
+    }
   }
 
   if (permissionStatus === RESULTS.GRANTED) {

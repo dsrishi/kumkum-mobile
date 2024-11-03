@@ -299,3 +299,21 @@ export const signOutUser = async () => {
     return true;
   }
 };
+
+//Delete Account
+export const deleteAccount = async () => {
+  const getUserId = await AsyncStorage.getItem("user_token");
+  if (!getUserId) {
+    throw new Error("User ID is null");
+  }
+  const { data, error } = await supabase.auth.admin.deleteUser(getUserId, true);
+  console.log("data", data);
+  if (error) {
+    throw new Error(`Failed to soft delete user in Supabase: ${error.message}`);
+  }
+
+  return {
+    success: true,
+    message: "User soft deleted successfully",
+  };
+};

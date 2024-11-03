@@ -4,11 +4,12 @@ import {
 } from "../../../../navigationTypes";
 import { Image, ScrollView, Text, View } from "react-native";
 import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
-import React, { FC, useEffect, useState } from "react";
+import React, { FC, useCallback, useEffect, useState } from "react";
 import {
   getProfileData,
   getUploadedPictures,
 } from "../../../../services/ProfileServices/ProfileService";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../../constants";
@@ -21,7 +22,6 @@ import ProfileOptions from "../../../ui/molecules/ProfileOptions";
 import ProfilePreviewModal from "../../../ui/organisms/ProfilePreviewModal";
 import ProfileTaskSection from "../../../ui/molecules/ProfileTaskSection";
 import styles from "./styles";
-import { useNavigation } from "@react-navigation/native";
 
 const MainProfileScreen: FC = () => {
   const navigation =
@@ -77,10 +77,12 @@ const MainProfileScreen: FC = () => {
     });
   };
 
-  useEffect(() => {
-    fetchProfileData();
-    fetchUploadPictures();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchProfileData();
+      fetchUploadPictures();
+    }, [])
+  );
 
   const {
     container,
