@@ -83,7 +83,7 @@ const LogInScreen: FC = () => {
               res.data.session?.refresh_token || ""
             );
             AsyncStorage.setItem("user_token", res.data.user?.id as string);
-            navigation.navigate(ScreenNames.MainProfileScreen);
+            navigation.navigate(ScreenNames.SuggestionsScreen);
             setPassword("");
             setEmail("");
             setIsLoading(false);
@@ -107,7 +107,7 @@ const LogInScreen: FC = () => {
               res.data.session?.refresh_token || ""
             );
             AsyncStorage.setItem("user_token", res.data.user?.id as string);
-            navigation.navigate(ScreenNames.MainProfileScreen);
+            navigation.navigate(ScreenNames.SuggestionsScreen);
             setPassword("");
             setEmail("");
             setIsLoading(false);

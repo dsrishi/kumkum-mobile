@@ -99,11 +99,11 @@ const MainProfilePreviewCard: FC<Props> = ({
   const createInteraction = async (interactionType: InteractionType) => {
     try {
       if (!loading && !error) {
-        console.log("partner Id", item.profile.id);
         const variables = {
           createInteractionInput: {
             partnerId: item.profile.id,
             interactionType: interactionType,
+            matchedPercentage: item.percentage,
           },
         };
         await interaction({
