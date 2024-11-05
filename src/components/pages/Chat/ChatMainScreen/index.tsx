@@ -50,7 +50,7 @@ const ChatMainScreen: FC = () => {
 
   const subscribeToChatRooms = async () => {
     const channel = supabase
-      .channel(profileData[0].id)
+      .channel(profileData[0]?.id)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "chat_users" },
