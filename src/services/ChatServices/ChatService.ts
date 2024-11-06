@@ -178,33 +178,82 @@ export const getAllChatMessages = async (chatId: string) => {
 //Get all saved chat rooms for user
 export const getChatRooms = async (userId: string) => {
   try {
-    const { data: chats, error } = await supabase
+    // First, find all chat IDs where the current user is a participant
+
+    const { data: userChats, error: userError } = await supabase
+
       .from("chat_users")
+
+      .select("chatId")
+
+      .eq("profileId", userId);
+
+    if (userError || !userChats) {
+      console.error("Error fetching user chat IDs:", userError);
+
+      return {
+        success: false,
+
+        message: "Failed to fetch user chat IDs",
+
+        data: null,
+      };
+    }
+
+    const chatIds = userChats.map((chat) => chat.chatId);
+
+    // Get chats where the user is not the `profileId` but is part of the same `chatId`
+
+    const { data: chats, error } = await supabase
+
+      .from("chat_users")
+
       .select(
         `
+
           chatId,
+
           profileId,
+
           chat:chats(id, lastMessage),
+
           partner:profiles!inner(id, firstName, lastName, displayName, profile_pictures(blobUrl))
+
         `
       )
-      .neq("profileId", userId); // Exclude the reqUser's own profile from the result
+
+      .in("chatId", chatIds)
+
+      .neq("profileId", userId); // Exclude the current user's profile
 
     if (error) {
       console.error("Error fetching chats and partner profiles:", error);
+
       return {
         success: false,
+
         message: "Failed to fetch chats",
+
         data: null,
       };
     }
 
     return {
       success: true,
+
       message: "Chats fetched successfully",
-      data: chats, // This contains chat info and partner's profile
+
+      data: chats, // Contains chat info and partner's profile
     };
   } catch (error) {
     console.error("Error getting chat rooms:", error);
+
+    return {
+      success: false,
+
+      message: "An error occurred while fetching chat rooms",
+
+      data: null,
+    };
   }
 };

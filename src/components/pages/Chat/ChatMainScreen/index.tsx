@@ -3,7 +3,7 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { Chat, ChatRoom, MainProfileType } from "../../../../dataTypes";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 import {
   createChatRoom,
@@ -14,6 +14,7 @@ import BottomNavigationBar from "../../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../../constants";
 import ChatMainItemList from "../../../ui/organisms/ChatMainItemList";
 import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
+//import moment from "moment";
 import styles from "./styles";
 import { supabase } from "../../../../api/Supabase";
 import { useNavigation } from "@react-navigation/native";
@@ -21,6 +22,7 @@ import { useNavigation } from "@react-navigation/native";
 const ChatMainScreen: FC = () => {
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
+  //const [userStatuses, setUserStatuses] = useState<Record<string, any>>({});
   const navigation =
     useNavigation<
       BottomNavigationScreenProps<ScreenNames.ChatMainScreen>["navigation"]
@@ -50,7 +52,7 @@ const ChatMainScreen: FC = () => {
 
   const subscribeToChatRooms = async () => {
     const channel = supabase
-      .channel(profileData[0].id)
+      .channel(profileData[0]?.id)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "chat_users" },
@@ -80,19 +82,59 @@ const ChatMainScreen: FC = () => {
     return channel;
   };
 
-  // Temporary function for create room for chat (Testing only)
-  // const createMessageRoom = async () => {
-  //   await getProfileData().then((res) => {
-  //     if (res.error) {
-  //       console.log("Error", res.error);
-  //     } else if (res.data && res.data.length > 0) {
-  //       const reqUser = res.data[0];
-  //       const partnerId = "ffa62f8e-212b-4038-87ae-292156e2a819";
-  //       createChatRoom(reqUser, partnerId).then((result) => {
-  //         console.log("Chat room created", result);
-  //       });
-  //     }
+  // const subscribeToClientState = async () => {
+  //   const roomOne = supabase.channel("77b17042-9570-4f2b-a7ba-b28710b5862a");
+  //   const userStatus = {
+  //     user: profileData[0]?.id,
+  //     online_at: new Date().toISOString(),
+  //   };
+
+  //   roomOne.subscribe(async (status) => {
+  //     if (status !== "SUBSCRIBED") return;
+  //     await roomOne.track(userStatus);
   //   });
+
+  //   roomOne
+  //     .on("presence", { event: "sync" }, () => {
+  //       const newState = roomOne.presenceState();
+  //       console.log("sync", newState);
+  //       const updatedStatuses: Record<string, any> = {};
+
+  //       for (const [userId, sessions] of Object.entries(newState)) {
+  //         sessions.forEach((session) => {
+  //           updatedStatuses[userId] = {
+  //             online: true,
+  //             userId: userId,
+  //             online_at: session.online_at,
+  //             presence_ref: session.presence_ref,
+  //           };
+  //         });
+  //       }
+
+  //       setUserStatuses(updatedStatuses); // Update the user statuses state
+  //     })
+  //     .on("presence", { event: "join" }, ({ key, newPresences }) => {
+  //       console.log("join", key, newPresences);
+  //       setUserStatuses((prevStatuses) => ({
+  //         ...prevStatuses,
+  //         [key]: {
+  //           online: true,
+  //           online_at: newPresences[0].online_at,
+  //         },
+  //       }));
+  //     })
+  //     .on("presence", { event: "leave" }, ({ key, leftPresences }) => {
+  //       console.log("leave", key, leftPresences);
+  //       setUserStatuses((prevStatuses) => ({
+  //         ...prevStatuses,
+  //         [key]: {
+  //           ...prevStatuses[key],
+  //           online: false,
+  //           last_seen: prevStatuses[key]?.online_at,
+  //         },
+  //       }));
+  //     })
+  //     .subscribe();
   // };
 
   useEffect(() => {
@@ -100,7 +142,10 @@ const ChatMainScreen: FC = () => {
   }, []);
 
   useEffect(() => {
-    subscribeToChatRooms();
+    if (profileData.length > 0) {
+      subscribeToChatRooms();
+      //subscribeToClientState();
+    }
   }, [profileData]);
 
   const {
@@ -121,14 +166,19 @@ const ChatMainScreen: FC = () => {
         />
       </View>
       <View style={topGradientView}>
-        <TouchableOpacity onPress={() => {}} style={headingWrapper}>
+        <View style={headingWrapper}>
           <Text style={heading}>Messages</Text>
-        </TouchableOpacity>
-        <View style={{ flex: 9 }}>
-          <ChatMainItemList
-            chatList={chatList}
-            navigateToChat={navigateToChat}
-          />
+        </View>
+        <View style={{ flex: 9, marginTop: 80 }}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            style={{ bottom: 80 }}
+          >
+            <ChatMainItemList
+              chatList={chatList}
+              navigateToChat={navigateToChat}
+            />
+          </ScrollView>
         </View>
         <View
           style={{

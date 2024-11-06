@@ -5,6 +5,7 @@ import {
 import { ChatMessage, ChatRoom } from "../../../../dataTypes";
 import {
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -30,6 +31,7 @@ import { supabase } from "../../../../api/Supabase";
 const ChatScreen: FC = () => {
   const scrollViewRef = useRef<ScrollView>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isFirstTime, setIsFirstTime] = useState<boolean>(false);
   const [lastMessage, setLastMessage] = useState<string>("");
 
   const navigation =
@@ -50,6 +52,9 @@ const ChatScreen: FC = () => {
 
     if (res?.success) {
       setMessages(res?.data ?? []);
+      if (res?.data && res?.data.length < 1) {
+        setIsFirstTime(true);
+      }
     }
   };
 
@@ -71,6 +76,10 @@ const ChatScreen: FC = () => {
     return channelsMessage;
   };
 
+  const scrollToBottom = () => {
+    scrollViewRef.current?.scrollToEnd({ animated: true });
+  };
+
   useEffect(() => {
     if (scrollViewRef.current) {
       scrollViewRef.current.scrollToEnd({ animated: true });
@@ -78,8 +87,21 @@ const ChatScreen: FC = () => {
   }, [messages]);
 
   useEffect(() => {
-    fetchAllChatMessages();
+    fetchAllChatMessages().then(() => {
+      scrollToBottom(); // Scroll to bottom when chat is opened
+    });
     subscribeToChatMessages();
+
+    // Scroll to bottom when the keyboard opens
+    const keyboardDidShowListener = Keyboard.addListener(
+      "keyboardDidShow",
+      scrollToBottom
+    );
+
+    // Cleanup keyboard listener on unmount
+    return () => {
+      keyboardDidShowListener.remove();
+    };
   }, []);
 
   const sendChatMessage = async (message: string) => {
@@ -133,53 +155,45 @@ const ChatScreen: FC = () => {
             chatDetails={chatRoomDetails}
           />
         </View>
-        <KeyboardAwareScrollView
-          ref={scrollViewRef}
-          contentContainerStyle={{ flexGrow: 1 }}
-          style={{ height: "100%" }}
-        >
-          {/* Disappearing Message for the First Time */}
-          <ChatInitialDisappearingMessage isFirstTime={false} />
-          <View style={{ flex: 1 }}>
-            <View style={dateTimeView}>
-              <Text style={dateText}>Today</Text>
-              <Text style={timeText}>1:00 PM</Text>
-            </View>
-            {messages.map((message, index) => {
-              return (
-                <View key={index}>
-                  <ChatText
-                    message={message.message}
-                    isUser={message.profileId === userId}
-                    partnerImage={String(
-                      chatRoomDetails.partner.profile_pictures[
-                        chatRoomDetails.partner.profile_pictures.length - 1
-                      ].blobUrl
-                    )}
-                  />
-                </View>
-              );
-            })}
-          </View>
-        </KeyboardAwareScrollView>
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "position" : "height"}
-          keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 0} // Adjust offset if needed
-          style={{
-            justifyContent: "flex-end",
-          }}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={{ flex: 1 }}
+          keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 100}
         >
-          <View
-            style={{
-              width: "100%",
-              alignSelf: "center",
-            }}
+          <ScrollView
+            ref={scrollViewRef}
+            contentContainerStyle={{ paddingBottom: 20 }}
+            onContentSizeChange={scrollToBottom}
+            showsVerticalScrollIndicator={false}
           >
-            <BottomChatFieldBar
-              onSendMessage={sendChatMessage}
-              setLastMessage={setLastMessage}
-            />
-          </View>
+            {/* Disappearing Message for the First Time */}
+            <ChatInitialDisappearingMessage isFirstTime={isFirstTime} />
+            <View>
+              <View style={dateTimeView}>
+                <Text style={dateText}>Today</Text>
+                <Text style={timeText}>1:00 PM</Text>
+              </View>
+              {messages.map((message, index) => {
+                return (
+                  <View key={index}>
+                    <ChatText
+                      message={message.message}
+                      isUser={message.profileId === userId}
+                      partnerImage={String(
+                        chatRoomDetails.partner.profile_pictures[
+                          chatRoomDetails.partner.profile_pictures.length - 1
+                        ].blobUrl
+                      )}
+                    />
+                  </View>
+                );
+              })}
+            </View>
+          </ScrollView>
+          <BottomChatFieldBar
+            onSendMessage={sendChatMessage}
+            setLastMessage={setLastMessage}
+          />
         </KeyboardAvoidingView>
       </View>
     </View>
