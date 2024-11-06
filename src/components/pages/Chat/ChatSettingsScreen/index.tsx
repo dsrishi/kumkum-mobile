@@ -52,8 +52,6 @@ const ChatSettingsScreen: FC = () => {
     fetchProfileData();
   }, []);
 
-  console.log("profileData", profileData);
-
   const {
     container,
     gradientView,
@@ -104,7 +102,7 @@ const ChatSettingsScreen: FC = () => {
         <View style={profileImageSection}>
           <View style={{ alignSelf: "center" }}>
             <CircularProgressBar
-              progress={35}
+              progress={profileData[0]?.profilePercentage || 0}
               size={100}
               imageSource={{
                 uri:
