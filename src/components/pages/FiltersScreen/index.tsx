@@ -244,7 +244,7 @@ const FiltersScreen: FC = () => {
                 trackStyle={{ height: 4 }}
                 onValuesChange={(values) => setAge(values)}
                 min={5}
-                max={100}
+                max={80}
                 step={1}
                 allowOverlap
                 snapped
@@ -284,7 +284,7 @@ const FiltersScreen: FC = () => {
               />
             </View>
             <View style={contentView}>
-              <Text style={subTitle}>Height</Text>
+              <Text style={subTitle}>Height (cm)</Text>
               <Text style={contentText}>
                 Between {height[0]} and {height[1]}
               </Text>
