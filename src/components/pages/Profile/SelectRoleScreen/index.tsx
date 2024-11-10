@@ -81,9 +81,10 @@ const SelectRoleScreen: FC = () => {
             <RadioButton.Android
               value="Friend"
               status={checked === "Friend" ? "checked" : "unchecked"}
-              onPress={() => setChecked("Friend")}
+              // onPress={() => setChecked("Friend")}
+              onPress={() => {}}
               color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
+              uncheckedColor={Colors.primary400}
             />
             <Text style={radioButtonText}>For a Family Member or Friend</Text>
           </View>
@@ -91,9 +92,10 @@ const SelectRoleScreen: FC = () => {
             <RadioButton.Android
               value="MatchBroker"
               status={checked === "MatchBroker" ? "checked" : "unchecked"}
-              onPress={() => setChecked("MatchBroker")}
+              //onPress={() => setChecked("MatchBroker")}
+              onPress={() => {}}
               color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
+              uncheckedColor={Colors.primary400}
             />
             <Text style={radioButtonText}>I am a Match Broker</Text>
           </View>

@@ -12,7 +12,12 @@ import {
   View,
 } from "react-native";
 import { FilteredValues, LocationType } from "../../../dataTypes";
-import { careers, educations, religions } from "../../../constants";
+import {
+  careers,
+  careersForFilters,
+  educations,
+  religions,
+} from "../../../constants";
 import {
   getPreferredReligion,
   updateFilters,
@@ -382,7 +387,7 @@ const FiltersScreen: FC = () => {
                 itemTextStyle={dropDownText}
                 iconStyle={iconStyle}
                 activeColor={Colors.primary600}
-                data={careers}
+                data={careersForFilters}
                 search
                 maxHeight={300}
                 labelField="label"
