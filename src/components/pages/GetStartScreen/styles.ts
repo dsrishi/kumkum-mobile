@@ -15,6 +15,7 @@ interface Styles {
   ActiveButtonText: TextStyle;
   disabledButton: ViewStyle;
   disabledButtonText: TextStyle;
+  gradientView: ViewStyle;
 }
 
 export default (): Styles =>
@@ -43,21 +44,21 @@ export default (): Styles =>
     },
     heading: {
       paddingTop: 10,
-      fontSize: FontSize.size50XL,
-      color: Colors.primary000,
+      fontSize: FontSize.size64XL,
+      color: Colors.kPrimary000,
       lineHeight: 56,
       fontFamily: FontFamily.interRegular,
       textAlign: "center",
       fontWeight: "800",
     },
     Description: {
-      fontSize: FontSize.sizeSmall,
+      fontSize: FontSize.sizeMedium,
       color: Colors.primary100,
       lineHeight: 20,
       fontFamily: FontFamily.interRegular,
       textAlign: "center",
       fontWeight: "400",
-      paddingHorizontal: 35,
+      paddingHorizontal: 25,
     },
     buttonSetOuterView: {
       flex: 1,
@@ -82,9 +83,9 @@ export default (): Styles =>
     },
     ActiveButtonText: {
       color: Colors.primary100,
-      fontSize: FontSize.sizeMedium,
+      fontSize: FontSize.sizeMediumLarge,
       fontWeight: "700",
-      lineHeight: 20.16,
+      lineHeight: 24,
       fontFamily: FontFamily.interRegular,
     },
     disabledButton: {
@@ -94,10 +95,15 @@ export default (): Styles =>
       paddingVertical: 12,
     },
     disabledButtonText: {
-      color: Colors.primary000,
-      fontSize: FontSize.sizeMedium,
+      color: Colors.kPrimary000,
+      fontSize: FontSize.sizeMediumLarge,
       fontWeight: "700",
-      lineHeight: 20.16,
+      lineHeight: 24,
       fontFamily: FontFamily.interRegular,
+    },
+    gradientView: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
     },
   });

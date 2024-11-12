@@ -49,7 +49,7 @@ export default (): Styles =>
     },
     heading: {
       fontFamily: FontFamily.interRegular,
-      fontWeight: "600",
+      fontWeight: "700",
       fontSize: FontSize.sizeLarge,
       lineHeight: 28,
       color: Colors.primary300,
@@ -58,8 +58,8 @@ export default (): Styles =>
     subHeading: {
       paddingTop: 20,
       fontFamily: FontFamily.interRegular,
-      fontWeight: "400",
-      fontSize: FontSize.sizeSmall,
+      fontWeight: "500",
+      fontSize: FontSize.sizeMedium,
       lineHeight: 20,
       color: Colors.primary300,
     },

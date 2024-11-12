@@ -51,9 +51,9 @@ export default (): Styles =>
     },
     heading: {
       fontFamily: FontFamily.interRegular,
-      fontWeight: "600",
+      fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 40,
+      lineHeight: 28,
       color: Colors.primary300,
       textAlign: "center",
     },
@@ -76,10 +76,10 @@ export default (): Styles =>
     },
     subHeading: {
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeSmall,
+      fontSize: FontSize.sizeMedium,
       color: Colors.primary300,
-      fontWeight: "400",
-      lineHeight: 28,
+      fontWeight: "500",
+      lineHeight: 20,
       textAlign: "left",
     },
     detailRowContainer: {

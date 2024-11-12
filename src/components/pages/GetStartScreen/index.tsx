@@ -2,6 +2,7 @@ import { AuthStackScreenProps, ScreenNames } from "../../../navigationTypes";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { FC } from "react";
+import LinearGradient from "react-native-linear-gradient";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
@@ -20,6 +21,7 @@ const GetStartScreen: FC = () => {
     ActiveButtonText,
     disabledButton,
     disabledButtonText,
+    gradientView,
   } = styles();
 
   const navigation =
@@ -36,17 +38,23 @@ const GetStartScreen: FC = () => {
   };
 
   return (
-    <View style={container}>
+    <LinearGradient
+      colors={["#330000", "#8E0000", "#FF0000"]}
+      locations={[0.1977, 0.5991, 0.9886]}
+      start={{ x: 0, y: 1 }}
+      end={{ x: 1, y: 0 }}
+      style={gradientView}
+    >
       <View style={innerContainer}>
         <View style={collageImageView}>
           <Image
             style={collageImage}
             resizeMode="cover"
-            source={require("../../../assets/get_start_collage.png")}
+            source={require("../../../assets/newBrand/get_start_collage.png")}
           />
         </View>
         <View style={headingAndDescription}>
-          <Text style={heading}>Everfound</Text>
+          <Text style={heading}>KumKum</Text>
           <Text style={Description}>
             The Easy and Trustworthy way to find the Love that honors Tradition!
           </Text>
@@ -62,7 +70,7 @@ const GetStartScreen: FC = () => {
           </View>
         </View>
       </View>
-    </View>
+    </LinearGradient>
   );
 };
 
