@@ -1,11 +1,20 @@
 import { Modal, Portal } from "react-native-paper";
-import { Image, Text, View, TouchableOpacity } from "react-native";
+import {
+  Image,
+  Text,
+  View,
+  TouchableOpacity,
+  Pressable,
+  Keyboard,
+} from "react-native";
 import DButton from "../../atoms/DButton";
-import React, { FC, useMemo, useState } from "react";
+import React, { FC, useEffect, useMemo, useState } from "react";
 import styles from "./styles";
 import EditName from "./components/EditName";
+import IconI from "react-native-vector-icons/Ionicons";
 import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
 import {
+  deleteProfilePictures,
   findEmailIsExistOrNot,
   getImageUrl,
   updateBirthDate,
@@ -47,6 +56,7 @@ import EditHeight from "./components/EditHeight";
 import EditBirthDateVisibility from "./components/EditBirthDateVisibility";
 import EditHoroscopePref from "./components/EditHoroscopePref";
 import EditPhotos from "./components/EditPhotos";
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
 
 interface Props {
   title?: string;
@@ -63,7 +73,7 @@ const EditProfileModal: FC<Props> = ({
   hideModal,
   profileData,
   setUpdateCompleted,
-  imageUrls
+  imageUrls,
 }) => {
   const { modalContainer, headingText, headingBioText, cancel } = styles();
 
@@ -94,9 +104,14 @@ const EditProfileModal: FC<Props> = ({
   const [height, setHeight] = useState<string>("");
   const [urls, setUrls] = useState<ProfilePictureType[]>(imageUrls || []);
   const [newImages, setNewImages] = useState<string[]>([]);
+  const [removedImages, setRemovedImages] = useState<string[]>([]);
+  const [isAlreadyTaken, setIsAlreadyTaken] = useState<boolean>(false);
   const toast = useToast();
 
+  const [isInfoVisible, setIsInfoVisible] = useState<boolean>(false);
+
   useMemo(() => {
+    setUrls(imageUrls || []);
     setBio(profileData?.bio);
     setFirstName(profileData?.firstName);
     setLastName(profileData?.lastName ? profileData?.lastName : undefined);
@@ -118,6 +133,7 @@ const EditProfileModal: FC<Props> = ({
     setHeight(profileData?.height?.toString());
     setBirthDateVisible(profileData?.dateOfBirthVisible);
     setHoroscopePref(profileData?.horoscopePref);
+    setIsAlreadyTaken(false);
   }, [profileData]);
 
   const resetFields = () => {
@@ -142,6 +158,7 @@ const EditProfileModal: FC<Props> = ({
     setHeight(profileData?.height?.toString());
     setBirthDateVisible(profileData?.dateOfBirthVisible);
     setHoroscopePref(profileData?.horoscopePref);
+    setIsAlreadyTaken(false);
   };
 
   const handleUpdate = async () => {
@@ -176,21 +193,24 @@ const EditProfileModal: FC<Props> = ({
       await updateDisplayNameWithValidate(displayName)
         .then((res) => {
           if (res.data) {
-            if (res.error) {
-              toast.show(res.error.toString(), {
-                type: "danger",
-              });
-            } else {
-              toast.show("Changes have been done successfully!", {
-                type: "success",
-              });
-              hideModal();
-              setUpdateCompleted(true);
-            }
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+            setIsAlreadyTaken(false);
           } else {
-            toast.show("Something went wrong!", {
+            const errorMessage = res.error
+              ? typeof res.error === "string"
+                ? res.error
+                : "Something went wrong!"
+              : "Something went wrong!";
+            toast.show(errorMessage, {
               type: "danger",
             });
+            if (res.error === "Sorry, that name's taken. Please try another") {
+              setIsAlreadyTaken(true);
+            }
           }
         })
         .catch((err) => {
@@ -383,7 +403,11 @@ const EditProfileModal: FC<Props> = ({
     }
     if (title === "Birth Time") {
       setIsLoading(true);
-      await updateBirthDate(birthTime)
+      const adjustedBirthTime = dayjs(birthTime);
+      const newDate = adjustedBirthTime.add(30, "minute");
+      const stringDate = newDate.format("YYYY-MM-DD HH:mm:ss");
+
+      await updateBirthDate(stringDate)
         .then((res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
@@ -486,9 +510,17 @@ const EditProfileModal: FC<Props> = ({
         });
     }
 
-    if(title === "Photos"){
-      if (newImages && newImages.length > 0) {
+    if (title === "Photos") {
+      if (newImages && newImages?.length > 0) {
         setIsLoading(true);
+        const _removedImages = removedImages?.filter((image) => image !== null);
+        if (_removedImages && _removedImages?.length > 0) {
+          await deleteProfilePictures(_removedImages).then((res) => {
+            if (res.error) {
+              console.log("Error", res.error);
+            }
+          });
+        }
         newImages?.map(async (image) => {
           await uploadAndGetImageUrls(image).then(async (res) => {
             if (res?.error) {
@@ -497,6 +529,9 @@ const EditProfileModal: FC<Props> = ({
               if (res?.data) {
                 await getImageUrl(res?.data.path).then(async (result) => {
                   await uploadProfilePicture(result.publicUrl).then((res) => {
+                    toast.show("Changes have been done successfully!", {
+                      type: "success",
+                    });
                     if (res.error) {
                       console.log("Error", res.error);
                     }
@@ -508,7 +543,7 @@ const EditProfileModal: FC<Props> = ({
         });
         setIsLoading(false);
         hideModal();
-            setUpdateCompleted(true);
+        setUpdateCompleted(true);
       }
     }
   };
@@ -531,6 +566,7 @@ const EditProfileModal: FC<Props> = ({
           <EditDisplayName
             displayName={displayName}
             setDisplayName={setDisplayName}
+            isAlreadyTaken={isAlreadyTaken}
           />
         );
       case "Gender":
@@ -606,8 +642,16 @@ const EditProfileModal: FC<Props> = ({
           />
         );
 
-        case "Photos" : 
-        return <EditPhotos setNewUrls={setNewImages} urls={urls} setUrls={setUrls} />
+      case "Photos":
+        return (
+          <EditPhotos
+            setNewUrls={setNewImages}
+            urls={urls}
+            setUrls={setUrls}
+            removedImages={removedImages}
+            setRemovedImages={setRemovedImages}
+          />
+        );
       default:
         break;
     }
@@ -675,7 +719,17 @@ const EditProfileModal: FC<Props> = ({
   };
 
   const openAlTool = () => {
-    console.log("open");
+    setIsInfoVisible(!isInfoVisible);
+  };
+
+  // const { data: AiGeneratedBio, loading: boolean } =
+  // useGqlQuery(GET_AI_GENERATED_BIO);
+
+  const onPressAiGenerate = () => {
+    // if (AiGeneratedBio) {
+    //   setGeneratedBio(AiGeneratedBio.generateBio.data);
+    // }
+    setIsInfoVisible(false);
   };
 
   return (
@@ -698,7 +752,7 @@ const EditProfileModal: FC<Props> = ({
             <>
               <Text style={headingBioText}>Edit {title}</Text>
 
-              <TouchableOpacity
+              {/* <TouchableOpacity
                 onPress={openAlTool}
                 style={{
                   width: 36,
@@ -714,7 +768,74 @@ const EditProfileModal: FC<Props> = ({
                   source={require("../../../../assets/ai.png")}
                   style={{ width: 19, height: 19, alignSelf: "center" }}
                 />
-              </TouchableOpacity>
+              </TouchableOpacity> */}
+              <Pressable style={{ flex: 5 }} onPress={Keyboard.dismiss}>
+                <View style={{ justifyContent: "center", paddingBottom: 20 }}>
+                  <TouchableOpacity
+                    style={{
+                      position: "absolute",
+                      right: 15,
+                      top: 5,
+                      backgroundColor: Colors.primary400,
+                      borderRadius: 12,
+                      zIndex: 1,
+                    }}
+                    onPress={openAlTool}
+                  >
+                    <IconI
+                      style={{ padding: 10 }}
+                      name="sparkles-outline"
+                      size={15}
+                      color={Colors.primary300}
+                    />
+                  </TouchableOpacity>
+                  {isInfoVisible ? (
+                    <TouchableOpacity
+                      onPress={onPressAiGenerate}
+                      style={{
+                        position: "absolute",
+                        flexDirection: "row",
+                        zIndex: 1,
+                        backgroundColor: Colors.primary400,
+                        padding: 5,
+                        borderRadius: 12,
+                        right: 15,
+                        top: 45,
+                      }}
+                    >
+                      <View style={{ alignSelf: "center" }}>
+                        <Text
+                          style={{
+                            fontFamily: FontFamily.interRegular,
+                            fontSize: FontSize.sizeSmall,
+                            color: Colors.primary600,
+                            fontWeight: "400",
+                            lineHeight: 20,
+                          }}
+                        >
+                          Generate with AI
+                        </Text>
+                      </View>
+                      <View
+                        style={{
+                          borderRadius: 999,
+                          backgroundColor: Colors.secondary100,
+                          marginLeft: 5,
+                          justifyContent: "center",
+                          alignSelf: "center",
+                        }}
+                      >
+                        <IconI
+                          style={{ padding: 5 }}
+                          name="information"
+                          size={15}
+                          color={Colors.secondary300}
+                        />
+                      </View>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              </Pressable>
             </>
           ) : (
             <Text style={headingText}>Edit {title}</Text>

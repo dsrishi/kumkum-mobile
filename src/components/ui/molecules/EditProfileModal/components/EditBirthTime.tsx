@@ -20,13 +20,17 @@ const EditBirthTime: FC<Props> = ({ dateOfBirth, setValue }) => {
     setValue(newDate);
   };
 
+  const fixedTime = dayjs(dateOfBirth)
+    .subtract(30, "minute")
+    .toDate()
+
   return (
     <>
       <DatePicker
         style={datePickerView}
         mode={"time"}
         theme={"dark"}
-        date={dayjs(dateOfBirth).toDate()}
+        date={fixedTime}
         onDateChange={setTime}
         is24hourSource={"locale"}
       />

@@ -1,14 +1,13 @@
 import { Image, TouchableOpacity, View } from "react-native";
-
-
 import { FC } from "react";
 import IconA from "react-native-vector-icons/AntDesign";
 import styles from "./styles";
 import { Colors } from "../../../../../../globalStyles";
+import { EditImageType } from "../components/EditPhotos";
 
 interface Props {
   key: number;
-  image: string;
+  image: EditImageType;
   onPressAddMore?: () => void;
   onPressRemove?: (index: number) => void;
 }
@@ -32,14 +31,14 @@ const GalleryImageUploadSection: FC<Props> = ({
   return (
     <View>
       <View key={key}>
-        {image ? (
+        {(image?.url || image?.base64) ? (
           <View style={addImageWrapper}>
             <View style={viewImageInnerWrapper}>
               <View style={addImageIconWrapper}>
                 <Image
                   style={imageView}
                   source={{
-                    uri: image,
+                    uri: image.url ? image.url : image.base64,
                   }}
                 />
               </View>
@@ -51,14 +50,14 @@ const GalleryImageUploadSection: FC<Props> = ({
               >
                 <IconA name={"close"} size={12} color={Colors.primary300} />
               </TouchableOpacity>
-              <TouchableOpacity style={editImageIconWrapper}>
+              {/* <TouchableOpacity style={editImageIconWrapper}>
                 <IconA
                   style={{ padding: 5 }}
                   name={"edit"}
                   size={18}
                   color={Colors.primary300}
                 />
-              </TouchableOpacity>
+              </TouchableOpacity> */}
             </View>
           </View>
         ) : (

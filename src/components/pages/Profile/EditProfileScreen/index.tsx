@@ -129,7 +129,7 @@ const EditProfileScreen: FC = () => {
         </View>
         <View style={{ flex: 6 }}>
           <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
-            <BasicInformationSection images={images} />
+            <BasicInformationSection />
             <View style={redDivider}></View>
             <DeepDivesSection />
             <View style={redDivider}></View>

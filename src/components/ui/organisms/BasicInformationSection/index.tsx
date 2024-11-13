@@ -8,14 +8,15 @@ import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
 import styles from "./styles";
 import dayjs from "dayjs";
 import EditProfileModal from "../../molecules/EditProfileModal";
-import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
+import { getProfileData, getProfileImagesData } from "../../../../services/ProfileServices/ProfileService";
 
-interface Props {
-  images: ProfilePictureType[];
-}
+// interface Props {
+//   images: ProfilePictureType[];
+// }
 
-const BasicInformationSection: FC<Props> = ({ images }) => {
+const BasicInformationSection: FC = () => {
   const [profileData, setProfileData] = useState<MainProfileType>();
+  const [profileImages, setProfileImages] = useState<ProfilePictureType[]>([]);
   const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
   const fetchProfileData = async () => {
     await getProfileData().then((res) => {
@@ -31,13 +32,28 @@ const BasicInformationSection: FC<Props> = ({ images }) => {
     })
   }
 
+  const fetchProfileImagesData = async () => {
+    await getProfileImagesData().then((res) => {
+      if (res.data) {
+        //const _profiles = res?.data?.map((profile: any) => profile?.blobUrl);
+        setProfileImages(res?.data);
+      }else{
+        console.log("Error fetching profile images data");
+      }
+    }
+    ).catch((err) => {
+      console.log("Error fetching profile images data");
+    })
+  }
   useEffect(() => {
     fetchProfileData();
+    fetchProfileImagesData()
   }, []);
 
   useEffect(() => {
     if(updateCompleted){
       fetchProfileData();
+      fetchProfileImagesData()
       setUpdateCompleted(false);
     }
     
@@ -63,7 +79,7 @@ const BasicInformationSection: FC<Props> = ({ images }) => {
           <Text style={subheading}>Photos</Text>
         </View>
         <TouchableOpacity onPress={() => handleEdit("Photos")} style={{ marginTop: 20 }}>
-          <ImageSectionList images={images} />
+          <ImageSectionList images={profileImages} onPressEdit={()=>handleEdit("Photos")} onPressRemove={()=>handleEdit("Photos")} />
         </TouchableOpacity>
       </View>
       <View style={whiteDivider}></View>
@@ -103,12 +119,13 @@ const BasicInformationSection: FC<Props> = ({ images }) => {
         }
         enableQuestion
         isQuestion
+        questionText="This account type is designed for singles seeking their own partners. If you're a marriage broker or helping a relative find love, please create a separate account."
       />
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Share your location to find nearby matches!"
         option="Shared / Precise (Off)"
-        enableEdit
+        // enableEdit
         isQuestion
       />
       <View style={whiteDivider}></View>
@@ -179,7 +196,7 @@ const BasicInformationSection: FC<Props> = ({ images }) => {
         visible={modalVisible}
         hideModal={hideInfoModal}
         profileData={profileData!}
-        imageUrls={images}
+        imageUrls={profileImages}
         setUpdateCompleted={setUpdateCompleted}
       />
     </View>

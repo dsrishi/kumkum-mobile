@@ -24,6 +24,7 @@ const EditBio: FC<Props> = ({ value, setValue }) => {
     style={{
       justifyContent: "center",
       paddingBottom: 20,
+      marginTop: 30,
     }}
   >
     <TextInput

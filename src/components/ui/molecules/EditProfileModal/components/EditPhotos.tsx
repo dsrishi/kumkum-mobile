@@ -12,10 +12,18 @@ interface Props {
   urls: ProfilePictureType[];
   setUrls: React.Dispatch<React.SetStateAction<ProfilePictureType[]>>;
   setNewUrls: React.Dispatch<React.SetStateAction<string[]>>;
+  removedImages: string[];
+  setRemovedImages: React.Dispatch<React.SetStateAction<string[]>>;
 }
 
-const EditPhotos: FC<Props> = ({ urls, setUrls, setNewUrls }) => {
-  const [images, setImages] = useState<string[]>([]);
+export interface EditImageType {
+  base64: string;
+  url: string | null;
+  id: string | null;
+}
+
+const EditPhotos: FC<Props> = ({ urls, setUrls, setNewUrls,removedImages,setRemovedImages }) => {
+  const [images, setImages] = useState<EditImageType[]>([]);
 
   const splitByLastDot = (input: string): [string, string] => {
     const lastDotIndex = input.lastIndexOf(".");
@@ -61,10 +69,8 @@ const EditPhotos: FC<Props> = ({ urls, setUrls, setNewUrls }) => {
   }
 
   useEffect(() => {
-    if (urls && urls.length > 0) {
-      // console.log("urls", urls);
-
-      let newImagesPromises = urls.map(async (url) => {
+    if (urls && urls?.length > 0) {
+      let newImagesPromises = urls?.map(async (url) => {
         const result = splitByLastDot(url?.blobUrl);
         let _base64String = ""
        await urlToBase64(url?.blobUrl)
@@ -74,11 +80,10 @@ const EditPhotos: FC<Props> = ({ urls, setUrls, setNewUrls }) => {
           .catch((error) => {
             _base64String = ""
           });
-        return `data:${result[1]};base64,${_base64String}`;
+        return {base64 :`data:${result[1]};base64,${_base64String}`, url:url?.blobUrl , id: url?.id};
       });
 
       Promise.all(newImagesPromises).then((resolvedImages) => {
-        // console.log("newImages", resolvedImages);
         setImages(resolvedImages);
       });
     }
@@ -86,7 +91,8 @@ const EditPhotos: FC<Props> = ({ urls, setUrls, setNewUrls }) => {
 
   useEffect(()=>{
     if(images && images.length > 0){
-      setNewUrls(images);
+      const newImages = images?.filter((image) => image?.id === null)
+      setNewUrls(newImages?.map((image) => image?.base64));
     }
   },[images])
 
@@ -101,7 +107,7 @@ const EditPhotos: FC<Props> = ({ urls, setUrls, setNewUrls }) => {
     const imageAsset = await getProfileImageFromGallery();
     let newImages = [...images];
     if (imageAsset?.path) {
-      newImages.push(`data:${imageAsset.mime};base64,${imageAsset.data}`);
+      newImages.push({base64 : `data:${imageAsset.mime};base64,${imageAsset.data}`,url:null,id: null});
     }
     setImages(newImages);
     hidePermissionModal();
@@ -111,7 +117,7 @@ const EditPhotos: FC<Props> = ({ urls, setUrls, setNewUrls }) => {
     const imageAsset = await getProfileImageFromCamera();
     let newImages = [...images];
     if (imageAsset?.path) {
-      newImages.push(`data:${imageAsset.mime};base64,${imageAsset.data}`);
+      newImages?.push({base64 :`data:${imageAsset.mime};base64,${imageAsset.data}`,url:null,id: null});
     }
     setImages(newImages);
     hidePermissionModal();
@@ -119,13 +125,17 @@ const EditPhotos: FC<Props> = ({ urls, setUrls, setNewUrls }) => {
 
   const removeImage = (index: number) => {
     let newImages = [...images];
-    newImages.splice(index, 1);
+    newImages?.splice(index, 1);
+    if (images[index]?.id !== null) {
+      setRemovedImages([...removedImages, images[index]?.id as string]);
+    }
     setImages(newImages);
   };
   return (
     <View>
       <GalleryImageSectionList
         images={images}
+        // urls={urls}
         onPressAddMore={() => {
           setPermissionModalVisible(true);
         }}

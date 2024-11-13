@@ -8,6 +8,7 @@ import EditProfileModal from "../../molecules/EditProfileModal";
 import { MainProfileType } from "../../../../dataTypes";
 import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
 import dayjs from "dayjs";
+import React from "react";
 
 const DeepDivesSection: FC = () => {
   const { heading, headingWrapper, subheading, whiteDivider } = styles();
@@ -60,6 +61,9 @@ const DeepDivesSection: FC = () => {
       return "Add your horoscope belief";
     }
   };
+
+  const birthTime = dayjs(profileData?.dateOfBirth).format("hh:mm A")
+  // console.log('birthTime', birthTime, profileData?.dateOfBirth);
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1, marginTop: 10 }}>
@@ -122,14 +126,15 @@ const DeepDivesSection: FC = () => {
           <View style={whiteDivider}></View>
           <EditProfileCard
             title="Birth Time"
-            option={dayjs(profileData?.dateOfBirth).format("hh:mm A")}
+            option={birthTime}
             handleEdit={() => handleEdit("Birth Time")}
             isQuestion
             enableEdit
           />
+          <View style={whiteDivider}></View>
         </>
       )}
-      <View style={whiteDivider}></View>
+
       <EditProfileCard
         title="Height(cm)"
         option={profileData?.height?.toString()}

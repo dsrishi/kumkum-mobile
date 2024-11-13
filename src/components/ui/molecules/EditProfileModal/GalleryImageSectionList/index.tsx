@@ -2,9 +2,11 @@ import { Text, View } from "react-native";
 
 import { FC } from "react";
 import GalleryImageUploadSection from "../GalleryImageUploadSection";
+import { ProfilePictureType } from "../../../../../dataTypes";
+import { EditImageType } from "../components/EditPhotos";
 
 interface Props {
-  images: string[];
+  images: EditImageType[];
   onPressAddMore?: () => void;
   onPressRemove?: (index: number) => void;
 }

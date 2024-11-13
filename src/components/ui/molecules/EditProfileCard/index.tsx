@@ -1,7 +1,7 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { Keyboard, Pressable, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
-import { FC } from "react";
+import { FC, useState } from "react";
 import IconA from "react-native-vector-icons/AntDesign";
 import IconO from "react-native-vector-icons/Octicons";
 import styles from "./styles";
@@ -18,6 +18,7 @@ interface Props {
   enableAdd?: boolean;
   handleAdd?: () => void;
   enableQuestion?: boolean;
+  questionText?: string;
 }
 
 const EditProfileCard: FC<Props> = ({
@@ -32,6 +33,7 @@ const EditProfileCard: FC<Props> = ({
   enableAdd = false,
   handleAdd,
   enableQuestion = false,
+  questionText,
 }) => {
   const {
     container,
@@ -44,6 +46,9 @@ const EditProfileCard: FC<Props> = ({
     successIconBasic,
     addIconWrapper,
   } = styles();
+
+  const [isInfoVisible, setIsInfoVisible] = useState<boolean>(false);
+
   return (
     <View style={container}>
       <View>
@@ -85,14 +90,58 @@ const EditProfileCard: FC<Props> = ({
             </TouchableOpacity>
           ) : null}
           {enableQuestion ? (
-            <TouchableOpacity style={primaryIconWrapper}>
-              <IconA
-                style={{ padding: 10 }}
-                name={"question"}
-                size={18}
-                color={Colors.primary000}
-              />
-            </TouchableOpacity>
+            questionText ? (
+              <TouchableOpacity style={{ flex: 5 }} onPress={Keyboard.dismiss}>
+                <View style={{ justifyContent: "center", paddingBottom: 20 }}>
+                  <TouchableOpacity
+                    style={{
+                      position: "absolute",
+                      right: 15,
+                      top: 5,
+                      backgroundColor: Colors.primary400,
+                      borderRadius: 12,
+                      zIndex: 1,
+                    }}
+                    onPress={()=>setIsInfoVisible(!isInfoVisible)}
+                  >
+                    <IconA
+                  style={{ padding: 10 }}
+                  name={"question"}
+                  size={18}
+                  color={Colors.primary000}
+                />
+                  </TouchableOpacity>
+                  {isInfoVisible ? (
+                    <View
+                      style={{
+                        position: "absolute",
+                        flexDirection: "row",
+                        zIndex: 1,
+                        backgroundColor: Colors.primary100,
+                        padding: 5,
+                        borderRadius: 12,
+                        right: 15,
+                        top: 55,
+                        width: 250,
+                      }}
+                    >
+                      <Text style={{color:'#000'}}>
+                        {questionText}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity style={primaryIconWrapper}>
+                <IconA
+                  style={{ padding: 10 }}
+                  name={"question"}
+                  size={18}
+                  color={Colors.primary000}
+                />
+              </TouchableOpacity>
+            )
           ) : null}
           {enableAdd ? (
             <TouchableOpacity style={addIconWrapper} onPress={handleAdd}>

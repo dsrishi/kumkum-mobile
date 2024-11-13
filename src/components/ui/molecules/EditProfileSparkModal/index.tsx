@@ -6,7 +6,7 @@ import styles from "./styles";
 import { ProfileQuickPickType } from "../../../../dataTypes";
 import { useToast } from "react-native-toast-notifications";
 import EditQA from "./components/EditQA";
-import { addQuickPicksAndFavorites } from "../../../../services/ProfileServices/ProfileService";
+import { addOrUpdateQuickPicksAndFavorites } from "../../../../services/ProfileServices/ProfileService";
 
 interface Props {
   title: string;
@@ -44,7 +44,7 @@ const EditProfileSparkModal: FC<Props> = ({
   const handleUpdate = async () => {
     if(selectedValue && selectedValue?.quickPickAnswerId){
     setIsLoading(true);
-    addQuickPicksAndFavorites(
+    addOrUpdateQuickPicksAndFavorites(
       profileData.quickPickId,
       selectedValue?.quickPickAnswerId!,
       selectedValue?.preferred!
