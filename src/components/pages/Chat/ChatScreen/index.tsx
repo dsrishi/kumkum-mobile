@@ -16,7 +16,8 @@ import React, { FC, useEffect, useRef, useState } from "react";
 import {
   createChatMessage,
   getAllChatMessages,
-  getChatMessages,
+  setAllMessagesAsRead,
+  updateLastMessage,
 } from "../../../../services/ChatServices/ChatService";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
@@ -24,7 +25,6 @@ import BottomChatFieldBar from "../../../ui/molecules/BottomChatFieldBar";
 import ChatHeader from "../../../ui/molecules/ChatHeader";
 import ChatInitialDisappearingMessage from "../../../ui/molecules/ChatInitialDisappearingMessage";
 import ChatText from "../../../ui/molecules/ChatText";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import styles from "./styles";
 import { supabase } from "../../../../api/Supabase";
 
@@ -104,6 +104,12 @@ const ChatScreen: FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (messages) {
+      setAllMessagesAsRead(userId, String(chatRoomDetails?.chatId));
+    }
+  }, [messages]);
+
   const sendChatMessage = async (message: string) => {
     // Send chat message
     await createChatMessage(
@@ -112,7 +118,13 @@ const ChatScreen: FC = () => {
       message
     ).then((res) => {
       if (res?.success) {
-        console.log("Chat message created", res.data);
+        updateLastMessage(
+          String(chatRoomDetails?.chatId),
+          userId,
+          message
+        ).then((res) => {
+          console.log("Last message updated", res);
+        });
       } else {
         console.error("Failed to create chat message", res?.message);
       }
@@ -169,10 +181,10 @@ const ChatScreen: FC = () => {
             {/* Disappearing Message for the First Time */}
             <ChatInitialDisappearingMessage isFirstTime={isFirstTime} />
             <View>
-              <View style={dateTimeView}>
+              {/* <View style={dateTimeView}>
                 <Text style={dateText}>Today</Text>
                 <Text style={timeText}>1:00 PM</Text>
-              </View>
+              </View> */}
               {messages.map((message, index) => {
                 return (
                   <View key={index}>
