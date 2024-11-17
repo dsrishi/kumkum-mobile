@@ -57,6 +57,8 @@ import EditBirthDateVisibility from "./components/EditBirthDateVisibility";
 import EditHoroscopePref from "./components/EditHoroscopePref";
 import EditPhotos from "./components/EditPhotos";
 import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import useGqlQuery from "../../../../graphQl/useGqlQuery";
+import { GET_AI_GENERATED_BIO } from "../../../../graphQl/AiBioQueries/generateBio";
 
 interface Props {
   title?: string;
@@ -81,6 +83,8 @@ const EditProfileModal: FC<Props> = ({
     useNavigation<
       CreateProfileScreenProps<ScreenNames.EditProfileScreen>["navigation"]
     >();
+
+    const [generatedBio, setGeneratedBio] = useState<string>("");
 
   const [bio, setBio] = useState<string>("");
   const [firstName, setFirstName] = useState<string>("");
@@ -159,6 +163,7 @@ const EditProfileModal: FC<Props> = ({
     setBirthDateVisible(profileData?.dateOfBirthVisible);
     setHoroscopePref(profileData?.horoscopePref);
     setIsAlreadyTaken(false);
+    setGeneratedBio("");
   };
 
   const handleUpdate = async () => {
@@ -551,7 +556,7 @@ const EditProfileModal: FC<Props> = ({
   const setComponent = () => {
     switch (title) {
       case "Bio":
-        return <EditBio value={bio} setValue={setBio} />;
+        return <EditBio value={bio} setValue={setBio} generatedBio={generatedBio} />;
       case "Name":
         return (
           <EditName
@@ -722,13 +727,13 @@ const EditProfileModal: FC<Props> = ({
     setIsInfoVisible(!isInfoVisible);
   };
 
-  // const { data: AiGeneratedBio, loading: boolean } =
-  // useGqlQuery(GET_AI_GENERATED_BIO);
+  const { data: AiGeneratedBio, loading: boolean } =
+  useGqlQuery(GET_AI_GENERATED_BIO);
 
   const onPressAiGenerate = () => {
-    // if (AiGeneratedBio) {
-    //   setGeneratedBio(AiGeneratedBio.generateBio.data);
-    // }
+    if (AiGeneratedBio) {
+      setGeneratedBio(AiGeneratedBio.generateBio.data);
+    }
     setIsInfoVisible(false);
   };
 

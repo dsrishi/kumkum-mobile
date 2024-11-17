@@ -6,10 +6,17 @@ import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
 interface Props {
   value: string;
   setValue: React.Dispatch<React.SetStateAction<string>>;
+  generatedBio?: string;
 }
 
-const EditBio: FC<Props> = ({ value, setValue }) => {
+const EditBio: FC<Props> = ({ value, setValue, generatedBio }) => {
   const [isValueFieldEmpty, setIsValueFieldEmpty] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (generatedBio) {
+      setValue(generatedBio);
+    }
+  }, [generatedBio]);
 
   useEffect(() => {
     if (!value && value?.length < 0) {

@@ -84,45 +84,48 @@ export const addOrUpdateQuickPicksAndFavorites = async (
   preferred: boolean
 ) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
-  const { data, error } = await supabase
+ 
+  // Fetch the existing entry
+  const { data: existingData, error: fetchError } = await supabase
     .from("profile_quick_picks")
-    .select(`id, 
-      quickPickId, 
-      quickPickAnswerId,
-      profileId,
-      preferred,
-      quick_picks(
-      id,
-      question
-    ),
-    quick_pick_answers(
-    id,
-    quickPickId,
-    answer
-    )
-    `)
+    .select("id")
     .eq("profileId", getUserToken)
     .eq("quickPickId", quickPickId);
-
-  if (data && data.length > 0) {
-    const { data:data2, error:error2 } = await supabase
+ 
+  if (fetchError) {
+    console.error("Error fetching existing quick pick:", fetchError);
+    return { error: fetchError };
+  }
+ 
+  if (existingData && existingData.length > 0) {
+    // Update the existing record
+    const { data: updatedData, error: updateError } = await supabase
       .from("profile_quick_picks")
-      .update({ quickPickAnswerId: quickPickAnswerId, preferred: preferred })
+      .update({ quickPickAnswerId, preferred })
       .eq("profileId", getUserToken)
       .eq("quickPickId", quickPickId)
       .select();
-    return { data:data2, error:error2 };
+ 
+    if (updateError) {
+      console.error("Error updating quick pick:", updateError);
+    }
+    return { data: updatedData, error: updateError };
   } else {
-    const { data:data3, error:error3 } = await supabase
+    // Insert a new record
+    const { data: insertedData, error: insertError } = await supabase
       .from("profile_quick_picks")
       .insert({
         profileId: getUserToken,
-        quickPickId: quickPickId,
-        quickPickAnswerId: quickPickAnswerId,
-        preferred: preferred,
+        quickPickId,
+        quickPickAnswerId,
+        preferred,
       })
       .select();
-    return { data:data3, error:error3 };
+ 
+    if (insertError) {
+      console.error("Error inserting quick pick:", insertError);
+    }
+    return { data: insertedData, error: insertError };
   }
 };
 
