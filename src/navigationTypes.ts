@@ -1,5 +1,7 @@
 import {
+  ChatRoom,
   CoordinateType,
+  FilteredValues,
   HoroscopePersonDetailsType,
   MainProfileType,
   MatchProfileDataType,
@@ -51,6 +53,13 @@ export enum ScreenNames {
   ProfileDetailsScreen = "ProfileDetailsScreen",
   MatchScreen = "MatchScreen",
   ProfileHoroscopeScreen = "ProfileHoroscopeScreen",
+  ChatMainScreen = "ChatMainScreen",
+  ChatScreen = "ChatScreen",
+  ChatSettingsScreen = "ChatSettingsScreen",
+  SettingsScreen = "SettingsScreen",
+  MatchMainScreen = "MatchMainScreen",
+  PremiumScreen = "PremiumScreen",
+  FiltersScreen = "FiltersScreen",
 }
 
 //Stack Parameter Lists
@@ -83,6 +92,12 @@ export type AuthStackParamList = {
     | undefined;
   [ScreenNames.MainProfileScreen]: undefined;
   [ScreenNames.SuggestionsScreen]: undefined;
+  [ScreenNames.SummaryScreen]: undefined;
+  [ScreenNames.VerifyPhoneScreen]:
+    | {
+        selectedNumber: string | undefined;
+      }
+    | undefined;
 };
 
 export type VerificationStackParamList = {
@@ -112,6 +127,7 @@ export type VerificationStackParamList = {
 
 export type CreateProfileStackParamList = {
   [ScreenNames.LogInScreen]: undefined;
+  [ScreenNames.SignUpScreen]: undefined;
   [ScreenNames.SummaryScreen]: undefined;
   [ScreenNames.SelectRoleScreen]: undefined;
   [ScreenNames.ShareLocationScreen]: undefined;
@@ -162,7 +178,6 @@ export type CreateProfileStackParamList = {
         favoritesData: QuestionType[] | undefined;
       }
     | undefined;
-  [ScreenNames.BioScreen]: undefined;
   [ScreenNames.ConfirmBioScreen]: undefined;
   [ScreenNames.BioShareDetailsScreen]: undefined;
   [ScreenNames.MainProfileScreen]: undefined;
@@ -173,6 +188,7 @@ export type CreateProfileStackParamList = {
       }
     | undefined;
   [ScreenNames.SuggestionsScreen]: undefined;
+  [ScreenNames.SettingsScreen]: undefined;
 };
 
 export type BottomNavigationStackParamList = {
@@ -185,11 +201,36 @@ export type BottomNavigationStackParamList = {
         girlDetails: HoroscopePersonDetailsType | undefined;
       }
     | undefined;
-  [ScreenNames.MatchScreen]: undefined;
+  [ScreenNames.MatchScreen]:
+    | {
+        partnerId: string | undefined;
+        percentage: number | undefined;
+      }
+    | undefined;
   [ScreenNames.ProfileHoroscopeScreen]:
     | {
         boyDetails: HoroscopePersonDetailsType | undefined;
         girlDetails: HoroscopePersonDetailsType | undefined;
+      }
+    | undefined;
+  [ScreenNames.ChatMainScreen]: undefined;
+  [ScreenNames.ChatScreen]:
+    | {
+        chatRoomDetails: ChatRoom | undefined;
+        userId: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.ChatSettingsScreen]:
+    | {
+        chatDetails: ChatRoom | undefined;
+      }
+    | undefined;
+  [ScreenNames.MatchMainScreen]: undefined;
+  [ScreenNames.PremiumScreen]: undefined;
+  [ScreenNames.FiltersScreen]:
+    | {
+        location: string | undefined;
+        filteredValues: FilteredValues | undefined;
       }
     | undefined;
 };

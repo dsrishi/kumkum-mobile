@@ -230,6 +230,7 @@ export type MainProfileType = {
   birthPlace: string;
   dateOfBirthVisible : boolean
   horoscopePref: string
+  profilePercentage: number;
 };
 
 export type ProfilePictureType = {
@@ -258,6 +259,65 @@ export interface QuickPickAnswerType {
   quickPickId: string;
   answer: string;
 }
+export type ReqUserInfo = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+};
+
+export type Chat = {
+  id: String;
+  lastMessage: String;
+};
+
+export type ChatResponseDTO = {
+  success: Boolean;
+  message: String;
+  data: ChatRoom[];
+};
+
+export type ChatProfilePictureType = {
+  blobUrl: String;
+};
+
+export type PartnerType = {
+  displayName: String;
+  firstName: String;
+  id: String;
+  lastName: String;
+  profile_pictures: ChatProfilePictureType[];
+};
+
+export type ChatRoom = {
+  chat: Chat;
+  chatId: String;
+  partner: PartnerType;
+  profileId: String;
+};
+
+export type ChatMessage = {
+  chatId: string;
+  createdBy: string;
+  createdOn: string;
+  id: string;
+  message: string;
+  profileId: string;
+  timestamp: string;
+  updatedBy: string;
+  updatedOn: string;
+};
+
+export type FilteredValues = {
+  filterDistance: number | null;
+  filterMaxAge: number | null;
+  filterMaxHeight: number | null;
+  filterMinAge: number | null;
+  filterMinHeight: number | null;
+  filterReligion: string | null;
+  filterEducation: string | null;
+  filterCareer: string | null;
+};
 
 export type textContentType =
   | "none"

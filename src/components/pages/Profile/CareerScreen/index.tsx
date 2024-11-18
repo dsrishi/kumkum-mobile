@@ -13,6 +13,7 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
 import { updateCareer } from "../../../../services/ProfileServices/ProfileService";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 
 const CareerScreen: FC = () => {
@@ -36,6 +37,7 @@ const CareerScreen: FC = () => {
           if (res.error) {
             console.log(res.error);
           } else {
+            updateProfilePercentage(5);
             navigateToReligionScreen();
           }
         });
@@ -46,6 +48,7 @@ const CareerScreen: FC = () => {
           if (res.error) {
             console.log(res.error);
           } else {
+            updateProfilePercentage(5);
             navigateToReligionScreen();
           }
         });
@@ -69,6 +72,11 @@ const CareerScreen: FC = () => {
     { label: "Project Manager", value: "Project Manager" },
     { label: "My career is not listed", value: "not_listed" },
   ];
+
+  const skipToReligion = () => {
+    navigateToReligionScreen();
+  };
+
   const {
     container,
     gradientView,
@@ -183,7 +191,7 @@ const CareerScreen: FC = () => {
         >
           <View>
             <DButton title="Next" onPress={onPressNext} isPrimary />
-            <Text style={skipText} onPress={() => {}}>
+            <Text style={skipText} onPress={skipToReligion}>
               I'll do this later.
             </Text>
           </View>

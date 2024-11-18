@@ -154,6 +154,24 @@ export const getProfileQuickPicks = async () => {
     `)
     .eq("profileId", getUserToken);
     
+    return { data, error };
+}
+export const addInteraction = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("interactions")
+    .insert({
+      createdBy: getUserToken,
+      updatedBy: getUserToken,
+      createdOn: new Date(),
+      updatedOn: new Date(),
+      interactionType: 3,
+      hasMatchedHoroScope: false,
+      userId: getUserToken,
+      partnerId: "2709cd1d-c1a4-45b3-a1df-c710f9f122a4",
+    })
+    .select();
+
   return { data, error };
 };
 
@@ -175,6 +193,10 @@ export const getProfileImagesData = async () => {
     .from("profile_pictures")
     .select()
     .eq("profileId", getUserToken);
+    return { data, error };
+}
+export const getProfileDataById = async (id: String) => {
+  const { data, error } = await supabase.from("profiles").select().eq("id", id);
 
   return { data, error };
 };
@@ -195,6 +217,15 @@ export const getUploadedPictures = async () => {
     .from("profile_pictures")
     .select()
     .eq("profileId", getUserToken);
+
+  return { data, error };
+};
+
+export const getProfilePictureById = async (id: string) => {
+  const { data, error } = await supabase
+    .from("profile_pictures")
+    .select()
+    .eq("profileId", id);
 
   return { data, error };
 };
@@ -231,6 +262,37 @@ export const getQuickPicsAnswersById = async (id: string, quickPickId: string) =
   else {
     return null
   }
+}
+export const getFilteredValues = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      "filterMinAge, filterMaxAge, filterMinHeight, filterMaxHeight, filterDistance, filterReligion, filterEducation, filterCareer"
+    )
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
+export const getPreferredReligion = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("religionPref")
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
+export const getProfilePercentage = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("profilePercentage")
+    .eq("id", getUserToken);
+
+  return { data, error };
 };
 
 //-----------------Update Functions-------------------//
@@ -488,6 +550,47 @@ export const updateBirthPlace = async (value: string) => {
   return { data, error };
 };
 
+
+export const updateFilters = async (
+  filterMinAge: number | null,
+  filterMaxAge: number | null,
+  filterMinHeight: number | null,
+  filterMaxHeight: number | null,
+  filterDistance: number | null,
+  filterReligion: string | null,
+  filterEducation: string | null,
+  filterCareer: string | null
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({
+      filterMinAge: filterMinAge,
+      filterMaxAge: filterMaxAge,
+      filterMinHeight: filterMinHeight,
+      filterMaxHeight: filterMaxHeight,
+      filterDistance: filterDistance,
+      filterReligion: filterReligion,
+      filterEducation: filterEducation,
+      filterCareer: filterCareer,
+    })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateProfileCompletePercentage = async (value: number) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ profilePercentage: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
 //-----------------Delete Functions-------------------//
 export const deleteProfilePictures = async (ids: string[]) => {
   const { data, error } = await supabase
@@ -495,6 +598,6 @@ export const deleteProfilePictures = async (ids: string[]) => {
     .delete()
     .in("id", ids);
 
-  return { data, error };
-};
+    return { data, error };
 
+}

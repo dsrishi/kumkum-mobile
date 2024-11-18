@@ -3,7 +3,15 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useState } from "react";
-import { Image, Platform, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  Keyboard,
+  Platform,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
@@ -13,6 +21,7 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
 import { updateHeight } from "../../../../services/ProfileServices/ProfileService";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 
 const SelectHeightScreen: FC = () => {
@@ -44,6 +53,7 @@ const SelectHeightScreen: FC = () => {
           if (res.error) {
             console.log("Error", res.error);
           } else {
+            updateProfilePercentage(4);
             navigateToQuickPicksScreen();
           }
         });
@@ -55,6 +65,7 @@ const SelectHeightScreen: FC = () => {
           if (res.error) {
             console.log("Error", res.error);
           } else {
+            updateProfilePercentage(4);
             navigateToQuickPicksScreen();
           }
         });
@@ -65,11 +76,16 @@ const SelectHeightScreen: FC = () => {
           if (res.error) {
             console.log("Error", res.error);
           } else {
+            updateProfilePercentage(4);
             navigateToQuickPicksScreen();
           }
         });
       }
     }
+  };
+
+  const skipToQuickPicks = () => {
+    navigation.navigate(ScreenNames.QuickPicksScreen);
   };
 
   const {
@@ -135,7 +151,10 @@ const SelectHeightScreen: FC = () => {
         <View style={{ flex: 1 }}>
           <Text style={subHeading}>Enter your Height</Text>
         </View>
-        <View style={{ flex: 8, flexDirection: "row", alignSelf: "center" }}>
+        <Pressable
+          onPress={Keyboard.dismiss}
+          style={{ flex: 8, flexDirection: "row", alignSelf: "center" }}
+        >
           <View style={{ flex: 0.3, paddingRight: 5, paddingTop: 2 }}>
             <DTextInput
               placeholder={value === "feetInches" ? "Feet" : "00"}
@@ -184,7 +203,7 @@ const SelectHeightScreen: FC = () => {
               }}
             />
           </View>
-        </View>
+        </Pressable>
         <View
           style={{
             bottom: 0,
@@ -195,7 +214,7 @@ const SelectHeightScreen: FC = () => {
         >
           <View>
             <DButton title="Next" onPress={onPressNext} isPrimary />
-            <Text style={skipText} onPress={() => {}}>
+            <Text style={skipText} onPress={skipToQuickPicks}>
               I'll do this later.
             </Text>
           </View>

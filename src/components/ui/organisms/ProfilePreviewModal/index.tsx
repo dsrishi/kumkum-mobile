@@ -75,7 +75,9 @@ const ProfilePreviewModal: FC<Props> = ({
               </View>
               <View>
                 <View style={percentageWrapper}>
-                  <Text style={percentageText}>34%</Text>
+                  <Text style={percentageText}>
+                    {profileData[0]?.profilePercentage}%
+                  </Text>
                 </View>
               </View>
             </View>
@@ -83,10 +85,8 @@ const ProfilePreviewModal: FC<Props> = ({
           <View style={descriptionWrapper}>
             <View style={{ flexDirection: "row" }}>
               <Text>👋</Text>
-              <Text style={descriptionText}>
-                Bookworm by day, karaoke champion by night. Looking for someone
-                who can appreciate both my quiet side and my love for belting
-                out a good tune!
+              <Text style={descriptionText} numberOfLines={4}>
+                {profileData[0]?.bio || "No bio available"}
               </Text>
             </View>
           </View>

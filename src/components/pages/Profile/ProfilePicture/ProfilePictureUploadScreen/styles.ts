@@ -20,6 +20,7 @@ interface Styles {
   addImageIconWrapper: ViewStyle;
   addImageWrapper: ViewStyle;
   addImageInnerWrapper: ViewStyle;
+  skipText: TextStyle;
 }
 
 export default (): Styles =>
@@ -91,5 +92,14 @@ export default (): Styles =>
       paddingVertical: 100,
       marginHorizontal: 60,
       backgroundColor: Colors.primary200,
+    },
+    skipText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary1000,
+      fontWeight: "600",
+      lineHeight: 20,
+      paddingTop: 10,
+      alignSelf: "center",
     },
   });

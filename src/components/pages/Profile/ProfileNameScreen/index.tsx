@@ -19,6 +19,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 
@@ -43,6 +44,7 @@ const ProfileNameScreen: FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const navigateToGenderSelection = () => {
+    updateProfilePercentage(6);
     navigation.navigate(ScreenNames.GenderSelectionScreen);
   };
 

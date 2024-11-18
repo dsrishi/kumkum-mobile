@@ -6,23 +6,35 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Dimensions, Image, TouchableOpacity, View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { FC, useEffect, useState } from "react";
+import {
+  Gesture,
+  GestureDetector,
+  ScrollView,
+} from "react-native-gesture-handler";
+import {
+  MatchProfileDataType,
+  ProfilePictureType,
+} from "../../../../dataTypes";
 
+import { CREATE_INTERACTION } from "../../../../graphQl/MatchQueries/createInteraction";
 import { Colors } from "../../../../../globalStyles";
-import { FC } from "react";
 import IconI from "react-native-vector-icons/Ionicons";
 import IconMC from "react-native-vector-icons/MaterialCommunityIcons";
 import IconO from "react-native-vector-icons/Octicons";
-import { MatchProfileDataType } from "../../../../dataTypes";
+import { InteractionType } from "../../../../constants";
 import { Text } from "react-native-paper";
 import { calculateAge } from "../../../../helpers/Utils/Utils";
+import { getProfilePictureById } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
+import useGqlMutation from "../../../../graphQl/useGqlMutations";
 
 interface Props {
   item: MatchProfileDataType;
   onSwipe: () => void;
   onPressHoroscope: () => void;
   onPressViewMore: () => void;
+  navigateToMatchScreen: (partnerId: string, percentage: number) => void;
 }
 
 const MainProfilePreviewCard: FC<Props> = ({
@@ -30,7 +42,25 @@ const MainProfilePreviewCard: FC<Props> = ({
   onSwipe,
   onPressHoroscope,
   onPressViewMore,
+  navigateToMatchScreen,
 }) => {
+  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+    []
+  );
+  useEffect(() => {
+    const fetchUploadPictures = async () => {
+      await getProfilePictureById(item.profile.id).then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          setUploadPictures(res.data || []);
+        }
+      });
+    };
+
+    fetchUploadPictures();
+  }, []);
+
   const clamp = (val: number, min: number, max: number) => {
     return Math.min(Math.max(val, min), max);
   };
@@ -62,6 +92,36 @@ const MainProfilePreviewCard: FC<Props> = ({
   const dislikeAnimatedStyles = useAnimatedStyle(() => ({
     opacity: dislikeOpacity.value,
   }));
+
+  const [interaction, { loading, data, error, reset }] =
+    useGqlMutation(CREATE_INTERACTION);
+
+  const createInteraction = async (interactionType: InteractionType) => {
+    try {
+      if (!loading && !error) {
+        const variables = {
+          createInteractionInput: {
+            partnerId: item.profile.id,
+            interactionType: interactionType,
+            matchedPercentage: item.percentage,
+          },
+        };
+        await interaction({
+          variables,
+        }).then((res) => {
+          if (res.data) {
+            console.log(res.data.createInteraction.data.message);
+            if (res.data.createInteraction.data.message === "It's a Match") {
+              console.log("It's a match");
+              navigateToMatchScreen(item.profile.id, item.percentage);
+            }
+          }
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const relocateTo = (x: number, y: number) => {
     translationX.value = withSpring(x);
@@ -131,10 +191,12 @@ const MainProfilePreviewCard: FC<Props> = ({
 
       if (isSwipeToTopRight(dx, dy)) {
         opacity.value = withTiming(0, { duration: 300 }, () => {
+          runOnJS(createInteraction)(InteractionType.LIKE);
           runOnJS(onSwipe)();
         });
       } else if (isSwipeToBottomLeft(dx, dy)) {
         opacity.value = withTiming(0, { duration: 300 }, () => {
+          runOnJS(createInteraction)(InteractionType.DISLIKE);
           runOnJS(onSwipe)();
         });
       } else if (isSwipeUp(dx, dy) || isSwipeToTopLeft(dx, dy)) {
@@ -179,8 +241,9 @@ const MainProfilePreviewCard: FC<Props> = ({
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[animatedStyles, modalContainer]}>
+        {/* <ScrollView style={{ height: "100%" }}> */}
         <View style={modalWrapper}>
-          <View style={{ flex: 1 }}>
+          <View>
             <Animated.View style={[likeActionWrapper, likeAnimatedStyles]}>
               <Text style={likeActionEmoji}>🤩</Text>
               <Text style={likeActionText}>Like</Text>
@@ -191,28 +254,32 @@ const MainProfilePreviewCard: FC<Props> = ({
               <Text style={likeActionEmoji}>🙃</Text>
               <Text style={likeActionText}>Dislike</Text>
             </Animated.View>
-            <View style={{ flex: 1 }}>
+            <View>
               <Image
                 style={imageContainer}
-                source={require("../../../../assets/profile_card_preview.png")}
+                source={{
+                  uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+                }}
               />
-            </View>
-            <View style={imageContentContainer}>
-              <View style={{ flexDirection: "column" }}>
-                <Text style={contentTitleText}>{item.profile.displayName}</Text>
-                <View>
-                  <Text style={subContentText}>
-                    Profile Completion - {item.percentage}%
+              <View style={imageContentContainer}>
+                <View style={{ flexDirection: "column" }}>
+                  <Text style={contentTitleText}>
+                    {item.profile.displayName}
                   </Text>
+                  <View>
+                    <Text style={subContentText}>
+                      Profile Completion - {item.profile.profilePercentage}%
+                    </Text>
+                  </View>
                 </View>
-              </View>
-              <View>
-                <TouchableOpacity
-                  style={percentageWrapper}
-                  onPress={onPressViewMore}
-                >
-                  <Text style={percentageText}>View More</Text>
-                </TouchableOpacity>
+                <View>
+                  <TouchableOpacity
+                    style={percentageWrapper}
+                    onPress={onPressViewMore}
+                  >
+                    <Text style={percentageText}>View More</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
           </View>
@@ -298,6 +365,7 @@ const MainProfilePreviewCard: FC<Props> = ({
             </View>
           </View>
         </View>
+        {/* </ScrollView> */}
       </Animated.View>
     </GestureDetector>
   );

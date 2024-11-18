@@ -12,6 +12,7 @@ import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarS
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
 import { updateEducation } from "../../../../services/ProfileServices/ProfileService";
+import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 
 const EducationScreen: FC = () => {
@@ -30,11 +31,17 @@ const EducationScreen: FC = () => {
         if (res.error) {
           console.log(res.error);
         } else {
+          updateProfilePercentage(5);
           navigateToCareerScreen();
         }
       });
     }
   };
+
+  const skipToCareer = () => {
+    navigateToCareerScreen();
+  };
+
   const {
     container,
     gradientView,
@@ -149,7 +156,7 @@ const EducationScreen: FC = () => {
         >
           <View>
             <DButton title="Next" onPress={onPressNext} isPrimary />
-            <Text style={skipText} onPress={() => {}}>
+            <Text style={skipText} onPress={skipToCareer}>
               I'll do this later.
             </Text>
           </View>

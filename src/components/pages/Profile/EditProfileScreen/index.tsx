@@ -16,6 +16,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 
 import BasicInformationSection from "../../../ui/organisms/BasicInformationSection";
 import { Colors } from "../../../../../globalStyles";
+import ComingSoonModal from "../../../ui/organisms/ComingSoonModal";
 import DeepDivesSection from "../../../ui/organisms/DeepDivesSection";
 import IconF from "react-native-vector-icons/Feather";
 import ProfilePreviewModal from "../../../ui/organisms/ProfilePreviewModal";
@@ -48,6 +49,10 @@ const EditProfileScreen: FC = () => {
 
   const showProfilePreviewModal = () => {
     setProfilePreviewVisible(true);
+  };
+
+  const goBack = () => {
+    navigation.goBack();
   };
 
   const progress: number = 34;
@@ -142,6 +147,7 @@ const EditProfileScreen: FC = () => {
           profileData={profileData}
           uploadPictures={uploadPictures}
         />
+        <ComingSoonModal visible={true} onPressButton={goBack} />
       </View>
     </View>
   );

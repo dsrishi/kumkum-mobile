@@ -22,6 +22,17 @@ const HoroscopeMainScreen: FC = () => {
   const navigateToDetailsScreen = () => {
     navigation.navigate(ScreenNames.HoroscopeDetailsScreen);
   };
+  const navigateToHeightScreen = () => {
+    navigation.navigate(ScreenNames.SelectHeightScreen);
+  };
+
+  const onPressNext = () => {
+    if (checked === "dontBelieve") {
+      navigateToHeightScreen();
+    } else {
+      navigateToDetailsScreen();
+    }
+  };
   const {
     container,
     gradientView,
@@ -120,8 +131,8 @@ const HoroscopeMainScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={navigateToDetailsScreen} isPrimary />
-            <Text style={skipText} onPress={() => {}}>
+            <DButton title="Next" onPress={onPressNext} isPrimary />
+            <Text style={skipText} onPress={navigateToHeightScreen}>
               I'll do this later.
             </Text>
           </View>

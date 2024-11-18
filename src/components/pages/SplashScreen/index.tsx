@@ -4,6 +4,7 @@ import React, { FC, useEffect } from "react";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import styles from "./styles";
+import { supabase } from "../../../api/Supabase";
 import { useNavigation } from "@react-navigation/native";
 
 const SplashScreen: FC = () => {
@@ -17,25 +18,30 @@ const SplashScreen: FC = () => {
 
   useEffect(() => {
     const timer = setTimeout(async () => {
-      navigation.navigate(ScreenNames.GetStartScreen);
-    }, 3000);
+      const accessToken = await AsyncStorage.getItem("access_token");
+      const refreshToken = await AsyncStorage.getItem("refresh_token");
+
+      if (accessToken && refreshToken) {
+        const { data, error } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+
+        if (error) {
+          console.log("Error restoring session:", error);
+          navigation.navigate(ScreenNames.GetStartScreen);
+        } else {
+          navigation.navigate(ScreenNames.SuggestionsScreen);
+        }
+      } else {
+        console.log("No session found");
+        navigation.navigate(ScreenNames.GetStartScreen);
+      }
+    }, 4000);
 
     return () => clearTimeout(timer);
   }, [navigation]);
 
-  // useEffect(() => {
-  //   // Redirect to home screen after 3 seconds if token is not in async storage to login screen
-  //   const timer = setTimeout(async () => {
-  //     const token = await AsyncStorage.getItem("access_token");
-  //     if (!token) {
-  //       navigation.navigate(ScreenNames.GetStartScreen);
-  //     } else {
-  //       navigation.navigate(ScreenNames.SuggestionsScreen);
-  //     }
-  //   }, 3000);
-
-  //   return () => clearTimeout(timer); // Cleanup timer on unmount
-  // }, [navigation]);
   return (
     <View style={container}>
       <View style={gradientView}>

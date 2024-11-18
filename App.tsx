@@ -1,18 +1,20 @@
 import "react-native-devsettings";
 
-import { NavigationContainer, useNavigation } from "@react-navigation/native";
-import React, { FC, useEffect } from "react";
+import React, { FC } from "react";
 
 import { ApolloProvider } from "@apollo/client";
-import BioScreen from "./src/components/pages/Profile/BioScreen/BioMainScreen";
 import BioShareDetailsScreen from "./src/components/pages/Profile/BioScreen/BioShareDetailsScreen";
 import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
 import CareerScreen from "./src/components/pages/Profile/CareerScreen";
+import ChatMainScreen from "./src/components/pages/Chat/ChatMainScreen";
+import ChatScreen from "./src/components/pages/Chat/ChatScreen";
+import ChatSettingsScreen from "./src/components/pages/Chat/ChatSettingsScreen";
 import ConfirmBioScreen from "./src/components/pages/Profile/BioScreen/ConfirmBioScreen";
 import EditProfileScreen from "./src/components/pages/Profile/EditProfileScreen";
 import EducationScreen from "./src/components/pages/Profile/EducationScreen";
 import EnterOtpScreen from "./src/components/pages/Auth/ForgotPassword/EnterOtpScreen";
 import FavouriteScreen from "./src/components/pages/Profile/FavouriteScreen";
+import FiltersScreen from "./src/components/pages/FiltersScreen";
 import GenderPreferenceScreen from "./src/components/pages/Profile/GenderPreferenceScreen";
 import GenderSelectionScreen from "./src/components/pages/Profile/GenderSelectionScreen";
 import GetStartScreen from "./src/components/pages/GetStartScreen";
@@ -21,9 +23,12 @@ import HoroscopeMainScreen from "./src/components/pages/Profile/HoroscopeScreen/
 import HoroscopeScreen from "./src/components/pages/Profile/HoroscopeScreen/HoroscopeScreen";
 import LogInScreen from "./src/components/pages/Auth/LogInScreen";
 import MainProfileScreen from "./src/components/pages/Profile/MainProfile";
+import MatchMainScreen from "./src/components/pages/MatchListScreen/MatchListMainScreen";
 import MatchScreen from "./src/components/pages/MatchScreen";
+import { NavigationContainer } from "@react-navigation/native";
 import { PaperProvider } from "react-native-paper";
 import PreferedReligionScreen from "./src/components/pages/Profile/ReligionScreen/PreferedReligionScreen";
+import PremiumScreen from "./src/components/pages/PremiumScreen";
 import ProfileDetailsScreen from "./src/components/pages/ProfileDetailsScreen";
 import ProfileHoroscopeScreen from "./src/components/pages/ProfileHoroscopeScreen";
 import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
@@ -38,6 +43,7 @@ import SelectHeightScreen from "./src/components/pages/Profile/HeightScreen";
 import SelectNumberScreen from "./src/components/pages/Verification/PhoneNumberVerification/SelectNumberScreen";
 import SelectReligionScreen from "./src/components/pages/Profile/ReligionScreen/SelectReligionScreen";
 import SelectRoleScreen from "./src/components/pages/Profile/SelectRoleScreen";
+import SettingsScreen from "./src/components/pages/SettingsScreen";
 import ShareLocationScreen from "./src/components/pages/Profile/ShareLocationScreen";
 import SignUpScreen from "./src/components/pages/Auth/SignUpScreen";
 import SplashScreen from "./src/components/pages/SplashScreen";
@@ -55,23 +61,6 @@ import VerifyEditPhoneScreen from "./src/components/ui/molecules/EditProfileModa
 const Stack = createNativeStackNavigator();
 
 const App: FC = () => {
-  //const navigation = useNavigation();
-
-  // useEffect(() => {
-  //   const { data: authListener } = supabase.auth.onAuthStateChange(
-  //     (event, session) => {
-  //       if (event === "SIGNED_OUT" || event !== "TOKEN_REFRESHED") {
-  //         // If the session expires, navigate to the login screen
-  //         navigation.navigate("LogInScreen" as never);
-  //       }
-  //     }
-  //   );
-
-  //   // Clean up the listener when the component unmounts
-  //   return () => {
-  //     authListener.subscription.unsubscribe();
-  //   };
-  // }, []);
   return (
     <ApolloProvider client={gqlClient}>
       <SafeAreaProvider>
@@ -240,11 +229,6 @@ const App: FC = () => {
                   options={{ headerShown: false }}
                 />
                 <Stack.Screen
-                  name="BioScreen"
-                  component={BioScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
                   name="ConfirmBioScreen"
                   component={ConfirmBioScreen}
                   options={{ headerShown: false }}
@@ -292,6 +276,41 @@ const App: FC = () => {
                 <Stack.Screen
                   name="ProfileHoroscopeScreen"
                   component={ProfileHoroscopeScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="SettingsScreen"
+                  component={SettingsScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="ChatMainScreen"
+                  component={ChatMainScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="ChatScreen"
+                  component={ChatScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="ChatSettingsScreen"
+                  component={ChatSettingsScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="MatchMainScreen"
+                  component={MatchMainScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="PremiumScreen"
+                  component={PremiumScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="FiltersScreen"
+                  component={FiltersScreen}
                   options={{ headerShown: false }}
                 />
               </Stack.Navigator>

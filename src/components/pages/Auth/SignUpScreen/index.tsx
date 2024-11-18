@@ -95,9 +95,13 @@ const SignUpScreen: FC = () => {
   };
 
   const navigateToPhoneVerificationScreen = () => {
-    navigation.navigate(ScreenNames.SelectNumberScreen, {
-      enteredEmail: email,
+    navigation.navigate(ScreenNames.VerifyPhoneScreen, {
+      selectedNumber: email,
     });
+  };
+
+  const navigateToSummaryScreen = () => {
+    navigation.navigate(ScreenNames.SummaryScreen);
   };
 
   const onPressSignUp = () => {
@@ -115,9 +119,15 @@ const SignUpScreen: FC = () => {
           signUpWithEmail(email, password).then((response) => {
             if (response.error) {
               setIsLoading(false);
-              toast.show("Something went wrong!", {
-                type: "danger",
-              });
+              if (response.error.message === "User already registered") {
+                toast.show("User already exists!", {
+                  type: "danger",
+                });
+              } else {
+                toast.show("Something went wrong!", {
+                  type: "danger",
+                });
+              }
               console.log(response.error);
             } else {
               AsyncStorage.setItem("user_token", response.user?.id as string);
@@ -139,7 +149,7 @@ const SignUpScreen: FC = () => {
         ) {
           setIsLoading(false);
           toast.show("Password does not meet the requirements!", {
-            type: "warning",
+            type: "danger",
           });
         } else if (password !== confirmPassword) {
           setIsLoading(false);
@@ -160,9 +170,15 @@ const SignUpScreen: FC = () => {
           signUpWithPhone(email, password).then((response) => {
             if (response.error) {
               setIsLoading(false);
-              toast.show("Something went wrong!", {
-                type: "danger",
-              });
+              if (response.error.message === "User already registered") {
+                toast.show("User already exists!", {
+                  type: "danger",
+                });
+              } else {
+                toast.show("Something went wrong!", {
+                  type: "danger",
+                });
+              }
               console.log(response.error);
             } else {
               AsyncStorage.setItem("user_token", response.user?.id as string);
@@ -238,7 +254,9 @@ const SignUpScreen: FC = () => {
           <View style={{ flex: 8 }}>
             <Text style={heading}>Sign Up to Everfound</Text>
             <View style={socialLoginSection}>
-              <SocialLoginSection />
+              <SocialLoginSection
+                navigationFunction={navigateToSummaryScreen}
+              />
             </View>
             <View style={dividerWrapper}>
               <View style={filterDivider} />
@@ -250,7 +268,7 @@ const SignUpScreen: FC = () => {
             <View style={inputWrapper}>
               <DTextInput
                 value={email}
-                placeholder="Phone number or Email"
+                placeholder="Email or phone number (e.g., +94 XXX XXX XXX)"
                 placeholderTextColor={Colors.primary600}
                 onChangeText={(text) => {
                   setEmail(text);

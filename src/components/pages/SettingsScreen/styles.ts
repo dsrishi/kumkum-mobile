@@ -1,4 +1,4 @@
-import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -13,18 +13,19 @@ interface Styles {
   innerGradientView: ImageStyle;
   topGradientView: ViewStyle;
   heading: TextStyle;
-  subHeading: TextStyle;
   headingWrapper: ViewStyle;
-  footerView: ViewStyle;
   navigationText: TextStyle;
   iconView: ViewStyle;
   navigationWrapper: ViewStyle;
-  radioButtonWrapper: ViewStyle;
-  radioButtonItemWrapper: ViewStyle;
-  radioButtonText: TextStyle;
-  contentIconView: ViewStyle;
-  contentText: TextStyle;
-  skipText: TextStyle;
+  primaryIconWrapper: ViewStyle;
+  logOutText: TextStyle;
+  subHeading: TextStyle;
+  accountItemWrapper: ViewStyle;
+  accountItemTitleWrapper: ViewStyle;
+  accountItemIconWrapper: ViewStyle;
+  whiteBorder: ViewStyle;
+  itemDescription: TextStyle;
+  toggleView: ViewStyle;
 }
 
 export default (): Styles =>
@@ -44,15 +45,14 @@ export default (): Styles =>
     topGradientView: {
       flex: 1,
       position: "absolute",
-      top: Platform.OS === "ios" ? 90 : 50,
+      top: Platform.OS === "ios" ? 50 : 50,
       width: "100%",
-      bottom: 50,
       paddingHorizontal: 20,
     },
     headingWrapper: {
       flex: 1,
       marginHorizontal: 5,
-      marginBottom: 20,
+      marginTop: 30,
     },
     heading: {
       fontFamily: FontFamily.interRegular,
@@ -60,19 +60,6 @@ export default (): Styles =>
       fontSize: FontSize.sizeLarge,
       lineHeight: 40,
       color: Colors.primary300,
-    },
-    subHeading: {
-      fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeSmall,
-      color: Colors.primary300,
-      fontWeight: "400",
-      paddingLeft: 10,
-    },
-    footerView: {
-      bottom: 0,
-      position: "absolute",
-      width: "100%",
-      alignSelf: "center",
     },
     navigationText: {
       fontFamily: FontFamily.interRegular,
@@ -90,49 +77,63 @@ export default (): Styles =>
     },
     navigationWrapper: {
       flexDirection: "row",
-      flex: 2,
+      flex: 1,
       paddingTop: 10,
     },
-    radioButtonWrapper: {
-      paddingTop: 60,
-      flex: 4,
-    },
-    radioButtonItemWrapper: {
-      flexDirection: "row",
-      marginBottom: 10,
-      paddingRight: 50,
-      paddingTop: 10,
-    },
-    radioButtonText: {
-      color: Colors.primary300,
-      fontSize: FontSize.sizeSmall,
+    subHeading: {
       fontFamily: FontFamily.interRegular,
-      fontWeight: "400",
-      paddingLeft: 10,
-      alignSelf: "center",
+      fontWeight: "600",
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary300,
+      lineHeight: 20,
+      marginTop: 20,
     },
-    contentIconView: {
-      alignSelf: "center",
-      justifyContent: "center",
+    accountItemWrapper: {
+      flexDirection: "row",
+      marginTop: 20,
     },
-    contentText: {
+    accountItemTitleWrapper: {
+      alignSelf: "center",
+      flex: 0.8,
+    },
+    accountItemIconWrapper: {
+      flex: 0.2,
+    },
+    logOutText: {
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
-      color: Colors.primary600,
-      fontWeight: "300",
-      lineHeight: 20,
+      color: Colors.primary500,
+      fontWeight: "600",
+      lineHeight: 16,
+      opacity: 0.75,
+    },
+    primaryIconWrapper: {
+      borderRadius: 12,
+      backgroundColor: Colors.primary400,
       alignSelf: "center",
       justifyContent: "center",
-      paddingRight: 20,
-      paddingVertical: 10,
+      width: 44,
+      height: 44,
     },
-    skipText: {
+    whiteBorder: {
+      marginTop: 20,
+      borderBottomWidth: 0.6,
+      borderColor: Colors.primary400,
+    },
+    itemDescription: {
+      color: Colors.primary600,
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeSmall,
-      color: Colors.primary1000,
-      fontWeight: "600",
-      lineHeight: 20,
-      paddingTop: 10,
-      alignSelf: "center",
+      fontSize: FontSize.sizeXS,
+      fontWeight: "200",
+      lineHeight: 14,
+    },
+    toggleView: {
+      transform: [
+        { scaleX: Platform.OS === "ios" ? 0.6 : 1 },
+        { scaleY: Platform.OS === "ios" ? 0.6 : 1 },
+      ],
+      borderColor: Colors.primary600,
+      borderWidth: 1,
+      borderRadius: 15,
     },
   });
