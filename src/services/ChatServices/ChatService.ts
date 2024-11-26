@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ReqUserInfo } from "../../dataTypes";
 import { supabase } from "../../api/Supabase";
 
@@ -12,7 +13,7 @@ export const createChatRoom = async (
       .insert({
         createdBy: reqUser.id,
         updatedBy: reqUser.id,
-        lastMessage: "Hello",
+        lastMessage: "",
       })
       .select();
 
@@ -116,9 +117,6 @@ export const createChatMessage = async (
       ])
       .select();
 
-    console.log("data", data);
-    console.log("error", error);
-
     return {
       success: true,
       message: error ? "Failed to create chat message" : "Chat message created",
@@ -126,6 +124,43 @@ export const createChatMessage = async (
     };
   } catch (error) {
     console.error("Error creating chat message:", error);
+  }
+};
+
+export const updateLastMessage = async (
+  chatId: string,
+  userId: string,
+  message: string
+) => {
+  try {
+    const { data: updateData, error: updateError } = await supabase
+      .from("chats")
+      .update({
+        lastMessage: message,
+        updatedBy: userId,
+        updatedOn: new Date(),
+      })
+      .eq("id", chatId)
+      .select();
+
+    if (updateError) {
+      console.error("Error updating last message in chat:", updateError);
+      return {
+        success: false,
+        message: "Message created, but failed to update last message in chat",
+        data: updateData,
+      };
+    }
+
+    return {
+      success: true,
+      message: updateError
+        ? "Failed to update last message"
+        : "Last message updated",
+      data: updateData,
+    };
+  } catch (error) {
+    console.error("Error updating last message:", error);
   }
 };
 
@@ -179,81 +214,97 @@ export const getAllChatMessages = async (chatId: string) => {
 export const getChatRooms = async (userId: string) => {
   try {
     // First, find all chat IDs where the current user is a participant
-
     const { data: userChats, error: userError } = await supabase
-
       .from("chat_users")
-
       .select("chatId")
-
       .eq("profileId", userId);
-
     if (userError || !userChats) {
       console.error("Error fetching user chat IDs:", userError);
-
       return {
         success: false,
-
         message: "Failed to fetch user chat IDs",
-
         data: null,
       };
     }
-
     const chatIds = userChats.map((chat) => chat.chatId);
-
     // Get chats where the user is not the `profileId` but is part of the same `chatId`
-
     const { data: chats, error } = await supabase
-
       .from("chat_users")
-
       .select(
         `
-
           chatId,
-
           profileId,
-
           chat:chats(id, lastMessage),
-
           partner:profiles!inner(id, firstName, lastName, displayName, profile_pictures(blobUrl))
-
         `
       )
-
       .in("chatId", chatIds)
-
       .neq("profileId", userId); // Exclude the current user's profile
-
     if (error) {
       console.error("Error fetching chats and partner profiles:", error);
-
       return {
         success: false,
-
         message: "Failed to fetch chats",
-
         data: null,
       };
     }
-
     return {
       success: true,
-
       message: "Chats fetched successfully",
-
       data: chats, // Contains chat info and partner's profile
     };
   } catch (error) {
     console.error("Error getting chat rooms:", error);
-
     return {
       success: false,
-
       message: "An error occurred while fetching chat rooms",
-
       data: null,
     };
   }
+};
+
+export const setAllMessagesAsRead = async (userId: string, chatId: string) => {
+  // Update all unread messages for the current user in the specified chat
+  const { data, error } = await supabase
+    .from("chat_messages")
+    .update({ isRead: true })
+    .eq("chatId", chatId) // Only update for the specified chat room
+    .eq("profileId", userId) // Ensure it's only for the current user’s messages
+    .eq("isRead", false) // Only update unread messages
+    .select();
+  if (error) {
+    console.error("Error marking messages as read:", error);
+    return {
+      success: false,
+      message: "Failed to mark messages as read",
+      data: null,
+    };
+  }
+  return {
+    success: true,
+    message: "Messages marked as read successfully",
+    data,
+  };
+};
+
+export const getUnreadMessagesCount = async () => {
+  const userId = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase.rpc("get_unread_messages_count", {
+    profile_id: userId, // Pass the user ID as a parameter
+  });
+
+  if (error) {
+    console.error("Error fetching unread messages count via RPC:", error);
+    return {
+      success: false,
+      message: "Failed to fetch unread messages count",
+      data: null,
+    };
+  }
+
+  return {
+    success: true,
+    message: "Unread messages count fetched successfully",
+    data,
+  };
 };

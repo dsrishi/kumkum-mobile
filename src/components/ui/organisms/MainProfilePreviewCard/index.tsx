@@ -10,6 +10,7 @@ import { FC, useEffect, useState } from "react";
 import {
   Gesture,
   GestureDetector,
+  GestureHandlerRootView,
   ScrollView,
 } from "react-native-gesture-handler";
 import {
@@ -23,6 +24,7 @@ import IconI from "react-native-vector-icons/Ionicons";
 import IconMC from "react-native-vector-icons/MaterialCommunityIcons";
 import IconO from "react-native-vector-icons/Octicons";
 import { InteractionType } from "../../../../constants";
+import React from "react";
 import { Text } from "react-native-paper";
 import { calculateAge } from "../../../../helpers/Utils/Utils";
 import { getProfilePictureById } from "../../../../services/ProfileServices/ProfileService";
@@ -237,137 +239,167 @@ const MainProfilePreviewCard: FC<Props> = ({
     likeActionText,
     likeActionEmoji,
     dislikeActionWrapper,
+    actionWrapper,
+    actionContainer,
+    emojiText,
+    actionText,
   } = styles(width, height);
   return (
-    <GestureDetector gesture={pan}>
-      <Animated.View style={[animatedStyles, modalContainer]}>
-        {/* <ScrollView style={{ height: "100%" }}> */}
-        <View style={modalWrapper}>
-          <View>
-            <Animated.View style={[likeActionWrapper, likeAnimatedStyles]}>
-              <Text style={likeActionEmoji}>🤩</Text>
-              <Text style={likeActionText}>Like</Text>
-            </Animated.View>
-            <Animated.View
-              style={[dislikeActionWrapper, dislikeAnimatedStyles]}
-            >
-              <Text style={likeActionEmoji}>🙃</Text>
-              <Text style={likeActionText}>Dislike</Text>
-            </Animated.View>
-            <View>
-              <Image
-                style={imageContainer}
-                source={{
-                  uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
-                }}
-              />
-              <View style={imageContentContainer}>
-                <View style={{ flexDirection: "column" }}>
-                  <Text style={contentTitleText}>
-                    {item.profile.displayName}
-                  </Text>
-                  <View>
-                    <Text style={subContentText}>
-                      Profile Completion - {item.profile.profilePercentage}%
-                    </Text>
+    <>
+      <GestureHandlerRootView>
+        <GestureDetector gesture={pan}>
+          <Animated.View style={[animatedStyles, modalContainer]}>
+            <View style={modalWrapper}>
+              <View>
+                <Animated.View style={[likeActionWrapper, likeAnimatedStyles]}>
+                  <Text style={likeActionEmoji}>🤩</Text>
+                  <Text style={likeActionText}>Like</Text>
+                </Animated.View>
+                <Animated.View
+                  style={[dislikeActionWrapper, dislikeAnimatedStyles]}
+                >
+                  <Text style={likeActionEmoji}>🙃</Text>
+                  <Text style={likeActionText}>Dislike</Text>
+                </Animated.View>
+                <View>
+                  <Image
+                    style={imageContainer}
+                    source={{
+                      uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+                    }}
+                  />
+                  <View style={imageContentContainer}>
+                    <View style={{ flexDirection: "column" }}>
+                      <Text style={contentTitleText}>
+                        {item.profile.displayName}
+                      </Text>
+                      <View>
+                        <Text style={subContentText}>
+                          Profile Completion - {item.profile.profilePercentage}%
+                        </Text>
+                      </View>
+                    </View>
+                    <View>
+                      <TouchableOpacity
+                        style={percentageWrapper}
+                        onPress={onPressViewMore}
+                      >
+                        <Text style={percentageText}>View More</Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 </View>
-                <View>
-                  <TouchableOpacity
-                    style={percentageWrapper}
-                    onPress={onPressViewMore}
+              </View>
+              <View style={descriptionWrapper}>
+                <View style={{ flexDirection: "row" }}>
+                  <Text>👋</Text>
+                  <Text style={descriptionText}>{item.profile.bio}</Text>
+                </View>
+              </View>
+              <View style={{ alignSelf: "center" }}>
+                <View style={detailRowWrapper}>
+                  <View style={detailRowInnerWrapperLeft}>
+                    <IconI
+                      name="shield-checkmark-outline"
+                      size={18}
+                      color={Colors.primary600}
+                    />
+                    <Text style={detailsText}>Phone, Email</Text>
+                  </View>
+                  <View style={detailRowInnerWrapperRight}>
+                    <IconI
+                      name="briefcase-outline"
+                      size={18}
+                      color={Colors.primary600}
+                    />
+                    <Text style={detailsText}>{item.profile.career}</Text>
+                  </View>
+                </View>
+                <View style={detailRowWrapper}>
+                  <View style={detailRowInnerWrapperLeft}>
+                    <IconI
+                      name="location-outline"
+                      size={18}
+                      color={Colors.primary600}
+                    />
+                    <Text style={detailsText}>Jaffna, SL</Text>
+                  </View>
+                  <View style={detailRowInnerWrapperRight}>
+                    <IconI
+                      name="heart-half-outline"
+                      size={18}
+                      color={Colors.primary600}
+                    />
+                    <Text style={detailsText}>Single</Text>
+                  </View>
+                </View>
+                <View style={detailRowWrapper}>
+                  <View style={detailRowInnerWrapperLeft}>
+                    <IconMC
+                      name="cake-variant-outline"
+                      size={18}
+                      color={Colors.primary600}
+                    />
+                    <Text style={detailsText}>
+                      {calculateAge(item.profile.dateOfBirth)}yrs
+                    </Text>
+                  </View>
+                  <View style={detailRowInnerWrapperRight}>
+                    <IconMC
+                      name="arrow-up-down"
+                      size={18}
+                      color={Colors.primary600}
+                    />
+                    <Text style={detailsText}>{item.profile.height}cm</Text>
+                  </View>
+                </View>
+                <View style={detailRowWrapper}>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                    }}
                   >
-                    <Text style={percentageText}>View More</Text>
-                  </TouchableOpacity>
+                    <IconI
+                      name="star-half-outline"
+                      size={18}
+                      style={{ paddingTop: 5 }}
+                      color={Colors.primary600}
+                    />
+                    <TouchableOpacity
+                      style={textButton}
+                      onPress={onPressHoroscope}
+                    >
+                      <Text style={detailsText}>Check Horoscope Match</Text>
+                    </TouchableOpacity>
+                  </View>
                 </View>
               </View>
             </View>
-          </View>
-          <View style={descriptionWrapper}>
-            <View style={{ flexDirection: "row" }}>
-              <Text>👋</Text>
-              <Text style={descriptionText}>{item.profile.bio}</Text>
-            </View>
-          </View>
-          <View style={{ alignSelf: "center" }}>
-            <View style={detailRowWrapper}>
-              <View style={detailRowInnerWrapperLeft}>
-                <IconI
-                  name="shield-checkmark-outline"
-                  size={18}
-                  color={Colors.primary600}
-                />
-                <Text style={detailsText}>Phone, Email</Text>
-              </View>
-              <View style={detailRowInnerWrapperRight}>
-                <IconI
-                  name="briefcase-outline"
-                  size={18}
-                  color={Colors.primary600}
-                />
-                <Text style={detailsText}>{item.profile.career}</Text>
-              </View>
-            </View>
-            <View style={detailRowWrapper}>
-              <View style={detailRowInnerWrapperLeft}>
-                <IconI
-                  name="location-outline"
-                  size={18}
-                  color={Colors.primary600}
-                />
-                <Text style={detailsText}>Jaffna, SL</Text>
-              </View>
-              <View style={detailRowInnerWrapperRight}>
-                <IconI
-                  name="heart-half-outline"
-                  size={18}
-                  color={Colors.primary600}
-                />
-                <Text style={detailsText}>Single</Text>
-              </View>
-            </View>
-            <View style={detailRowWrapper}>
-              <View style={detailRowInnerWrapperLeft}>
-                <IconMC
-                  name="cake-variant-outline"
-                  size={18}
-                  color={Colors.primary600}
-                />
-                <Text style={detailsText}>
-                  {calculateAge(item.profile.dateOfBirth)}yrs
-                </Text>
-              </View>
-              <View style={detailRowInnerWrapperRight}>
-                <IconMC
-                  name="arrow-up-down"
-                  size={18}
-                  color={Colors.primary600}
-                />
-                <Text style={detailsText}>{item.profile.height}cm</Text>
-              </View>
-            </View>
-            <View style={detailRowWrapper}>
-              <View
-                style={{
-                  flexDirection: "row",
-                }}
-              >
-                <IconI
-                  name="star-half-outline"
-                  size={18}
-                  style={{ paddingTop: 5 }}
-                  color={Colors.primary600}
-                />
-                <TouchableOpacity style={textButton} onPress={onPressHoroscope}>
-                  <Text style={detailsText}>Check Horoscope Match</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
+          </Animated.View>
+        </GestureDetector>
+      </GestureHandlerRootView>
+      <View
+        style={{
+          marginTop: -10,
+          marginBottom: 10,
+          alignSelf: "center",
+        }}
+      >
+        <View style={actionWrapper}>
+          <TouchableOpacity style={actionContainer}>
+            <Text style={emojiText}>🥴</Text>
+            <Text style={actionText}>Super Dislike</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {}}
+            style={[actionContainer, { paddingLeft: 30 }]}
+          >
+            <Text style={emojiText}>😍</Text>
+            <Text style={actionText}>Super Like</Text>
+          </TouchableOpacity>
         </View>
-        {/* </ScrollView> */}
-      </Animated.View>
-    </GestureDetector>
+      </View>
+    </>
   );
 };
 

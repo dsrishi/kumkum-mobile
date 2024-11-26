@@ -3,13 +3,13 @@ import { Image, View } from "react-native";
 import React, { FC, useEffect } from "react";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import LinearGradient from "react-native-linear-gradient";
 import styles from "./styles";
 import { supabase } from "../../../api/Supabase";
 import { useNavigation } from "@react-navigation/native";
 
 const SplashScreen: FC = () => {
-  const { container, gradientView, innerGradientView, logoInnerView } =
-    styles();
+  const { gradientView, logoInnerView } = styles();
 
   const navigation =
     useNavigation<
@@ -43,20 +43,19 @@ const SplashScreen: FC = () => {
   }, [navigation]);
 
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="contain"
-          source={require("../../../assets/splash_gradient.png")}
-        />
-        <Image
-          style={logoInnerView}
-          resizeMode="contain"
-          source={require("../../../assets/logo_with_typo.png")}
-        />
-      </View>
-    </View>
+    <LinearGradient
+      colors={["#330000", "#8E0000", "#FF0000"]}
+      locations={[0.1977, 0.5991, 0.9886]}
+      start={{ x: 0, y: 1 }}
+      end={{ x: 1, y: 0 }}
+      style={gradientView}
+    >
+      <Image
+        style={logoInnerView}
+        resizeMode="contain"
+        source={require("../../../assets/newBrand/logo_with_typo.png")}
+      />
+    </LinearGradient>
   );
 };
 

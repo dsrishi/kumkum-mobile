@@ -2,27 +2,22 @@ import {
   BottomNavigationScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { Chat, ChatRoom, MainProfileType } from "../../../../dataTypes";
+import { ChatRoom, MainProfileType } from "../../../../dataTypes";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import React, { FC, useEffect, useState } from "react";
-import {
-  createChatRoom,
-  getChatRooms,
-} from "../../../../services/ChatServices/ChatService";
+import React, { FC, useCallback, useEffect, useState } from "react";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../../constants";
 import ChatMainItemList from "../../../ui/organisms/ChatMainItemList";
+import { getChatRooms } from "../../../../services/ChatServices/ChatService";
 import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
-//import moment from "moment";
 import styles from "./styles";
 import { supabase } from "../../../../api/Supabase";
-import { useNavigation } from "@react-navigation/native";
 
 const ChatMainScreen: FC = () => {
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
-  //const [userStatuses, setUserStatuses] = useState<Record<string, any>>({});
   const navigation =
     useNavigation<
       BottomNavigationScreenProps<ScreenNames.ChatMainScreen>["navigation"]
@@ -82,71 +77,17 @@ const ChatMainScreen: FC = () => {
     return channel;
   };
 
-  // const subscribeToClientState = async () => {
-  //   const roomOne = supabase.channel("77b17042-9570-4f2b-a7ba-b28710b5862a");
-  //   const userStatus = {
-  //     user: profileData[0]?.id,
-  //     online_at: new Date().toISOString(),
-  //   };
-
-  //   roomOne.subscribe(async (status) => {
-  //     if (status !== "SUBSCRIBED") return;
-  //     await roomOne.track(userStatus);
-  //   });
-
-  //   roomOne
-  //     .on("presence", { event: "sync" }, () => {
-  //       const newState = roomOne.presenceState();
-  //       console.log("sync", newState);
-  //       const updatedStatuses: Record<string, any> = {};
-
-  //       for (const [userId, sessions] of Object.entries(newState)) {
-  //         sessions.forEach((session) => {
-  //           updatedStatuses[userId] = {
-  //             online: true,
-  //             userId: userId,
-  //             online_at: session.online_at,
-  //             presence_ref: session.presence_ref,
-  //           };
-  //         });
-  //       }
-
-  //       setUserStatuses(updatedStatuses); // Update the user statuses state
-  //     })
-  //     .on("presence", { event: "join" }, ({ key, newPresences }) => {
-  //       console.log("join", key, newPresences);
-  //       setUserStatuses((prevStatuses) => ({
-  //         ...prevStatuses,
-  //         [key]: {
-  //           online: true,
-  //           online_at: newPresences[0].online_at,
-  //         },
-  //       }));
-  //     })
-  //     .on("presence", { event: "leave" }, ({ key, leftPresences }) => {
-  //       console.log("leave", key, leftPresences);
-  //       setUserStatuses((prevStatuses) => ({
-  //         ...prevStatuses,
-  //         [key]: {
-  //           ...prevStatuses[key],
-  //           online: false,
-  //           last_seen: prevStatuses[key]?.online_at,
-  //         },
-  //       }));
-  //     })
-  //     .subscribe();
-  // };
-
-  useEffect(() => {
-    fetchSavedChatRooms();
-  }, []);
-
   useEffect(() => {
     if (profileData.length > 0) {
       subscribeToChatRooms();
-      //subscribeToClientState();
     }
   }, [profileData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchSavedChatRooms();
+    }, [])
+  );
 
   const {
     container,

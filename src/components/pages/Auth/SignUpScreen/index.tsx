@@ -252,7 +252,7 @@ const SignUpScreen: FC = () => {
       <ScrollView style={topGradientView}>
         <KeyboardAwareScrollView>
           <View style={{ flex: 8 }}>
-            <Text style={heading}>Sign Up to Everfound</Text>
+            <Text style={heading}>Sign Up to KumKum</Text>
             <View style={socialLoginSection}>
               <SocialLoginSection
                 navigationFunction={navigateToSummaryScreen}
