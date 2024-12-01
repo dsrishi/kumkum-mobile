@@ -17,7 +17,7 @@ const EditGenderLooking: FC<Props> = ({ checked, setChecked }) => {
   } = styles();
   return (
     <View >
-      <View style={{ paddingBottom: 20 }}>
+      <View style={{ paddingBottom: 10 }}>
         <Text style={subHeading}>Preferences lead to better connections,</Text>
       </View>
       <View style={radioButtonItemWrapper}>

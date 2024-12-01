@@ -12,7 +12,7 @@ import {
   VerificationScreenProps,
 } from "../../../../../navigationTypes";
 import {
-  sendOTPForPhoneVerification,
+  updateUserPhone,
   verifyOTPForPhoneVerification,
 } from "../../../../../services/supabase/SupabaseAuth";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -22,8 +22,10 @@ import DButton from "../../../atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
 import SuccessModal from "../../../organisms/SuccessModal";
 import styles from "./styles";
+import { useToast } from "react-native-toast-notifications";
 
 const VerifyEditPhoneScreen: FC = () => {
+  const toast = useToast();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.VerifyEditPhoneScreen>["navigation"]
@@ -73,14 +75,30 @@ const VerifyEditPhoneScreen: FC = () => {
     navigation.goBack();
   };
 
-  const resendCode = () => {
-    sendOTPForPhoneVerification(route.params?.selectedNumber || "");
+  const resendCode = async () => {
+    if(route.params?.selectedNumber){
+      await updateUserPhone(route.params?.selectedNumber || "");
+    }else{
+      toast.show("Phone number is not found", {
+        type: "success",
+      });
+    }
+    
   };
 
-  const onPressNext = () => {
+  const onPressNext = async () => {
     if (route.params?.selectedNumber) {
-      verifyOTPForPhoneVerification(route.params?.selectedNumber, value);
-      setSuccessModalVisible(true);
+      const isVerify = await verifyOTPForPhoneVerification(route.params?.selectedNumber, value);
+
+      if(isVerify?.error){
+        toast.show("OTP is incorrect", {
+          type: "danger",
+        });
+        return;
+      }
+      if(isVerify?.data){
+        setSuccessModalVisible(true);
+      }
     }
   };
 

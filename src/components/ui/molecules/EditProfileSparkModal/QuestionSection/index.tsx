@@ -6,7 +6,7 @@ import styles from "./styles";
 
 interface Props {
   data: QuestionType[];
-  defaultValue?: string,
+  defaultValue?: string[],
   quickPickId?: string,
   setSelection: (options: {
     [key: number]: {
@@ -15,9 +15,10 @@ interface Props {
       preferNotToSay: boolean;
     };
   }) => void;
+  multiSelectLimit?: number;
 }
 
-const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickId }) => {
+const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickId,multiSelectLimit }) => {
   const {
     container,
     questionText,
@@ -39,6 +40,8 @@ const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickI
     };
   }>({});
 
+  const _multiSelectLimit = multiSelectLimit ? multiSelectLimit : 2
+
   const handleOptionSelection = (
     questionId: string,
     questionIndex: number,
@@ -47,25 +50,38 @@ const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickI
     setSelectedOptions((prevSelectedOptions) => {
       const options = prevSelectedOptions[questionIndex]?.selectedOptions || [];
       if (data[questionIndex].multipleSelection) {
-        if (options.includes(option)) {
+        if(options?.length > (_multiSelectLimit - 1)){
           return {
             ...prevSelectedOptions,
             [questionIndex]: {
               questionId: questionId,
-              selectedOptions: options.filter((opt) => opt !== option),
-              preferNotToSay: false,
-            },
-          };
-        } else {
-          return {
-            ...prevSelectedOptions,
-            [questionIndex]: {
-              questionId: questionId,
-              selectedOptions: [...options, option],
+              selectedOptions: [...options?.filter((_,idx)=> idx !== 0), option],
               preferNotToSay: false,
             },
           };
         }
+        else{
+          if (options.includes(option)) {
+            return {
+              ...prevSelectedOptions,
+              [questionIndex]: {
+                questionId: questionId,
+                selectedOptions: options.filter((opt) => opt !== option),
+                preferNotToSay: false,
+              },
+            };
+          } else {
+            return {
+              ...prevSelectedOptions,
+              [questionIndex]: {
+                questionId: questionId,
+                selectedOptions: [...options, option],
+                preferNotToSay: false,
+              },
+            };
+          }
+        }
+        
       } else {
         return {
           ...prevSelectedOptions,
@@ -85,7 +101,7 @@ const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickI
         ...prevSelectedOptions,
         [0]: {
           questionId: quickPickId,
-          selectedOptions: [defaultValue],
+          selectedOptions: [...defaultValue],
           preferNotToSay: false,
         },
       }))

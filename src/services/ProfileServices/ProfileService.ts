@@ -45,6 +45,15 @@ export const getImageUrl = async (imagePath: string) => {
   return data;
 };
 
+export const getProfileImagesCount = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_pictures")
+    .select();
+
+  return { data, error };
+};
+
 export const uploadProfilePicture = async (image: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -77,14 +86,13 @@ export const addQuickPicksAndFavorites = async (
   return { data, error };
 };
 
-// add or update quick picks and favorites when equals quickPickId and profileId
 export const addOrUpdateQuickPicksAndFavorites = async (
   quickPickId: string,
   quickPickAnswerId: string,
-  preferred: boolean
+  preferred: boolean,
 ) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
- 
+
   // Fetch the existing entry
   const { data: existingData, error: fetchError } = await supabase
     .from("profile_quick_picks")
@@ -97,11 +105,11 @@ export const addOrUpdateQuickPicksAndFavorites = async (
     return { error: fetchError };
   }
  
-  if (existingData && existingData.length > 0) {
+  if (existingData && existingData?.length > 0) {
     // Update the existing record
     const { data: updatedData, error: updateError } = await supabase
       .from("profile_quick_picks")
-      .update({ quickPickAnswerId, preferred })
+      .update({ quickPickAnswerId : quickPickAnswerId, preferred : preferred })
       .eq("profileId", getUserToken)
       .eq("quickPickId", quickPickId)
       .select();
@@ -126,6 +134,64 @@ export const addOrUpdateQuickPicksAndFavorites = async (
       console.error("Error inserting quick pick:", insertError);
     }
     return { data: insertedData, error: insertError };
+  }
+};
+
+export const addOrUpdateQuickPicksAndFavoritesMultiple = async (
+  quickPickId: string,
+  quickPickAnswerIds: string[],
+  preferred: boolean,
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+
+  // Fetch the existing entry
+  const { data: existingData, error: fetchError } = await supabase
+    .from("profile_quick_picks")
+    .select("id")
+    .eq("profileId", getUserToken)
+    .eq("quickPickId", quickPickId);
+ 
+  if (fetchError) {
+    console.error("Error fetching existing quick pick:", fetchError);
+    return { error: fetchError };
+  }
+ 
+  if (existingData && existingData?.length > 0) {
+    //delete the all existing records
+    const { data: deletedData, error: deleteError } = await supabase
+      .from("profile_quick_picks")
+      .delete()
+      .eq("profileId", getUserToken)
+      .eq("quickPickId", quickPickId)
+      .select();
+
+    if (deleteError) {
+      console.error("Error deleting quick pick:", deleteError);
+      return { data : null , error : "adding data failed" }
+    }else{
+      const isSuccess = quickPickAnswerIds.every(async (quickPickAnswerId) => {
+        const { data: insertedData, error: insertError } = await supabase
+          .from("profile_quick_picks")
+          .insert({
+            profileId: getUserToken,
+            quickPickId,
+            quickPickAnswerId,
+            preferred,
+          })
+          .select();
+    
+        if (insertError) {
+          console.error("Error inserting quick pick:", insertError);
+          return false
+        }else{
+          return insertedData ? true : false
+        }
+      });
+     
+      return { data: isSuccess, error: 'adding data failed' };
+    }
+  }else{
+    return { data : null , error : "No data found" }
   }
 };
 
@@ -585,6 +651,30 @@ export const updateProfileCompletePercentage = async (value: number) => {
   const { data, error } = await supabase
     .from("profiles")
     .update({ profilePercentage: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateProfilePercentageValue = async (isIncrement: boolean, value: number) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data: currentData, error: fetchError } = await supabase
+    .from("profiles")
+    .select("profilePercentage")
+    .eq("id", getUserToken)
+    .single();
+
+  if (fetchError) {
+    console.error("Error fetching profile percentage:", fetchError);
+    return { error: fetchError };
+  }
+
+  let newPercentage = (currentData.profilePercentage || 0) + (isIncrement ? value : -value);
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ profilePercentage: newPercentage })
     .eq("id", getUserToken)
     .select();
 

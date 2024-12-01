@@ -17,6 +17,7 @@ import {
   deleteProfilePictures,
   findEmailIsExistOrNot,
   getImageUrl,
+  getProfileImagesCount,
   updateBirthDate,
   updateBirthDateVisibility,
   updateBirthPlace,
@@ -59,6 +60,8 @@ import EditPhotos from "./components/EditPhotos";
 import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
 import useGqlQuery from "../../../../graphQl/useGqlQuery";
 import { GET_AI_GENERATED_BIO } from "../../../../graphQl/AiBioQueries/generateBio";
+import { checkAuthMethod, sendOTPForPhoneVerification, updateUserPhone } from "../../../../services/supabase/SupabaseAuth";
+import { updateProfilePercentageOnEdit } from "../../../../helpers/Utils/Utils";
 
 interface Props {
   title?: string;
@@ -113,6 +116,20 @@ const EditProfileModal: FC<Props> = ({
   const toast = useToast();
 
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(false);
+  const [verifiedPhone, setVerifiedPhone] = useState<string>('');
+
+  async function fetchCheckAuthMethod() {
+    const method = await checkAuthMethod()
+    if(method){
+      console.log('method', method);
+      setPhone(method?.phone ? method?.phone : "")
+      setVerifiedPhone(method?.phone ? method?.phone : "")
+    }
+  }
+
+  useEffect(() => {
+    fetchCheckAuthMethod()
+  }, []);
 
   useMemo(() => {
     setUrls(imageUrls || []);
@@ -133,14 +150,13 @@ const EditProfileModal: FC<Props> = ({
     setBirthLocation(profileData?.birthPlace);
     setBirthTime(dayjs(profileData?.birthPlace).format("YYYY-MM-DD HH:mm:ss"));
     setEmail(profileData?.email);
-    setPhone("0750970000");
     setHeight(profileData?.height?.toString());
     setBirthDateVisible(profileData?.dateOfBirthVisible);
     setHoroscopePref(profileData?.horoscopePref);
     setIsAlreadyTaken(false);
   }, [profileData]);
 
-  const resetFields = () => {
+  const resetFields = async () => {
     setBio(profileData?.bio);
     setFirstName(profileData?.firstName);
     setLastName(profileData?.lastName ? profileData?.lastName : undefined);
@@ -158,25 +174,27 @@ const EditProfileModal: FC<Props> = ({
     setBirthLocation(profileData?.birthPlace);
     setBirthTime(dayjs(profileData?.birthPlace).format("YYYY-MM-DD HH:mm:ss"));
     setEmail(profileData?.email);
-    setPhone("0750970000");
     setHeight(profileData?.height?.toString());
     setBirthDateVisible(profileData?.dateOfBirthVisible);
     setHoroscopePref(profileData?.horoscopePref);
     setIsAlreadyTaken(false);
     setGeneratedBio("");
+    await fetchCheckAuthMethod();
   };
 
   const handleUpdate = async () => {
     if (title === "Name") {
       setIsLoading(true);
       await updateFirstAndLastName(firstName, lastName)
-        .then((res) => {
+        .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
             hideModal();
             setUpdateCompleted(true);
+            await updateProfilePercentageOnEdit(profileData?.firstName ? true : false,firstName ? true : false,2)
+            await updateProfilePercentageOnEdit(profileData?.lastName ? true : false,lastName ? true : false,2)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -196,7 +214,7 @@ const EditProfileModal: FC<Props> = ({
     if (title === "Display Name") {
       setIsLoading(true);
       await updateDisplayNameWithValidate(displayName)
-        .then((res) => {
+        .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
@@ -204,6 +222,7 @@ const EditProfileModal: FC<Props> = ({
             hideModal();
             setUpdateCompleted(true);
             setIsAlreadyTaken(false);
+            await updateProfilePercentageOnEdit(profileData?.displayName ? true : false,displayName ? true : false,2)
           } else {
             const errorMessage = res.error
               ? typeof res.error === "string"
@@ -283,13 +302,14 @@ const EditProfileModal: FC<Props> = ({
     if (title === "Education") {
       setIsLoading(true);
       await updateEducation(educationChecked)
-        .then((res) => {
+        .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
             hideModal();
             setUpdateCompleted(true);
+            await updateProfilePercentageOnEdit(profileData?.education ? true : false,educationChecked ? true : false,5)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -309,13 +329,14 @@ const EditProfileModal: FC<Props> = ({
     if (title === "Career") {
       setIsLoading(true);
       await updateCareer(career === "not_listed" ? careerInput : career)
-        .then((res) => {
+        .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
             hideModal();
             setUpdateCompleted(true);
+            await updateProfilePercentageOnEdit(profileData?.career ? true : false,(career === "not_listed" ? careerInput ? true : false : career ? true : false),5)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -334,13 +355,14 @@ const EditProfileModal: FC<Props> = ({
     if (title === "Religion") {
       setIsLoading(true);
       await updateReligion(religion)
-        .then((res) => {
+        .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
             hideModal();
             setUpdateCompleted(true);
+            await updateProfilePercentageOnEdit(profileData?.religion ? true : false,religion ? true : false,4)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -359,13 +381,14 @@ const EditProfileModal: FC<Props> = ({
     if (title === "Interested religion to connect with") {
       setIsLoading(true);
       await updateReligionPref(religionLookingChecked)
-        .then((res) => {
+        .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
             hideModal();
             setUpdateCompleted(true);
+            await updateProfilePercentageOnEdit(profileData?.religionPref ? true : false,religionLookingChecked ? true : false,4)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -440,13 +463,14 @@ const EditProfileModal: FC<Props> = ({
       setIsLoading(true);
       const _height = parseInt(height);
       await updateHeight(_height)
-        .then((res) => {
+        .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
             hideModal();
             setUpdateCompleted(true);
+            await updateProfilePercentageOnEdit(profileData?.height ? true : false,_height ? true : false,4)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -492,13 +516,14 @@ const EditProfileModal: FC<Props> = ({
     if (title === "Horoscope belief") {
       setIsLoading(true);
       await updateHoroscopePref(horoscopePref)
-        .then((res) => {
+        .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
             hideModal();
             setUpdateCompleted(true);
+            await updateProfilePercentageOnEdit(profileData?.horoscopePref ? true : false,horoscopePref ? true : false,4)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -549,6 +574,12 @@ const EditProfileModal: FC<Props> = ({
         setIsLoading(false);
         hideModal();
         setUpdateCompleted(true);
+
+        const allImages = await getProfileImagesCount()
+        const alreadyExist = urls && urls?.length > 0 ? urls : []
+        const dbImages = allImages?.data && allImages?.data?.length > 0 ? allImages?.data?.map((image)=> image?.blobUrl) : []
+        const haveImages = dbImages?.includes(alreadyExist[0]?.blobUrl)
+        await updateProfilePercentageOnEdit(dbImages && dbImages?.length <= 0 ? true : false,haveImages ? true : false,5)
       }
     }
   };
@@ -628,7 +659,7 @@ const EditProfileModal: FC<Props> = ({
       case "Email Address":
         return <EditEmail value={profileData?.email} setValue={setEmail} />;
       case "Phone Number":
-        return <EditPhoneNo value={"0750970000"} setValue={setPhone} />;
+        return <EditPhoneNo value={phone} setValue={setPhone} />;
       case "Height":
         return <EditHeight value={height} setValue={setHeight} />;
       case "Birth Day Visibility":
@@ -691,35 +722,30 @@ const EditProfileModal: FC<Props> = ({
     }
 
     if (title === "Phone Number") {
-      navigation.navigate(ScreenNames.VerifyEditPhoneScreen, {
-        selectedNumber: phone,
-      });
-      resetFields();
-      hideModal();
-      // setIsLoading(true);
-      // await findEmailIsExistOrNot(email)
-      //   .then((res) => {
-      //     if (res) {
-      //       toast.show("The email address is already verified", {
-      //         type: "success",
-      //       });
-      //       hideModal();
-      //     } else {
-      //       navigation.navigate(ScreenNames.VerifyEditEmailScreen, {
-      //         selectedEmail: email,
-      //       });
-      //       resetFields();
-      //       hideModal();
-      //     }
-      //   })
-      //   .catch((err) => {
-      //     toast.show("Something went wrong!", {
-      //       type: "danger",
-      //     });
-      //   })
-      //   .finally(() => {
-      //     setIsLoading(false);
-      //   });
+      setIsLoading(true);
+      if(verifiedPhone === phone){
+        toast.show("This phone number is already verified", {
+          type: "success",
+        });
+        hideModal();
+      }else{
+        const response =  await updateUserPhone(phone);
+        if(response?.data){
+          toast.show("OTP sent successfully", {
+            type: "success",
+          });
+          navigation.navigate(ScreenNames.VerifyEditPhoneScreen, {
+            selectedNumber: phone,
+          });
+          resetFields();
+          hideModal();
+        }else{
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        }
+      }
+      setIsLoading(false);
     }
   };
 
@@ -754,7 +780,12 @@ const EditProfileModal: FC<Props> = ({
           }}
         >
           {title && title === "Bio" ? (
-            <>
+            <View style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              width: "100%",
+              alignItems: "center",
+            }}>
               <Text style={headingBioText}>Edit {title}</Text>
 
               {/* <TouchableOpacity
@@ -775,7 +806,7 @@ const EditProfileModal: FC<Props> = ({
                 />
               </TouchableOpacity> */}
               <Pressable style={{ flex: 5 }} onPress={Keyboard.dismiss}>
-                <View style={{ justifyContent: "center", paddingBottom: 20 }}>
+                <View style={{ justifyContent: "center", paddingBottom: 36 }}>
                   <TouchableOpacity
                     style={{
                       position: "absolute",
@@ -841,13 +872,13 @@ const EditProfileModal: FC<Props> = ({
                   ) : null}
                 </View>
               </Pressable>
-            </>
+            </View>
           ) : (
             <Text style={headingText}>Edit {title}</Text>
           )}
         </View>
-        <View style={{ paddingTop: 36 }}>{setComponent()}</View>
-        <View style={{ paddingHorizontal: 10, paddingVertical: 50 }}>
+        <View style={{ paddingTop: 10 }}>{setComponent()}</View>
+        <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
           <DButton
             title={
               title === "Email Address" || title === "Phone Number"

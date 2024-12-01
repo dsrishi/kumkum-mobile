@@ -1,6 +1,7 @@
 import {
   getProfilePercentage,
   updateProfileCompletePercentage,
+  updateProfilePercentageValue,
 } from "../../services/ProfileServices/ProfileService";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -76,5 +77,15 @@ export const updateProfilePercentage = async (screenPoints: number) => {
     }
   } catch (error) {
     console.error("Error in updating profile percentage:", error);
+  }
+};
+
+export const updateProfilePercentageOnEdit = async (value: boolean,updateValue:boolean, percentage: number) => {
+  if(!value){
+    await updateProfilePercentageValue(true,percentage);
+  }
+
+  if(!updateValue){
+    await updateProfilePercentageValue(false,percentage);
   }
 };

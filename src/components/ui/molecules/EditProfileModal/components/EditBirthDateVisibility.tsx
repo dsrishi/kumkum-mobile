@@ -16,7 +16,7 @@ interface Props {
 const EditBirthDateVisibility: FC<Props> = ({ value, setValue, dob }) => {
   const { subHeading, radioButtonItemWrapper, radioButtonText } = styles();
   return (
-    <View style={{ paddingBottom: 20 }}>
+    <View style={{ paddingBottom: 0 }}>
       <Text style={subHeading}>Birthday - {dayjs(dob).format("MM/DD/YYYY")}</Text>
       <View style={{paddingVertical:10}} />
       <View style={radioButtonItemWrapper}>

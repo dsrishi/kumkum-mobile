@@ -25,13 +25,13 @@ const EditPhoneNo: FC<Props> = ({ value, setValue }) => {
     const formattedNumber = number.replace(/^0+/, "");
     setValue(formattedNumber);
   };
-
   
   return (
     <View>
     <PhoneInput
       ref={phoneInput}
       defaultValue={getPhoneNumberWithoutCountryCode(value)}
+      value={value}
       defaultCode="LK"
       layout="second"
       onChangeText={(text) => {
@@ -55,6 +55,7 @@ const EditPhoneNo: FC<Props> = ({ value, setValue }) => {
         borderColor: Colors.primary400,
         paddingVertical: 15,
         paddingLeft: 20,
+        paddingBottom: 20,
         color: Colors.primary300,
         flex: 8,
         fontWeight: "400",
@@ -72,6 +73,7 @@ const EditPhoneNo: FC<Props> = ({ value, setValue }) => {
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       color: Colors.primary300,
+      textAlign:'center',
       fontWeight: "200",
       lineHeight: 20,
       paddingTop: 20,

@@ -1,29 +1,31 @@
 import React, { FC, useEffect, useState } from "react";
-import { Colors } from "../../../../../../globalStyles";
+
 import { ScrollView, Text, View } from "react-native";
 import QuestionSection from "../QuestionSection";
 import { ProfileQuickPickType, QuestionType } from "../../../../../dataTypes";
 import {
   getQuickPicsAnswers,
   getQuickPicsQuestionById,
-  getQuickPicsQuestions,
 } from "../../../../../services/ProfileServices/ProfileService";
 
 interface Props {
-  data: ProfileQuickPickType;
+  data: ProfileQuickPickType[];
   selectedValue: React.Dispatch<
     React.SetStateAction<
       | {
-          quickPickAnswerId: string;
+          quickPickAnswerIds: string[];
           preferred: boolean;
         }
       | undefined
     >
   >;
   isEnablePreferNotToSay?: boolean;
+  isMultipleSelection?: boolean;
+  multiSelectLimit?: number;
 }
 
-const EditQA: FC<Props> = ({ data, selectedValue,isEnablePreferNotToSay }) => {
+const EditQA: FC<Props> = ({ data, selectedValue,isEnablePreferNotToSay,isMultipleSelection,multiSelectLimit }) => {
+  const _multiSelectLimit = multiSelectLimit ? multiSelectLimit : 2;
   const [selectedOptions, setSelectedOptions] = useState<{
     [key: string]: {
       preferNotToSay?: boolean;
@@ -34,7 +36,7 @@ const EditQA: FC<Props> = ({ data, selectedValue,isEnablePreferNotToSay }) => {
   const [quickPicksQuestions, setQuickPicksQuestions] = useState<any[]>([]);
   const [quickPicksAnswers, setQuickPicksAnswers] = useState<any[]>([]);
   const fetchQuickPicksQuestions = async () => {
-    await getQuickPicsQuestionById(data?.quickPickId).then((res) => {
+    await getQuickPicsQuestionById(data[0]?.quickPickId).then((res) => {
       if (res && res.error) {
         console.log("Error", res.error);
       } else {
@@ -46,7 +48,7 @@ const EditQA: FC<Props> = ({ data, selectedValue,isEnablePreferNotToSay }) => {
   useEffect(() => {
     if (selectedOptions) {
       selectedValue({
-        quickPickAnswerId: selectedOptions[0]?.selectedOptions[0],
+        quickPickAnswerIds: selectedOptions[0]?.selectedOptions,
         preferred: selectedOptions[0]?.preferNotToSay || false,
       });
     }
@@ -79,20 +81,20 @@ const EditQA: FC<Props> = ({ data, selectedValue,isEnablePreferNotToSay }) => {
         question: question,
         options: options,
         isEnablePreferNotToSay: isEnablePreferNotToSay ? true : false,
-        multipleSelection: false,
+        multipleSelection: isMultipleSelection ? true : false,
       });
     });
-
     return questionsAndAnswersWithQuestionType;
   };
 
   return (
-    <ScrollView showsVerticalScrollIndicator={false} style={{ marginTop: 20 }}>
+    <ScrollView showsVerticalScrollIndicator={false} style={{ marginTop: 10 }}>
       <QuestionSection
         data={getQuickPickQuestionsAndAnswersWithQuestionType()}
         setSelection={setSelectedOptions}
-        quickPickId={data?.quickPickId}
-        defaultValue={data?.quickPickAnswerId}
+        quickPickId={data[0]?.quickPickId}
+        defaultValue={isMultipleSelection ? data?.map((ans)=> ans?.quickPickAnswerId) : [data[0]?.quickPickAnswerId]}
+        multiSelectLimit={_multiSelectLimit}
       />
     </ScrollView>
   );

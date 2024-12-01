@@ -1,4 +1,4 @@
-import { Modal, Portal } from "react-native-paper";
+import { ActivityIndicator, Modal, Portal } from "react-native-paper";
 import { Text, View } from "react-native";
 import DButton from "../../atoms/DButton";
 import React, { FC, useMemo, useState } from "react";
@@ -6,16 +6,22 @@ import styles from "./styles";
 import { ProfileQuickPickType } from "../../../../dataTypes";
 import { useToast } from "react-native-toast-notifications";
 import EditQA from "./components/EditQA";
-import { addOrUpdateQuickPicksAndFavorites } from "../../../../services/ProfileServices/ProfileService";
+import {
+  addOrUpdateQuickPicksAndFavorites,
+  addOrUpdateQuickPicksAndFavoritesMultiple,
+} from "../../../../services/ProfileServices/ProfileService";
+import { Colors } from "../../../../../globalStyles";
 
 interface Props {
   title: string;
   visible: boolean;
   isAdd?: boolean;
   hideModal: () => void;
-  profileData: ProfileQuickPickType;
+  profileData: ProfileQuickPickType[];
   setUpdateCompleted: React.Dispatch<React.SetStateAction<boolean>>;
   isEnablePreferNotToSay?: boolean;
+  isMultipleSelection?: boolean;
+  mainIsLoading: boolean;
 }
 
 const EditProfileSparkModal: FC<Props> = ({
@@ -25,8 +31,13 @@ const EditProfileSparkModal: FC<Props> = ({
   profileData,
   setUpdateCompleted,
   isAdd,
-  isEnablePreferNotToSay
+  isEnablePreferNotToSay,
+  isMultipleSelection,
+  mainIsLoading,
 }) => {
+  const _isMultipleSelection = isMultipleSelection
+    ? isMultipleSelection
+    : false;
   const { modalContainer, headingText, cancel } = styles();
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -39,39 +50,76 @@ const EditProfileSparkModal: FC<Props> = ({
     // setBio(profileData?.bio);
   };
 
-  const [selectedValue, setSelectedValue] = useState<{quickPickAnswerId:string,preferred:boolean}>();
-  
+  const [selectedValue, setSelectedValue] = useState<{
+    quickPickAnswerIds: string[];
+    preferred: boolean;
+  }>();
+
   const handleUpdate = async () => {
-    if(selectedValue && selectedValue?.quickPickAnswerId){
-    setIsLoading(true);
-    addOrUpdateQuickPicksAndFavorites(
-      profileData.quickPickId,
-      selectedValue?.quickPickAnswerId!,
-      selectedValue?.preferred!
-    ).then((res) => {
-      if (res.data) {
-        toast.show("Changes have been done successfully!", {
-          type: "success",
-        });
-        hideModal();
-        setUpdateCompleted(true);
+    if (
+      selectedValue &&
+      selectedValue?.quickPickAnswerIds &&
+      selectedValue?.quickPickAnswerIds.length > 0
+    ) {
+      setIsLoading(true);
+      if (_isMultipleSelection) {
+        await addOrUpdateQuickPicksAndFavoritesMultiple(
+          profileData[0].quickPickId,
+          selectedValue?.quickPickAnswerIds!,
+          selectedValue?.preferred!
+        )
+          .then((res) => {
+            if (res.data) {
+              toast.show("Changes have been done successfully!", {
+                type: "success",
+              });
+              hideModal();
+              setUpdateCompleted(true);
+            } else {
+              toast.show("Something went wrong!", {
+                type: "danger",
+              });
+            }
+          })
+          .catch((err) => {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          })
+          .finally(() => {
+            setIsLoading(false);
+          });
       } else {
-        toast.show("Something went wrong!", {
-          type: "danger",
-        });
+        await addOrUpdateQuickPicksAndFavorites(
+          profileData[0].quickPickId,
+          selectedValue?.quickPickAnswerIds[0]!,
+          selectedValue?.preferred!
+        )
+          .then((res) => {
+            if (res.data) {
+              toast.show("Changes have been done successfully!", {
+                type: "success",
+              });
+              hideModal();
+              setUpdateCompleted(true);
+            } else {
+              toast.show("Something went wrong!", {
+                type: "danger",
+              });
+            }
+          })
+          .catch((err) => {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          })
+          .finally(() => {
+            setIsLoading(false);
+          });
       }
-    })
-    .catch((err) => {
-      toast.show("Something went wrong!", {
-        type: "danger",
-      });
-    })
-    .finally(() => {
-      setIsLoading(false);
-    });
-  }
+    }
   };
-  
+
   return (
     <Portal>
       <Modal
@@ -82,17 +130,41 @@ const EditProfileSparkModal: FC<Props> = ({
         }}
         contentContainerStyle={modalContainer}
       >
-        <View>{title && <Text style={headingText}>{isAdd ? '' : 'Edit'} {title}</Text>}</View>
-        <View style={{ paddingTop: 10 }}>
-          <EditQA data={profileData} selectedValue={setSelectedValue} isEnablePreferNotToSay={isEnablePreferNotToSay} />
+        <View>
+          {title && (
+            <Text style={headingText}>
+              {isAdd ? "" : "Edit"} {title}
+            </Text>
+          )}
         </View>
-        <View style={{ paddingHorizontal: 10, paddingVertical: 50 }}>
+        {mainIsLoading ? (
+          <View style={{ alignItems: "center", marginVertical: 40 }}>
+            <ActivityIndicator
+              animating={true}
+              size={"large"}
+              color={Colors.primary000}
+            />
+          </View>
+        ) : (
+          <View style={{ paddingTop: 10 }}>
+            <EditQA
+              data={profileData}
+              selectedValue={setSelectedValue}
+              isEnablePreferNotToSay={isEnablePreferNotToSay}
+              isMultipleSelection={isMultipleSelection ? true : false}
+            />
+          </View>
+        )}
+        <View
+          style={{ paddingHorizontal: 10, paddingTop: 0, paddingBottom: 12 }}
+        >
           <DButton
             title={"Save & Go back"}
             onPress={() => {
               handleUpdate();
             }}
             isLoading={isLoading}
+            isDisabled={mainIsLoading}
             isPrimary
           />
           <Text

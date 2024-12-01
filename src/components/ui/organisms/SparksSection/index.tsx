@@ -21,13 +21,16 @@ const SparksSection: FC = () => {
   const [profileQuickPickData, setProfileQuickPickData] = useState<
     ProfileQuickPickType[]
   >([]);
+  const [isMultipleSelection, setIsMultipleSelection] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const [profileData, setProfileData] = useState<
-  ProfileQuickPickType
+  ProfileQuickPickType[]
 >();
   const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
   const [isEnablePreferNotToSay, setIsEnablePreferNotToSay] = useState<boolean>(false);
   const fetchProfileQuickPicks = async () => {
+    setIsLoading(true);
     await getProfileQuickPicks()
       .then(async (res) => {
         if (res.data) {
@@ -38,9 +41,12 @@ const SparksSection: FC = () => {
       })
       .catch((err) => {
         console.log("Error fetching profile data");
+      }).finally(() => {
+        setTimeout(() => {
+          setIsLoading(false);
+        }, 100);
       });
   };
-
 
   useEffect(() => {
     fetchProfileQuickPicks();
@@ -55,6 +61,7 @@ const SparksSection: FC = () => {
 
   const hideInfoModal = () => {
     setModalVisible(false);
+    setIsMultipleSelection(false)
   };
   const handleEdit = (question:string,property: string) => {
     if(property === "Workout habit"){
@@ -69,28 +76,33 @@ const SparksSection: FC = () => {
     if(property === "Smoke Habit"){
       setIsEnablePreferNotToSay(true)
     }
+    if(property === "most passionate about?"){
+      setIsMultipleSelection(true)
+    }
     setEditTitle(property);
-    const _profileQuickPick = profileQuickPickData.find(
+    const _profileQuickPick = profileQuickPickData?.filter(
       (item) => item.quick_picks?.question?.trim()?.toLowerCase() === question?.trim()?.toLowerCase()
-    );
+    ) || [];
     setProfileData(_profileQuickPick)
     setModalVisible(true);
   };
 
 
-  const findProfileQuickPickByQuestion =  (question: string) : string[] => {
-    const _profileQuickPick = profileQuickPickData.find(
+  const findProfileQuickPickByQuestion =  (question: string, isMultiple: boolean) : string[] => {
+    const _profileQuickPick = profileQuickPickData?.filter(
       (item) => item.quick_picks?.question?.trim()?.toLowerCase() === question?.trim()?.toLowerCase()
     );
-    const answers = _profileQuickPick?.quick_pick_answers;
-    const data = Array.isArray(answers) ? 
-    (answers && answers?.length > 0) ? answers!.map((item) => item.answer) : [] 
-    : [(_profileQuickPick?.quick_pick_answers as QuickPickAnswerType)?.answer];
+    const answers = isMultiple && _profileQuickPick?.map((picks)=> picks?.quick_pick_answers)
+
+    const data = isMultiple && Array.isArray(answers) ? answers.flat().map((pick) => (pick as QuickPickAnswerType)?.answer) : [(_profileQuickPick[0]?.quick_pick_answers as QuickPickAnswerType)?.answer];
+    // const data = Array.isArray(answers) ?
+    // (answers && answers?.length > 0) ? answers!.map((item) => item.answer) : []
+    // : [(_profileQuickPick?.quick_pick_answers as QuickPickAnswerType)?.answer];
     return data
   };
 
   const wrapperEditComponent = (title: string, question: string) => {
-    const data = findProfileQuickPickByQuestion(title)[0]
+    const data = findProfileQuickPickByQuestion(title, false)[0]
     return (<EditProfileCard
         title={title}
         option={data}
@@ -103,12 +115,12 @@ const SparksSection: FC = () => {
   }
 
   const wrapperEditMultipleComponent = () => {
-    const data = findProfileQuickPickByQuestion("What cause are You passionate About?")
+    const data = findProfileQuickPickByQuestion("What cause are You passionate About?", true)
     return  <EditProfileMultipleCard
     mainTitle="What cause are you most passionate about?"
     option1={data[0] || ""}
     option2={data[1] || ""}
-    handleEdit={() => handleEdit('What cause are you most passionate about?','Most passionate about?')}
+    handleEdit={() => handleEdit('What cause are You passionate About?','most passionate about?')}
     isQuestion
     enableEdit
   />
@@ -134,7 +146,7 @@ const SparksSection: FC = () => {
       <View style={whiteDivider}></View>
       {wrapperEditComponent("Do you Smoke?", "Smoke Habit")}
       <View style={whiteDivider}></View>
-      {wrapperEditComponent("What's your favorite way to spend a weekend?", "Favorite way to spend a weekend?")}
+      {wrapperEditComponent("What's Your favourite way to spend a Weekend?", "Favorite way to spend a weekend?")}
       <View style={whiteDivider}></View>
       {wrapperEditComponent("What's your go-to method for relaxation?", "Go-to method for relaxation?")}
       <View style={whiteDivider}></View>
@@ -142,9 +154,9 @@ const SparksSection: FC = () => {
         wrapperEditComponent("What outdoor activity do you enjoy the most?", "Outdoor activity do you enjoy the most?")
       }
       <View style={whiteDivider}></View>
-      {wrapperEditComponent("Pick your favorite movie genre to watch on a cozy night in.", "Favorite movie genre to watch on a cozy night in.")}
+      {wrapperEditComponent("Pick Your favourite movie genre to watch on a cozy night in.", "Favorite movie genre to watch on a cozy night in.")}
       <View style={whiteDivider}></View>
-      {wrapperEditComponent("What are your favorite cuisines?", "Favorite cuisines?")}
+      {wrapperEditComponent("What is Your favourite Cuisines?", "Favorite cuisines?")}
       <View style={whiteDivider}></View>
       {wrapperEditMultipleComponent()}
       <View style={whiteDivider}></View>
@@ -157,6 +169,8 @@ const SparksSection: FC = () => {
         profileData={profileData!}
         setUpdateCompleted={setUpdateCompleted}
         isEnablePreferNotToSay={isEnablePreferNotToSay}
+        isMultipleSelection={isMultipleSelection}
+        mainIsLoading={isLoading}
       />
     </View>
   );

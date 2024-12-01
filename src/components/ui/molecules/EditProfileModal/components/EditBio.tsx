@@ -42,7 +42,7 @@ const EditBio: FC<Props> = ({ value, setValue, generatedBio }) => {
         borderRadius: 10,
         borderStyle: "dashed",
         width: "95%",
-        minHeight: 270,
+        minHeight: 220,
         backgroundColor: Colors.primary200,
         color: Colors.primary300,
         paddingHorizontal: 10,

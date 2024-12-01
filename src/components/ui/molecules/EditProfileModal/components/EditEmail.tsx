@@ -9,11 +9,17 @@ interface Props {
 }
 
 const EditEmail: FC<Props> = ({ value, setValue }) => {
+  const [isInitiallyNoEmail, setIsInitiallyNoEmail] = useState<boolean>(true);
   const [isValueFieldEmpty, setIsValueFieldEmpty] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!value && value?.length < 0) {
+    if(value === null){
+      setIsInitiallyNoEmail(true);
+      setIsValueFieldEmpty(false);
+    }
+    else if (typeof value === 'string' && value.length === 0) {
       setIsValueFieldEmpty(true);
+      setIsInitiallyNoEmail(false);
     } else {
       const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
       if (!emailRegex.test(value)) {
@@ -21,6 +27,7 @@ const EditEmail: FC<Props> = ({ value, setValue }) => {
       } else{
         setIsValueFieldEmpty(false);
       }
+      setIsInitiallyNoEmail(false);
     }
   }, [value]);
 
@@ -30,9 +37,10 @@ const EditEmail: FC<Props> = ({ value, setValue }) => {
         placeholder="Email Address"
         value={value}
         placeholderTextColor={Colors.primary600}
-        onChangeText={(text) => setValue(text)}
+        onChangeText={setValue}
         textContentType="emailAddress"
         isFieldEmpty={isValueFieldEmpty}
+        emptyFieldText={isInitiallyNoEmail ? "Please enter your email address" : ""}
       />
       <Text
         style={{

@@ -133,8 +133,8 @@ export default (): Styles =>
     },
     datePickerView: {
       maxWidth: "100%",
-      maxHeight: "50%",
+      maxHeight: "100%",
       alignSelf: "center",
-      padding: 60,
+      paddingVertical: 0,
     },
   });

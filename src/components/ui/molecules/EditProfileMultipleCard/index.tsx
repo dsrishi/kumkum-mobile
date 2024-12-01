@@ -48,7 +48,8 @@ const EditProfileMultipleCard: FC<Props> = ({
         </View>
       ) : null}
       <View style={contentContainer}>
-        <View style={{ flex: 0.35 }}>
+        <View style={{flexDirection:'column', width:'100%',flex:0.9}}>
+        <View>
           {isQuestion ? (
             <View style={optionContainer}>
               <Text style={optionText}>{option1}</Text>
@@ -60,7 +61,7 @@ const EditProfileMultipleCard: FC<Props> = ({
             </View>
           )}
         </View>
-        <View style={{ flex: 0.35 }}>
+       {option2 && <View style={{ marginTop: 6 }}>
           {isQuestion ? (
             <View style={optionContainer}>
               <Text style={optionText}>{option2}</Text>
@@ -71,6 +72,7 @@ const EditProfileMultipleCard: FC<Props> = ({
               <Text style={descriptionText}>{description2}</Text>
             </View>
           )}
+        </View>}
         </View>
         <View
           style={{

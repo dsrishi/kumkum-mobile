@@ -1,4 +1,4 @@
-import { Keyboard, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { Keyboard, Platform, Pressable, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
 import { FC, useState } from "react";
@@ -50,7 +50,12 @@ const EditProfileCard: FC<Props> = ({
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(false);
 
   return (
-    <View style={container}>
+    <View style={{...container, 
+    position: 'relative',
+    top:0,
+    zIndex:isInfoVisible ? 1 : 0,
+    elevation:isInfoVisible ? 50 : 0,
+    }}>
       <View>
         <Text style={titleText}>{title}</Text>
       </View>
@@ -117,12 +122,13 @@ const EditProfileCard: FC<Props> = ({
                         position: "absolute",
                         flexDirection: "row",
                         zIndex: 1,
+                        elevation: (Platform.OS === 'android') ? 50 : 0,
                         backgroundColor: Colors.primary100,
                         padding: 5,
                         borderRadius: 12,
                         right: 15,
                         top: 55,
-                        width: 250,
+                        width: 260,
                       }}
                     >
                       <Text style={{color:'#000'}}>

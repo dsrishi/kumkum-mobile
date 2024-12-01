@@ -4,6 +4,7 @@ import { Colors } from "../../../../../../globalStyles";
 import DatePicker from "react-native-date-picker";
 import styles from "../styles";
 import dayjs from "dayjs";
+import { View } from "react-native";
 
 interface Props {
   dateOfBirth: string;
@@ -25,7 +26,11 @@ const EditBirthTime: FC<Props> = ({ dateOfBirth, setValue }) => {
     .toDate()
 
   return (
-    <>
+    <View style={{
+      justifyContent: "center",
+      alignItems: "center",
+     
+    }}>
       <DatePicker
         style={datePickerView}
         mode={"time"}
@@ -34,7 +39,7 @@ const EditBirthTime: FC<Props> = ({ dateOfBirth, setValue }) => {
         onDateChange={setTime}
         is24hourSource={"locale"}
       />
-    </>
+    </View>
   );
 };
 
