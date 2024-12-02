@@ -127,14 +127,6 @@ const SuggestionsScreen: FC = () => {
       religion: filteredValues.filterReligion,
       education: filteredValues.filterEducation,
       career: filteredValues.filterCareer,
-      // distance: null,
-      // maxAge: null,
-      // minAge: null,
-      // maxHeight: null,
-      // minHeight: null,
-      // religion: null,
-      // education: null,
-      // career: null,
     },
   });
 
@@ -299,25 +291,11 @@ const SuggestionsScreen: FC = () => {
     });
   };
 
-  // const addInteractionsTemp = async () => {
-  //   await addInteraction().then((res) => {
-  //     if (res.error) {
-  //       console.log("Error", res.error);
-  //     } else {
-  //       console.log("Interaction added", res.data);
-  //     }
-  //   });
-  // };
-
   const {
     container,
     gradientView,
     innerGradientView,
     topGradientView,
-    actionWrapper,
-    actionContainer,
-    emojiText,
-    actionText,
     filterIconWrapper,
   } = styles();
   return (
@@ -365,40 +343,15 @@ const SuggestionsScreen: FC = () => {
             {MatchProfileResponseType?.matchProfile?.data.length !==
               swipeCount &&
             MatchProfileResponseType?.matchProfile?.data.length !== 0 ? (
-              <>
-                <GestureHandlerRootView
-                  style={{ flex: 1, maxHeight: "80%", marginTop: -15 }}
-                >
-                  <FlatList
-                    style={{ flex: 1 }}
-                    ref={flatListRef}
-                    data={MatchProfileResponseType?.matchProfile?.data || []}
-                    renderItem={renderCard}
-                    scrollEnabled={false}
-                  />
-                </GestureHandlerRootView>
-                <View
-                  style={{
-                    bottom: 80,
-                    position: "absolute",
-                    alignSelf: "center",
-                  }}
-                >
-                  <View style={actionWrapper}>
-                    <TouchableOpacity style={actionContainer}>
-                      <Text style={emojiText}>🥴</Text>
-                      <Text style={actionText}>Super Dislike</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => {}}
-                      style={[actionContainer, { paddingLeft: 30 }]}
-                    >
-                      <Text style={emojiText}>😍</Text>
-                      <Text style={actionText}>Super Like</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </>
+              <View style={{ flex: 1, maxHeight: "90%", marginTop: -15 }}>
+                <FlatList
+                  style={{ flex: 1 }}
+                  ref={flatListRef}
+                  data={MatchProfileResponseType?.matchProfile?.data || []}
+                  renderItem={renderCard}
+                  scrollEnabled={false}
+                />
+              </View>
             ) : (
               <View>
                 <NoFoundModal
@@ -417,7 +370,7 @@ const SuggestionsScreen: FC = () => {
         )}
         <View
           style={{
-            bottom: 0,
+            bottom: -10,
             position: "absolute",
             width: "100%",
             alignSelf: "center",

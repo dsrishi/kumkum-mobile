@@ -1,7 +1,8 @@
-import { Chat, ChatRoom } from "../../../../dataTypes";
+import { FC, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
-import { FC } from "react";
+import { ChatRoom } from "../../../../dataTypes";
+import { getUnreadMessagesCount } from "../../../../services/ChatServices/ChatService";
 import styles from "./styles";
 
 interface Props {
@@ -10,6 +11,29 @@ interface Props {
 }
 
 const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
+  const [unreadMessagesCount, setUnreadMessagesCount] = useState<number>(0);
+
+  useEffect(() => {
+    const fetchUnreadMessagesCount = async () => {
+      try {
+        const response = await getUnreadMessagesCount();
+        console.log("response:", response);
+        const msgCounts: any[] = response.data;
+        msgCounts.forEach((msgCount) => {
+          console.log("msgCount:", msgCount);
+          if (msgCount?.chat_id === chatItem?.chatId) {
+            setUnreadMessagesCount(msgCount?.unread_count);
+          }
+        });
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchUnreadMessagesCount();
+  }, []);
+
+  console.log("unreadMessagesCount:", unreadMessagesCount);
+
   const {
     container,
     containerWrapper,
@@ -49,13 +73,15 @@ const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
         </View>
         <View style={textWrapper}>
           <Text style={nameText}>{chatItem?.partner?.displayName}</Text>
-          <Text style={messageText}>Last Message</Text>
+          <Text style={messageText}>{chatItem?.chat?.lastMessage}</Text>
         </View>
         <View style={timeAndCountWrapper}>
           <Text style={timeText}>24 min</Text>
-          <View style={countTextView}>
-            <Text style={countText}>1</Text>
-          </View>
+          {unreadMessagesCount > 0 && (
+            <View style={countTextView}>
+              <Text style={countText}>{unreadMessagesCount || 0}</Text>
+            </View>
+          )}
         </View>
       </TouchableOpacity>
       <View style={whiteLine}></View>
