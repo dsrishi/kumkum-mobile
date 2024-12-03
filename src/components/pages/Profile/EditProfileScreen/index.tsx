@@ -147,7 +147,7 @@ const EditProfileScreen: FC = () => {
           profileData={profileData}
           uploadPictures={uploadPictures}
         />
-        <ComingSoonModal visible={true} onPressButton={goBack} />
+        <ComingSoonModal visible={false} onPressButton={goBack} />
       </View>
     </View>
   );
