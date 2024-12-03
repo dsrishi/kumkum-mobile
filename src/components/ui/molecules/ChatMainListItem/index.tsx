@@ -1,39 +1,50 @@
+import { ChatRoom, LastMessageDataType } from "../../../../dataTypes";
 import { FC, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
-import { ChatRoom } from "../../../../dataTypes";
-import { getUnreadMessagesCount } from "../../../../services/ChatServices/ChatService";
+import { getChatLastMessageTimeByChatId } from "../../../../services/ChatServices/ChatService";
+import moment from "moment";
 import styles from "./styles";
 
 interface Props {
   chatItem: ChatRoom;
+  unreadCount: number;
+  lastMessage: LastMessageDataType | undefined;
   navigateToChatScreen: (chatRoom: ChatRoom) => void;
 }
 
-const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
-  const [unreadMessagesCount, setUnreadMessagesCount] = useState<number>(0);
+const ChatMainListItem: FC<Props> = ({
+  chatItem,
+  unreadCount,
+  lastMessage,
+  navigateToChatScreen,
+}) => {
+  const [defaultLastMessageTime, setDefaultLastMessageTime] =
+    useState<string>();
+  const fetchLastMessageSentTime = async () => {
+    await getChatLastMessageTimeByChatId(String(chatItem?.chatId)).then(
+      (res) => {
+        if (res.success && res.data) {
+          setDefaultLastMessageTime(res.data[0].lastMessageSentTime);
+        }
+      }
+    );
+  };
 
   useEffect(() => {
-    const fetchUnreadMessagesCount = async () => {
-      try {
-        const response = await getUnreadMessagesCount();
-        console.log("response:", response);
-        const msgCounts: any[] = response.data;
-        msgCounts.forEach((msgCount) => {
-          console.log("msgCount:", msgCount);
-          if (msgCount?.chat_id === chatItem?.chatId) {
-            setUnreadMessagesCount(msgCount?.unread_count);
-          }
-        });
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    fetchUnreadMessagesCount();
+    fetchLastMessageSentTime();
   }, []);
 
-  console.log("unreadMessagesCount:", unreadMessagesCount);
-
+  const convertDateToMinutes = (date: string) => {
+    const currentDate = moment();
+    const messageDate = moment(date);
+    const duration = moment.duration(currentDate.diff(messageDate));
+    return duration.asMinutes() < 60
+      ? `${Math.floor(duration.asMinutes())}min`
+      : duration.asHours() < 24
+        ? `${Math.floor(duration.asHours())}hrs`
+        : `${Math.floor(duration.asDays())}days ago`;
+  };
   const {
     container,
     containerWrapper,
@@ -73,13 +84,19 @@ const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
         </View>
         <View style={textWrapper}>
           <Text style={nameText}>{chatItem?.partner?.displayName}</Text>
-          <Text style={messageText}>{chatItem?.chat?.lastMessage}</Text>
+          <Text style={messageText}>
+            {lastMessage?.lastMessage || chatItem?.chat?.lastMessage}
+          </Text>
         </View>
         <View style={timeAndCountWrapper}>
-          <Text style={timeText}>24 min</Text>
-          {unreadMessagesCount > 0 && (
+          <Text style={timeText}>
+            {convertDateToMinutes(
+              lastMessage?.lastMessageTime || defaultLastMessageTime || ""
+            )}
+          </Text>
+          {unreadCount > 0 && (
             <View style={countTextView}>
-              <Text style={countText}>{unreadMessagesCount || 0}</Text>
+              <Text style={countText}>{unreadCount || 0}</Text>
             </View>
           )}
         </View>

@@ -2,7 +2,12 @@ import {
   BottomNavigationScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { ChatRoom, MainProfileType } from "../../../../dataTypes";
+import {
+  ChatRoom,
+  LastMessageDataType,
+  MainProfileType,
+  UnreadCountsType,
+} from "../../../../dataTypes";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import React, { FC, useCallback, useEffect, useState } from "react";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -18,6 +23,10 @@ import { supabase } from "../../../../api/Supabase";
 const ChatMainScreen: FC = () => {
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
+  const [chatIdList, setChatIdList] = useState<String[]>([]);
+  const [unreadMessagesCount, setUnreadMessagesCount] =
+    useState<UnreadCountsType[]>();
+  const [lastMessages, setLastMessages] = useState<LastMessageDataType[]>([]);
   const navigation =
     useNavigation<
       BottomNavigationScreenProps<ScreenNames.ChatMainScreen>["navigation"]
@@ -77,9 +86,51 @@ const ChatMainScreen: FC = () => {
     return channel;
   };
 
+  const getChatIds = async () => {
+    const chatIds = chatList && chatList.map((chat) => chat.chatId);
+    setChatIdList(chatIds);
+  };
+
+  const realtimeCreatedChats = async () => {
+    const chatIds = chatIdList;
+    const channel = supabase
+      .channel(profileData[0]?.id)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "chats" },
+        async (payload) => {
+          if (payload.new && chatIds.includes(payload.new.id)) {
+            const lastMessageData: LastMessageDataType = {
+              chatId: payload.new.id,
+              lastMessage: payload.new.lastMessage,
+              lastMessageTime: payload.new.lastMessageSentTime,
+            };
+            const index = lastMessages.findIndex(
+              (message) => message.chatId === payload.new.id
+            );
+            if (index !== -1) {
+              lastMessages[index] = lastMessageData;
+            } else {
+              setLastMessages([...lastMessages, lastMessageData]);
+            }
+          }
+
+          const { data: unreadCount, error: unreadError } = await supabase.rpc(
+            "get_unread_messages_count",
+            { profile_id: profileData[0]?.id }
+          );
+          setUnreadMessagesCount(unreadCount);
+        }
+      )
+      .subscribe();
+
+    return channel;
+  };
+
   useEffect(() => {
     if (profileData.length > 0) {
       subscribeToChatRooms();
+      realtimeCreatedChats();
     }
   }, [profileData]);
 
@@ -88,6 +139,10 @@ const ChatMainScreen: FC = () => {
       fetchSavedChatRooms();
     }, [])
   );
+
+  useEffect(() => {
+    getChatIds();
+  }, [chatList]);
 
   const {
     container,
@@ -117,6 +172,8 @@ const ChatMainScreen: FC = () => {
           >
             <ChatMainItemList
               chatList={chatList}
+              unreadMessagesCount={unreadMessagesCount || []}
+              lastMessages={lastMessages}
               navigateToChat={navigateToChat}
             />
           </ScrollView>

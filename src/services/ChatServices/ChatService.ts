@@ -139,6 +139,7 @@ export const updateLastMessage = async (
         lastMessage: message,
         updatedBy: userId,
         updatedOn: new Date(),
+        lastMessageSentTime: new Date(),
       })
       .eq("id", chatId)
       .select();
@@ -269,9 +270,15 @@ export const setAllMessagesAsRead = async (userId: string, chatId: string) => {
     .from("chat_messages")
     .update({ isRead: true })
     .eq("chatId", chatId) // Only update for the specified chat room
-    .eq("profileId", userId) // Ensure it's only for the current user’s messages
+    .neq("profileId", userId) // Ensure it's only for the current user’s messages
     .eq("isRead", false) // Only update unread messages
     .select();
+
+  const { error: updateError } = await supabase
+    .from("chats")
+    .update({ updatedOn: new Date().toISOString() })
+    .eq("id", chatId);
+
   if (error) {
     console.error("Error marking messages as read:", error);
     return {
@@ -305,6 +312,28 @@ export const getUnreadMessagesCount = async () => {
   return {
     success: true,
     message: "Unread messages count fetched successfully",
+    data,
+  };
+};
+
+export const getChatLastMessageTimeByChatId = async (chatId: string) => {
+  const { data, error } = await supabase
+    .from("chats")
+    .select("lastMessageSentTime")
+    .eq("id", chatId);
+
+  if (error) {
+    console.error("Error fetching last message time:", error);
+    return {
+      success: false,
+      message: "Failed to fetch last message time",
+      data: null,
+    };
+  }
+
+  return {
+    success: true,
+    message: "Last message time fetched successfully",
     data,
   };
 };
