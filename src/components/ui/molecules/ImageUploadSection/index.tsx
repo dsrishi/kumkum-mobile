@@ -11,6 +11,7 @@ interface Props {
   image: ProfilePictureType;
   onPressAddMore?: () => void;
   onPressRemove?: (index: number) => void;
+  onPressEdit?: () => void;
 }
 
 const ImageUploadSection: FC<Props> = ({
@@ -18,6 +19,7 @@ const ImageUploadSection: FC<Props> = ({
   image,
   onPressAddMore,
   onPressRemove,
+  onPressEdit,
 }) => {
   const {
     addImageWrapper,
@@ -51,7 +53,7 @@ const ImageUploadSection: FC<Props> = ({
               >
                 <IconA name={"close"} size={12} color={Colors.primary300} />
               </TouchableOpacity>
-              <TouchableOpacity style={editImageIconWrapper}>
+              <TouchableOpacity style={editImageIconWrapper} onPress={onPressEdit}>
                 <IconA
                   style={{ padding: 5 }}
                   name={"edit"}

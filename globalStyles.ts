@@ -14,11 +14,14 @@ export const Colors = {
   secondary100: "#1c1c1c",
   secondary200: "#ffcc00",
   secondary300: "#ff3300",
+
+  //new branding colors
+  kPrimary000: "#FFFFFF",
 };
 
 /* fonts */
 export const FontFamily = {
-  interRegular: "Sora",
+  interRegular: "Figtree",
 };
 
 /* font sizes */
@@ -30,4 +33,5 @@ export const FontSize = {
   sizeMediumLarge: 20,
   sizeLarge: 24,
   size50XL: 62,
+  size64XL: 64,
 };

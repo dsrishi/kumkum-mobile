@@ -1,15 +1,50 @@
-import { Chat, ChatRoom } from "../../../../dataTypes";
+import { ChatRoom, LastMessageDataType } from "../../../../dataTypes";
+import { FC, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
-import { FC } from "react";
+import { getChatLastMessageTimeByChatId } from "../../../../services/ChatServices/ChatService";
+import moment from "moment";
 import styles from "./styles";
 
 interface Props {
   chatItem: ChatRoom;
+  unreadCount: number;
+  lastMessage: LastMessageDataType | undefined;
   navigateToChatScreen: (chatRoom: ChatRoom) => void;
 }
 
-const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
+const ChatMainListItem: FC<Props> = ({
+  chatItem,
+  unreadCount,
+  lastMessage,
+  navigateToChatScreen,
+}) => {
+  const [defaultLastMessageTime, setDefaultLastMessageTime] =
+    useState<string>();
+  const fetchLastMessageSentTime = async () => {
+    await getChatLastMessageTimeByChatId(String(chatItem?.chatId)).then(
+      (res) => {
+        if (res.success && res.data) {
+          setDefaultLastMessageTime(res.data[0].lastMessageSentTime);
+        }
+      }
+    );
+  };
+
+  useEffect(() => {
+    fetchLastMessageSentTime();
+  }, []);
+
+  const convertDateToMinutes = (date: string) => {
+    const currentDate = moment();
+    const messageDate = moment(date);
+    const duration = moment.duration(currentDate.diff(messageDate));
+    return duration.asMinutes() < 60
+      ? `${Math.floor(duration.asMinutes())}min`
+      : duration.asHours() < 24
+        ? `${Math.floor(duration.asHours())}hrs`
+        : `${Math.floor(duration.asDays())}days ago`;
+  };
   const {
     container,
     containerWrapper,
@@ -49,13 +84,21 @@ const ChatMainListItem: FC<Props> = ({ chatItem, navigateToChatScreen }) => {
         </View>
         <View style={textWrapper}>
           <Text style={nameText}>{chatItem?.partner?.displayName}</Text>
-          <Text style={messageText}>Last Message</Text>
+          <Text style={messageText}>
+            {lastMessage?.lastMessage || chatItem?.chat?.lastMessage}
+          </Text>
         </View>
         <View style={timeAndCountWrapper}>
-          <Text style={timeText}>24 min</Text>
-          <View style={countTextView}>
-            <Text style={countText}>1</Text>
-          </View>
+          <Text style={timeText}>
+            {convertDateToMinutes(
+              lastMessage?.lastMessageTime || defaultLastMessageTime || ""
+            )}
+          </Text>
+          {unreadCount > 0 && (
+            <View style={countTextView}>
+              <Text style={countText}>{unreadCount || 0}</Text>
+            </View>
+          )}
         </View>
       </TouchableOpacity>
       <View style={whiteLine}></View>

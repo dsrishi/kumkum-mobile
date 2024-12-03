@@ -61,9 +61,9 @@ export default (selectedTab: string): Styles =>
     },
     heading: {
       fontFamily: FontFamily.interRegular,
-      fontWeight: "600",
+      fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 40,
+      lineHeight: 28,
       color: Colors.primary300,
       textAlign: "center",
     },

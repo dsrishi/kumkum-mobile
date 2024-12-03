@@ -12,10 +12,6 @@ interface Styles {
   gradientView: ViewStyle;
   innerGradientView: ImageStyle;
   topGradientView: ViewStyle;
-  actionWrapper: ViewStyle;
-  actionContainer: ViewStyle;
-  emojiText: TextStyle;
-  actionText: TextStyle;
   filterIconWrapper: ViewStyle;
 }
 
@@ -40,28 +36,6 @@ export default (): Styles =>
       width: "100%",
       bottom: 50,
       paddingHorizontal: 20,
-    },
-    actionWrapper: {
-      flexDirection: "row",
-      alignSelf: "center",
-      justifyContent: "center",
-    },
-    actionContainer: {
-      flexDirection: "column",
-      alignSelf: "center",
-      justifyContent: "center",
-    },
-    emojiText: {
-      fontSize: 36,
-      textAlign: "center",
-    },
-    actionText: {
-      color: Colors.primary100,
-      fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeXXS,
-      textAlign: "center",
-      fontWeight: "600",
-      lineHeight: 20,
     },
     filterIconWrapper: {
       alignSelf: "flex-end",

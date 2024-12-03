@@ -45,6 +45,15 @@ export const getImageUrl = async (imagePath: string) => {
   return data;
 };
 
+export const getProfileImagesCount = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_pictures")
+    .select();
+
+  return { data, error };
+};
+
 export const uploadProfilePicture = async (image: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -77,6 +86,142 @@ export const addQuickPicksAndFavorites = async (
   return { data, error };
 };
 
+export const addOrUpdateQuickPicksAndFavorites = async (
+  quickPickId: string,
+  quickPickAnswerId: string,
+  preferred: boolean,
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+
+  // Fetch the existing entry
+  const { data: existingData, error: fetchError } = await supabase
+    .from("profile_quick_picks")
+    .select("id")
+    .eq("profileId", getUserToken)
+    .eq("quickPickId", quickPickId);
+ 
+  if (fetchError) {
+    console.error("Error fetching existing quick pick:", fetchError);
+    return { error: fetchError };
+  }
+ 
+  if (existingData && existingData?.length > 0) {
+    // Update the existing record
+    const { data: updatedData, error: updateError } = await supabase
+      .from("profile_quick_picks")
+      .update({ quickPickAnswerId : quickPickAnswerId, preferred : preferred })
+      .eq("profileId", getUserToken)
+      .eq("quickPickId", quickPickId)
+      .select();
+ 
+    if (updateError) {
+      console.error("Error updating quick pick:", updateError);
+    }
+    return { data: updatedData, error: updateError };
+  } else {
+    // Insert a new record
+    const { data: insertedData, error: insertError } = await supabase
+      .from("profile_quick_picks")
+      .insert({
+        profileId: getUserToken,
+        quickPickId,
+        quickPickAnswerId,
+        preferred,
+      })
+      .select();
+ 
+    if (insertError) {
+      console.error("Error inserting quick pick:", insertError);
+    }
+    return { data: insertedData, error: insertError };
+  }
+};
+
+export const addOrUpdateQuickPicksAndFavoritesMultiple = async (
+  quickPickId: string,
+  quickPickAnswerIds: string[],
+  preferred: boolean,
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+
+  // Fetch the existing entry
+  const { data: existingData, error: fetchError } = await supabase
+    .from("profile_quick_picks")
+    .select("id")
+    .eq("profileId", getUserToken)
+    .eq("quickPickId", quickPickId);
+ 
+  if (fetchError) {
+    console.error("Error fetching existing quick pick:", fetchError);
+    return { error: fetchError };
+  }
+ 
+  if (existingData && existingData?.length > 0) {
+    //delete the all existing records
+    const { data: deletedData, error: deleteError } = await supabase
+      .from("profile_quick_picks")
+      .delete()
+      .eq("profileId", getUserToken)
+      .eq("quickPickId", quickPickId)
+      .select();
+
+    if (deleteError) {
+      console.error("Error deleting quick pick:", deleteError);
+      return { data : null , error : "adding data failed" }
+    }else{
+      const isSuccess = quickPickAnswerIds.every(async (quickPickAnswerId) => {
+        const { data: insertedData, error: insertError } = await supabase
+          .from("profile_quick_picks")
+          .insert({
+            profileId: getUserToken,
+            quickPickId,
+            quickPickAnswerId,
+            preferred,
+          })
+          .select();
+    
+        if (insertError) {
+          console.error("Error inserting quick pick:", insertError);
+          return false
+        }else{
+          return insertedData ? true : false
+        }
+      });
+     
+      return { data: isSuccess, error: 'adding data failed' };
+    }
+  }else{
+    return { data : null , error : "No data found" }
+  }
+};
+
+
+
+
+
+export const getProfileQuickPicks = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_quick_picks")
+    .select(`id, 
+      quickPickId, 
+      quickPickAnswerId,
+      profileId,
+      preferred,
+      quick_picks(
+      id,
+      question
+    ),
+    quick_pick_answers(
+    id,
+    quickPickId,
+    answer
+    )
+    `)
+    .eq("profileId", getUserToken);
+    
+    return { data, error };
+}
 export const addInteraction = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -108,6 +253,14 @@ export const getProfileData = async () => {
   return { data, error };
 };
 
+export const getProfileImagesData = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_pictures")
+    .select()
+    .eq("profileId", getUserToken);
+    return { data, error };
+}
 export const getProfileDataById = async (id: String) => {
   const { data, error } = await supabase.from("profiles").select().eq("id", id);
 
@@ -148,11 +301,34 @@ export const getQuickPicsQuestions = async () => {
   return { data, error };
 };
 
+export const getQuickPicsQuestionById = async (id: string) => {
+  const { data, error } = await supabase.from("quick_picks").select('*')
+    .eq("id", id)
+  if (data) {
+    return { data, error };
+  }
+  else {
+    return null
+  }
+};
+
 export const getQuickPicsAnswers = async () => {
   const { data, error } = await supabase.from("quick_pick_answers").select();
   return { data, error };
 };
 
+export const getQuickPicsAnswersById = async (id: string, quickPickId: string) => {
+  const { data, error } = await supabase.from("quick_pick_answers").select('*')
+    .eq("id", id)
+    .eq("quickPickId", quickPickId)
+
+  if (data) {
+    return { data, error };
+  }
+  else {
+    return null
+  }
+}
 export const getFilteredValues = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -198,6 +374,17 @@ export const updateRole = async (value: string) => {
   return { data, error };
 };
 
+export const updateFirstAndLastName = async (firstNameValue: string, lastNameValue: string | undefined) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ firstName: firstNameValue, lastName: lastNameValue ? lastNameValue : "" })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
 export const updateFirstName = async (value: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -229,6 +416,50 @@ export const updateDisplayName = async (value: string) => {
     .select();
 
   return { data, error };
+};
+
+export const findDisplayName = async (value: string) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select('*')
+    .ilike("displayName", value?.trim()?.toLowerCase())
+    .single();
+
+  if (data || error) {
+    return { data, error };
+  } else {
+    return null;
+  }
+}
+
+export const findEmailIsExistOrNot = async (value: string) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select('*')
+    .eq("email", value?.trim()?.toLowerCase())
+    .single();
+
+  if (data) {
+    return true;
+  } else {
+    return false;
+  }
+}
+
+export const updateDisplayNameWithValidate = async (value: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const findData = await findDisplayName(value)
+  if (findData?.data) {
+    return { data: null, error: "Sorry, that name's taken. Please try another" };
+  }
+  else {
+    const { data, error } = await supabase
+      .from("profiles")
+      .update({ displayName: value })
+      .eq("id", getUserToken)
+      .select();
+    return { data, error };
+  }
 };
 
 export const updateGender = async (value: string) => {
@@ -341,6 +572,28 @@ export const updateHeight = async (value: number) => {
   return { data, error };
 };
 
+export const updateBirthDateVisibility = async (value: boolean) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ dateOfBirthVisible: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateHoroscopePref = async (value: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ horoscopePref: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
 export const updateBio = async (value: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -362,6 +615,7 @@ export const updateBirthPlace = async (value: string) => {
 
   return { data, error };
 };
+
 
 export const updateFilters = async (
   filterMinAge: number | null,
@@ -402,3 +656,38 @@ export const updateProfileCompletePercentage = async (value: number) => {
 
   return { data, error };
 };
+
+export const updateProfilePercentageValue = async (isIncrement: boolean, value: number) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data: currentData, error: fetchError } = await supabase
+    .from("profiles")
+    .select("profilePercentage")
+    .eq("id", getUserToken)
+    .single();
+
+  if (fetchError) {
+    console.error("Error fetching profile percentage:", fetchError);
+    return { error: fetchError };
+  }
+
+  let newPercentage = (currentData.profilePercentage || 0) + (isIncrement ? value : -value);
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ profilePercentage: newPercentage })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+//-----------------Delete Functions-------------------//
+export const deleteProfilePictures = async (ids: string[]) => {
+  const { data, error } = await supabase
+    .from("profile_pictures")
+    .delete()
+    .in("id", ids);
+
+    return { data, error };
+
+}

@@ -21,6 +21,10 @@ interface Styles {
   likeActionText: TextStyle;
   likeActionEmoji: TextStyle;
   dislikeActionWrapper: ViewStyle;
+  actionWrapper: ViewStyle;
+  actionContainer: ViewStyle;
+  emojiText: TextStyle;
+  actionText: TextStyle;
 }
 
 export default (width: number, height: number): Styles =>
@@ -165,5 +169,27 @@ export default (width: number, height: number): Styles =>
       borderRadius: 10,
       alignSelf: "center",
       justifyContent: "center",
+    },
+    actionWrapper: {
+      flexDirection: "row",
+      alignSelf: "center",
+      justifyContent: "center",
+    },
+    actionContainer: {
+      flexDirection: "column",
+      alignSelf: "center",
+      justifyContent: "center",
+    },
+    emojiText: {
+      fontSize: 36,
+      textAlign: "center",
+    },
+    actionText: {
+      color: Colors.primary100,
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXXS,
+      textAlign: "center",
+      fontWeight: "600",
+      lineHeight: 20,
     },
   });

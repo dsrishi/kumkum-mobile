@@ -34,6 +34,7 @@ const LogInScreen: FC = () => {
   const onPressVisibleIcon = () => {
     setPasswordVisibility(!passwordVisibility);
   };
+  
 
   const navigateToSignUpScreen = () => {
     setIsEmailFieldEmpty(false);
@@ -154,7 +155,7 @@ const LogInScreen: FC = () => {
       <View style={topGradientView}>
         <KeyboardAwareScrollView>
           <View style={{ flex: 6 }}>
-            <Text style={heading}>Log In to Everfound</Text>
+            <Text style={heading}>Log In to KumKum</Text>
             <View style={socialLoginSection}>
               <SocialLoginSection
                 navigationFunction={navigateToSuggestionsScreen}

@@ -58,16 +58,17 @@ export default (): Styles =>
     },
     heading: {
       fontFamily: FontFamily.interRegular,
-      fontWeight: "600",
+      fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 40,
+      lineHeight: 28,
       color: Colors.primary300,
     },
     subHeading: {
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeSmall,
+      fontSize: FontSize.sizeMedium,
       color: Colors.primary300,
-      fontWeight: "400",
+      fontWeight: "500",
+      lineHeight: 20,
       paddingTop: 20,
     },
     footerView: {
