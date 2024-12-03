@@ -25,6 +25,7 @@ import BottomChatFieldBar from "../../../ui/molecules/BottomChatFieldBar";
 import ChatHeader from "../../../ui/molecules/ChatHeader";
 import ChatInitialDisappearingMessage from "../../../ui/molecules/ChatInitialDisappearingMessage";
 import ChatText from "../../../ui/molecules/ChatText";
+import { RealtimeChannel } from "@supabase/supabase-js";
 import styles from "./styles";
 import { supabase } from "../../../../api/Supabase";
 
@@ -58,9 +59,20 @@ const ChatScreen: FC = () => {
     }
   };
 
+  const untrackPresence = async (channel: RealtimeChannel) => {
+    const presenceTrackStatus = await channel.untrack();
+    console.log(presenceTrackStatus);
+  };
+
   const subscribeToChatMessages = async () => {
     const channelsMessage = await supabase
-      .channel(String(chatRoomDetails?.chatId))
+      .channel(String(chatRoomDetails?.chatId), {
+        config: {
+          presence: {
+            key: userId, // Replace with the unique identifier for your users
+          },
+        },
+      })
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "chat_messages" },
@@ -81,7 +93,19 @@ const ChatScreen: FC = () => {
       .on("presence", { event: "leave" }, ({ key, leftPresences }) => {
         console.log("leave", key, leftPresences);
       })
-      .subscribe();
+      .subscribe(async (status) => {
+        if (status !== "SUBSCRIBED") {
+          return;
+        }
+
+        const userStatus = {
+          user: userId,
+          online_at: new Date().toISOString(),
+        };
+
+        const presenceTrackStatus = await channelsMessage.track(userStatus);
+        console.log(presenceTrackStatus);
+      });
 
     console.log("channelsMessage", channelsMessage);
 
@@ -143,7 +167,9 @@ const ChatScreen: FC = () => {
     });
   };
 
-  const goBackToChat = () => {
+  const goBackToChat = async () => {
+    const channelsMessage = await subscribeToChatMessages();
+    await untrackPresence(channelsMessage);
     navigation.navigate(ScreenNames.ChatMainScreen);
   };
 
