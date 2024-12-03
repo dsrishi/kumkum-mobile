@@ -34,6 +34,7 @@ const LogInScreen: FC = () => {
   const onPressVisibleIcon = () => {
     setPasswordVisibility(!passwordVisibility);
   };
+  
 
   const navigateToSignUpScreen = () => {
     setIsEmailFieldEmpty(false);

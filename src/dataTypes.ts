@@ -228,6 +228,8 @@ export type MainProfileType = {
   genderPref: string;
   religionPref: string;
   birthPlace: string;
+  dateOfBirthVisible : boolean
+  horoscopePref: string
   profilePercentage: number;
 };
 
@@ -237,6 +239,26 @@ export type ProfilePictureType = {
   ProfileId: boolean;
 };
 
+export type ProfileQuickPickType = {
+  id: string;
+  ProfileId: string;
+  quickPickId: string;
+  quickPickAnswerId: string;
+  preferred: boolean;
+  quick_picks:QuickPickType
+  quick_pick_answers:QuickPickAnswerType | QuickPickAnswerType[]
+};
+
+export interface QuickPickType {
+  id: string;
+  question: string;
+}
+
+export interface QuickPickAnswerType {
+  id: string;
+  quickPickId: string;
+  answer: string;
+}
 export type ReqUserInfo = {
   id: string;
   firstName: string;

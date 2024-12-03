@@ -20,6 +20,7 @@ interface Props {
   iconName?: string;
   onPressIcon?: () => void;
   isFieldEmpty?: boolean;
+  emptyFieldText?: string;
   textContentType?: textContentType;
 }
 
@@ -34,6 +35,7 @@ const DTextInput: FC<Props> = ({
   iconName,
   onPressIcon,
   isFieldEmpty = false,
+  emptyFieldText,
   textContentType,
 }) => {
   const { inputWrapper, textInputView, inputIcon, warningText } = styles();
@@ -75,7 +77,7 @@ const DTextInput: FC<Props> = ({
             color={Colors.primary600}
             onPress={onPressIcon}
           />
-          <Text style={warningText}>Fill out this field to continue!</Text>
+          <Text style={warningText}>{emptyFieldText ? '' :'Fill out this field to continue!'}</Text>
         </View>
       ) : null}
     </View>

@@ -9,12 +9,15 @@ interface Props {
   images: ProfilePictureType[];
   onPressAddMore?: () => void;
   onPressRemove?: (index: number) => void;
+  onPressEdit?: () => void;
 }
 
 const ImageSectionList: FC<Props> = ({
   images,
   onPressAddMore,
   onPressRemove,
+  onPressEdit,
+
 }) => {
   const { imageRow } = styles();
   const renderImageSquares = () => {
@@ -26,6 +29,7 @@ const ImageSectionList: FC<Props> = ({
           key={i}
           image={images[i]}
           onPressAddMore={onPressAddMore}
+          onPressEdit={onPressEdit && onPressEdit}
           onPressRemove={() => onPressRemove && onPressRemove(i)}
         />
       );

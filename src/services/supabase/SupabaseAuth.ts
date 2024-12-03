@@ -13,6 +13,7 @@ import appleAuth from "@invertase/react-native-apple-authentication";
 import { sha256 } from "react-native-sha256";
 import { supabase } from "../../api/Supabase";
 import { v4 as uuidv4 } from "uuid";
+import { UserIdentity } from "@supabase/supabase-js";
 
 //Authentication with email and password
 
@@ -80,6 +81,13 @@ export const signUpWithPhone = async (phone: string, password: string) => {
 
   return { user, error };
 };
+
+export const updateUserPhone = async (phone: string) => {
+  const { data, error } = await supabase.auth.updateUser(
+   { phone: phone,}
+  )
+  return { data, error };
+}
 
 export const sendOTPForPhoneVerification = async (phone: string) => {
   const { data, error } = await supabase.auth.signInWithOtp({
@@ -297,6 +305,59 @@ export const signOutUser = async () => {
     await AsyncStorage.removeItem("refresh_token");
 
     return true;
+  }
+};
+
+const returnIdentity = (email:string | undefined,new_email:string | undefined,phone:string | undefined,new_phone:string | undefined,provider:string) => {
+  return {
+    email : email ? email : new_email,
+    phone : phone ? phone : new_phone,
+    provider : provider
+  }
+}
+
+//Find Auth Method
+export const checkAuthMethod = async () => {
+  const { data: { user }, error } = await supabase.auth.getUser();
+
+  if (error) {
+    console.error('Error fetching user:', error);
+    return;
+  }
+
+  if (user) {
+    console.log('User:', user);
+    const identities = user.identities || [];
+
+    // Check if it's an email-based login
+    const emailIdentity = identities.find(identity => identity.provider === 'email');
+    if (emailIdentity) {
+      return returnIdentity(user?.email,user?.new_email,user?.phone,user?.new_phone,'email');
+    }
+
+    // Check if it's a phone-based login
+    const phoneIdentity = identities.find(identity => identity.provider === 'phone');
+    if (phoneIdentity) {
+      return returnIdentity(user?.email,user?.new_email,user?.phone,user?.new_phone,'phone');
+    }
+
+    //check if it's a google-based login
+    const googleIdentity = identities.find(identity => identity.provider === 'google');
+    if (googleIdentity) {
+      return returnIdentity(user?.email,user?.new_email,user?.phone,user?.new_phone,'google');
+    }
+
+    //check if it's a facebook-based login
+    const facebookIdentity = identities.find(identity => identity.provider === 'facebook');
+    if (facebookIdentity) {
+      return returnIdentity(user?.email,user?.new_email,user?.phone,user?.new_phone,'facebook');
+    }
+
+    //check if it's an apple-based login
+    const appleIdentity = identities.find(identity => identity.provider === 'apple');
+    if (appleIdentity) {
+      return returnIdentity(user?.email,user?.new_email,user?.phone,user?.new_phone,'apple');
+    }
   }
 };
 
