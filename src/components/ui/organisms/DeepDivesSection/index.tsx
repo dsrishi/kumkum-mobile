@@ -10,7 +10,12 @@ import { getProfileData } from "../../../../services/ProfileServices/ProfileServ
 import dayjs from "dayjs";
 import React from "react";
 
-const DeepDivesSection: FC = () => {
+
+interface Props {
+  setIsProfileUpdated: (isUpdated: boolean) => void;
+}
+
+const DeepDivesSection: FC<Props> = ({setIsProfileUpdated}) => {
   const { heading, headingWrapper, subheading, whiteDivider } = styles();
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   const [editTitle, setEditTitle] = useState<string>("");
@@ -149,6 +154,7 @@ const DeepDivesSection: FC = () => {
         hideModal={hideInfoModal}
         profileData={profileData!}
         setUpdateCompleted={setUpdateCompleted}
+        setIsProfileUpdated={setIsProfileUpdated}
       />
     </View>
   );
