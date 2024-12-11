@@ -57,6 +57,8 @@ import { gqlClient } from "./src/api/ApolloClient";
 import { supabase } from "./src/api/Supabase";
 import VerifyEditEmailScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditEmailScreen";
 import VerifyEditPhoneScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditPhoneScreen";
+import AccountSettingsScreen from "./src/components/pages/AccountSettingsScreen";
+import ChangePasswordScreen from "./src/components/pages/ChangePasswordScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -281,6 +283,16 @@ const App: FC = () => {
                 <Stack.Screen
                   name="SettingsScreen"
                   component={SettingsScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="AccountSettingsScreen"
+                  component={AccountSettingsScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
+                  name="ChangePasswordScreen"
+                  component={ChangePasswordScreen}
                   options={{ headerShown: false }}
                 />
                 <Stack.Screen

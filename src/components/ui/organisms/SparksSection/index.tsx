@@ -13,7 +13,10 @@ import {
 } from "../../../../services/ProfileServices/ProfileService";
 import EditProfileSparkModal from "../../molecules/EditProfileSparkModal";
 
-const SparksSection: FC = () => {
+interface Props {
+  setIsProfileUpdated: (isUpdated: boolean) => void;
+}
+const SparksSection: FC<Props> = ({setIsProfileUpdated}) => {
   const { heading, headingWrapper, subheading, whiteDivider } = styles();
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   const [editTitle, setEditTitle] = useState<string>("");
@@ -171,6 +174,7 @@ const SparksSection: FC = () => {
         isEnablePreferNotToSay={isEnablePreferNotToSay}
         isMultipleSelection={isMultipleSelection}
         mainIsLoading={isLoading}
+        setIsProfileUpdated={setIsProfileUpdated}
       />
     </View>
   );

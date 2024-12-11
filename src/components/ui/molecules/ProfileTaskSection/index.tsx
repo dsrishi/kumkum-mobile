@@ -4,12 +4,17 @@ import { Colors } from "../../../../../globalStyles";
 import { FC } from "react";
 import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
+import { useNavigation } from "@react-navigation/native";
+import { CreateProfileScreenProps, ScreenNames } from "../../../../navigationTypes";
+import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
 
 interface Props {
   profileCompletion: number;
+  profileData: MainProfileType[];
+  uploadPictures: ProfilePictureType[];
 }
 
-const ProfileTaskSection: FC<Props> = ({ profileCompletion }) => {
+const ProfileTaskSection: FC<Props> = ({ profileCompletion, profileData, uploadPictures }) => {
   const {
     container,
     profileTaskWrapper,
@@ -20,6 +25,18 @@ const ProfileTaskSection: FC<Props> = ({ profileCompletion }) => {
     profileTaskContentWrapper,
     profileTaskIconWrapper,
   } = styles();
+
+  const navigation =
+  useNavigation<
+    CreateProfileScreenProps<ScreenNames.MainProfileScreen>["navigation"]
+  >();
+
+  const navigateEditProfile = () => {
+    navigation.navigate(ScreenNames.EditProfileScreen, {
+      profileData: profileData,
+      uploadPictures: uploadPictures,
+    });
+  }
   return (
     <View style={container}>
       <View style={profileTaskWrapper}>
@@ -33,7 +50,7 @@ const ProfileTaskSection: FC<Props> = ({ profileCompletion }) => {
           </Text>
         </View>
         <View style={profileTaskIconWrapper}>
-          <TouchableOpacity style={iconWrapper}>
+          <TouchableOpacity style={iconWrapper} onPress={navigateEditProfile}>
             <IconF name="arrow-up-right" size={20} color={Colors.primary000} />
           </TouchableOpacity>
         </View>
@@ -46,7 +63,7 @@ const ProfileTaskSection: FC<Props> = ({ profileCompletion }) => {
           </Text>
         </View>
         <View style={profileTaskIconWrapper}>
-          <TouchableOpacity style={iconWrapper}>
+          <TouchableOpacity style={iconWrapper} onPress={navigateEditProfile}>
             <IconF name="arrow-up-right" size={20} color={Colors.primary000} />
           </TouchableOpacity>
         </View>

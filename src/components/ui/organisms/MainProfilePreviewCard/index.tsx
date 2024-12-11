@@ -30,6 +30,7 @@ import { calculateAge } from "../../../../helpers/Utils/Utils";
 import { getProfilePictureById } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import useGqlMutation from "../../../../graphQl/useGqlMutations";
+import { BlurView } from "@react-native-community/blur";
 
 interface Props {
   item: MatchProfileDataType;
@@ -268,6 +269,27 @@ const MainProfilePreviewCard: FC<Props> = ({
                       uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
                     }}
                   />
+
+                 {item?.profile?.isImageBlur && <View
+                    style={{
+                      ...imageContainer,
+                      position: "absolute",
+                      top: 0,
+                      left: 0,
+                      bottom: 0,
+                      right: 0,
+                      overflow: "hidden",
+                      zIndex: 1,
+                      elevation: 1,
+                    }}
+                  >
+                    <BlurView
+                      style={{ flex: 1 }}
+                      overlayColor="rgba(0, 0, 0, 0)"
+                      //blurType="light" // Options: 'light', 'dark', 'xlight'
+                      blurAmount={18} // Adjust the amount of blur
+                    />
+                  </View>}
                   <View style={imageContentContainer}>
                     <View style={{ flexDirection: "column" }}>
                       <Text style={contentTitleText}>
