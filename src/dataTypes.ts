@@ -320,6 +320,17 @@ export type FilteredValues = {
   filterCareer: string | null;
 };
 
+export type UnreadCountsType = {
+  chat_id: string;
+  unread_count: number;
+};
+
+export type LastMessageDataType = {
+  chatId: string;
+  lastMessage: string;
+  lastMessageTime: string;
+};
+
 export type textContentType =
   | "none"
   | "URL"
