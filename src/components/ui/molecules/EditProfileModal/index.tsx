@@ -70,6 +70,7 @@ interface Props {
   profileData: MainProfileType;
   imageUrls?: ProfilePictureType[];
   setUpdateCompleted: React.Dispatch<React.SetStateAction<boolean>>;
+  setIsProfileUpdated: (isUpdated: boolean) => void;
 }
 
 const EditProfileModal: FC<Props> = ({
@@ -79,6 +80,7 @@ const EditProfileModal: FC<Props> = ({
   profileData,
   setUpdateCompleted,
   imageUrls,
+  setIsProfileUpdated,
 }) => {
   const { modalContainer, headingText, headingBioText, cancel } = styles();
 
@@ -193,8 +195,10 @@ const EditProfileModal: FC<Props> = ({
             });
             hideModal();
             setUpdateCompleted(true);
-            await updateProfilePercentageOnEdit(profileData?.firstName ? true : false,firstName ? true : false,2)
-            await updateProfilePercentageOnEdit(profileData?.lastName ? true : false,lastName ? true : false,2)
+            const firstName_result = await updateProfilePercentageOnEdit(profileData?.firstName ? true : false,firstName ? true : false,2)
+            firstName_result ? setIsProfileUpdated(true) : setIsProfileUpdated(false)
+            const lastName_result = await updateProfilePercentageOnEdit(profileData?.lastName ? true : false,lastName ? true : false,2)
+            lastName_result ? setIsProfileUpdated(true) : setIsProfileUpdated(false)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -222,7 +226,8 @@ const EditProfileModal: FC<Props> = ({
             hideModal();
             setUpdateCompleted(true);
             setIsAlreadyTaken(false);
-            await updateProfilePercentageOnEdit(profileData?.displayName ? true : false,displayName ? true : false,2)
+            const result = await updateProfilePercentageOnEdit(profileData?.displayName ? true : false,displayName ? true : false,2)
+            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false)
           } else {
             const errorMessage = res.error
               ? typeof res.error === "string"
@@ -309,7 +314,8 @@ const EditProfileModal: FC<Props> = ({
             });
             hideModal();
             setUpdateCompleted(true);
-            await updateProfilePercentageOnEdit(profileData?.education ? true : false,educationChecked ? true : false,5)
+            const result = await updateProfilePercentageOnEdit(profileData?.education ? true : false,educationChecked ? true : false,5)
+            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -336,7 +342,8 @@ const EditProfileModal: FC<Props> = ({
             });
             hideModal();
             setUpdateCompleted(true);
-            await updateProfilePercentageOnEdit(profileData?.career ? true : false,(career === "not_listed" ? careerInput ? true : false : career ? true : false),5)
+            const result = await updateProfilePercentageOnEdit(profileData?.career ? true : false,(career === "not_listed" ? careerInput ? true : false : career ? true : false),5)
+            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -362,7 +369,8 @@ const EditProfileModal: FC<Props> = ({
             });
             hideModal();
             setUpdateCompleted(true);
-            await updateProfilePercentageOnEdit(profileData?.religion ? true : false,religion ? true : false,4)
+            const result = await updateProfilePercentageOnEdit(profileData?.religion ? true : false,religion ? true : false,4)
+            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -388,7 +396,8 @@ const EditProfileModal: FC<Props> = ({
             });
             hideModal();
             setUpdateCompleted(true);
-            await updateProfilePercentageOnEdit(profileData?.religionPref ? true : false,religionLookingChecked ? true : false,4)
+            const result = await updateProfilePercentageOnEdit(profileData?.religionPref ? true : false,religionLookingChecked ? true : false,4)
+            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -470,7 +479,8 @@ const EditProfileModal: FC<Props> = ({
             });
             hideModal();
             setUpdateCompleted(true);
-            await updateProfilePercentageOnEdit(profileData?.height ? true : false,_height ? true : false,4)
+            const result = await updateProfilePercentageOnEdit(profileData?.height ? true : false,_height ? true : false,4)
+            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -523,7 +533,8 @@ const EditProfileModal: FC<Props> = ({
             });
             hideModal();
             setUpdateCompleted(true);
-            await updateProfilePercentageOnEdit(profileData?.horoscopePref ? true : false,horoscopePref ? true : false,4)
+            const result = await updateProfilePercentageOnEdit(profileData?.horoscopePref ? true : false,horoscopePref ? true : false,4)
+            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false)
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -579,7 +590,8 @@ const EditProfileModal: FC<Props> = ({
         const alreadyExist = urls && urls?.length > 0 ? urls : []
         const dbImages = allImages?.data && allImages?.data?.length > 0 ? allImages?.data?.map((image)=> image?.blobUrl) : []
         const haveImages = dbImages?.includes(alreadyExist[0]?.blobUrl)
-        await updateProfilePercentageOnEdit(dbImages && dbImages?.length <= 0 ? true : false,haveImages ? true : false,5)
+        const result = await updateProfilePercentageOnEdit(dbImages && dbImages?.length <= 0 ? true : false,haveImages ? true : false,5)
+        result ? setIsProfileUpdated(true) : setIsProfileUpdated(false)
       }
     }
   };

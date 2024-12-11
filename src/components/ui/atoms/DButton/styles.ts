@@ -4,6 +4,8 @@ import { StyleSheet, TextStyle, ViewStyle } from "react-native";
 interface Styles {
   primaryButton: ViewStyle;
   primaryButtonText: TextStyle;
+  primaryButtonSmall: TextStyle;
+  primaryButtonTextSmall: TextStyle;
 }
 
 export default (): Styles =>
@@ -22,5 +24,20 @@ export default (): Styles =>
       textAlign: "center",
       fontWeight: "700",
       lineHeight: 20,
+    },
+    primaryButtonSmall: {
+      backgroundColor: Colors.primary000,
+      width: "100%",
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      borderRadius: 20,
+    },
+    primaryButtonTextSmall: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary100,
+      textAlign: "center",
+      fontWeight: "700",
+      lineHeight: 18,
     },
   });

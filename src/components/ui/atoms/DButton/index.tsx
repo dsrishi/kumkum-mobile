@@ -10,6 +10,7 @@ interface Props {
   onPress?: () => void;
   isDisabled?: boolean;
   isLoading?: boolean;
+  size?: "small" | "large";
 }
 
 const DButton: FC<Props> = ({
@@ -18,11 +19,13 @@ const DButton: FC<Props> = ({
   onPress,
   isDisabled,
   isLoading,
+  size
 }) => {
-  const { primaryButton, primaryButtonText } = styles();
+  const { primaryButton, primaryButtonText, primaryButtonSmall,primaryButtonTextSmall } = styles();
+  const _size = size === "small" ? "small" : "large";
   return (
     <TouchableOpacity
-      style={isPrimary ? primaryButton : null}
+      style={isPrimary ? _size === 'small' ? primaryButtonSmall : primaryButton : null}
       onPress={onPress}
       disabled={isDisabled || isLoading}
     >
@@ -33,7 +36,7 @@ const DButton: FC<Props> = ({
           color={Colors.primary500}
         />
       ) : (
-        <Text style={isPrimary ? primaryButtonText : null}>{title}</Text>
+        <Text style={isPrimary ? _size === 'small' ? primaryButtonTextSmall : primaryButtonText : null}>{title}</Text>
       )}
     </TouchableOpacity>
   );

@@ -220,7 +220,7 @@ const QuickPicksScreen: FC = () => {
           </View>
         </View>
         <View style={{ flex: 6 }}>
-          {getQuickPickQuestionsAndAnswersWithQuestionType().length <= 0 ? (
+          {getQuickPickQuestionsAndAnswersWithQuestionType()?.length <= 0 ? (
             <ActivityIndicator
               style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
               size="large"

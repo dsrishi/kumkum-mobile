@@ -15,6 +15,7 @@ interface Props {
   descriptionValue: string;
   descriptionValue2?: string;
   buttonTitle: string;
+  buttonSize?: "small" | "large";
   skipTextEnabled?: boolean;
   skipTextValue?: string;
   onPressSkip?: () => void;
@@ -29,11 +30,13 @@ const WarningModal: FC<Props> = ({
   descriptionValue,
   descriptionValue2,
   buttonTitle,
+  buttonSize,
   skipTextValue,
   skipTextEnabled,
   onPressSkip,
   isCloseIconVisible = true,
 }) => {
+  const _buttonSize = buttonSize === "small" ? "small" : "large";
   const { modalContainer, closeIcon, headingText, description, skipText } =
     styles();
   return (
@@ -71,6 +74,7 @@ const WarningModal: FC<Props> = ({
               onPressButton();
               hideModal();
             }}
+            size={_buttonSize}
             isPrimary
           />
           {skipTextEnabled ? (

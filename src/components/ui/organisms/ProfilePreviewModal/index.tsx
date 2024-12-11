@@ -147,7 +147,7 @@ const ProfilePreviewModal: FC<Props> = ({
                 <Text style={detailsText}>{profileData[0]?.height}cm</Text>
               </View>
             </View>
-            <View style={detailRowWrapper}>
+           {profileData[0]?.horoscopePref !== 'IDontBelieveInHoroscopes' && <View style={detailRowWrapper}>
               <View
                 style={{
                   flexDirection: "row",
@@ -163,7 +163,7 @@ const ProfilePreviewModal: FC<Props> = ({
                   <Text style={detailsText}>View Horoscope</Text>
                 </TouchableOpacity>
               </View>
-            </View>
+            </View>}
           </View>
         </View>
       </Modal>

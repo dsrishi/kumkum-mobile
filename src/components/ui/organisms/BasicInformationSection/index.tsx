@@ -10,11 +10,12 @@ import dayjs from "dayjs";
 import EditProfileModal from "../../molecules/EditProfileModal";
 import { getProfileData, getProfileImagesData } from "../../../../services/ProfileServices/ProfileService";
 
-// interface Props {
-//   images: ProfilePictureType[];
-// }
+interface Props {
+  //images: ProfilePictureType[];
+  setIsProfileUpdated: (isUpdated: boolean) => void;
+}
 
-const BasicInformationSection: FC = () => {
+const BasicInformationSection: FC<Props> = ({setIsProfileUpdated}) => {
   const [profileData, setProfileData] = useState<MainProfileType>();
   const [profileImages, setProfileImages] = useState<ProfilePictureType[]>([]);
   const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
@@ -198,6 +199,7 @@ const BasicInformationSection: FC = () => {
         profileData={profileData!}
         imageUrls={profileImages}
         setUpdateCompleted={setUpdateCompleted}
+        setIsProfileUpdated={setIsProfileUpdated}
       />
     </View>
   );
