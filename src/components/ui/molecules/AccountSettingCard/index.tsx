@@ -11,24 +11,28 @@ import styles from "./styles";
 
 interface Props {
   id: string;
+  chatId?: string;
   displayName: string;
   dateOfBirth: string;
   bio: string;
   percentage: number;
   btnTitle: string;
-  onPressChat: (id: string) => void;
+  onPress: (id: string) => void;
   onViewMore: (id: string) => void;
+  isUnmatched: boolean;
 }
 
 const AccountSettingCard: FC<Props> = ({
   id,
+  chatId,
   displayName,
   dateOfBirth,
   bio,
   percentage,
   btnTitle,
-  onPressChat,
+  onPress,
   onViewMore,
+  isUnmatched
 }) => {
   const {
     cardContainer,
@@ -91,7 +95,7 @@ const AccountSettingCard: FC<Props> = ({
           </View>
           <Text style={cardPercentageText}>Profile Completion - {percentage}%</Text>
           </View>
-          <View style={{ flex: 0.4, marginRight: 10 }}>
+          <View style={{ flex: 0.4, marginRight: 10, marginLeft:20 }}>
           <DButton
           title="View More"
           size="small"
@@ -114,7 +118,7 @@ const AccountSettingCard: FC<Props> = ({
           title={btnTitle}
           isPrimary
           onPress={() => {
-            onPressChat(id);
+            onPress(isUnmatched && chatId ? chatId : id);
           }}
         />
       </View>

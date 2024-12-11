@@ -6,13 +6,11 @@ export const UNMATCHED = gql(`
     message
     data {
       id
-      firstName
-      lastName
-      gender
-      displayName
-              	dateOfBirth
-              	bio
-                score
+      chatId
+     	displayName
+      dateOfBirth
+      bio
+      score
     }
   }
 }

@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
-import { Image, ScrollView, Text, View } from "react-native";
+import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import React, { FC, useCallback, useState } from "react";
 import {
   useFocusEffect,
@@ -10,18 +10,23 @@ import {
   useRoute,
 } from "@react-navigation/native";
 
-import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
-import { BottomNavigationScreens } from "../../../constants";
-import { MainProfileType } from "../../../dataTypes";
-import { deleteInteractions, getProfileData } from "../../../services/ProfileServices/ProfileService";
+import { MainProfileType, ProfilePictureType } from "../../../dataTypes";
+import {
+  deleteInteractions,
+  getProfileDataById,
+  getProfilePictureById,
+  updateUnmatched,
+} from "../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import useGqlQuery from "../../../graphQl/useGqlQuery";
 import AccountSettingCard from "../../ui/molecules/AccountSettingCard";
 import { SUPER_DISLIKES } from "../../../graphQl/SuperDislike/superDislikes";
 import { ActivityIndicator } from "react-native-paper";
-import { Colors } from "../../../../globalStyles";
+import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
 import { UNMATCHED } from "../../../graphQl/UnmatchedUser/unMatches";
 import { useToast } from "react-native-toast-notifications";
+import ProfilePreviewModal from "../../ui/organisms/ProfilePreviewModal";
+import IconF from "react-native-vector-icons/Feather";
 
 const AccountSettingsScreen: FC = () => {
   const navigation =
@@ -29,14 +34,18 @@ const AccountSettingsScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.AccountSettingsScreen>["navigation"]
     >();
 
-    const toast = useToast();
+  const toast = useToast();
 
   const route =
     useRoute<
       CreateProfileScreenProps<ScreenNames.AccountSettingsScreen>["route"]
     >();
   const { isUnmatched } = route.params as { isUnmatched: boolean };
-  const [profileData, setProfileData] = useState<MainProfileType[]>([]);
+  const [userData, setUserDate] = useState<MainProfileType[]>([]);
+  const [userPreviewVisible, setUserPreviewVisible] = useState<boolean>(false);
+  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+    []
+  );
 
   const {
     data: response,
@@ -44,45 +53,70 @@ const AccountSettingsScreen: FC = () => {
     refetch,
   } = useGqlQuery(isUnmatched ? UNMATCHED : SUPER_DISLIKES);
 
-  const fetchProfileData = async () => {
-    await getProfileData().then((res) => {
+  const _response = isUnmatched ? response?.unMatches : response?.superDislikes;
+
+  const fetchUserData = async (id: string) => {
+    await getProfileDataById(id).then(async (res) => {
       if (res.error) {
         console.log("Error", res.error);
       } else {
-        setProfileData(res.data || []);
+        await fetchUserUploadPictures(id);
+        setUserDate(res.data || []);
+        setUserPreviewVisible(true);
+      }
+    });
+  };
+
+  const fetchUserUploadPictures = async (id: string) => {
+    await getProfilePictureById(id).then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setUploadPictures(res.data || []);
       }
     });
   };
 
   useFocusEffect(
     useCallback(() => {
-      fetchProfileData();
       refetch();
     }, [])
   );
 
-  const onViewMore = (id: string) => {
-    //navigation.navigate(ScreenNames.ViewProfileScreen, { id });
-    console.log("View More", id);
+  const onViewMore = async (id: string) => {
+    await fetchUserData(id);
+  };
+
+  const hideProfilePreviewModal = () => {
+    setUserPreviewVisible(false);
   };
 
   const onPress = async (id: string) => {
-    //createMessageRoom(id);
-    console.log("Chat", id);
-    if(isUnmatched){
-    await deleteInteractions(id)
-    }else{
-    const res = await deleteInteractions(id)
-    if(res.error){
-      toast.show("Something went wrong!", {
-        type: "danger",
-      });
-    }else{
-      toast.show("Change is updated successfully", {
-        type: "success",
-      });
+    if (isUnmatched) {
+      const res = await updateUnmatched(id, false);
+      if (res.error) {
+        toast.show("Something went wrong!", {
+          type: "danger",
+        });
+      } else {
+        refetch();
+        toast.show("Change is updated successfully", {
+          type: "success",
+        });
+      }
+    } else {
+      const res = await deleteInteractions(id);
+      if (res.error) {
+        toast.show("Something went wrong!", {
+          type: "danger",
+        });
+      } else {
+        refetch();
+        toast.show("Change is updated successfully", {
+          type: "success",
+        });
+      }
     }
-  }
   };
 
   const {
@@ -93,9 +127,13 @@ const AccountSettingsScreen: FC = () => {
     headingWrapper,
     heading,
     subHeading,
+    navigationWrapper,
+    iconView,
+    navigationText,
   } = styles();
   return (
     <View style={container}>
+     
       <View style={gradientView}>
         <Image
           style={innerGradientView}
@@ -104,7 +142,21 @@ const AccountSettingsScreen: FC = () => {
         />
       </View>
       <View style={topGradientView}>
-        {!(response?.superDislikes && response?.superDislikes?.data?.length) ? (
+      <View>
+            <TouchableOpacity
+              style={navigationWrapper}
+              onPress={() => navigation.goBack()}
+            >
+              <IconF
+                style={iconView}
+                name={"chevron-left"}
+                size={20}
+                color={Colors.primary600}
+              />
+              <Text style={navigationText}>Back</Text>
+            </TouchableOpacity>
+          </View>
+        {!(_response && _response?.data?.length) ? (
           <View style={headingWrapper}>
             <Text style={heading}>
               {isUnmatched
@@ -134,23 +186,31 @@ const AccountSettingsScreen: FC = () => {
         )}
         <View style={{ flex: 6 }}>
           {isLoading ? (
-            response?.superDislikes &&
-            <ActivityIndicator
-              style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
-              size="large"
-              animating={true}
-              color={Colors.primary000}
-            />
+            _response && (
+              <ActivityIndicator
+                style={{
+                  alignSelf: "center",
+                  justifyContent: "center",
+                  flex: 8,
+                }}
+                size="large"
+                animating={true}
+                color={Colors.primary000}
+              />
+            )
           ) : (
             <ScrollView
               showsVerticalScrollIndicator={false}
               style={{ maxHeight: "85%", marginTop: isUnmatched ? 0 : 15 }}
             >
-              {(response?.superDislikes && response?.superDislikes?.data?.length > 0) &&
-                response?.superDislikes?.data?.map((profile: any) => (
+              {_response &&
+                _response?.data?.length > 0 &&
+                _response?.data?.map((profile: any) => (
                   <AccountSettingCard
                     key={profile.id}
                     id={profile.id}
+                    chatId={profile?.chatId}
+                    isUnmatched={isUnmatched}
                     displayName={profile.displayName}
                     dateOfBirth={profile.dateOfBirth}
                     bio={profile.bio}
@@ -158,7 +218,7 @@ const AccountSettingsScreen: FC = () => {
                     btnTitle={
                       isUnmatched ? "Revive Unmatch" : "Undo Super Dislike"
                     }
-                    onPressChat={onPress}
+                    onPress={onPress}
                     onViewMore={onViewMore}
                   />
                 ))}
@@ -166,6 +226,12 @@ const AccountSettingsScreen: FC = () => {
           )}
         </View>
       </View>
+      <ProfilePreviewModal
+        visible={userPreviewVisible}
+        hideModal={hideProfilePreviewModal}
+        profileData={userData}
+        uploadPictures={uploadPictures}
+      />
     </View>
   );
 };

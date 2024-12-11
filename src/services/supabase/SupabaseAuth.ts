@@ -142,6 +142,36 @@ export const updatePassword = async (newPassword: string) => {
   return { data, error };
 };
 
+export const changePassword = async (email: string | undefined,phone: string | undefined, oldPassword: string, newPassword: string) => {
+  try {
+    // Step 1: Re-authenticate the user with the old password
+    const { data: signInData, error: signInError } =  email ? await supabase.auth.signInWithPassword({
+      email,
+      password: oldPassword,
+    })
+    : await supabase.auth.signInWithPassword({
+      phone : phone ? phone : "",
+      password: oldPassword,
+    });
+
+    if (signInError) {
+      return {success: false, message: 'Current password is incorrect. Please try again.' };
+    }
+
+    // Step 2: Update the password
+    const { error: updateError } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+
+    if (updateError) {
+      return {success: false, message: 'Failed to update password. Please try again later.' };
+    }
+    return {success: true, message: 'Password updated successfully' };
+  } catch (error: any) {
+    return {success: false, message: error.message };
+  }
+}
+
 //Authentication with Google
 
 export const signInWithGoogle = async (navigationFunction: () => void) => {

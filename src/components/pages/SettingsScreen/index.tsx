@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { FC, useCallback, useState } from "react";
 import {
+  checkAuthMethod,
   deleteAccount,
   signOutUser,
 } from "../../../services/supabase/SupabaseAuth";
@@ -37,14 +38,18 @@ const SettingsScreen: FC = () => {
     const [isImageBlur, setIsImageBlur] = useState(false);
     const [isPremium, setIsPremium] = useState(true);
     const [openPremiumModal, setOpenPremiumModal] = useState(false);
+    const [email, setEmail] = useState<string | undefined>(undefined);
+    const [phone, setPhone] = useState<string | undefined>(undefined);
 
     const fetchProfileData = async () => {
-      await getProfileData().then((res) => {
+      await getProfileData().then(async (res) => {
         if (res.error) {
           console.log("Error", res.error);
           setIsImageBlur(false);
         } else {
           if (res.data){
+            await fetchCheckAuthMethod();
+            setEmail(res?.data[0]?.email || undefined);
             setIsImageBlur(res?.data[0]?.isImageBlur || false);
             setIsPremium(true)
             //setIsPremium(res?.data[0]?.premium ? true : false);
@@ -54,6 +59,13 @@ const SettingsScreen: FC = () => {
         }
       });
     };
+
+    async function fetchCheckAuthMethod() {
+      const method = await checkAuthMethod()
+      if(method){
+        setPhone(method?.phone ? method?.phone : undefined)
+      }
+    }
 
     useFocusEffect(
       useCallback(() => {
@@ -112,6 +124,10 @@ const SettingsScreen: FC = () => {
 
   const openAccountSettings = (isUnmatched: boolean) => () => {
     navigation.navigate(ScreenNames.AccountSettingsScreen, { isUnmatched });
+  }
+
+  const navigateChangePassword = () => {
+    navigation.navigate(ScreenNames.ChangePasswordScreen, {email:email, phone:phone});
   }
 
   const {
@@ -347,7 +363,7 @@ const SettingsScreen: FC = () => {
                 <View style={accountItemIconWrapper}>
                   <TouchableOpacity
                     style={primaryIconWrapper}
-                    //onPress={signOut}
+                    onPress={navigateChangePassword}
                   >
                     <IconF
                       style={{

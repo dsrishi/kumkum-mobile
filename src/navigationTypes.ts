@@ -58,6 +58,7 @@ export enum ScreenNames {
   ChatSettingsScreen = "ChatSettingsScreen",
   SettingsScreen = "SettingsScreen",
   AccountSettingsScreen = "AccountSettingsScreen",
+  ChangePasswordScreen = "ChangePasswordScreen",
   MatchMainScreen = "MatchMainScreen",
   PremiumScreen = "PremiumScreen",
   FiltersScreen = "FiltersScreen",
@@ -192,6 +193,11 @@ export type CreateProfileStackParamList = {
   [ScreenNames.SettingsScreen]: undefined;
   [ScreenNames.AccountSettingsScreen]: {
     isUnmatched: boolean;
+  }
+  | undefined;
+  [ScreenNames.ChangePasswordScreen]: {
+    email: string | undefined;
+    phone: string | undefined;
   }
   | undefined;
 };

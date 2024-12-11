@@ -195,10 +195,6 @@ export const addOrUpdateQuickPicksAndFavoritesMultiple = async (
   }
 };
 
-
-
-
-
 export const getProfileQuickPicks = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -692,6 +688,16 @@ export const updateImageBlur = async (value: boolean) => {
   return { data, error };
 };
 
+export const updateUnmatched = async (chatId:string,value: boolean) => {
+  const { data, error } = await supabase
+    .from("chats")
+    .update({ unMatched: value })
+    .eq("id", chatId)
+    .select();
+
+  return { data, error };
+};
+
 //-----------------Delete Functions-------------------//
 export const deleteProfilePictures = async (ids: string[]) => {
   const { data, error } = await supabase
@@ -713,5 +719,4 @@ export const deleteInteractions = async (partnerId: string) => {
     .select();
 
   return { data, error };
-
 }

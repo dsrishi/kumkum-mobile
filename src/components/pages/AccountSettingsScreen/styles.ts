@@ -15,6 +15,9 @@ interface Styles {
   headingWrapper: ViewStyle;
   heading: TextStyle;
   subHeading: TextStyle;
+  navigationWrapper: ViewStyle;
+  iconView : ViewStyle;
+  navigationText: TextStyle;
 }
 
 export default (): Styles =>
@@ -59,5 +62,22 @@ export default (): Styles =>
       color: Colors.primary300,
       marginRight: 10,
       marginTop: 10,
+    },
+    navigationWrapper: {
+      flexDirection: "row",
+    },
+    iconView: {
+      alignSelf: "center",
+      paddingTop: 5,
+    },
+    navigationText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeSmall,
+      color: Colors.primary600,
+      fontWeight: "300",
+      lineHeight: 20,
+      paddingTop: 5,
+      textDecorationLine: "underline",
+      alignSelf: "center",
     },
   });
