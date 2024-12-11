@@ -17,11 +17,17 @@ end
 target 'UpViewDatingApp' do
   config = use_native_modules!
 
+  # Firebase requires use_frameworks
+  use_frameworks! :linkage => :static
+  $RNFirebaseAsStaticFramework = true
+
   use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
+
+  pod 'RNFBMessaging', :path => '../node_modules/@react-native-firebase/messaging'
 
   target 'UpViewDatingAppTests' do
     inherit! :complete
@@ -44,6 +50,7 @@ setup_permissions([
  'Camera',
  'PhotoLibrary',
  'LocationWhenInUse',
+ 'Notifications',
 ])
 
   post_install do |installer|

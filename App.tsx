@@ -1,11 +1,17 @@
 import "react-native-devsettings";
 
-import React, { FC } from "react";
+import React, { FC, useEffect, useState } from "react";
+import {
+  getFcmToken,
+  requestUserPermission,
+} from "./src/helpers/NotificationsHelper/NotificationsHelper";
 
+import AccountSettingsScreen from "./src/components/pages/AccountSettingsScreen";
 import { ApolloProvider } from "@apollo/client";
 import BioShareDetailsScreen from "./src/components/pages/Profile/BioScreen/BioShareDetailsScreen";
 import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
 import CareerScreen from "./src/components/pages/Profile/CareerScreen";
+import ChangePasswordScreen from "./src/components/pages/ChangePasswordScreen";
 import ChatMainScreen from "./src/components/pages/Chat/ChatMainScreen";
 import ChatScreen from "./src/components/pages/Chat/ChatScreen";
 import ChatSettingsScreen from "./src/components/pages/Chat/ChatSettingsScreen";
@@ -34,6 +40,7 @@ import ProfileHoroscopeScreen from "./src/components/pages/ProfileHoroscopeScree
 import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
 import ProfilePictureMainScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureMainScreen";
 import ProfilePictureUploadScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureUploadScreen";
+import PushNotificationIOS from "@react-native-community/push-notification-ios";
 import QuickPicksScreen from "./src/components/pages/Profile/QuickPicksScreen";
 import RequestCodeScreen from "./src/components/pages/Auth/ForgotPassword/RequestCodeScreen";
 import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/ResetPasswordScreen";
@@ -50,19 +57,40 @@ import SplashScreen from "./src/components/pages/SplashScreen";
 import SuggestionsScreen from "./src/components/pages/SuggestionsScreen";
 import SummaryScreen from "./src/components/pages/SummaryScreen";
 import { ToastProvider } from "react-native-toast-notifications";
+import VerifyEditEmailScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditEmailScreen";
+import VerifyEditPhoneScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditPhoneScreen";
 import VerifyEmailScreen from "./src/components/pages/Verification/EmailVerification/VerifyEmailScreen";
 import VerifyPhoneScreen from "./src/components/pages/Verification/PhoneNumberVerification/VerifyPhoneScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { gqlClient } from "./src/api/ApolloClient";
-import { supabase } from "./src/api/Supabase";
-import VerifyEditEmailScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditEmailScreen";
-import VerifyEditPhoneScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditPhoneScreen";
-import AccountSettingsScreen from "./src/components/pages/AccountSettingsScreen";
-import ChangePasswordScreen from "./src/components/pages/ChangePasswordScreen";
 
 const Stack = createNativeStackNavigator();
 
 const App: FC = () => {
+  const [permissions, setPermissions] = useState({});
+
+  useEffect(() => {
+    requestUserPermission();
+    getFcmToken();
+    const type = "notification";
+    PushNotificationIOS.addEventListener(type, onRemoteNotification);
+    return () => {
+      PushNotificationIOS.removeEventListener(type);
+    };
+  });
+
+  const onRemoteNotification = (notification: any) => {
+    const isClicked = notification.getData().userInteraction === 1;
+
+    if (isClicked) {
+      // Navigate user to another screen
+    } else {
+      // Do something else with push notification
+    }
+    // Use the appropriate result based on what you needed to do for this notification
+    const result = PushNotificationIOS.FetchResult.NoData;
+    notification.finish(result);
+  };
   return (
     <ApolloProvider client={gqlClient}>
       <SafeAreaProvider>
@@ -210,12 +238,12 @@ const App: FC = () => {
                   component={HoroscopeDetailsScreen}
                   options={{ headerShown: false }}
                 />
-                  <Stack.Screen
+                <Stack.Screen
                   name="VerifyEditEmailScreen"
                   component={VerifyEditEmailScreen}
                   options={{ headerShown: false }}
                 />
-                 <Stack.Screen
+                <Stack.Screen
                   name="VerifyEditPhoneScreen"
                   component={VerifyEditPhoneScreen}
                   options={{ headerShown: false }}
