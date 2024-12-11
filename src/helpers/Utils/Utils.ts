@@ -82,10 +82,23 @@ export const updateProfilePercentage = async (screenPoints: number) => {
 
 export const updateProfilePercentageOnEdit = async (value: boolean,updateValue:boolean, percentage: number) => {
   if(!value){
-    await updateProfilePercentageValue(true,percentage);
+   const res = await updateProfilePercentageValue(true,percentage);
+   return res?.error ? false : true;
   }
 
   if(!updateValue){
-    await updateProfilePercentageValue(false,percentage);
+    const res =await updateProfilePercentageValue(false,percentage);
+    return res?.error ? false : true;
   }
+
+  return false;
+};
+
+export const updateProfileSparkPercentageOnEdit = async (value: boolean, percentage: number) => {
+  if(!value){
+   const res = await updateProfilePercentageValue(true,percentage);
+   return res?.error ? false : true;
+  }
+
+  return false;
 };

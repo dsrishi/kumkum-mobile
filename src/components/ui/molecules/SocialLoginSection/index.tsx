@@ -35,7 +35,7 @@ const SocialLoginSection: FC<Props> = ({ navigationFunction }) => {
           onPress={() => {
             signInWithFacebook(navigationFunction);
           }}
-          disabled={true}
+          disabled={false}
         >
           <Image
             style={iconWrapper}
