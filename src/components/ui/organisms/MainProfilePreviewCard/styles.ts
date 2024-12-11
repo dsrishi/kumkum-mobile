@@ -56,6 +56,8 @@ export default (width: number, height: number): Styles =>
       bottom: 10,
       justifyContent: "space-between",
       width: "100%",
+      zIndex: 10,
+      elevation: 10,
       paddingHorizontal: 20,
     },
     contentTitleText: {

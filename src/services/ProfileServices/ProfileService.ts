@@ -99,21 +99,21 @@ export const addOrUpdateQuickPicksAndFavorites = async (
     .select("id")
     .eq("profileId", getUserToken)
     .eq("quickPickId", quickPickId);
- 
+
   if (fetchError) {
     console.error("Error fetching existing quick pick:", fetchError);
     return { error: fetchError };
   }
- 
+
   if (existingData && existingData?.length > 0) {
     // Update the existing record
     const { data: updatedData, error: updateError } = await supabase
       .from("profile_quick_picks")
-      .update({ quickPickAnswerId : quickPickAnswerId, preferred : preferred })
+      .update({ quickPickAnswerId: quickPickAnswerId, preferred: preferred })
       .eq("profileId", getUserToken)
       .eq("quickPickId", quickPickId)
       .select();
- 
+
     if (updateError) {
       console.error("Error updating quick pick:", updateError);
     }
@@ -129,7 +129,7 @@ export const addOrUpdateQuickPicksAndFavorites = async (
         preferred,
       })
       .select();
- 
+
     if (insertError) {
       console.error("Error inserting quick pick:", insertError);
     }
@@ -150,12 +150,12 @@ export const addOrUpdateQuickPicksAndFavoritesMultiple = async (
     .select("id")
     .eq("profileId", getUserToken)
     .eq("quickPickId", quickPickId);
- 
+
   if (fetchError) {
     console.error("Error fetching existing quick pick:", fetchError);
     return { error: fetchError };
   }
- 
+
   if (existingData && existingData?.length > 0) {
     //delete the all existing records
     const { data: deletedData, error: deleteError } = await supabase
@@ -167,8 +167,8 @@ export const addOrUpdateQuickPicksAndFavoritesMultiple = async (
 
     if (deleteError) {
       console.error("Error deleting quick pick:", deleteError);
-      return { data : null , error : "adding data failed" }
-    }else{
+      return { data: null, error: "adding data failed" }
+    } else {
       const isSuccess = quickPickAnswerIds.every(async (quickPickAnswerId) => {
         const { data: insertedData, error: insertError } = await supabase
           .from("profile_quick_picks")
@@ -179,19 +179,19 @@ export const addOrUpdateQuickPicksAndFavoritesMultiple = async (
             preferred,
           })
           .select();
-    
+
         if (insertError) {
           console.error("Error inserting quick pick:", insertError);
           return false
-        }else{
+        } else {
           return insertedData ? true : false
         }
       });
-     
+
       return { data: isSuccess, error: 'adding data failed' };
     }
-  }else{
-    return { data : null , error : "No data found" }
+  } else {
+    return { data: null, error: "No data found" }
   }
 };
 
@@ -219,8 +219,8 @@ export const getProfileQuickPicks = async () => {
     )
     `)
     .eq("profileId", getUserToken);
-    
-    return { data, error };
+
+  return { data, error };
 }
 export const addInteraction = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
@@ -259,7 +259,7 @@ export const getProfileImagesData = async () => {
     .from("profile_pictures")
     .select()
     .eq("profileId", getUserToken);
-    return { data, error };
+  return { data, error };
 }
 export const getProfileDataById = async (id: String) => {
   const { data, error } = await supabase.from("profiles").select().eq("id", id);
@@ -681,6 +681,17 @@ export const updateProfilePercentageValue = async (isIncrement: boolean, value: 
   return { data, error };
 };
 
+export const updateImageBlur = async (value: boolean) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ isImageBlur: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
 //-----------------Delete Functions-------------------//
 export const deleteProfilePictures = async (ids: string[]) => {
   const { data, error } = await supabase
@@ -688,6 +699,19 @@ export const deleteProfilePictures = async (ids: string[]) => {
     .delete()
     .in("id", ids);
 
-    return { data, error };
+  return { data, error };
+
+}
+
+export const deleteInteractions = async (partnerId: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("interactions")
+    .delete()
+    .eq("userId", getUserToken)
+    .eq("partnerId", partnerId)
+    .select();
+
+  return { data, error };
 
 }

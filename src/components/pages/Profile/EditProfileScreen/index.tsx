@@ -10,9 +10,9 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { FC, useState } from "react";
+import { FC, useCallback, useState } from "react";
 import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 
 import BasicInformationSection from "../../../ui/organisms/BasicInformationSection";
 import { Colors } from "../../../../../globalStyles";
@@ -23,6 +23,7 @@ import ProfilePreviewModal from "../../../ui/organisms/ProfilePreviewModal";
 import { ProgressBar } from "react-native-paper";
 import SparksSection from "../../../ui/organisms/SparksSection";
 import styles from "./styles";
+import { getProfileData, getProfilePercentage } from "../../../../services/ProfileServices/ProfileService";
 
 const EditProfileScreen: FC = () => {
   const navigation =
@@ -40,6 +41,38 @@ const EditProfileScreen: FC = () => {
     uploadPictures: ProfilePictureType[];
   };
 
+  const [fetchProfileData, setFetchProfileData] = useState<MainProfileType[]>([]);
+  const [profilePercentage, setProfilePercentage] = useState<number>(0);
+  const [isProfileUpdated, setIsProfileUpdated] = useState<boolean>(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchProfilePercentage();
+    }, [isProfileUpdated])
+  );
+  
+
+  const fetchProfilePercentage = async () => {
+    await getProfilePercentage().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setProfilePercentage(res?.data ? res.data[0].profilePercentage || 0 : 0);
+      }
+    });
+  };
+
+  const fetchProfileDataForPreview = async () => {
+    await getProfileData().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setProfilePreviewVisible(true);
+        setFetchProfileData(res.data || []);
+      }
+    });
+  };
+  
   const [profilePreviewVisible, setProfilePreviewVisible] =
     useState<boolean>(false);
 
@@ -47,15 +80,17 @@ const EditProfileScreen: FC = () => {
     setProfilePreviewVisible(false);
   };
 
-  const showProfilePreviewModal = () => {
-    setProfilePreviewVisible(true);
+  const showProfilePreviewModal = async () => {
+    await fetchProfileDataForPreview()
   };
 
   const goBack = () => {
     navigation.goBack();
   };
 
-  const progress: number = 34;
+
+
+  const progress: number = profilePercentage;
   const progressBarWidth: number = Dimensions.get("window").width - 50;
   const progressPadding: number = (progressBarWidth / 100) * progress - 35;
 
@@ -134,20 +169,20 @@ const EditProfileScreen: FC = () => {
         </View>
         <View style={{ flex: 6 }}>
           <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
-            <BasicInformationSection />
+            <BasicInformationSection setIsProfileUpdated={setIsProfileUpdated} />
             <View style={redDivider}></View>
-            <DeepDivesSection />
+            <DeepDivesSection setIsProfileUpdated={setIsProfileUpdated} />
             <View style={redDivider}></View>
-            <SparksSection />
+            <SparksSection setIsProfileUpdated={setIsProfileUpdated} />
           </ScrollView>
         </View>
         <ProfilePreviewModal
           visible={profilePreviewVisible}
           hideModal={hideProfilePreviewModal}
-          profileData={profileData}
+          profileData={fetchProfileData}
           uploadPictures={uploadPictures}
         />
-        <ComingSoonModal visible={true} onPressButton={goBack} />
+        <ComingSoonModal visible={false} onPressButton={goBack} />
       </View>
     </View>
   );

@@ -231,6 +231,7 @@ export type MainProfileType = {
   dateOfBirthVisible : boolean
   horoscopePref: string
   profilePercentage: number;
+  isImageBlur?: boolean;
 };
 
 export type ProfilePictureType = {

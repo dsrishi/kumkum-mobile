@@ -57,6 +57,7 @@ export enum ScreenNames {
   ChatScreen = "ChatScreen",
   ChatSettingsScreen = "ChatSettingsScreen",
   SettingsScreen = "SettingsScreen",
+  AccountSettingsScreen = "AccountSettingsScreen",
   MatchMainScreen = "MatchMainScreen",
   PremiumScreen = "PremiumScreen",
   FiltersScreen = "FiltersScreen",
@@ -189,6 +190,10 @@ export type CreateProfileStackParamList = {
     | undefined;
   [ScreenNames.SuggestionsScreen]: undefined;
   [ScreenNames.SettingsScreen]: undefined;
+  [ScreenNames.AccountSettingsScreen]: {
+    isUnmatched: boolean;
+  }
+  | undefined;
 };
 
 export type BottomNavigationStackParamList = {

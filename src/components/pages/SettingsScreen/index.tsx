@@ -5,13 +5,14 @@ import {
 import {
   Dimensions,
   Image,
+  Pressable,
   ScrollView,
   Switch,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { FC, useState } from "react";
+import { FC, useCallback, useState } from "react";
 import {
   deleteAccount,
   signOutUser,
@@ -23,14 +24,58 @@ import IconF from "react-native-vector-icons/Feather";
 import IconM from "react-native-vector-icons/MaterialIcons";
 import WarningModal from "../../ui/organisms/WarningModal";
 import styles from "./styles";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
+import { getProfileData, updateImageBlur } from "../../../services/ProfileServices/ProfileService";
 
 const SettingsScreen: FC = () => {
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.SettingsScreen>["navigation"]
     >();
+
+    const [isImageBlur, setIsImageBlur] = useState(false);
+    const [isPremium, setIsPremium] = useState(true);
+    const [openPremiumModal, setOpenPremiumModal] = useState(false);
+
+    const fetchProfileData = async () => {
+      await getProfileData().then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+          setIsImageBlur(false);
+        } else {
+          if (res.data){
+            setIsImageBlur(res?.data[0]?.isImageBlur || false);
+            setIsPremium(true)
+            //setIsPremium(res?.data[0]?.premium ? true : false);
+          }else{
+            setIsImageBlur(false);
+          }
+        }
+      });
+    };
+
+    useFocusEffect(
+      useCallback(() => {
+        fetchProfileData();
+      }, [])
+    );
+
+    const handleBlurImage = async (value: boolean) => {
+      const response = await updateImageBlur(value);
+      if (response?.error) {
+        setIsImageBlur(!value);
+        toast.show("Cannot update right now, try again later", {
+          type: "danger",
+        });
+        return;
+      }else{
+        setIsImageBlur(value);
+        toast.show("Change is updated successfully", {
+          type: "success",
+        });
+      }
+    }
 
   const [isDeleteAccountModalVisible, setIsDeleteAccountModalVisible] =
     useState(false);
@@ -64,6 +109,10 @@ const SettingsScreen: FC = () => {
       });
     }
   };
+
+  const openAccountSettings = (isUnmatched: boolean) => () => {
+    navigation.navigate(ScreenNames.AccountSettingsScreen, { isUnmatched });
+  }
 
   const {
     container,
@@ -233,15 +282,16 @@ const SettingsScreen: FC = () => {
                     Blur my photos for public view; unblur when matched.
                   </Text>
                 </View>
-                <View style={accountItemIconWrapper}>
+                <Pressable style={accountItemIconWrapper} onPress={()=>setOpenPremiumModal(!isPremium)}>
                   <Switch
-                    //value={}
-                    onValueChange={() => {}}
+                    disabled={!isPremium}
+                    value={isImageBlur}
+                    onValueChange={(value) => handleBlurImage(value)}
                     thumbColor={"#575757"}
-                    //trackColor={false: Colors.primary600, true: Colors.primary300}
+                    trackColor={{false: Colors.primary600, true: Colors.primary300}}
                     style={[toggleView, { marginLeft: 10 }]}
                   />
-                </View>
+                </Pressable>
               </View>
               <View style={whiteBorder} />
               <Text style={subHeading}>Account Settings</Text>
@@ -252,7 +302,7 @@ const SettingsScreen: FC = () => {
                 <View style={accountItemIconWrapper}>
                   <TouchableOpacity
                     style={primaryIconWrapper}
-                    //onPress={signOut}
+                    onPress={openAccountSettings(true)}
                   >
                     <IconF
                       style={{
@@ -275,7 +325,7 @@ const SettingsScreen: FC = () => {
                 <View style={accountItemIconWrapper}>
                   <TouchableOpacity
                     style={primaryIconWrapper}
-                    //onPress={signOut}
+                    onPress={isPremium ? openAccountSettings(false) : () => setOpenPremiumModal(!isPremium)}
                   >
                     <IconF
                       style={{
@@ -370,6 +420,20 @@ const SettingsScreen: FC = () => {
           skipTextEnabled={true}
           skipTextValue={"Cancel & Go Back"}
           onPressSkip={hideDeleteAccountModal}
+          isCloseIconVisible={false}
+        />
+        <WarningModal
+          visible={openPremiumModal}
+          hideModal={()=>setOpenPremiumModal(false)}
+          onPressButton={()=>setOpenPremiumModal(false)}
+          title={"Ops!"}
+          descriptionValue={
+            "This feature is exclusive to Premium users."
+          }
+          buttonTitle={"Upgrade to Premium"}
+          buttonSize={"small"}
+          skipTextEnabled={true}
+          skipTextValue={"Cancel & Go back"}
           isCloseIconVisible={false}
         />
       </View>
