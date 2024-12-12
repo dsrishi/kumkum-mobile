@@ -357,6 +357,16 @@ export const getProfilePercentage = async () => {
   return { data, error };
 };
 
+export const getUserGender = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("gender")
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
 //-----------------Update Functions-------------------//
 
 export const updateRole = async (value: string) => {

@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useCallback, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
@@ -11,9 +11,9 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
-import { updateGenderPref } from "../../../../services/ProfileServices/ProfileService";
+import { getUserGender, updateGenderPref } from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 const GenderPreferenceScreen: FC = () => {
   const navigation =
@@ -25,6 +25,27 @@ const GenderPreferenceScreen: FC = () => {
     updateProfilePercentage(3);
     navigation.navigate(ScreenNames.BirthDayScreen);
   };
+
+  const fetchUserGender = async () => {
+    await getUserGender().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        if (res.data && res.data[0]) {
+          console.log('TEST', res.data[0]);
+          setChecked(
+            res.data[0].gender === 'Male' ? 'Female' : 'Male'
+          );
+        }
+      }
+    });
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchUserGender();
+    }, [])
+  );
 
   const onPressNext = () => {
     if (checked) {

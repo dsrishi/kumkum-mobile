@@ -184,13 +184,13 @@ export const signInWithGoogle = async (navigationFunction: () => void) => {
   try {
     await GoogleSignin.hasPlayServices();
     const userInfo = await GoogleSignin.signIn();
-    console.log(userInfo);
+    console.log('google auth',userInfo);
     if (userInfo.idToken) {
       const { data, error } = await supabase.auth.signInWithIdToken({
         provider: "google",
         token: userInfo.idToken,
       });
-      console.log(error, data);
+      console.log('google res',error, data);
       if (error) {
         console.error("Error signing in with Google:", error.message);
       } else {
