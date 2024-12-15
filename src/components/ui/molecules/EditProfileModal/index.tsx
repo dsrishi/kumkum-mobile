@@ -123,7 +123,6 @@ const EditProfileModal: FC<Props> = ({
   async function fetchCheckAuthMethod() {
     const method = await checkAuthMethod()
     if(method){
-      console.log('method', method);
       setPhone(method?.phone ? method?.phone : "")
       setVerifiedPhone(method?.phone ? method?.phone : "")
     }
@@ -552,16 +551,20 @@ const EditProfileModal: FC<Props> = ({
     }
 
     if (title === "Photos") {
-      if (newImages && newImages?.length > 0) {
-        setIsLoading(true);
+      setIsLoading(true);
+      if(removedImages && removedImages?.length > 0){
         const _removedImages = removedImages?.filter((image) => image !== null);
         if (_removedImages && _removedImages?.length > 0) {
-          await deleteProfilePictures(_removedImages).then((res) => {
+          await deleteProfilePictures(_removedImages).then(async (res) => {
             if (res.error) {
               console.log("Error", res.error);
+            }else{
+              await updateProfilePercentageOnEdit(true,false,_removedImages?.length)
             }
           });
         }
+      }
+      if (newImages && newImages?.length > 0) {
         newImages?.map(async (image) => {
           await uploadAndGetImageUrls(image).then(async (res) => {
             if (res?.error) {
@@ -582,17 +585,18 @@ const EditProfileModal: FC<Props> = ({
             }
           });
         });
-        setIsLoading(false);
-        hideModal();
-        setUpdateCompleted(true);
-
-        const allImages = await getProfileImagesCount()
-        const alreadyExist = urls && urls?.length > 0 ? urls : []
-        const dbImages = allImages?.data && allImages?.data?.length > 0 ? allImages?.data?.map((image)=> image?.blobUrl) : []
-        const haveImages = dbImages?.includes(alreadyExist[0]?.blobUrl)
-        const result = await updateProfilePercentageOnEdit(dbImages && dbImages?.length <= 0 ? true : false,haveImages ? true : false,5)
-        result ? setIsProfileUpdated(true) : setIsProfileUpdated(false)
       }
+
+      setIsLoading(false);
+      hideModal();
+      setUpdateCompleted(true);
+
+      // const allImages = await getProfileImagesCount()
+      // const alreadyExist = urls && urls?.length > 0 ? urls : []
+      // const dbImages = allImages?.data && allImages?.data?.length > 0 ? allImages?.data?.map((image)=> image?.blobUrl) : []
+      // const haveImages = dbImages?.includes(alreadyExist[0]?.blobUrl)
+      const result = await updateProfilePercentageOnEdit(false,true,newImages?.length)
+      result ? setIsProfileUpdated(true) : setIsProfileUpdated(false)
     }
   };
 

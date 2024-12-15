@@ -34,7 +34,7 @@ const SummaryScreen: FC = () => {
               onPress={() => navigateToSelectRole()}
               isPrimary
             />
-            <Text style={skipText}>See how it works!</Text>
+            {/* <Text style={skipText}>See how it works!</Text> */}
           </View>
         </View>
       </View>

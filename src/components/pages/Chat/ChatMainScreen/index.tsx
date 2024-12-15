@@ -19,6 +19,7 @@ import { getChatRooms } from "../../../../services/ChatServices/ChatService";
 import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import { supabase } from "../../../../api/Supabase";
+import DButton from "../../../ui/atoms/DButton";
 
 const ChatMainScreen: FC = () => {
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
@@ -144,6 +145,10 @@ const ChatMainScreen: FC = () => {
     getChatIds();
   }, [chatList]);
 
+  const onPress = () => {
+    navigation.navigate(ScreenNames.SuggestionsScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -165,7 +170,7 @@ const ChatMainScreen: FC = () => {
         <View style={headingWrapper}>
           <Text style={heading}>Messages</Text>
         </View>
-        <View style={{ flex: 9, marginTop: 80 }}>
+       {chatList?.length > 0 ? <View style={{ flex: 9, marginTop: 80 }}>
           <ScrollView
             showsVerticalScrollIndicator={false}
             style={{ bottom: 80 }}
@@ -178,6 +183,14 @@ const ChatMainScreen: FC = () => {
             />
           </ScrollView>
         </View>
+        :
+        <View style={{alignItems: 'flex-start', justifyContent: 'flex-start', flex: 9}}>
+          <Text style={{color: 'white', fontSize: 18}}>You haven't started a talk to anyone</Text>
+          <View style={{marginTop:30, width:'40%'}}>
+          <DButton title="let's start" onPress={onPress} isPrimary />
+          </View>
+        </View>  
+        }
         <View
           style={{
             bottom: 0,
