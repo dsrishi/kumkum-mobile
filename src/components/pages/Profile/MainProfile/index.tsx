@@ -157,7 +157,11 @@ const MainProfileScreen: FC = () => {
               </View>
             </View>
             <View style={{ flex: 1, marginTop: 10 }}>
-              <ProfileTaskSection profileData={profileData} uploadPictures={uploadPictures} profileCompletion={profileData[0]?.profilePercentage} />
+              <ProfileTaskSection
+                profileData={profileData}
+                uploadPictures={uploadPictures}
+                profileCompletion={profileData[0]?.profilePercentage}
+              />
             </View>
           </ScrollView>
         </View>
