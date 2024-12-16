@@ -1,9 +1,9 @@
 import "react-native-devsettings";
 
-import React, { FC, useEffect, useState } from "react";
+import React, { FC, useEffect } from "react";
 import {
   getFcmToken,
-  requestUserPermission,
+  remoteMessageListener,
 } from "./src/helpers/NotificationsHelper/NotificationsHelper";
 
 import AccountSettingsScreen from "./src/components/pages/AccountSettingsScreen";
@@ -40,7 +40,6 @@ import ProfileHoroscopeScreen from "./src/components/pages/ProfileHoroscopeScree
 import ProfileNameScreen from "./src/components/pages/Profile/ProfileNameScreen";
 import ProfilePictureMainScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureMainScreen";
 import ProfilePictureUploadScreen from "./src/components/pages/Profile/ProfilePicture/ProfilePictureUploadScreen";
-import PushNotificationIOS from "@react-native-community/push-notification-ios";
 import QuickPicksScreen from "./src/components/pages/Profile/QuickPicksScreen";
 import RequestCodeScreen from "./src/components/pages/Auth/ForgotPassword/RequestCodeScreen";
 import ResetPasswordScreen from "./src/components/pages/Auth/ForgotPassword/ResetPasswordScreen";
@@ -67,30 +66,10 @@ import { gqlClient } from "./src/api/ApolloClient";
 const Stack = createNativeStackNavigator();
 
 const App: FC = () => {
-  const [permissions, setPermissions] = useState({});
-
   useEffect(() => {
-    requestUserPermission();
     getFcmToken();
-    const type = "notification";
-    PushNotificationIOS.addEventListener(type, onRemoteNotification);
-    return () => {
-      PushNotificationIOS.removeEventListener(type);
-    };
-  });
-
-  const onRemoteNotification = (notification: any) => {
-    const isClicked = notification.getData().userInteraction === 1;
-
-    if (isClicked) {
-      // Navigate user to another screen
-    } else {
-      // Do something else with push notification
-    }
-    // Use the appropriate result based on what you needed to do for this notification
-    const result = PushNotificationIOS.FetchResult.NoData;
-    notification.finish(result);
-  };
+    remoteMessageListener();
+  }, []);
   return (
     <ApolloProvider client={gqlClient}>
       <SafeAreaProvider>

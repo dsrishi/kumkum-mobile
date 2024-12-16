@@ -24,6 +24,7 @@ import {
   addInteraction,
   getFilteredValues,
   getProfileData,
+  updateFcmToken,
 } from "../../../services/ProfileServices/ProfileService";
 import {
   fetchLocation,
@@ -103,6 +104,10 @@ const SuggestionsScreen: FC = () => {
       }
     });
   };
+
+  useEffect(() => {
+    updateFcmToken();
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
