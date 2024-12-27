@@ -131,9 +131,7 @@ const EditProfileModal: FC<Props> = ({
   useEffect(() => {
     fetchCheckAuthMethod()
   }, []);
-
   useMemo(() => {
-    setUrls(imageUrls || []);
     setBio(profileData?.bio);
     setFirstName(profileData?.firstName);
     setLastName(profileData?.lastName ? profileData?.lastName : undefined);
@@ -156,6 +154,10 @@ const EditProfileModal: FC<Props> = ({
     setHoroscopePref(profileData?.horoscopePref);
     setIsAlreadyTaken(false);
   }, [profileData]);
+
+  useMemo(() => {
+    setUrls(imageUrls && imageUrls?.length > 0 ? imageUrls : []);
+  }, [imageUrls]);
 
   const resetFields = async () => {
     setBio(profileData?.bio);
@@ -182,7 +184,6 @@ const EditProfileModal: FC<Props> = ({
     setGeneratedBio("");
     await fetchCheckAuthMethod();
   };
-
   const handleUpdate = async () => {
     if (title === "Name") {
       setIsLoading(true);

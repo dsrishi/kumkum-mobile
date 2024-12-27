@@ -1,10 +1,11 @@
 import { Image, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
-import { FC } from "react";
+import { FC, useState } from "react";
 import IconA from "react-native-vector-icons/AntDesign";
 import { ProfilePictureType } from "../../../../dataTypes";
 import styles from "./styles";
+import { ActivityIndicator } from "react-native-paper";
 
 interface Props {
   key: number;
@@ -31,6 +32,8 @@ const ImageUploadSection: FC<Props> = ({
     editImageIconWrapper,
     viewImageInnerWrapper,
   } = styles();
+
+  const [loading, setLoading] = useState(true);
   return (
     <View>
       <View key={key}>
@@ -43,7 +46,21 @@ const ImageUploadSection: FC<Props> = ({
                   source={{
                     uri: image?.blobUrl,
                   }}
-                />
+                  onLoadStart={() => { setLoading(true) }}
+                  onLoadEnd={() => { setLoading(false) }}
+                >
+                </Image>
+                {loading && <ActivityIndicator
+                  style={{
+                    position: "absolute",
+                    alignSelf: "center",
+                    justifyContent: "center",
+                  }}
+                  size="large"
+                  animating={true}
+                  color={Colors.primary000}
+                />}
+
               </View>
               <TouchableOpacity
                 style={closeIconView}

@@ -80,7 +80,7 @@ const BasicInformationSection: FC<Props> = ({setIsProfileUpdated}) => {
           <Text style={subheading}>Photos</Text>
         </View>
         <TouchableOpacity onPress={() => handleEdit("Photos")} style={{ marginTop: 20 }}>
-          <ImageSectionList images={profileImages} onPressEdit={()=>handleEdit("Photos")} onPressRemove={()=>handleEdit("Photos")} />
+          <ImageSectionList images={profileImages} onPressEdit={()=>handleEdit("Photos")} onPressAddMore={()=>handleEdit("Photos")} onPressRemove={()=>handleEdit("Photos")} />
         </TouchableOpacity>
       </View>
       <View style={whiteDivider}></View>

@@ -51,6 +51,10 @@ const BioShareDetailsScreen: FC = () => {
     });
   };
 
+  const navigateToConfirmBioScreen = () => {
+    navigation.navigate(ScreenNames.ConfirmBioScreen);
+   };
+
   const onPressConfirm = () => {
     setVisibleSuccessModal(true);
   };
@@ -58,9 +62,9 @@ const BioShareDetailsScreen: FC = () => {
     setVisibleSuccessModal(false);
   };
 
-  const navigateToMainProfile = () => {
-    navigation.navigate(ScreenNames.MainProfileScreen);
-  };
+  // const navigateToMainProfile = () => {
+  //   navigation.navigate(ScreenNames.MainProfileScreen);
+  // };
 
   const fetchUploadPictures = async () => {
     await getUploadedPictures().then((res) => {
@@ -208,7 +212,7 @@ const BioShareDetailsScreen: FC = () => {
           profilePercentage={profilePercentage}
           visible={visibleSuccessModal}
           hideModal={hideSuccessModal}
-          onPressButton={navigateToMainProfile}
+          onPressButton={navigateToConfirmBioScreen}
         />
       </View>
     </View>

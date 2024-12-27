@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import {
   updateDisplayName,
@@ -22,6 +22,8 @@ import styles from "./styles";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
+import useGqlQuery from "../../../../graphQl/useGqlQuery";
+import { SUGGEST_USER_NAME } from "../../../../graphQl/DisplayName/suggestUserName";
 
 const ProfileNameScreen: FC = () => {
   const navigation =
@@ -34,7 +36,6 @@ const ProfileNameScreen: FC = () => {
   const [firstName, setFirstName] = useState<string>("");
   const [lastName, setLastName] = useState<string>("");
   const [displayName, setDisplayName] = useState<string>("");
-  const [checked, setChecked] = useState("first");
   const [isFirstNameFieldEmpty, setIsFirstNameFieldEmpty] =
     useState<boolean>(false);
   const [isLastNameFieldEmpty, setIsLastNameFieldEmpty] =
@@ -42,6 +43,31 @@ const ProfileNameScreen: FC = () => {
   const [isDisplayNameFieldEmpty, setIsDisplayNameFieldEmpty] =
     useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [isUse, CanUse] = useState<boolean>(true);
+
+  const {
+    data: result,
+    loading: boolean,
+    refetch,
+    error,
+  } = useGqlQuery(SUGGEST_USER_NAME, {
+    variables: {
+      userName: displayName,
+    },
+  });
+
+  useEffect(() => {
+    if (!displayName && displayName?.length < 0) {
+      setIsDisplayNameFieldEmpty(true);
+      setSuggestions([]);
+      CanUse(true);
+    } else {
+      CanUse(result ? result?.suggestUserName?.data?.canUse : true);
+      setSuggestions(result ? result?.suggestUserName?.data?.suggestions : []);
+      setIsDisplayNameFieldEmpty(false);
+    }
+  }, [displayName]);
 
   const navigateToGenderSelection = () => {
     updateProfilePercentage(6);
@@ -115,6 +141,7 @@ const ProfileNameScreen: FC = () => {
     radioButtonText,
     existNameWarningSection,
   } = styles();
+
   return (
     <View style={container}>
       <View style={gradientView}>
@@ -213,7 +240,7 @@ const ProfileNameScreen: FC = () => {
                   />
                 </View>
               </View>
-              {displayName && displayName === "Arjoon" ? (
+              {displayName && !isUse && suggestions?.length > 0 ? (
                 <View style={existNameWarningSection}>
                   <View style={contentPoint}>
                     <IconI
@@ -230,39 +257,39 @@ const ProfileNameScreen: FC = () => {
                   <View style={radioButtonWrapper}>
                     <View style={radioButtonItemWrapper}>
                       <RadioButton.Android
-                        value="userName1"
+                        value={suggestions[0]}
                         status={
-                          checked === "userName1" ? "checked" : "unchecked"
+                          displayName === suggestions[0] ? "checked" : "unchecked"
                         }
-                        onPress={() => setChecked("userName1")}
+                        onPress={() => setDisplayName(suggestions[0])}
                         color={Colors.primary300}
                         uncheckedColor={Colors.primary600}
                       />
-                      <Text style={radioButtonText}>User Name 1</Text>
+                      <Text style={radioButtonText}>{suggestions[0]}</Text>
                     </View>
                     <View style={radioButtonItemWrapper}>
                       <RadioButton.Android
-                        value="userName2"
+                        value={suggestions[1]}
                         status={
-                          checked === "userName2" ? "checked" : "unchecked"
+                          displayName === suggestions[1] ? "checked" : "unchecked"
                         }
-                        onPress={() => setChecked("userName2")}
+                        onPress={() => setDisplayName(suggestions[1])}
                         color={Colors.primary300}
                         uncheckedColor={Colors.primary600}
                       />
-                      <Text style={radioButtonText}>User Name 2</Text>
+                      <Text style={radioButtonText}>{suggestions[1]}</Text>
                     </View>
                     <View style={radioButtonItemWrapper}>
                       <RadioButton.Android
-                        value="userName3"
+                        value={suggestions[2]}
                         status={
-                          checked === "userName3" ? "checked" : "unchecked"
+                          displayName === suggestions[2] ? "checked" : "unchecked"
                         }
-                        onPress={() => setChecked("userName3")}
+                        onPress={() => setDisplayName(suggestions[2])}
                         color={Colors.primary300}
                         uncheckedColor={Colors.primary600}
                       />
-                      <Text style={radioButtonText}>User Name 3</Text>
+                      <Text style={radioButtonText}>{suggestions[2]}</Text>
                     </View>
                   </View>
                 </View>

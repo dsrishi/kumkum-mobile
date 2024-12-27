@@ -41,6 +41,9 @@ const EditPhoneNo: FC<Props> = ({ value, setValue }) => {
       withShadow
       autoFocus
       placeholder="Phone Number"
+      textInputProps={{
+        placeholderTextColor: '#fff'
+      }}
       textInputStyle={{
         borderBottomWidth: 1,
         borderColor: Colors.primary400,

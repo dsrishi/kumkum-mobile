@@ -53,16 +53,6 @@ const EditProfileScreen: FC = () => {
   );
   const [profilePercentage, setProfilePercentage] = useState<number>(0);
   const [isProfileUpdated, setIsProfileUpdated] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  
-  useFocusEffect(
-    useCallback(() => {
-      setIsLoading(true);
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 100);
-    }, [])
-  );
 
   useFocusEffect(
     useCallback(() => {
@@ -136,13 +126,6 @@ const EditProfileScreen: FC = () => {
   } = styles(progressBarWidth, progressPadding);
   return (
     <View style={container}>
-      {isLoading ? (
-        <ActivityIndicator
-          style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
-          size="large"
-          color={Colors.primary1000}
-        />
-      ) : (
         <View>
           <View style={gradientView}>
             <Image
@@ -216,7 +199,6 @@ const EditProfileScreen: FC = () => {
             <ComingSoonModal visible={false} onPressButton={goBack} />
           </View>
         </View>
-      )}
     </View>
   );
 };

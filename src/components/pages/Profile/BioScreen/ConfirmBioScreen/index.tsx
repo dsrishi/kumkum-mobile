@@ -32,8 +32,12 @@ const ConfirmBioScreen: FC = () => {
     >();
   const [generatedBio, setGeneratedBio] = useState<string>("");
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(true);
-  const navigateToShareDetailsScreen = () => {
-    navigation.navigate(ScreenNames.BioShareDetailsScreen);
+  // const navigateToShareDetailsScreen = () => {
+  //   navigation.navigate(ScreenNames.BioShareDetailsScreen);
+  // };
+
+  const navigateToMainProfile = () => {
+    navigation.navigate(ScreenNames.MainProfileScreen);
   };
 
   useEffect(() => {
@@ -57,7 +61,7 @@ const ConfirmBioScreen: FC = () => {
         console.log("Error", res.error);
       } else {
         updateProfilePercentage(4);
-        navigateToShareDetailsScreen();
+        navigateToMainProfile();
       }
     });
   };
@@ -168,7 +172,7 @@ const ConfirmBioScreen: FC = () => {
               onPress={onPressContinue}
               isPrimary
             />
-             <Text style={skipText} onPress={navigateToShareDetailsScreen}>
+             <Text style={skipText} onPress={navigateToMainProfile}>
               I'll do this later.
             </Text>
           </View>

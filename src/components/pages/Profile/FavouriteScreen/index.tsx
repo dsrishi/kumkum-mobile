@@ -39,8 +39,9 @@ const FavouriteScreen: FC = () => {
   }>({});
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const navigateToBiosScreen = () => {
-    navigation.navigate(ScreenNames.ConfirmBioScreen);
+  const navigateToShareDetailsScreen = () => {
+   // navigation.navigate(ScreenNames.ConfirmBioScreen);
+   navigation.navigate(ScreenNames.BioShareDetailsScreen)
   };
 
   //update profile percentage for each question
@@ -116,7 +117,7 @@ const FavouriteScreen: FC = () => {
       }
     }
     setIsLoading(false);
-    navigateToBiosScreen();
+    navigateToShareDetailsScreen();
   };
 
   const {
