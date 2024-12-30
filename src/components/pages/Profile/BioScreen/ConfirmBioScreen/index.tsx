@@ -20,23 +20,34 @@ import IconF from "react-native-vector-icons/Feather";
 import IconI from "react-native-vector-icons/Ionicons";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
-import { updateBio } from "../../../../../services/ProfileServices/ProfileService";
+import { updateBio, updateSignUp } from "../../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import useGqlQuery from "../../../../../graphQl/useGqlQuery";
 import { useNavigation } from "@react-navigation/native";
+import { Screens } from "../../../../../dataTypes";
 
 const ConfirmBioScreen: FC = () => {
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.ConfirmBioScreen>["navigation"]
     >();
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault(); // Prevent the default behavior
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+  
   const [generatedBio, setGeneratedBio] = useState<string>("");
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(true);
   // const navigateToShareDetailsScreen = () => {
   //   navigation.navigate(ScreenNames.BioShareDetailsScreen);
   // };
 
-  const navigateToMainProfile = () => {
+  const navigateToMainProfile = async () => {
+    await updateSignUp(Screens.MainProfileScreen);
     navigation.navigate(ScreenNames.MainProfileScreen);
   };
 
@@ -97,7 +108,7 @@ const ConfirmBioScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
           <ProfileProgressBarSection progress={2} />
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={navigationWrapper}
             onPress={() => navigation.goBack()}
           >
@@ -108,7 +119,7 @@ const ConfirmBioScreen: FC = () => {
               color={Colors.primary600}
             />
             <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
         <Pressable style={headingWrapper} onPress={Keyboard.dismiss}>
           <Text style={heading}>
@@ -172,7 +183,7 @@ const ConfirmBioScreen: FC = () => {
               onPress={onPressContinue}
               isPrimary
             />
-             <Text style={skipText} onPress={navigateToMainProfile}>
+            <Text style={skipText} onPress={navigateToMainProfile}>
               I'll do this later.
             </Text>
           </View>

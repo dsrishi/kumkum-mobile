@@ -15,13 +15,14 @@ import {
 import {
   getProfilePercentage,
   getUploadedPictures,
+  updateSignUp,
 } from "../../../../../services/ProfileServices/ProfileService";
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import IconE from "react-native-vector-icons/Entypo";
 import IconF from "react-native-vector-icons/Feather";
-import { ProfilePictureType } from "../../../../../dataTypes";
+import { ProfilePictureType, Screens } from "../../../../../dataTypes";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import ProfileSuccessModal from "../../../../ui/organisms/ProfileSuccessModal";
 import styles from "./styles";
@@ -32,6 +33,14 @@ const BioShareDetailsScreen: FC = () => {
     useNavigation<
       CreateProfileScreenProps<ScreenNames.BioShareDetailsScreen>["navigation"]
     >();
+
+    useEffect(() => {
+      const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+        e.preventDefault(); // Prevent the default behavior
+      });
+  
+      return unsubscribe;
+    }, [navigation]);
 
   const [visibleSuccessModal, setVisibleSuccessModal] = useState(false);
   const [profilePercentage, setProfilePercentage] = useState<number>(0);
@@ -51,7 +60,8 @@ const BioShareDetailsScreen: FC = () => {
     });
   };
 
-  const navigateToConfirmBioScreen = () => {
+  const navigateToConfirmBioScreen = async () => {
+    await updateSignUp(Screens.ConfirmBioScreen);
     navigation.navigate(ScreenNames.ConfirmBioScreen);
    };
 
@@ -105,7 +115,7 @@ const BioShareDetailsScreen: FC = () => {
         />
       </View>
       <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
+        {/* <View style={{ flex: 1 }}>
           <ProfileProgressBarSection progress={3} />
           <TouchableOpacity
             style={navigationWrapper}
@@ -119,7 +129,7 @@ const BioShareDetailsScreen: FC = () => {
             />
             <Text style={navigationText}>Back</Text>
           </TouchableOpacity>
-        </View>
+        </View> */}
         <View style={headingWrapper}>
           <Text style={heading}>
             What We Share with the AI to Craft Your Perfect Bio?

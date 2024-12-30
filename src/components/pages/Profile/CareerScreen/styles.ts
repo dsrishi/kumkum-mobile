@@ -167,6 +167,7 @@ export default (): Styles =>
       height: 40,
       fontSize: 16,
       borderRadius: 8,
+      color: Colors.kPrimary000
     },
     dropDownContainer: {
       backgroundColor: Colors.primary900,

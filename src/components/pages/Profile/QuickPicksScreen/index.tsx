@@ -11,11 +11,13 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
-import { QuestionType, QuickPickSelectionType } from "../../../../dataTypes";
+import { QuestionType, QuickPickSelectionType, Screens } from "../../../../dataTypes";
 import {
   addQuickPicksAndFavorites,
   getQuickPicsAnswers,
   getQuickPicsQuestions,
+  updateProfilePercentageValue,
+  updateSignUp,
 } from "../../../../services/ProfileServices/ProfileService";
 
 import { Colors } from "../../../../../globalStyles";
@@ -26,12 +28,22 @@ import QuestionSection from "../../../ui/molecules/QuestionSection";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 const QuickPicksScreen: FC = () => {
+  const {setSkipStep,skipStep} = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.QuickPicksScreen>["navigation"]
     >();
+
+    useEffect(() => {
+          const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+            e.preventDefault(); // Prevent the default behavior
+          });
+      
+          return unsubscribe;
+        }, [navigation]);
 
   const [selectedOptions, setSelectedOptions] = useState<{
     [key: string]: { questionId: string; selectedOptions: string[] };
@@ -99,7 +111,8 @@ const QuickPicksScreen: FC = () => {
     return questionsAndAnswersWithQuestionType;
   };
 
-  const navigateToFavouritesScreen = () => {
+  const navigateToFavouritesScreen = async () => {
+    await updateSignUp(Screens.FavouriteScreen);
     navigation.navigate(ScreenNames.FavouriteScreen, {
       favoritesData: getFavoriteQuestionsAndAnswersWithQuestionType(),
     });
@@ -159,6 +172,7 @@ const QuickPicksScreen: FC = () => {
           setIsLoading(false);
           console.log("Error", res.error);
         } else {
+          setSkipStep(false);
           const value: number =
             updateProfilePercentageByQuestion(selectedOption);
           await updateProfilePercentage(value); // Ensure this completes before the next iteration
@@ -172,6 +186,14 @@ const QuickPicksScreen: FC = () => {
     setIsLoading(false);
     navigateToFavouritesScreen();
   };
+
+  const goBack = async () => {
+    if(!skipStep){
+      await updateProfilePercentageValue(false,4);
+    }
+    await updateSignUp(Screens.SelectHeightScreen);
+      navigation.goBack();
+    }
 
   const {
     container,
@@ -195,11 +217,11 @@ const QuickPicksScreen: FC = () => {
         />
       </View>
       <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
+        {/* <View style={{ flex: 1 }}>
           <ProfileProgressBarSection progress={2} />
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
           >
             <IconF
               style={iconView}
@@ -209,7 +231,7 @@ const QuickPicksScreen: FC = () => {
             />
             <Text style={navigationText}>Back</Text>
           </TouchableOpacity>
-        </View>
+        </View> */}
         <View style={headingWrapper}>
           <Text style={heading}>Just a few more quick picks!</Text>
           <View style={{ flexDirection: "row", paddingTop: 20 }}>

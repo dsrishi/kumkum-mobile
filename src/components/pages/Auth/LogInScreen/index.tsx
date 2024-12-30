@@ -15,6 +15,8 @@ import SocialLoginSection from "../../../ui/molecules/SocialLoginSection";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
+import { getCurrentScreen } from "../../../../services/ProfileServices/ProfileService";
+import { Screens } from "../../../../dataTypes";
 
 const LogInScreen: FC = () => {
   const navigation =
@@ -64,11 +66,94 @@ const LogInScreen: FC = () => {
     return phonePattern.test(number);
   };
 
+  const signUpContinue = async () => {
+    const response = await getCurrentScreen()
+    if (response.error) {
+      console.log("Error in getting current screen", response.error);
+    } else {
+      if (response.data) {
+        if (response.data[0].currentScreen === Screens.SelectRoleScreen) {
+          navigation.navigate(ScreenNames.SuggestionsScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.ShareLocationScreen
+        ) {
+          navigation.navigate(ScreenNames.ShareLocationScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.ProfileNameScreen
+        ) {
+          navigation.navigate(ScreenNames.ProfileNameScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.GenderSelectionScreen
+        ) {
+          navigation.navigate(ScreenNames.GenderSelectionScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.GenderPreferenceScreen
+        ) {
+          navigation.navigate(ScreenNames.GenderPreferenceScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.BirthDayScreen
+        ) {
+          navigation.navigate(ScreenNames.BirthDayScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.ProfilePictureMainScreen
+        ) {
+          navigation.navigate(ScreenNames.ProfilePictureMainScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.EducationScreen
+        ) {
+          navigation.navigate(ScreenNames.EducationScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.CareerScreen
+        ) {
+          navigation.navigate(ScreenNames.CareerScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.SelectReligionScreen
+        ) {
+          navigation.navigate(ScreenNames.SelectReligionScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.PreferedReligionScreen
+        ) {
+          navigation.navigate(ScreenNames.PreferedReligionScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.HoroscopeMainScreen
+        ) {
+          navigation.navigate(ScreenNames.HoroscopeMainScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.SelectHeightScreen
+        ) {
+          navigation.navigate(ScreenNames.SelectHeightScreen);
+        }
+        else if (
+          response.data[0].currentScreen === Screens.QuickPicksScreen
+        ) {
+          navigation.navigate(ScreenNames.QuickPicksScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.FavouriteScreen
+        ) {
+          navigation.navigate(ScreenNames.FavouriteScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.BioShareDetailsScreen
+        ) {
+          navigation.navigate(ScreenNames.BioShareDetailsScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.ConfirmBioScreen
+        ) {
+          navigation.navigate(ScreenNames.ConfirmBioScreen);
+        }
+        else if (
+          response.data[0].currentScreen === Screens.MainProfileScreen
+        ) {
+          navigation.navigate(ScreenNames.SuggestionsScreen);
+        }
+      }
+    }
+  }
+
   const onPressLogIn = () => {
     if (email && password) {
       if (isEmail(email)) {
         setIsLoading(true);
-        signInWithEmail(email, password).then((res) => {
+        signInWithEmail(email, password).then(async (res) => {
           if (res.error) {
             setIsLoading(false);
             toast.show("Invalid Credentials!", {
@@ -84,7 +169,8 @@ const LogInScreen: FC = () => {
               res.data.session?.refresh_token || ""
             );
             AsyncStorage.setItem("user_token", res.data.user?.id as string);
-            navigation.navigate(ScreenNames.SuggestionsScreen);
+            //navigation.navigate(ScreenNames.SuggestionsScreen);
+            await signUpContinue();
             setPassword("");
             setEmail("");
             setIsLoading(false);
@@ -92,7 +178,7 @@ const LogInScreen: FC = () => {
         });
       } else if (isPhoneNumber(email)) {
         setIsLoading(true);
-        signInWithPhone(email, password).then((res) => {
+        signInWithPhone(email, password).then(async (res) => {
           if (res.error) {
             setIsLoading(false);
             toast.show("Invalid Credentials!", {
@@ -108,7 +194,8 @@ const LogInScreen: FC = () => {
               res.data.session?.refresh_token || ""
             );
             AsyncStorage.setItem("user_token", res.data.user?.id as string);
-            navigation.navigate(ScreenNames.SuggestionsScreen);
+            //navigation.navigate(ScreenNames.SuggestionsScreen);
+            await signUpContinue();
             setPassword("");
             setEmail("");
             setIsLoading(false);

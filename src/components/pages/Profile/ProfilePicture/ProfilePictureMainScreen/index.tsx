@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Image, Platform, Text, TouchableOpacity, View } from "react-native";
 import {
   getProfileImageFromCamera,
@@ -16,6 +16,8 @@ import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressB
 import WarningModal from "../../../../ui/organisms/WarningModal";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
+import { updateProfilePercentageValue, updateSignUp } from "../../../../../services/ProfileServices/ProfileService";
+import { Screens } from "../../../../../dataTypes";
 
 const ProfilePictureMainScreen: FC = () => {
   const navigation =
@@ -68,6 +70,12 @@ const ProfilePictureMainScreen: FC = () => {
     }
   };
 
+  const goBack = async () => {
+    await updateSignUp(Screens.BirthDayScreen)
+    await updateProfilePercentageValue(false, 5);
+    navigation.goBack();
+  }
+
   const {
     container,
     gradientView,
@@ -103,7 +111,7 @@ const ProfilePictureMainScreen: FC = () => {
           <ProfileProgressBarSection />
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
           >
             <IconF
               style={iconView}
@@ -180,7 +188,7 @@ const ProfilePictureMainScreen: FC = () => {
         <WarningModal
           visible={warningModalVisible}
           hideModal={hideWarningModal}
-          onPressButton={() => {}}
+          onPressButton={() => { }}
           title={"Don't Miss Out!"}
           descriptionValue={"Profile picture gets you seen 6 times more."}
           buttonTitle={"Set profile Pic"}

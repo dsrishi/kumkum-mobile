@@ -28,8 +28,10 @@ import styles from "./styles";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 import { getProfileData, updateImageBlur } from "../../../services/ProfileServices/ProfileService";
+import { useGlobalContext } from "../../../context/globalStore";
 
 const SettingsScreen: FC = () => {
+  const {clear} = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.SettingsScreen>["navigation"]
@@ -114,6 +116,7 @@ const SettingsScreen: FC = () => {
   const signOut = async () => {
     const isSignedOut = await signOutUser();
     if (isSignedOut) {
+      clear();
       navigation.navigate(ScreenNames.LogInScreen);
     } else {
       toast.show("Something went wrong!", {

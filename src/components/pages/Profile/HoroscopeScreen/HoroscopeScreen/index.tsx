@@ -20,11 +20,13 @@ import { GenerateHoroscopeDataType } from "../../../../../dataTypes";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import { SvgXml } from "react-native-svg";
 import styles from "./styles";
-import { updateBirthPlace } from "../../../../../services/ProfileServices/ProfileService";
+import { updateBirthPlace, updateProfilePercentageValue } from "../../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import useGqlMutation from "../../../../../graphQl/useGqlMutations";
+import { useGlobalContext } from "../../../../../context/globalStore";
 
 const HoroscopeScreen: FC = () => {
+  const {setSkipStep,skipStep} = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.HoroscopeScreen>["navigation"]
@@ -82,12 +84,19 @@ const HoroscopeScreen: FC = () => {
       if (res.error) {
         console.log("Error", res.error);
       } else {
+        setSkipStep(false);
         updateProfilePercentage(4);
         navigateToHeightScreen();
       }
     });
   };
 
+  const goBack = async () => {
+    if(!skipStep){
+      await updateProfilePercentageValue(false,4);
+    }
+      navigation.goBack();
+    }
   const {
     container,
     gradientView,
@@ -373,9 +382,7 @@ const HoroscopeScreen: FC = () => {
                   <DButton title="Next" onPress={onClickNext} isPrimary />
                   <Text
                     style={skipText}
-                    onPress={() => {
-                      navigation.goBack();
-                    }}
+                    onPress={goBack}
                   >
                     Cancel and Go back to Re-enter
                   </Text>

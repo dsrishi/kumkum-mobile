@@ -1,10 +1,11 @@
 import { AuthStackScreenProps, ScreenNames } from "../../../navigationTypes";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Alert, BackHandler, Image, Platform, Text, TouchableOpacity, View } from "react-native";
 
-import { FC } from "react";
+import { FC, useEffect } from "react";
 import LinearGradient from "react-native-linear-gradient";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
+import ExitApp from 'react-native-exit-app';
 
 const GetStartScreen: FC = () => {
   const {
@@ -28,6 +29,35 @@ const GetStartScreen: FC = () => {
     useNavigation<
       AuthStackScreenProps<ScreenNames.GetStartScreen>["navigation"]
     >();
+
+    const exitApp = () => {
+      if (Platform.OS === 'android') {
+        BackHandler.exitApp();
+      } else if (Platform.OS === 'ios') {
+        ExitApp.exitApp();
+      }
+    };
+
+    useEffect(() => {
+      const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+        e.preventDefault(); // Prevent the default behavior
+  
+        Alert.alert(
+          'Exit App',
+          'Are you sure you want to exit the app?',
+          [
+            { text: 'No', style: 'cancel', onPress: () => {} },
+            {
+              text: 'Yes',
+              style: 'destructive',
+              onPress: () => exitApp(),
+            },
+          ]
+        );
+      });
+  
+      return unsubscribe;
+    }, [navigation]);
 
   const onPressLogIn = () => {
     navigation.navigate(ScreenNames.LogInScreen);

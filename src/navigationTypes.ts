@@ -100,6 +100,44 @@ export type AuthStackParamList = {
         selectedNumber: string | undefined;
       }
     | undefined;
+
+    //Sign up continuation
+    [ScreenNames.SelectRoleScreen]: undefined;
+  [ScreenNames.ShareLocationScreen]: undefined;
+  [ScreenNames.ProfileNameScreen]: undefined;
+  [ScreenNames.GenderSelectionScreen]: undefined;
+  [ScreenNames.GenderPreferenceScreen]: undefined;
+  [ScreenNames.BirthDayScreen]: undefined;
+  [ScreenNames.ProfilePictureMainScreen]: undefined;
+  [ScreenNames.ProfilePictureUploadScreen]:
+    | {
+        imageUri: string | undefined;
+        imageName: string | undefined;
+        imageType: string | undefined;
+        imageData: string | undefined | null;
+      }
+    | undefined;
+  [ScreenNames.EducationScreen]: undefined;
+  [ScreenNames.CareerScreen]: undefined;
+  [ScreenNames.SelectReligionScreen]: undefined;
+  [ScreenNames.PreferedReligionScreen]:
+    | {
+        selectedReligion: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.HoroscopeMainScreen]: undefined;
+  [ScreenNames.HoroscopeDetailsScreen]: undefined;
+  [ScreenNames.SelectHeightScreen]: undefined;
+  [ScreenNames.QuickPicksScreen]: undefined;
+  [ScreenNames.FavouriteScreen]:
+    | {
+        favoritesData: QuestionType[] | undefined;
+      }
+    | undefined;
+  [ScreenNames.ConfirmBioScreen]: undefined;
+  [ScreenNames.BioShareDetailsScreen]: undefined;
+  [ScreenNames.MainProfileScreen]: undefined;
+    
 };
 
 export type VerificationStackParamList = {

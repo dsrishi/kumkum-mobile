@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import {
   Image,
   Keyboard,
@@ -20,14 +20,17 @@ import { Dropdown } from "react-native-element-dropdown";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
-import { updateHeight } from "../../../../services/ProfileServices/ProfileService";
+import { updateHeight, updateProfilePercentageValue, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
+import { useGlobalContext } from "../../../../context/globalStore";
+import { Screens } from "../../../../dataTypes";
 
 const SelectHeightScreen: FC = () => {
+  const { setSkipStep, skipStep } = useGlobalContext();
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.SelectReligionScreen>["navigation"]
+      CreateProfileScreenProps<ScreenNames.SelectHeightScreen>["navigation"]
     >();
 
   const [value, setValue] = useState<string>("");
@@ -41,7 +44,8 @@ const SelectHeightScreen: FC = () => {
     { label: "Feet & Inches", value: "feetInches" },
   ];
 
-  const navigateToQuickPicksScreen = () => {
+  const navigateToQuickPicksScreen = async () => {
+    await updateSignUp(Screens.QuickPicksScreen);
     navigation.navigate(ScreenNames.QuickPicksScreen);
   };
 
@@ -53,6 +57,7 @@ const SelectHeightScreen: FC = () => {
           if (res.error) {
             console.log("Error", res.error);
           } else {
+            setSkipStep(false);
             updateProfilePercentage(4);
             navigateToQuickPicksScreen();
           }
@@ -65,6 +70,7 @@ const SelectHeightScreen: FC = () => {
           if (res.error) {
             console.log("Error", res.error);
           } else {
+            setSkipStep(false);
             updateProfilePercentage(4);
             navigateToQuickPicksScreen();
           }
@@ -76,6 +82,7 @@ const SelectHeightScreen: FC = () => {
           if (res.error) {
             console.log("Error", res.error);
           } else {
+            setSkipStep(false);
             updateProfilePercentage(4);
             navigateToQuickPicksScreen();
           }
@@ -84,7 +91,16 @@ const SelectHeightScreen: FC = () => {
     }
   };
 
+  const goBack = async () => {
+    if (!skipStep) {
+      await updateProfilePercentageValue(false, 5);
+    }
+    await updateSignUp(Screens.HoroscopeMainScreen);
+    navigation.goBack();
+  }
+
   const skipToQuickPicks = () => {
+    setSkipStep(true);
     navigation.navigate(ScreenNames.QuickPicksScreen);
   };
 
@@ -128,7 +144,7 @@ const SelectHeightScreen: FC = () => {
           <ProfileProgressBarSection progress={1} />
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
           >
             <IconF
               style={iconView}

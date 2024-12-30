@@ -29,6 +29,14 @@ const MainProfileScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.MainProfileScreen>["navigation"]
     >();
 
+    useEffect(() => {
+      const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+        e.preventDefault(); // Prevent the default behavior
+      });
+  
+      return unsubscribe;
+    }, [navigation]);
+
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []

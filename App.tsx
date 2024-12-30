@@ -59,11 +59,13 @@ import VerifyEditEmailScreen from "./src/components/ui/molecules/EditProfileModa
 import VerifyEditPhoneScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditPhoneScreen";
 import AccountSettingsScreen from "./src/components/pages/AccountSettingsScreen";
 import ChangePasswordScreen from "./src/components/pages/ChangePasswordScreen";
+import { GlobalProvider } from "./src/context/globalStore";
 
 const Stack = createNativeStackNavigator();
 
 const App: FC = () => {
   return (
+    <GlobalProvider>
     <ApolloProvider client={gqlClient}>
       <SafeAreaProvider>
         <PaperProvider>
@@ -331,6 +333,7 @@ const App: FC = () => {
         </PaperProvider>
       </SafeAreaProvider>
     </ApolloProvider>
+    </GlobalProvider>
   );
 };
 

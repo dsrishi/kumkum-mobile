@@ -6,6 +6,7 @@ import { FC, useState } from "react";
 import { Image, Text, View } from "react-native";
 import {
   getImageUrl,
+  updateSignUp,
   uploadAndGetImageUrls,
   uploadProfilePicture,
 } from "../../../../../services/ProfileServices/ProfileService";
@@ -21,6 +22,7 @@ import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressB
 import WarningModal from "../../../../ui/organisms/WarningModal";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
+import { Screens } from "../../../../../dataTypes";
 
 const ProfilePictureUploadScreen: FC = () => {
   const navigation =
@@ -97,6 +99,7 @@ const ProfilePictureUploadScreen: FC = () => {
         });
       });
       updateProfilePercentage(5);
+      await updateSignUp(Screens.ProfilePictureMainScreen)
       navigation.navigate(ScreenNames.EducationScreen);
     }
   };

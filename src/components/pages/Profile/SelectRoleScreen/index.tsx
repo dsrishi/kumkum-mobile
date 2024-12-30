@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
 import { ProgressBar, RadioButton } from "react-native-paper";
 
@@ -12,17 +12,28 @@ import DButton from "../../../ui/atoms/DButton";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
-import { updateRole } from "../../../../services/ProfileServices/ProfileService";
+import { updateRole, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
+import { Screens } from "../../../../dataTypes";
 
 const SelectRoleScreen: FC = () => {
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.SelectRoleScreen>["navigation"]
     >();
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault(); // Prevent the default behavior
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+
   const [checked, setChecked] = useState("");
 
-  const navigateToShareLocationScreen = () => {
+  const navigateToShareLocationScreen = async () => {
+    await updateSignUp(Screens.SelectRoleScreen)
     updateProfilePercentage(3);
     navigation.navigate(ScreenNames.ShareLocationScreen);
   };
@@ -82,7 +93,7 @@ const SelectRoleScreen: FC = () => {
               value="Friend"
               status={checked === "Friend" ? "checked" : "unchecked"}
               // onPress={() => setChecked("Friend")}
-              onPress={() => {}}
+              onPress={() => { }}
               color={Colors.primary300}
               uncheckedColor={Colors.primary400}
             />
@@ -93,7 +104,7 @@ const SelectRoleScreen: FC = () => {
               value="MatchBroker"
               status={checked === "MatchBroker" ? "checked" : "unchecked"}
               //onPress={() => setChecked("MatchBroker")}
-              onPress={() => {}}
+              onPress={() => { }}
               color={Colors.primary300}
               uncheckedColor={Colors.primary400}
             />

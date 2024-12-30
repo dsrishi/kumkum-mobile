@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { decode } from "base64-arraybuffer";
 import { nanoid } from "nanoid/non-secure";
 import { supabase } from "../../api/Supabase";
+import { Screens } from "../../dataTypes";
 
 //-----------------Insert Functions-------------------//
 
@@ -367,6 +368,15 @@ export const getUserGender = async () => {
   return { data, error };
 };
 
+export const getCurrentScreen = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("currentScreen")
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
 //-----------------Update Functions-------------------//
 
 export const updateRole = async (value: string) => {
@@ -594,6 +604,17 @@ export const updateHoroscopePref = async (value: string) => {
   const { data, error } = await supabase
     .from("profiles")
     .update({ horoscopePref: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+export const updateSignUp = async (value: Screens) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ currentScreen: value })
     .eq("id", getUserToken)
     .select();
 

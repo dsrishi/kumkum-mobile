@@ -54,6 +54,17 @@ export type CoordinateType = {
   lng: number;
 };
 
+export type GooglePlaceDetail = {
+  name: string;
+  lat: number;
+  lng: number;
+};
+
+export type GooglePlaceData = {
+  description: string;
+  place_id: string;
+};
+
 export type GenerateHoroscopeResponseType = {
   generateHoroscope: GenerateHoroscopeType;
 };
@@ -228,7 +239,7 @@ export type MainProfileType = {
   genderPref: string;
   religionPref: string;
   birthPlace: string;
-  dateOfBirthVisible : boolean
+  dateOfBirthVisible: boolean
   horoscopePref: string
   profilePercentage: number;
   isImageBlur?: boolean;
@@ -246,8 +257,8 @@ export type ProfileQuickPickType = {
   quickPickId: string;
   quickPickAnswerId: string;
   preferred: boolean;
-  quick_picks:QuickPickType
-  quick_pick_answers:QuickPickAnswerType | QuickPickAnswerType[]
+  quick_picks: QuickPickType
+  quick_pick_answers: QuickPickAnswerType | QuickPickAnswerType[]
 };
 
 export interface QuickPickType {
@@ -360,3 +371,26 @@ export type textContentType =
   | "password"
   | "newPassword"
   | "oneTimeCode";
+
+
+export enum Screens {
+  SelectRoleScreen = "SelectRoleScreen",
+  ShareLocationScreen = "ShareLocationScreen",
+  ProfileNameScreen = "ProfileNameScreen",
+  GenderSelectionScreen = "GenderSelectionScreen",
+  GenderPreferenceScreen = "GenderPreferenceScreen",
+  BirthDayScreen = "BirthDayScreen",
+  ProfilePictureMainScreen = "ProfilePictureMainScreen",
+  EducationScreen = "EducationScreen",
+  CareerScreen = "CareerScreen",
+  SelectReligionScreen = "SelectReligionScreen",
+  PreferedReligionScreen = "PreferedReligionScreen",
+  HoroscopeMainScreen = "HoroscopeMainScreen",
+  SelectHeightScreen = "SelectHeightScreen",
+  QuickPicksScreen = "QuickPicksScreen",
+  FavouriteScreen = "FavouriteScreen",
+  BioShareDetailsScreen = "BioShareDetailsScreen",
+  ConfirmBioScreen = "ConfirmBioScreen",
+  MainProfileScreen = "MainProfileScreen",
+
+}

@@ -6,7 +6,7 @@ import { FC, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../../globalStyles";
-import { CoordinateType } from "../../../../../dataTypes";
+import { CoordinateType, GooglePlaceDetail, Screens } from "../../../../../dataTypes";
 import DButton from "../../../../ui/atoms/DButton";
 import DTextInput from "../../../../ui/atoms/DTextInput";
 import DatePicker from "react-native-date-picker";
@@ -15,23 +15,30 @@ import IconI from "react-native-vector-icons/AntDesign";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import { getCoordinates } from "../../../../../helpers/LocationHelper/LocationHelper";
-import { getUserBirthDate } from "../../../../../services/ProfileServices/ProfileService";
+import { getUserBirthDate, updateProfilePercentageValue, updateSignUp } from "../../../../../services/ProfileServices/ProfileService";
 import moment from "moment";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
+import { useGlobalContext } from "../../../../../context/globalStore";
+
+
 
 const HoroscopeDetailsScreen: FC = () => {
+  const { setSkipStep, skipStep } = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.HoroscopeDetailsScreen>["navigation"]
     >();
 
   const toast = useToast();
-  const [location, setLocation] = useState<string>("");
+  // const [location, setLocation] = useState<string>("");
   const [date, setDate] = useState(new Date());
   const [time, setTime] = useState(new Date());
+  const [selectedPlace, setSelectedPlace] = useState<GooglePlaceDetail | null>(
+    null
+  );
 
   useEffect(() => {
     getUserBirthDate().then((birthDate) => {
@@ -55,15 +62,17 @@ const HoroscopeDetailsScreen: FC = () => {
   };
 
   const onPressNext = async () => {
-    if (location && date && time) {
-      const coordinates: CoordinateType = await getCoordinates(location);
+    if (selectedPlace && selectedPlace?.lat && selectedPlace?.lng && date && time) {
+      // const coordinates: CoordinateType = await getCoordinates(location);
+      const coordinates: CoordinateType = selectedPlace?.lat && selectedPlace?.lng ? { lat: selectedPlace.lat, lng: selectedPlace.lng } : { lat: 0, lng: 0 };
       const birthDateAndTime =
         moment(date).format("YYYY-MM-DD") +
         "T" +
         moment(time).format("HH:mm:ss");
-
+      setSkipStep(false);
       updateProfilePercentage(4);
-      navigateToHoroscopeScreen(coordinates, birthDateAndTime, location);
+      await updateSignUp(Screens.HoroscopeMainScreen);
+      navigateToHoroscopeScreen(coordinates, birthDateAndTime, selectedPlace?.name || '');
     } else {
       toast.show("Missing Details!", {
         type: "warning",
@@ -71,9 +80,27 @@ const HoroscopeDetailsScreen: FC = () => {
     }
   };
 
-  const skipToHightScreen = () => {
+  const skipToHightScreen = async () => {
+    setSkipStep(true);
+    await updateSignUp(Screens.HoroscopeMainScreen);
     navigation.navigate(ScreenNames.SelectHeightScreen);
   };
+
+  const goBack = async () => {
+    if (!skipStep) {
+      await updateProfilePercentageValue(false, 4);
+    }
+    await updateSignUp(Screens.PreferedReligionScreen);
+    navigation.goBack();
+  }
+
+  // const handleLocationSelect = (data: GooglePlaceData,
+  //   details: GooglePlaceDetail | null) => {
+  //   if (details) {
+  //     console.log('google map data : ', data);
+  //     console.log('google map details : ', details);
+  //   }
+  // };
 
   const {
     container,
@@ -109,7 +136,7 @@ const HoroscopeDetailsScreen: FC = () => {
             <ProfileProgressBarSection progress={1} />
             <TouchableOpacity
               style={navigationWrapper}
-              onPress={() => navigation.goBack()}
+              onPress={goBack}
             >
               <IconF
                 style={iconView}
@@ -147,8 +174,12 @@ const HoroscopeDetailsScreen: FC = () => {
                 <DTextInput
                   placeholder="Enter your birth location"
                   placeholderTextColor={Colors.primary600}
-                  onChangeText={(text) => setLocation(text)}
+                  // onChangeText={(text) => setLocation(text)}
+                  googleAutocomplete={true}
+                  setSelectedPlace={setSelectedPlace}
+                // handleLocationSelect={handleLocationSelect}
                 />
+
               </View>
             </View>
             <View style={{ flex: 2 }}>

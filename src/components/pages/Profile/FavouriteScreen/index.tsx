@@ -10,7 +10,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
 import { Colors } from "../../../../../globalStyles";
@@ -18,8 +18,8 @@ import DButton from "../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import QuestionSection from "../../../ui/molecules/QuestionSection";
-import { QuestionType } from "../../../../dataTypes";
-import { addQuickPicksAndFavorites } from "../../../../services/ProfileServices/ProfileService";
+import { QuestionType, Screens } from "../../../../dataTypes";
+import { addQuickPicksAndFavorites, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 
@@ -28,6 +28,14 @@ const FavouriteScreen: FC = () => {
     useNavigation<
       CreateProfileScreenProps<ScreenNames.FavouriteScreen>["navigation"]
     >();
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault(); // Prevent the default behavior
+    });
+
+    return unsubscribe;
+  }, [navigation]);
 
   const route =
     useRoute<CreateProfileScreenProps<ScreenNames.FavouriteScreen>["route"]>();
@@ -39,9 +47,10 @@ const FavouriteScreen: FC = () => {
   }>({});
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const navigateToShareDetailsScreen = () => {
-   // navigation.navigate(ScreenNames.ConfirmBioScreen);
-   navigation.navigate(ScreenNames.BioShareDetailsScreen)
+  const navigateToShareDetailsScreen = async () => {
+    // navigation.navigate(ScreenNames.ConfirmBioScreen);
+    await updateSignUp(Screens.BioShareDetailsScreen);
+    navigation.navigate(ScreenNames.BioShareDetailsScreen)
   };
 
   //update profile percentage for each question
@@ -144,7 +153,7 @@ const FavouriteScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
           <ProfileProgressBarSection progress={2} />
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={navigationWrapper}
             onPress={() => navigation.goBack()}
           >
@@ -155,7 +164,7 @@ const FavouriteScreen: FC = () => {
               color={Colors.primary600}
             />
             <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
         <View style={headingWrapper}>
           <View style={{ flexDirection: "row" }}>

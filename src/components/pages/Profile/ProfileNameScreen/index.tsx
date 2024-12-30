@@ -8,6 +8,8 @@ import {
   updateDisplayName,
   updateFirstName,
   updateLastName,
+  updateProfilePercentageValue,
+  updateSignUp,
 } from "../../../../services/ProfileServices/ProfileService";
 
 import { Colors } from "../../../../../globalStyles";
@@ -24,8 +26,11 @@ import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 import useGqlQuery from "../../../../graphQl/useGqlQuery";
 import { SUGGEST_USER_NAME } from "../../../../graphQl/DisplayName/suggestUserName";
+import { useGlobalContext } from "../../../../context/globalStore";
+import { Screens } from "../../../../dataTypes";
 
 const ProfileNameScreen: FC = () => {
+  const { skipStep, setSkipStep } = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.ProfileNameScreen>["navigation"]
@@ -69,7 +74,9 @@ const ProfileNameScreen: FC = () => {
     }
   }, [displayName]);
 
-  const navigateToGenderSelection = () => {
+  const navigateToGenderSelection = async () => {
+    setSkipStep(false);
+    await updateSignUp(Screens.GenderSelectionScreen)
     updateProfilePercentage(6);
     navigation.navigate(ScreenNames.GenderSelectionScreen);
   };
@@ -142,6 +149,14 @@ const ProfileNameScreen: FC = () => {
     existNameWarningSection,
   } = styles();
 
+  const goBack = async () => {
+    if (!skipStep) {
+      await updateProfilePercentageValue(false, 5);
+    }
+    await updateSignUp(Screens.ShareLocationScreen)
+    navigation.goBack();
+  }
+
   return (
     <View style={container}>
       <View style={gradientView}>
@@ -156,7 +171,7 @@ const ProfileNameScreen: FC = () => {
           <ProfileProgressBarSection />
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
           >
             <IconF
               style={iconView}
