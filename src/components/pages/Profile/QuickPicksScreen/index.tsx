@@ -29,24 +29,25 @@ import styles from "./styles";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
+import { Alert } from "react-native";
 
 const QuickPicksScreen: FC = () => {
-  const {setSkipStep,skipStep} = useGlobalContext();
+  const { setSkipStep, skipStep } = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.QuickPicksScreen>["navigation"]
     >();
 
-    useEffect(() => {
-          const unsubscribe = navigation.addListener('beforeRemove', (e) => {
-            e.preventDefault(); // Prevent the default behavior
-          });
-      
-          return unsubscribe;
-        }, [navigation]);
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault(); // Prevent the default behavior
+    });
+
+    return unsubscribe;
+  }, [navigation]);
 
   const [selectedOptions, setSelectedOptions] = useState<{
-    [key: string]: { questionId: string; selectedOptions: string[] };
+    [key: string]: { questionId: string; selectedOptions: string[]; preferNotToSay: boolean };
   }>({});
   const [quickPicksQuestions, setQuickPicksQuestions] = useState<any[]>([]);
   const [quickPicksAnswers, setQuickPicksAnswers] = useState<any[]>([]);
@@ -157,43 +158,53 @@ const QuickPicksScreen: FC = () => {
       return {
         quickPickId: selectedOptions[key].questionId,
         quickPickAnswerId: selectedOptions[key].selectedOptions[0],
-        preferred: false,
+        preferred: selectedOptions[key].preferNotToSay,
       };
     });
-    for (const selectedOption of selectedOptionsArray) {
-      try {
-        const res = await addQuickPicksAndFavorites(
-          selectedOption.quickPickId,
-          selectedOption.quickPickAnswerId,
-          selectedOption.preferred
-        );
+    if (selectedOptionsArray?.length === 7) {
+      for (const selectedOption of selectedOptionsArray) {
+        try {
+          const res = await addQuickPicksAndFavorites(
+            selectedOption.quickPickId,
+            selectedOption.quickPickAnswerId,
+            selectedOption.preferred
+          );
 
-        if (res.error) {
+          if (res.error) {
+            setIsLoading(false);
+            console.log("Error", res.error);
+          } else {
+            setSkipStep(false);
+            const value: number =
+              updateProfilePercentageByQuestion(selectedOption);
+            await updateProfilePercentage(value); // Ensure this completes before the next iteration
+            console.log("Success", res.data);
+          }
+        } catch (error) {
           setIsLoading(false);
-          console.log("Error", res.error);
-        } else {
-          setSkipStep(false);
-          const value: number =
-            updateProfilePercentageByQuestion(selectedOption);
-          await updateProfilePercentage(value); // Ensure this completes before the next iteration
-          console.log("Success", res.data);
+          console.error("Error during processing:", error);
         }
-      } catch (error) {
-        setIsLoading(false);
-        console.error("Error during processing:", error);
       }
+      navigateToFavouritesScreen();
+    } else {
+      Alert.alert(
+        'Anser all questions',
+        'Please select an option for all questions',
+        [
+          { text: 'Okay', style: 'cancel', onPress: () => {} }
+        ]
+      );
     }
     setIsLoading(false);
-    navigateToFavouritesScreen();
   };
 
   const goBack = async () => {
-    if(!skipStep){
-      await updateProfilePercentageValue(false,4);
+    if (!skipStep) {
+      await updateProfilePercentageValue(false, 4);
     }
     await updateSignUp(Screens.SelectHeightScreen);
-      navigation.goBack();
-    }
+    navigation.goBack();
+  }
 
   const {
     container,

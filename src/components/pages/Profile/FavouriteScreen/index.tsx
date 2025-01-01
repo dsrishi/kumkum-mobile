@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Alert,
   Image,
   ScrollView,
   Text,
@@ -95,38 +96,48 @@ const FavouriteScreen: FC = () => {
       }));
     });
 
-    for (const selectedOption of selectedOptionsArray) {
-      try {
-        const res = await addQuickPicksAndFavorites(
-          selectedOption.quickPickId,
-          selectedOption.quickPickAnswerId,
-          selectedOption.preferred
-        );
+    if (selectedOptionsArray.length === 6) {
+      for (const selectedOption of selectedOptionsArray) {
+        try {
+          const res = await addQuickPicksAndFavorites(
+            selectedOption.quickPickId,
+            selectedOption.quickPickAnswerId,
+            selectedOption.preferred
+          );
 
-        if (res.error) {
-          setIsLoading(false);
-          console.log("Error", res.error);
-        } else {
-          // Check if the quickPickId is unique before updating profile percentage
-          if (!uniqueQuickPickIds.includes(selectedOption.quickPickId)) {
-            uniqueQuickPickIds.push(selectedOption.quickPickId);
+          if (res.error) {
+            setIsLoading(false);
+            console.log("Error", res.error);
+          } else {
+            // Check if the quickPickId is unique before updating profile percentage
+            if (!uniqueQuickPickIds.includes(selectedOption.quickPickId)) {
+              uniqueQuickPickIds.push(selectedOption.quickPickId);
 
-            // Calculate the value for updating profile percentage
-            const value: number =
-              updateProfilePercentageByQuestion(selectedOption);
+              // Calculate the value for updating profile percentage
+              const value: number =
+                updateProfilePercentageByQuestion(selectedOption);
 
-            // Await the profile percentage update to ensure sequential execution
-            await updateProfilePercentage(value);
+              // Await the profile percentage update to ensure sequential execution
+              await updateProfilePercentage(value);
+            }
+            console.log("Success", res.data);
           }
-          console.log("Success", res.data);
+        } catch (error) {
+          setIsLoading(false);
+          console.error("Error during processing:", error);
         }
-      } catch (error) {
-        setIsLoading(false);
-        console.error("Error during processing:", error);
       }
+      navigateToShareDetailsScreen();
+    } else {
+      Alert.alert(
+        'Anser all questions',
+        'Please select an option for all questions',
+        [
+          { text: 'Okay', style: 'cancel', onPress: () => { } }
+        ]
+      );
     }
     setIsLoading(false);
-    navigateToShareDetailsScreen();
   };
 
   const {
