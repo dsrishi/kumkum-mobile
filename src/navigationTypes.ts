@@ -41,6 +41,7 @@ export enum ScreenNames {
   HoroscopeMainScreen = "HoroscopeMainScreen",
   HoroscopeDetailsScreen = "HoroscopeDetailsScreen",
   HoroscopeScreen = "HoroscopeScreen",
+  ProfileModelHoroscopeScreen = "ProfileModelHoroscopeScreen",
   SelectHeightScreen = "SelectHeightScreen",
   QuickPicksScreen = "QuickPicksScreen",
   FavouriteScreen = "FavouriteScreen",
@@ -135,9 +136,7 @@ export type AuthStackParamList = {
       }
     | undefined;
   [ScreenNames.ConfirmBioScreen]: undefined;
-  [ScreenNames.BioShareDetailsScreen]: undefined;
-  [ScreenNames.MainProfileScreen]: undefined;
-    
+  [ScreenNames.BioShareDetailsScreen]: undefined;   
 };
 
 export type VerificationStackParamList = {
@@ -166,6 +165,7 @@ export type VerificationStackParamList = {
 };
 
 export type CreateProfileStackParamList = {
+  [ScreenNames.ProfileModelHoroscopeScreen]: undefined;
   [ScreenNames.LogInScreen]: undefined;
   [ScreenNames.SignUpScreen]: undefined;
   [ScreenNames.SummaryScreen]: undefined;

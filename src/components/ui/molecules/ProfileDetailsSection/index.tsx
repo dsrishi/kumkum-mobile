@@ -1,4 +1,4 @@
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
@@ -8,9 +8,13 @@ import IconSL from "react-native-vector-icons/SimpleLineIcons";
 import { MainProfileType } from "../../../../dataTypes";
 import { calculateAge } from "../../../../helpers/Utils/Utils";
 import styles from "./styles";
+import { getQuestionAnswer } from "../../../../services/ProfileServices/ProfileService";
 
 interface Props {
   profileDetails: MainProfileType;
+  phone?: string;
+  maritalStatus?: string;
+  location?: string;
   isInProfileDetailsPage?: boolean;
   onPressHoroscope?: () => void;
 }
@@ -19,6 +23,9 @@ const ProfileDetailsSection: FC<Props> = ({
   profileDetails,
   isInProfileDetailsPage = false,
   onPressHoroscope,
+  phone,
+  maritalStatus,
+  location,
 }) => {
   const {
     container,
@@ -32,6 +39,47 @@ const ProfileDetailsSection: FC<Props> = ({
   } = styles();
 
   const [isClickedSeeMore, setIsClickedSeeMore] = useState<boolean>(false);
+  const [relationshipStatus, setRelationshipStatus] = useState<string>("");
+  const [Workout, setWorkout] = useState<string>("");
+  const [bodyShape, setBodyShape] = useState<string>("");
+  const [drink, setDrink] = useState<string>("");
+  const [smoke, setSmoke] = useState<string>("");
+  const [casual, setCasual] = useState<string>("");
+
+  async function fetchQuetionAnswer(quickPickId: string) {
+    const data = await getQuestionAnswer(quickPickId);
+    if (data?.error) {
+      console.log("fetchQuetionAnswer error", data?.error);
+    } else {
+      if (quickPickId === "1d9e4eb5-acfb-47f8-923e-e2b38f0d6c41") {
+        setRelationshipStatus(data?.data?.answer);
+      }
+      if (quickPickId === "2393f869-824f-4d39-b88c-922c058a313f") {
+        setWorkout(data?.data?.answer);
+      }
+      if (quickPickId === "660d34f8-31f0-4a3c-bc88-78534d5820e6") {
+        setBodyShape(data?.data?.answer);
+      }
+      if (quickPickId === "cc6d19e8-a936-41f4-a93e-041aabc563f7") {
+        setDrink(data?.data?.answer);
+      }
+      if (quickPickId === "aea93db5-9c63-4f43-b5ae-7a11425edb68") {
+        setSmoke(data?.data?.answer);
+      }
+      if (quickPickId === "3d2bff22-e5f3-4129-9c53-c21070811a22") {
+        setCasual(data?.data?.answer);
+      }
+    }
+  }
+
+  useEffect(() => {
+    fetchQuetionAnswer("1d9e4eb5-acfb-47f8-923e-e2b38f0d6c41");
+    fetchQuetionAnswer("2393f869-824f-4d39-b88c-922c058a313f");
+    fetchQuetionAnswer("660d34f8-31f0-4a3c-bc88-78534d5820e6");
+    fetchQuetionAnswer("cc6d19e8-a936-41f4-a93e-041aabc563f7");
+    fetchQuetionAnswer("aea93db5-9c63-4f43-b5ae-7a11425edb68");
+    fetchQuetionAnswer("3d2bff22-e5f3-4129-9c53-c21070811a22");
+  }, []);
 
   return (
     <View style={container}>
@@ -42,17 +90,21 @@ const ProfileDetailsSection: FC<Props> = ({
             size={20}
             color={Colors.primary300}
           />
-          <Text style={detailsText}>Phone, Email</Text>
+          <Text style={detailsText}>
+            {(phone && phone + profileDetails?.email ? "," : '')+ profileDetails?.email?.substring(0, 13) + "..." || "Not provided"}
+          </Text>
         </View>
         <View style={detailRowInnerWrapperRight}>
           <IconI name="briefcase-outline" size={20} color={Colors.primary300} />
-          <Text style={detailsText}>{profileDetails?.career || ""}</Text>
+          <Text style={detailsText}>
+            {profileDetails?.career || "Not provided"}
+          </Text>
         </View>
       </View>
       <View style={detailRowWrapper}>
         <View style={detailRowInnerWrapperLeft}>
           <IconI name="location-outline" size={20} color={Colors.primary300} />
-          <Text style={detailsText}>Jaffna, SL</Text>
+          <Text style={detailsText}>{location || "Not provided"}</Text>
         </View>
         <View style={detailRowInnerWrapperRight}>
           <IconI
@@ -60,7 +112,7 @@ const ProfileDetailsSection: FC<Props> = ({
             size={20}
             color={Colors.primary300}
           />
-          <Text style={detailsText}>Single</Text>
+          <Text style={detailsText}>{maritalStatus || "Not provided"}</Text>
         </View>
       </View>
       <View style={detailRowWrapper}>
@@ -76,13 +128,17 @@ const ProfileDetailsSection: FC<Props> = ({
         </View>
         <View style={detailRowInnerWrapperRight}>
           <IconMC name="arrow-up-down" size={20} color={Colors.primary300} />
-          <Text style={detailsText}>{profileDetails?.height || ""}cm</Text>
+          <Text style={detailsText}>
+            {profileDetails?.height || "Not provided"}cm
+          </Text>
         </View>
       </View>
       <View style={detailRowWrapper}>
         <View style={detailRowInnerWrapperLeft}>
           <IconSL name="graduation" size={20} color={Colors.primary300} />
-          <Text style={detailsText}>{profileDetails?.education || ""}</Text>
+          <Text style={detailsText}>
+            {profileDetails?.education || "Not provided"}
+          </Text>
         </View>
         <View style={detailRowInnerWrapperRight}>
           <IconMC
@@ -90,7 +146,11 @@ const ProfileDetailsSection: FC<Props> = ({
             size={20}
             color={Colors.primary300}
           />
-          <Text style={detailsText}>Looking for a Single</Text>
+          {relationshipStatus ? (
+            <Text style={detailsText}>Looking for a {relationshipStatus}</Text>
+          ) : (
+            <Text style={detailsText}>No info about partner's marital</Text>
+          )}
         </View>
       </View>
       {!isClickedSeeMore && !isInProfileDetailsPage ? (
@@ -113,7 +173,22 @@ const ProfileDetailsSection: FC<Props> = ({
                 size={20}
                 color={Colors.primary300}
               />
-              <Text style={detailsText}>Workout, Sometimes</Text>
+              {Workout ? (
+                <Text style={detailsText}>
+                  Workout,{" "}
+                  {Workout === "No, Never"
+                    ? "never"
+                    : Workout === "Yes, often"
+                      ? "often"
+                      : Workout === "Yes, sometimes"
+                        ? "sometimes"
+                        : Workout === "Rarely"
+                          ? "rarely"
+                          : Workout}
+                </Text>
+              ) : (
+                <Text style={detailsText}>No info about workout</Text>
+              )}
             </View>
             <View style={detailRowInnerWrapperRight}>
               <IconMC
@@ -121,7 +196,11 @@ const ProfileDetailsSection: FC<Props> = ({
                 size={20}
                 color={Colors.primary300}
               />
-              <Text style={detailsText}>Average body shape</Text>
+              {bodyShape ? (
+                <Text style={detailsText}>{bodyShape} body shape</Text>
+              ) : (
+                <Text style={detailsText}>No info about body shape</Text>
+              )}
             </View>
           </View>
           <View style={detailRowWrapper}>
@@ -131,7 +210,11 @@ const ProfileDetailsSection: FC<Props> = ({
                 size={20}
                 color={Colors.primary300}
               />
-              <Text style={detailsText}>Never Drink</Text>
+              {drink ? (
+                <Text style={detailsText}>{drink === 'Socially' ? 'Drink Socially' : 'No Drinking habit'}</Text>
+              ) : (
+                <Text style={detailsText}>No info about drink</Text>
+              )}
             </View>
             <View style={detailRowInnerWrapperRight}>
               <IconMC
@@ -139,7 +222,11 @@ const ProfileDetailsSection: FC<Props> = ({
                 size={20}
                 color={Colors.primary300}
               />
-              <Text style={detailsText}>Don’t Smoke</Text>
+              {smoke ? (
+                <Text style={detailsText}>Smoke, {smoke}</Text>
+              ) : (
+                <Text style={detailsText}>No info about smoke</Text>
+              )}
             </View>
           </View>
           <View style={detailRowWrapper}>
@@ -149,7 +236,11 @@ const ProfileDetailsSection: FC<Props> = ({
                 size={20}
                 color={Colors.primary300}
               />
-              <Text style={detailsText}>Looking for something casual</Text>
+              {casual ? (
+                <Text style={detailsText}>Looking for {casual}</Text>
+              ) : (
+                <Text style={detailsText}>No info about relationship</Text>
+              )}
             </View>
           </View>
           {isInProfileDetailsPage ? (

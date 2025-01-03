@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  BackHandler,
   FlatList,
   Image,
   ListRenderItem,
@@ -50,6 +51,19 @@ const SuggestionsScreen: FC = () => {
     useNavigation<
       BottomNavigationScreenProps<ScreenNames.SuggestionsScreen>["navigation"]
     >();
+
+  useEffect(() => {
+    const backAction = () => {
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, []);
 
   const flatListRef = useRef<FlatList<MatchProfileDataType>>(null);
   const currentIndex = useRef(0);
@@ -106,88 +120,78 @@ const SuggestionsScreen: FC = () => {
     });
   };
 
-   const signUpContinue = async () => {
-      const response = await getCurrentScreen()
-      if (response.error) {
-        console.log("Error in getting current screen", response.error);
-      } else {
-        if (response.data) {
-          if (response.data[0].currentScreen === Screens.SelectRoleScreen) {
-            navigation.navigate(ScreenNames.SuggestionsScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.ShareLocationScreen
-          ) {
-            navigation.navigate(ScreenNames.ShareLocationScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.ProfileNameScreen
-          ) {
-            navigation.navigate(ScreenNames.ProfileNameScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.GenderSelectionScreen
-          ) {
-            navigation.navigate(ScreenNames.GenderSelectionScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.GenderPreferenceScreen
-          ) {
-            navigation.navigate(ScreenNames.GenderPreferenceScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.BirthDayScreen
-          ) {
-            navigation.navigate(ScreenNames.BirthDayScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.ProfilePictureMainScreen
-          ) {
-            navigation.navigate(ScreenNames.ProfilePictureMainScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.EducationScreen
-          ) {
-            navigation.navigate(ScreenNames.EducationScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.CareerScreen
-          ) {
-            navigation.navigate(ScreenNames.CareerScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.SelectReligionScreen
-          ) {
-            navigation.navigate(ScreenNames.SelectReligionScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.PreferedReligionScreen
-          ) {
-            navigation.navigate(ScreenNames.PreferedReligionScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.HoroscopeMainScreen
-          ) {
-            navigation.navigate(ScreenNames.HoroscopeMainScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.SelectHeightScreen
-          ) {
-            navigation.navigate(ScreenNames.SelectHeightScreen);
-          }
-          else if (
-            response.data[0].currentScreen === Screens.QuickPicksScreen
-          ) {
-            navigation.navigate(ScreenNames.QuickPicksScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.FavouriteScreen
-          ) {
-            navigation.navigate(ScreenNames.FavouriteScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.BioShareDetailsScreen
-          ) {
-            navigation.navigate(ScreenNames.BioShareDetailsScreen);
-          } else if (
-            response.data[0].currentScreen === Screens.ConfirmBioScreen
-          ) {
-            navigation.navigate(ScreenNames.ConfirmBioScreen);
-          }
-          else if (
-            response.data[0].currentScreen === Screens.MainProfileScreen
-          ) {
-            navigation.navigate(ScreenNames.SuggestionsScreen);
-          }
+  const signUpContinue = async () => {
+    const response = await getCurrentScreen();
+    if (response.error) {
+      console.log("Error in getting current screen", response.error);
+    } else {
+      if (response.data) {
+        if (response.data[0].currentScreen === Screens.SelectRoleScreen) {
+          navigation.navigate(ScreenNames.SuggestionsScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.ShareLocationScreen
+        ) {
+          navigation.navigate(ScreenNames.ShareLocationScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.ProfileNameScreen
+        ) {
+          navigation.navigate(ScreenNames.ProfileNameScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.GenderSelectionScreen
+        ) {
+          navigation.navigate(ScreenNames.GenderSelectionScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.GenderPreferenceScreen
+        ) {
+          navigation.navigate(ScreenNames.GenderPreferenceScreen);
+        } else if (response.data[0].currentScreen === Screens.BirthDayScreen) {
+          navigation.navigate(ScreenNames.BirthDayScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.ProfilePictureMainScreen
+        ) {
+          navigation.navigate(ScreenNames.ProfilePictureMainScreen);
+        } else if (response.data[0].currentScreen === Screens.EducationScreen) {
+          navigation.navigate(ScreenNames.EducationScreen);
+        } else if (response.data[0].currentScreen === Screens.CareerScreen) {
+          navigation.navigate(ScreenNames.CareerScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.SelectReligionScreen
+        ) {
+          navigation.navigate(ScreenNames.SelectReligionScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.PreferedReligionScreen
+        ) {
+          navigation.navigate(ScreenNames.PreferedReligionScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.HoroscopeMainScreen
+        ) {
+          navigation.navigate(ScreenNames.HoroscopeMainScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.SelectHeightScreen
+        ) {
+          navigation.navigate(ScreenNames.SelectHeightScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.QuickPicksScreen
+        ) {
+          navigation.navigate(ScreenNames.QuickPicksScreen);
+        } else if (response.data[0].currentScreen === Screens.FavouriteScreen) {
+          navigation.navigate(ScreenNames.FavouriteScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.BioShareDetailsScreen
+        ) {
+          navigation.navigate(ScreenNames.BioShareDetailsScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.ConfirmBioScreen
+        ) {
+          navigation.navigate(ScreenNames.ConfirmBioScreen);
+        } else if (
+          response.data[0].currentScreen === Screens.MainProfileScreen
+        ) {
+          navigation.navigate(ScreenNames.SuggestionsScreen);
         }
       }
     }
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -216,12 +220,10 @@ const SuggestionsScreen: FC = () => {
     },
   });
 
-
-
   useFocusEffect(
     useCallback(() => {
-      if(error){
-        navigation.navigate(ScreenNames.LogInScreen)
+      if (error && !MatchProfileResponseType) {
+        navigation.navigate(ScreenNames.LogInScreen);
       }
       if (freeSwipeLimitModalVisible || swipeCount > 5) {
         setFreeSwipeLimitModalVisible(true);
@@ -239,7 +241,7 @@ const SuggestionsScreen: FC = () => {
       freeSwipeLimitModalVisible,
       noFoundModalVisible,
       MatchProfileResponseType?.matchProfile?.data.length,
-      error
+      error,
     ])
   );
 

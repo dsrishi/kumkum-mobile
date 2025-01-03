@@ -143,6 +143,7 @@ const ProfilePictureUploadScreen: FC = () => {
             onPressRemove={(index: number) => {
               removeImage(index);
             }}
+            isEditOption={false}
           />
         </View>
         <View

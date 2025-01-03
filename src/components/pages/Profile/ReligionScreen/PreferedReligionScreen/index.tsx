@@ -2,9 +2,13 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
-import { FC, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
@@ -14,7 +18,12 @@ import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressB
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
-import { updateProfilePercentageValue, updateReligionPref, updateSignUp } from "../../../../../services/ProfileServices/ProfileService";
+import {
+  getReligion,
+  updateProfilePercentageValue,
+  updateReligionPref,
+  updateSignUp,
+} from "../../../../../services/ProfileServices/ProfileService";
 import { useGlobalContext } from "../../../../../context/globalStore";
 import { Screens } from "../../../../../dataTypes";
 
@@ -30,6 +39,29 @@ const PreferedReligionScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.PreferedReligionScreen>["route"]
     >();
   const { selectedReligion } = route.params as { selectedReligion: string };
+
+  const [selected, setSelected] = useState<string>("");
+
+  const getSelectedReligion = async () => {
+    await getReligion().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setSelected(res.data?.religion);
+      }
+    });
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      if (selectedReligion) {
+        setSelected(selectedReligion);
+      } else {
+        getSelectedReligion();
+      }
+    }, [])
+  );
+
   const [checked, setChecked] = useState("");
   const [value, setValue] = useState<string>("");
   const [isFocus, setIsFocus] = useState<boolean>(false);
@@ -82,12 +114,12 @@ const PreferedReligionScreen: FC = () => {
     }
     await updateSignUp(Screens.SelectReligionScreen);
     navigation.goBack();
-  }
+  };
 
   const skipPerferedReligion = () => {
     setSkipStep(true);
-    navigateToHoroscopeMainScreen()
-  }
+    navigateToHoroscopeMainScreen();
+  };
 
   const {
     container,
@@ -125,10 +157,7 @@ const PreferedReligionScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
           <ProfileProgressBarSection progress={1} />
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={goBack}
-          >
+          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
             <IconF
               style={iconView}
               name={"chevron-left"}
@@ -143,7 +172,7 @@ const PreferedReligionScreen: FC = () => {
             Which religious background are you interested in connecting with?
           </Text>
         </View>
-        {selectedReligion === "Other" ? (
+        {selected === "Other" ? (
           <View style={{ flex: 5 }}>
             <Dropdown
               style={dropdown}
@@ -174,13 +203,13 @@ const PreferedReligionScreen: FC = () => {
           <View style={radioButtonWrapper}>
             <View style={radioButtonItemWrapper}>
               <RadioButton.Android
-                value={selectedReligion}
-                status={checked === selectedReligion ? "checked" : "unchecked"}
-                onPress={() => setChecked(selectedReligion)}
+                value={selected}
+                status={checked === selected ? "checked" : "unchecked"}
+                onPress={() => setChecked(selected)}
                 color={Colors.primary300}
                 uncheckedColor={Colors.primary600}
               />
-              <Text style={radioButtonText}>{selectedReligion}</Text>
+              <Text style={radioButtonText}>{selected}</Text>
             </View>
             <View style={radioButtonItemWrapper}>
               <RadioButton.Android

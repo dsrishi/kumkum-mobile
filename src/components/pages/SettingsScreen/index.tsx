@@ -25,7 +25,7 @@ import IconF from "react-native-vector-icons/Feather";
 import IconM from "react-native-vector-icons/MaterialIcons";
 import WarningModal from "../../ui/organisms/WarningModal";
 import styles from "./styles";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { CommonActions, useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 import { getProfileData, updateImageBlur } from "../../../services/ProfileServices/ProfileService";
 import { useGlobalContext } from "../../../context/globalStore";
@@ -118,6 +118,12 @@ const SettingsScreen: FC = () => {
     if (isSignedOut) {
       clear();
       navigation.navigate(ScreenNames.LogInScreen);
+      // navigation.dispatch(
+      //   CommonActions.reset({
+      //     index: 0,
+      //     routes: [{ name: ScreenNames.LogInScreen }],
+      //   })
+      // );
     } else {
       toast.show("Something went wrong!", {
         type: "danger",

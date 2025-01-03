@@ -20,7 +20,7 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import QuestionSection from "../../../ui/molecules/QuestionSection";
 import { QuestionType, Screens } from "../../../../dataTypes";
-import { addQuickPicksAndFavorites, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
+import { addQuickPicksAndFavorites, alreadyAddedQuickPicks, getQuickPicsAnswers, getQuickPicsQuestions, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 
@@ -41,7 +41,61 @@ const FavouriteScreen: FC = () => {
   const route =
     useRoute<CreateProfileScreenProps<ScreenNames.FavouriteScreen>["route"]>();
 
+    const [getfavoritesData, setFavoritesData] = useState<QuestionType[]>([]);
   const { favoritesData } = route.params as { favoritesData: QuestionType[] };
+  const [quickPicksQuestions, setQuickPicksQuestions] = useState<any[]>([]);
+  const [quickPicksAnswers, setQuickPicksAnswers] = useState<any[]>([]);
+
+   const fetchQuickPicksQuestions = async () => {
+      await getQuickPicsQuestions().then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          setQuickPicksQuestions(res.data || []);
+        }
+      });
+    };
+  
+    const fetchQuickPicksAnswers = async () => {
+      await getQuickPicsAnswers().then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          setQuickPicksAnswers(res.data || []);
+        }
+      });
+    };
+
+    const getFavoriteQuestionsAndAnswersWithQuestionType = () => {
+      let questionsAndAnswersWithQuestionType: QuestionType[] = [];
+      quickPicksQuestions.slice(7).forEach((question) => {
+        let options = quickPicksAnswers.filter(
+          (answer) => answer.quickPickId === question.id
+        );
+        questionsAndAnswersWithQuestionType.push({
+          question: question,
+          options: options,
+          isEnablePreferNotToSay: true,
+          multipleSelection: false,
+        });
+      });
+  
+      return questionsAndAnswersWithQuestionType;
+    };
+
+    useEffect(() => {
+      fetchQuickPicksQuestions();
+      fetchQuickPicksAnswers();
+    }, []);
+
+  useEffect(() => {
+    if(favoritesData && favoritesData?.length > 0){
+      setFavoritesData(favoritesData);
+    }else{
+      setFavoritesData(getFavoriteQuestionsAndAnswersWithQuestionType());
+    }
+    
+  }, [favoritesData]);
 
   const [selectedOptions, setSelectedOptions] = useState<{
     [key: string]: { questionId: string; selectedOptions: string[] };
@@ -54,30 +108,43 @@ const FavouriteScreen: FC = () => {
     navigation.navigate(ScreenNames.BioShareDetailsScreen)
   };
 
+  const alreadyExist = async (quickPickId: string, value : number) => {
+      const data = await alreadyAddedQuickPicks(quickPickId);
+      if (data.error) {
+        return 0;
+      } else {
+        if(data?.data?.quickPickId === quickPickId) {
+          return 0;
+        } else {
+          return value
+        }
+      }
+    }
+
   //update profile percentage for each question
-  const updateProfilePercentageByQuestion = (selectedOption: any): number => {
+  const updateProfilePercentageByQuestion = async (selectedOption: any): Promise<number> => {
     if (selectedOption.quickPickId === "71545a88-8877-465f-82fa-52cf36e12dcf") {
-      return 3;
+      return await alreadyExist("71545a88-8877-465f-82fa-52cf36e12dcf", 3);
     } else if (
       selectedOption.quickPickId === "773127a2-5c8a-411b-ba5e-8223113e4b2a"
     ) {
-      return 3;
+      return await alreadyExist("773127a2-5c8a-411b-ba5e-8223113e4b2a", 3);
     } else if (
       selectedOption.quickPickId === "8e0fd0aa-1994-4486-ad25-1012f591e950"
     ) {
-      return 3;
+      return await alreadyExist("8e0fd0aa-1994-4486-ad25-1012f591e950", 3);
     } else if (
       selectedOption.quickPickId === "b5c7a7b6-5ea1-4dd2-835d-df729acfd5f7"
     ) {
-      return 3;
+      return await alreadyExist("b5c7a7b6-5ea1-4dd2-835d-df729acfd5f7", 3);
     } else if (
       selectedOption.quickPickId === "286cff21-0c2f-4a05-bf01-1eaac5f149bf"
     ) {
-      return 2;
+      return await alreadyExist("286cff21-0c2f-4a05-bf01-1eaac5f149bf", 2);
     } else if (
       selectedOption.quickPickId === "aee59931-1291-4043-a9aa-16bbd3d35d20"
     ) {
-      return 2;
+      return await alreadyExist("aee59931-1291-4043-a9aa-16bbd3d35d20", 2);
     } else {
       return 0;
     }
@@ -96,7 +163,16 @@ const FavouriteScreen: FC = () => {
       }));
     });
 
-    if (selectedOptionsArray.length === 6) {
+    // const qeustionIds = ['71545a88-8877-465f-82fa-52cf36e12dcf',
+    //   '773127a2-5c8a-411b-ba5e-8223113e4b2a',
+    //   '8e0fd0aa-1994-4486-ad25-1012f591e950',
+    //   'b5c7a7b6-5ea1-4dd2-835d-df729acfd5f7',
+    //   '286cff21-0c2f-4a05-bf01-1eaac5f149bf',
+    //   'aee59931-1291-4043-a9aa-16bbd3d35d20'];
+
+    // const allIncluded = qeustionIds.every(item => selectedOptionsArray?.map((x)=> x.quickPickId).includes(item));
+
+    if (selectedOptionsArray?.length === 6) {
       for (const selectedOption of selectedOptionsArray) {
         try {
           const res = await addQuickPicksAndFavorites(
@@ -115,7 +191,7 @@ const FavouriteScreen: FC = () => {
 
               // Calculate the value for updating profile percentage
               const value: number =
-                updateProfilePercentageByQuestion(selectedOption);
+                await updateProfilePercentageByQuestion(selectedOption);
 
               // Await the profile percentage update to ensure sequential execution
               await updateProfilePercentage(value);
@@ -187,12 +263,12 @@ const FavouriteScreen: FC = () => {
           <View style={{ flexDirection: "row", paddingTop: 20 }}>
             <Text>📋</Text>
             <Text style={subHeading}>
-              Feel free to choose more than one option!
+              Feel free to choose your best option.
             </Text>
           </View>
         </View>
         <View style={{ flex: 8 }}>
-          {favoritesData.length <= 0 ? (
+          {getfavoritesData?.length <= 0 ? (
             <ActivityIndicator
               style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
               size="large"
@@ -202,7 +278,7 @@ const FavouriteScreen: FC = () => {
             <ScrollView showsVerticalScrollIndicator={false}>
               <View style={{ paddingBottom: 60 }}>
                 <QuestionSection
-                  data={favoritesData}
+                  data={getfavoritesData}
                   setSelection={setSelectedOptions}
                 />
               </View>

@@ -66,7 +66,7 @@ const BioShareDetailsScreen: FC = () => {
    };
 
   const onPressConfirm = () => {
-    setVisibleSuccessModal(true);
+    navigateToConfirmBioScreen()
   };
   const hideSuccessModal = () => {
     setVisibleSuccessModal(false);
@@ -76,20 +76,20 @@ const BioShareDetailsScreen: FC = () => {
   //   navigation.navigate(ScreenNames.MainProfileScreen);
   // };
 
-  const fetchUploadPictures = async () => {
-    await getUploadedPictures().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        setUploadPictures(res.data || []);
-      }
-    });
-  };
+  // const fetchUploadPictures = async () => {
+  //   await getUploadedPictures().then((res) => {
+  //     if (res.error) {
+  //       console.log("Error", res.error);
+  //     } else {
+  //       setUploadPictures(res.data || []);
+  //     }
+  //   });
+  // };
 
-  useEffect(() => {
-    fetchUploadPictures();
-    getProfilePercentageData();
-  }, []);
+  // useEffect(() => {
+  //   fetchUploadPictures();
+  //   getProfilePercentageData();
+  // }, []);
 
   const {
     container,
@@ -217,13 +217,13 @@ const BioShareDetailsScreen: FC = () => {
             <DButton title="Ok, Got it" onPress={onPressConfirm} isPrimary />
           </View>
         </View>
-        <ProfileSuccessModal
+        {/* <ProfileSuccessModal
           profileImage={uploadPictures[uploadPictures.length - 1]?.blobUrl}
           profilePercentage={profilePercentage}
           visible={visibleSuccessModal}
           hideModal={hideSuccessModal}
           onPressButton={navigateToConfirmBioScreen}
-        />
+        /> */}
       </View>
     </View>
   );

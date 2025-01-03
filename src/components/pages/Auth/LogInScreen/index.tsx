@@ -1,6 +1,6 @@
 import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
-import { Image, Text, View } from "react-native";
-import React, { FC, useState } from "react";
+import { BackHandler, Image, Text, View } from "react-native";
+import React, { FC, useEffect, useState } from "react";
 import {
   signInWithEmail,
   signInWithPhone,
@@ -37,6 +37,18 @@ const LogInScreen: FC = () => {
     setPasswordVisibility(!passwordVisibility);
   };
   
+  useEffect(() => {
+    const backAction = () => {
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, []);
 
   const navigateToSignUpScreen = () => {
     setIsEmailFieldEmpty(false);

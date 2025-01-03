@@ -72,7 +72,11 @@ const ProfileNameScreen: FC = () => {
       setSuggestions(result ? result?.suggestUserName?.data?.suggestions : []);
       setIsDisplayNameFieldEmpty(false);
     }
+
+    console.log("result", result);
   }, [displayName]);
+
+ 
 
   const navigateToGenderSelection = async () => {
     setSkipStep(false);
