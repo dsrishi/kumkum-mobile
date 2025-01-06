@@ -1,15 +1,15 @@
 import { gql } from "@apollo/client";
 
-export const SUGGEST_USER_NAME = gql(`
-    query GetSuggestUserName($userName: String){
-  suggestUserName(userName: $userName){
-    data{
-      canUse
-      userName
-      suggestions
+export const getSuggestUserNameQuery = (userName: string) => gql`
+  query {
+    suggestUserName(userName: "${userName}") {
+      data {
+        canUse
+        userName
+        suggestions
+      }
+      message
+      success
     }
-    message
-    success
   }
-}    
-`);
+`;

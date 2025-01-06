@@ -30,6 +30,7 @@ import styles from "./styles";
 import {
   getProfileData,
   getProfilePercentage,
+  getUploadedPictures,
 } from "../../../../services/ProfileServices/ProfileService";
 
 const EditProfileScreen: FC = () => {
@@ -43,33 +44,58 @@ const EditProfileScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.EditProfileScreen>["route"]
     >();
 
-  const { profileData, uploadPictures } = route.params as {
-    profileData: MainProfileType[];
-    uploadPictures: ProfilePictureType[];
-  };
-
-  const [fetchProfileData, setFetchProfileData] = useState<MainProfileType[]>(
+  const [profileData, setProfileData] = useState<MainProfileType[]>([]);
+  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []
   );
   const [profilePercentage, setProfilePercentage] = useState<number>(0);
   const [isProfileUpdated, setIsProfileUpdated] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   useFocusEffect(
     useCallback(() => {
       fetchProfilePercentage();
+      fetchUploadPictures();
+    }, [])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchProfilePercentage();
+      fetchUploadPictures();
     }, [isProfileUpdated])
   );
 
   const fetchProfilePercentage = async () => {
-    await getProfilePercentage().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        setProfilePercentage(
-          res?.data ? res.data[0].profilePercentage || 0 : 0
-        );
-      }
-    });
+    setLoading(true);
+    await getProfilePercentage()
+      .then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          setProfilePercentage(
+            res?.data ? res.data[0].profilePercentage || 0 : 0
+          );
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+
+  const fetchUploadPictures = async () => {
+    setLoading(true);
+    await getUploadedPictures()
+      .then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          setUploadPictures(res.data || []);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   const fetchProfileDataForPreview = async () => {
@@ -78,7 +104,7 @@ const EditProfileScreen: FC = () => {
         console.log("Error", res.error);
       } else {
         setProfilePreviewVisible(true);
-        setFetchProfileData(res.data || []);
+        setProfileData(res.data || []);
       }
     });
   };
@@ -102,8 +128,6 @@ const EditProfileScreen: FC = () => {
   const progressBarWidth: number = Dimensions.get("window").width - 50;
   const progressPadding: number = (progressBarWidth / 100) * progress - 35;
 
-  const images: ProfilePictureType[] = uploadPictures;
-
   const {
     container,
     gradientView,
@@ -126,14 +150,22 @@ const EditProfileScreen: FC = () => {
   } = styles(progressBarWidth, progressPadding);
   return (
     <View style={container}>
-        <View>
-          <View style={gradientView}>
-            <Image
-              style={innerGradientView}
-              resizeMode="cover"
-              source={require("../../../../assets/splash_gradient.png")}
-            />
-          </View>
+      <View>
+        <View style={gradientView}>
+          <Image
+            style={innerGradientView}
+            resizeMode="cover"
+            source={require("../../../../assets/splash_gradient.png")}
+          />
+        </View>
+        {loading ? (
+          <ActivityIndicator
+            style={topGradientView}
+            size="large"
+            animating={true}
+            color={Colors.primary000}
+          />
+        ) : (
           <View style={topGradientView}>
             <View style={headingContainer}>
               <View>
@@ -193,12 +225,13 @@ const EditProfileScreen: FC = () => {
             <ProfilePreviewModal
               visible={profilePreviewVisible}
               hideModal={hideProfilePreviewModal}
-              profileData={fetchProfileData}
+              profileData={profileData}
               uploadPictures={uploadPictures}
             />
             <ComingSoonModal visible={false} onPressButton={goBack} />
           </View>
-        </View>
+        )}
+      </View>
     </View>
   );
 };

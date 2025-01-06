@@ -4,7 +4,7 @@ import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
 import { Text, TextStyle, View, ViewStyle } from "react-native";
 import IconI from "react-native-vector-icons/Ionicons";
 import useGqlQuery from "../../../../../graphQl/useGqlQuery";
-import { SUGGEST_USER_NAME } from "../../../../../graphQl/DisplayName/suggestUserName";
+import { getSuggestUserNameQuery } from "../../../../../graphQl/DisplayName/suggestUserName";
 import { RadioButton } from "react-native-paper";
 
 interface Props {
@@ -21,29 +21,30 @@ const EditDisplayName: FC<Props> = ({
 
   const {
     data: result,
-    loading: boolean,
+    loading,
     refetch,
     error,
-  } = useGqlQuery(SUGGEST_USER_NAME, {
-    variables: {
-      userName: displayName,
-    },
-  });
+  } = useGqlQuery(getSuggestUserNameQuery(displayName));
 
   const [isDisplayNameFieldEmpty, setIsDisplayNameFieldEmpty] =
     useState<boolean>(false);
     const [suggestions, setSuggestions] = useState<string[]>([]);
     const [isUse, CanUse] = useState<boolean>(true);
 
+    useEffect(() => {
+      if(!result?.suggestUserName?.data?.canUse){
+        CanUse(false);
+        setSuggestions(result ? result?.suggestUserName?.data?.suggestions : []);
+      }else{
+        CanUse(true);
+        setSuggestions([]);
+      }
+    }, [JSON.stringify(result?.suggestUserName?.data)]);
+
   useEffect(() => {
     if (!displayName && displayName?.length < 0) {
       setIsDisplayNameFieldEmpty(true);
-      setSuggestions([]);
-      CanUse(true);
     } else {
-      console.log("res name : ", result?.suggestUserName?.data?.canUse)
-      CanUse(result ? result?.suggestUserName?.data?.canUse : true);
-      setSuggestions(result ? result?.suggestUserName?.data?.suggestions : []);
       setIsDisplayNameFieldEmpty(false);
     }
   }, [displayName]);

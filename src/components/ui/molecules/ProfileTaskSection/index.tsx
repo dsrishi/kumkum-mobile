@@ -32,10 +32,7 @@ const ProfileTaskSection: FC<Props> = ({ profileCompletion, profileData, uploadP
   >();
 
   const navigateEditProfile = () => {
-    navigation.navigate(ScreenNames.EditProfileScreen, {
-      profileData: profileData,
-      uploadPictures: uploadPictures,
-    });
+    navigation.navigate(ScreenNames.EditProfileScreen);
   }
   return (
     <View style={container}>

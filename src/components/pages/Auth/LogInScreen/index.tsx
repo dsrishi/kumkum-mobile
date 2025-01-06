@@ -85,7 +85,7 @@ const LogInScreen: FC = () => {
     } else {
       if (response.data) {
         if (response.data[0].currentScreen === Screens.SelectRoleScreen) {
-          navigation.navigate(ScreenNames.SuggestionsScreen);
+          navigation.navigate(ScreenNames.SelectRoleScreen);
         } else if (
           response.data[0].currentScreen === Screens.ShareLocationScreen
         ) {

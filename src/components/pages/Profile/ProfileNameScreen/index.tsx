@@ -25,7 +25,7 @@ import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 import useGqlQuery from "../../../../graphQl/useGqlQuery";
-import { SUGGEST_USER_NAME } from "../../../../graphQl/DisplayName/suggestUserName";
+import { getSuggestUserNameQuery } from "../../../../graphQl/DisplayName/suggestUserName";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { Screens } from "../../../../dataTypes";
 
@@ -53,34 +53,32 @@ const ProfileNameScreen: FC = () => {
 
   const {
     data: result,
-    loading: boolean,
+    loading,
     refetch,
     error,
-  } = useGqlQuery(SUGGEST_USER_NAME, {
-    variables: {
-      userName: displayName,
-    },
-  });
+  } = useGqlQuery(getSuggestUserNameQuery(displayName));
+
+  useEffect(() => {
+    if (!result?.suggestUserName?.data?.canUse) {
+      CanUse(false);
+      setSuggestions(result ? result?.suggestUserName?.data?.suggestions : []);
+    } else {
+      CanUse(true);
+      setSuggestions([]);
+    }
+  }, [JSON.stringify(result?.suggestUserName?.data)]);
 
   useEffect(() => {
     if (!displayName && displayName?.length < 0) {
       setIsDisplayNameFieldEmpty(true);
-      setSuggestions([]);
-      CanUse(true);
     } else {
-      CanUse(result ? result?.suggestUserName?.data?.canUse : true);
-      setSuggestions(result ? result?.suggestUserName?.data?.suggestions : []);
       setIsDisplayNameFieldEmpty(false);
     }
-
-    console.log("result", result);
   }, [displayName]);
-
- 
 
   const navigateToGenderSelection = async () => {
     setSkipStep(false);
-    await updateSignUp(Screens.GenderSelectionScreen)
+    await updateSignUp(Screens.GenderSelectionScreen);
     updateProfilePercentage(6);
     navigation.navigate(ScreenNames.GenderSelectionScreen);
   };
@@ -157,9 +155,9 @@ const ProfileNameScreen: FC = () => {
     if (!skipStep) {
       await updateProfilePercentageValue(false, 5);
     }
-    await updateSignUp(Screens.ShareLocationScreen)
+    await updateSignUp(Screens.ShareLocationScreen);
     navigation.goBack();
-  }
+  };
 
   return (
     <View style={container}>
@@ -173,10 +171,7 @@ const ProfileNameScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 0.15 }}>
           <ProfileProgressBarSection />
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={goBack}
-          >
+          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
             <IconF
               style={iconView}
               name={"chevron-left"}
@@ -278,7 +273,9 @@ const ProfileNameScreen: FC = () => {
                       <RadioButton.Android
                         value={suggestions[0]}
                         status={
-                          displayName === suggestions[0] ? "checked" : "unchecked"
+                          displayName === suggestions[0]
+                            ? "checked"
+                            : "unchecked"
                         }
                         onPress={() => setDisplayName(suggestions[0])}
                         color={Colors.primary300}
@@ -290,7 +287,9 @@ const ProfileNameScreen: FC = () => {
                       <RadioButton.Android
                         value={suggestions[1]}
                         status={
-                          displayName === suggestions[1] ? "checked" : "unchecked"
+                          displayName === suggestions[1]
+                            ? "checked"
+                            : "unchecked"
                         }
                         onPress={() => setDisplayName(suggestions[1])}
                         color={Colors.primary300}
@@ -302,7 +301,9 @@ const ProfileNameScreen: FC = () => {
                       <RadioButton.Android
                         value={suggestions[2]}
                         status={
-                          displayName === suggestions[2] ? "checked" : "unchecked"
+                          displayName === suggestions[2]
+                            ? "checked"
+                            : "unchecked"
                         }
                         onPress={() => setDisplayName(suggestions[2])}
                         color={Colors.primary300}

@@ -3,7 +3,11 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { BackHandler, Image, ScrollView, Text, View } from "react-native";
-import { LocationType, MainProfileType, ProfilePictureType } from "../../../../dataTypes";
+import {
+  LocationType,
+  MainProfileType,
+  ProfilePictureType,
+} from "../../../../dataTypes";
 import React, { FC, useCallback, useEffect, useState } from "react";
 import {
   getMarital,
@@ -24,7 +28,11 @@ import ProfilePreviewModal from "../../../ui/organisms/ProfilePreviewModal";
 import ProfileTaskSection from "../../../ui/molecules/ProfileTaskSection";
 import styles from "./styles";
 import { checkAuthMethod } from "../../../../services/supabase/SupabaseAuth";
-import { fetchLocation, getAddressFromCoordinates } from "../../../../helpers/LocationHelper/LocationHelper";
+import {
+  fetchLocation,
+  getAddressFromCoordinates,
+} from "../../../../helpers/LocationHelper/LocationHelper";
+import { ActivityIndicator } from "react-native-paper";
 
 const MainProfileScreen: FC = () => {
   const navigation =
@@ -32,65 +40,66 @@ const MainProfileScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.MainProfileScreen>["navigation"]
     >();
 
+  useEffect(() => {
+    const backAction = () => {
+      return true;
+    };
 
-    useEffect(() => {
-        const backAction = () => {
-          return true;
-        };
-    
-        const backHandler = BackHandler.addEventListener(
-          "hardwareBackPress",
-          backAction
-        );
-    
-        return () => backHandler.remove();
-      }, []);
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      backAction
+    );
 
-    // useEffect(() => {
-    //   const unsubscribe = navigation.addListener('beforeRemove', (e) => {
-    //     e.preventDefault(); // Prevent the default behavior
-    //   });
-  
-    //   return unsubscribe;
-    // }, [navigation]);
+    return () => backHandler.remove();
+  }, []);
+
+  // useEffect(() => {
+  //   const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+  //     e.preventDefault(); // Prevent the default behavior
+  //   });
+
+  //   return unsubscribe;
+  // }, [navigation]);
 
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []
   );
-  const [phone, setPhone] = useState("")
-  const [maritalStatus, setMaritalStatus] = useState("")
+  const [phone, setPhone] = useState("");
+  const [maritalStatus, setMaritalStatus] = useState("");
   const [location, setLocation] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [imgLoading, setImgLoading] = useState<boolean>(false);
 
   async function fetchCheckAuthMethod() {
-    const method = await checkAuthMethod()
-    if(method){
-      setPhone(method?.phone ? method?.phone : "")
+    const method = await checkAuthMethod();
+    if (method) {
+      setPhone(method?.phone ? method?.phone : "");
     }
   }
 
   async function getMaritalStatus() {
-    const data = await getMarital()
-    if(data?.error){
-      console.log("getMaritalStatus error",data?.error)
-    }else{
-      setMaritalStatus(data?.data?.answer)
+    const data = await getMarital();
+    if (data?.error) {
+      console.log("getMaritalStatus error", data?.error);
+    } else {
+      setMaritalStatus(data?.data?.answer);
     }
   }
 
   const fetchCurrentLocation = async () => {
-      const location: LocationType = (await fetchLocation()) as LocationType;
-      await getAddressFromCoordinates(
-        location.coords.latitude,
-        location.coords.longitude
-      ).then((res) => {
-        if (res) {
-          setLocation(res);
-        } else {
-          console.log("Error in fetching address from coordinates");
-        }
-      });
-    };
+    const location: LocationType = (await fetchLocation()) as LocationType;
+    await getAddressFromCoordinates(
+      location.coords.latitude,
+      location.coords.longitude
+    ).then((res) => {
+      if (res) {
+        setLocation(res);
+      } else {
+        console.log("Error in fetching address from coordinates");
+      }
+    });
+  };
 
   const [profilePreviewVisible, setProfilePreviewVisible] =
     useState<boolean>(false);
@@ -104,10 +113,7 @@ const MainProfileScreen: FC = () => {
   };
 
   const navigateToEditProfile = () => {
-    navigation.navigate(ScreenNames.EditProfileScreen, {
-      profileData: profileData,
-      uploadPictures: uploadPictures,
-    });
+    navigation.navigate(ScreenNames.EditProfileScreen);
   };
 
   const navigateToSettings = () => {
@@ -115,33 +121,42 @@ const MainProfileScreen: FC = () => {
   };
 
   const fetchProfileData = async () => {
-    await getProfileData().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        console.log("Profile Data", res.data);
-        setProfileData(res.data || []);
-      }
-    });
+    setIsLoading(true);
+    await getProfileData()
+      .then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          setProfileData(res.data || []);
+        }
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   };
 
   const fetchUploadPictures = async () => {
-    await getUploadedPictures().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        setUploadPictures(res.data || []);
-      }
-    });
+    setImgLoading(true);
+    await getUploadedPictures()
+      .then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          setUploadPictures(res.data || []);
+        }
+      })
+      .finally(() => {
+        setImgLoading(false);
+      });
   };
 
   useFocusEffect(
     useCallback(() => {
       fetchProfileData();
       fetchUploadPictures();
-      fetchCheckAuthMethod()
-      getMaritalStatus()
-      fetchCurrentLocation()
+      fetchCheckAuthMethod();
+      getMaritalStatus();
+      fetchCurrentLocation();
     }, [])
   );
 
@@ -185,6 +200,7 @@ const MainProfileScreen: FC = () => {
               imageSource={{
                 uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
               }}
+              loading={imgLoading}
             />
           </View>
           <Text style={profileNameText}>
@@ -202,7 +218,26 @@ const MainProfileScreen: FC = () => {
             style={{ bottom: 80 }}
           >
             <View style={profileDetailsSection}>
-              <ProfileDetailsSection profileDetails={profileData[0]} phone={phone} location={location} maritalStatus={maritalStatus} />
+              {isLoading ? (
+                <ActivityIndicator
+                  style={{
+                    alignSelf: "center",
+                    justifyContent: "center",
+                    flex: 8,
+                    paddingVertical: 20,
+                  }}
+                  size="large"
+                  animating={true}
+                  color={Colors.primary000}
+                />
+              ) : (
+                <ProfileDetailsSection
+                  profileDetails={profileData[0]}
+                  phone={phone}
+                  location={location}
+                  maritalStatus={maritalStatus}
+                />
+              )}
             </View>
             <View style={{ flex: 1, marginTop: 10 }}>
               <View style={warningTextView}>

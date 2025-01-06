@@ -143,45 +143,51 @@ const ProfilePreviewModal: FC<Props> = ({
             </View>
           </View>
           <View style={{ alignSelf: "center" }}>
-            <View style={detailRowWrapper}>
-              <View style={detailRowInnerWrapperLeft}>
+
+          <View style={detailRowWrapper}>
+              <View  style={{
+                  flexDirection: "row",
+                }}>
                 <IconI
                   name="shield-checkmark-outline"
                   size={18}
                   color={Colors.primary600}
                 />
-                <Text style={detailsText}>{(phone && phone+ profileData[0]?.email ? ',' : '')+profileData[0]?.email || 'Not provided'}</Text>
+                <Text style={detailsText}>
+                  {(phone ? phone+', ': '')+ profileData && profileData?.length > 0 ? profileData[0]?.email ? profileData[0]?.email : "Not provided" : "Not provided"}
+                  </Text>
               </View>
-              <View style={detailRowInnerWrapperRight}>
-                <IconI
+            </View>
+
+            <View style={detailRowWrapper}>
+              <View style={detailRowInnerWrapperLeft}>
+              <IconI
                   name="briefcase-outline"
                   size={18}
                   color={Colors.primary600}
                 />
                 <Text style={detailsText}>{profileData[0]?.career || 'Not provided'}</Text>
               </View>
-            </View>
-            <View style={detailRowWrapper}>
-              <View style={detailRowInnerWrapperLeft}>
-                <IconI
+              <View style={detailRowInnerWrapperRight}>
+              <IconI
                   name="location-outline"
                   size={18}
                   color={Colors.primary600}
                 />
                 <Text style={detailsText}>{location || 'Not provided'}</Text>
               </View>
-              <View style={detailRowInnerWrapperRight}>
-                <IconI
+            </View>
+            <View style={detailRowWrapper}>
+              <View style={detailRowInnerWrapperLeft}>
+              <IconI
                   name="heart-half-outline"
                   size={18}
                   color={Colors.primary600}
                 />
                 <Text style={detailsText}>{maritalStatus || 'Not provided'}</Text>
               </View>
-            </View>
-            <View style={detailRowWrapper}>
-              <View style={detailRowInnerWrapperLeft}>
-                <IconMC
+              <View style={detailRowInnerWrapperRight}>
+              <IconMC
                   name="cake-variant-outline"
                   size={18}
                   color={Colors.primary600}
@@ -190,32 +196,27 @@ const ProfilePreviewModal: FC<Props> = ({
                   {calculateAge(profileData[0]?.dateOfBirth)}yrs
                 </Text>
               </View>
-              <View style={detailRowInnerWrapperRight}>
-                <IconMC
+            </View>
+            <View style={detailRowWrapper}>
+              <View style={detailRowInnerWrapperLeft}>
+              <IconMC
                   name="arrow-up-down"
                   size={18}
                   color={Colors.primary600}
                 />
                 <Text style={detailsText}>{profileData[0]?.height+"cm" || 'Not provided'}</Text>
               </View>
-            </View>
-           {profileData[0]?.horoscopePref !== 'IDontBelieveInHoroscopes' && <View style={detailRowWrapper}>
-              <View
-                style={{
-                  flexDirection: "row",
-                }}
-              >
-                <IconI
+             {profileData[0]?.horoscopePref !== 'IDontBelieveInHoroscopes' && <View style={detailRowInnerWrapperRight}>
+              <IconI
                   name="star-half-outline"
                   size={18}
-                  style={{ paddingTop: 5 }}
                   color={Colors.primary600}
                 />
                 <TouchableOpacity style={textButton} onPress={navigateScreen}>
                   <Text style={detailsText}>View Horoscope</Text>
                 </TouchableOpacity>
-              </View>
-            </View>}
+              </View>}
+            </View>
           </View>
         </View>
       </Modal>

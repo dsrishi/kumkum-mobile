@@ -98,7 +98,7 @@ const FavouriteScreen: FC = () => {
   }, [favoritesData]);
 
   const [selectedOptions, setSelectedOptions] = useState<{
-    [key: string]: { questionId: string; selectedOptions: string[] };
+    [key: string]: { questionId: string; selectedOptions: string[]; preferNotToSay: boolean };
   }>({});
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -154,13 +154,20 @@ const FavouriteScreen: FC = () => {
 
   const onPressNext = async () => {
     setIsLoading(true);
-    const selectedOptionsArray = Object.keys(selectedOptions).flatMap((key) => {
-      const quickPickId = selectedOptions[key].questionId;
-      return selectedOptions[key].selectedOptions.map((answerId) => ({
-        quickPickId: quickPickId,
-        quickPickAnswerId: answerId,
-        preferred: false,
-      }));
+    // const selectedOptionsArray = Object.keys(selectedOptions).flatMap((key) => {
+    //   const quickPickId = selectedOptions[key].questionId;
+    //   return selectedOptions[key].selectedOptions.map((answerId) => ({
+    //     quickPickId: quickPickId,
+    //     quickPickAnswerId: answerId,
+    //     preferred: selectedOptions[key].preferNotToSay,
+    //   }));
+    // });
+    const selectedOptionsArray = Object.keys(selectedOptions).map((key) => {
+      return {
+        quickPickId: selectedOptions[key].questionId,
+        quickPickAnswerId: selectedOptions[key].selectedOptions[0],
+        preferred: selectedOptions[key].preferNotToSay,
+      };
     });
 
     // const qeustionIds = ['71545a88-8877-465f-82fa-52cf36e12dcf',
@@ -172,6 +179,7 @@ const FavouriteScreen: FC = () => {
 
     // const allIncluded = qeustionIds.every(item => selectedOptionsArray?.map((x)=> x.quickPickId).includes(item));
 
+    console.log("selectedOptionsArray", selectedOptionsArray);
     if (selectedOptionsArray?.length === 6) {
       for (const selectedOption of selectedOptionsArray) {
         try {
@@ -196,7 +204,6 @@ const FavouriteScreen: FC = () => {
               // Await the profile percentage update to ensure sequential execution
               await updateProfilePercentage(value);
             }
-            console.log("Success", res.data);
           }
         } catch (error) {
           setIsLoading(false);

@@ -221,12 +221,7 @@ export type CreateProfileStackParamList = {
   [ScreenNames.ConfirmBioScreen]: undefined;
   [ScreenNames.BioShareDetailsScreen]: undefined;
   [ScreenNames.MainProfileScreen]: undefined;
-  [ScreenNames.EditProfileScreen]:
-    | {
-        profileData: MainProfileType[];
-        uploadPictures: ProfilePictureType[];
-      }
-    | undefined;
+  [ScreenNames.EditProfileScreen]: undefined;
   [ScreenNames.SuggestionsScreen]: undefined;
   [ScreenNames.SettingsScreen]: undefined;
   [ScreenNames.AccountSettingsScreen]: {

@@ -83,41 +83,42 @@ const ProfileDetailsSection: FC<Props> = ({
 
   return (
     <View style={container}>
-      <View style={detailRowWrapper}>
-        <View style={detailRowInnerWrapperLeft}>
+       <View style={detailRowWrapper}>
+        <View style={{ flexDirection: "row" }}>
           <IconI
             name="shield-checkmark-outline"
             size={20}
             color={Colors.primary300}
           />
           <Text style={detailsText}>
-            {(phone && phone + profileDetails?.email ? "," : '')+ profileDetails?.email?.substring(0, 13) + "..." || "Not provided"}
+            {(phone ? phone+', ': '')+profileDetails?.email ? profileDetails?.email : "Not provided"}
           </Text>
         </View>
-        <View style={detailRowInnerWrapperRight}>
-          <IconI name="briefcase-outline" size={20} color={Colors.primary300} />
+      </View>
+
+      <View style={detailRowWrapper}>
+        <View style={detailRowInnerWrapperLeft}>
+        <IconI name="briefcase-outline" size={20} color={Colors.primary300} />
           <Text style={detailsText}>
             {profileDetails?.career || "Not provided"}
           </Text>
         </View>
+        <View style={detailRowInnerWrapperRight}>
+        <IconI name="location-outline" size={20} color={Colors.primary300} />
+        <Text style={detailsText}>{location || "Not provided"}</Text>
+        </View>
       </View>
       <View style={detailRowWrapper}>
         <View style={detailRowInnerWrapperLeft}>
-          <IconI name="location-outline" size={20} color={Colors.primary300} />
-          <Text style={detailsText}>{location || "Not provided"}</Text>
-        </View>
-        <View style={detailRowInnerWrapperRight}>
-          <IconI
+        <IconI
             name="heart-half-outline"
             size={20}
             color={Colors.primary300}
           />
           <Text style={detailsText}>{maritalStatus || "Not provided"}</Text>
         </View>
-      </View>
-      <View style={detailRowWrapper}>
-        <View style={detailRowInnerWrapperLeft}>
-          <IconMC
+        <View style={detailRowInnerWrapperRight}>
+        <IconMC
             name="cake-variant-outline"
             size={20}
             color={Colors.primary300}
@@ -126,22 +127,24 @@ const ProfileDetailsSection: FC<Props> = ({
             {calculateAge(profileDetails?.dateOfBirth || "")}yrs
           </Text>
         </View>
-        <View style={detailRowInnerWrapperRight}>
-          <IconMC name="arrow-up-down" size={20} color={Colors.primary300} />
+      </View>
+      <View style={detailRowWrapper}>
+        <View style={detailRowInnerWrapperLeft}>
+        <IconMC name="arrow-up-down" size={20} color={Colors.primary300} />
           <Text style={detailsText}>
             {profileDetails?.height || "Not provided"}cm
+          </Text>
+        </View>
+        <View style={detailRowInnerWrapperRight}>
+        <IconSL name="graduation" size={20} color={Colors.primary300} />
+          <Text style={detailsText}>
+            {profileDetails?.education || "Not provided"}
           </Text>
         </View>
       </View>
       <View style={detailRowWrapper}>
         <View style={detailRowInnerWrapperLeft}>
-          <IconSL name="graduation" size={20} color={Colors.primary300} />
-          <Text style={detailsText}>
-            {profileDetails?.education || "Not provided"}
-          </Text>
-        </View>
-        <View style={detailRowInnerWrapperRight}>
-          <IconMC
+        <IconMC
             name="palette-swatch-outline"
             size={20}
             color={Colors.primary300}
@@ -152,23 +155,8 @@ const ProfileDetailsSection: FC<Props> = ({
             <Text style={detailsText}>No info about partner's marital</Text>
           )}
         </View>
-      </View>
-      {!isClickedSeeMore && !isInProfileDetailsPage ? (
-        <View style={seeMoreWrapper}>
-          <Text
-            style={seeMoreText}
-            onPress={() => {
-              setIsClickedSeeMore(true);
-            }}
-          >
-            See more
-          </Text>
-        </View>
-      ) : (
-        <View>
-          <View style={detailRowWrapper}>
-            <View style={detailRowInnerWrapperLeft}>
-              <IconMC
+        <View style={detailRowInnerWrapperRight}>
+        <IconMC
                 name="palette-swatch-outline"
                 size={20}
                 color={Colors.primary300}
@@ -189,9 +177,24 @@ const ProfileDetailsSection: FC<Props> = ({
               ) : (
                 <Text style={detailsText}>No info about workout</Text>
               )}
-            </View>
-            <View style={detailRowInnerWrapperRight}>
-              <IconMC
+        </View>
+      </View>
+      {!isClickedSeeMore && !isInProfileDetailsPage ? (
+        <View style={seeMoreWrapper}>
+          <Text
+            style={seeMoreText}
+            onPress={() => {
+              setIsClickedSeeMore(true);
+            }}
+          >
+            See more
+          </Text>
+        </View>
+      ) : (
+        <View>
+          <View style={detailRowWrapper}>
+            <View style={detailRowInnerWrapperLeft}>
+            <IconMC
                 name="palette-swatch-outline"
                 size={20}
                 color={Colors.primary300}
@@ -202,10 +205,8 @@ const ProfileDetailsSection: FC<Props> = ({
                 <Text style={detailsText}>No info about body shape</Text>
               )}
             </View>
-          </View>
-          <View style={detailRowWrapper}>
-            <View style={detailRowInnerWrapperLeft}>
-              <IconMC
+            <View style={detailRowInnerWrapperRight}>
+            <IconMC
                 name="palette-swatch-outline"
                 size={20}
                 color={Colors.primary300}
@@ -216,8 +217,10 @@ const ProfileDetailsSection: FC<Props> = ({
                 <Text style={detailsText}>No info about drink</Text>
               )}
             </View>
-            <View style={detailRowInnerWrapperRight}>
-              <IconMC
+          </View>
+          <View style={detailRowWrapper}>
+            <View style={detailRowInnerWrapperLeft}>
+            <IconMC
                 name="palette-swatch-outline"
                 size={20}
                 color={Colors.primary300}
@@ -228,10 +231,8 @@ const ProfileDetailsSection: FC<Props> = ({
                 <Text style={detailsText}>No info about smoke</Text>
               )}
             </View>
-          </View>
-          <View style={detailRowWrapper}>
-            <View style={{ flexDirection: "row" }}>
-              <IconMC
+            <View style={detailRowInnerWrapperRight}>
+            <IconMC
                 name="palette-swatch-outline"
                 size={20}
                 color={Colors.primary300}
@@ -243,6 +244,11 @@ const ProfileDetailsSection: FC<Props> = ({
               )}
             </View>
           </View>
+          {/* <View style={detailRowWrapper}>
+            <View style={{ flexDirection: "row" }}>
+             
+            </View>
+          </View> */}
           {isInProfileDetailsPage ? (
             <View style={detailRowWrapper}>
               <View

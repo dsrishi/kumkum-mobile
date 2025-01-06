@@ -127,7 +127,7 @@ const SuggestionsScreen: FC = () => {
     } else {
       if (response.data) {
         if (response.data[0].currentScreen === Screens.SelectRoleScreen) {
-          navigation.navigate(ScreenNames.SuggestionsScreen);
+          navigation.navigate(ScreenNames.SelectRoleScreen);
         } else if (
           response.data[0].currentScreen === Screens.ShareLocationScreen
         ) {
@@ -222,9 +222,9 @@ const SuggestionsScreen: FC = () => {
 
   useFocusEffect(
     useCallback(() => {
-      if (error && !MatchProfileResponseType) {
-        navigation.navigate(ScreenNames.LogInScreen);
-      }
+      // if (error && !MatchProfileResponseType) {
+      //   navigation.navigate(ScreenNames.LogInScreen);
+      // }
       if (freeSwipeLimitModalVisible || swipeCount > 5) {
         setFreeSwipeLimitModalVisible(true);
       }

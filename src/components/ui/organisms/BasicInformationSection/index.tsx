@@ -2,13 +2,14 @@ import { Text, View,TouchableOpacity } from "react-native";
 
 import EditProfileCard from "../../molecules/EditProfileCard";
 import EditProfileMultipleCard from "../../molecules/EditProfileMultipleCard";
-import { FC, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useState } from "react";
 import ImageSectionList from "../ImageSectionList";
 import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
 import styles from "./styles";
 import dayjs from "dayjs";
 import EditProfileModal from "../../molecules/EditProfileModal";
 import { getProfileData, getProfileImagesData } from "../../../../services/ProfileServices/ProfileService";
+import { useFocusEffect } from "@react-navigation/native";
 
 interface Props {
   //images: ProfilePictureType[];
@@ -36,7 +37,6 @@ const BasicInformationSection: FC<Props> = ({setIsProfileUpdated}) => {
   const fetchProfileImagesData = async () => {
     await getProfileImagesData().then((res) => {
       if (res.data) {
-        //const _profiles = res?.data?.map((profile: any) => profile?.blobUrl);
         setProfileImages(res?.data);
       }else{
         console.log("Error fetching profile images data");
@@ -46,19 +46,23 @@ const BasicInformationSection: FC<Props> = ({setIsProfileUpdated}) => {
       console.log("Error fetching profile images data");
     })
   }
-  useEffect(() => {
-    fetchProfileData();
-    fetchProfileImagesData()
-  }, []);
-
-  useEffect(() => {
-    if(updateCompleted){
+  useFocusEffect(
+    useCallback(() => {
       fetchProfileData();
       fetchProfileImagesData()
-      setUpdateCompleted(false);
-    }
-    
-  }, [updateCompleted]);
+    }, [])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      if(updateCompleted){
+        fetchProfileImagesData()
+        fetchProfileData();
+        setUpdateCompleted(false);
+        setIsProfileUpdated(false);
+      }
+    }, [updateCompleted])
+  );
 
   const { heading, headingWrapper, subheading, whiteDivider } = styles();
   const [modalVisible, setModalVisible] = useState<boolean>(false);
