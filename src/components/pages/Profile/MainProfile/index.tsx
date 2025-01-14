@@ -69,7 +69,6 @@ const MainProfileScreen: FC = () => {
   const [maritalStatus, setMaritalStatus] = useState("");
   const [location, setLocation] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [imgLoading, setImgLoading] = useState<boolean>(false);
 
   async function fetchCheckAuthMethod() {
     const method = await checkAuthMethod();
@@ -121,42 +120,53 @@ const MainProfileScreen: FC = () => {
   };
 
   const fetchProfileData = async () => {
-    setIsLoading(true);
-    await getProfileData()
-      .then((res) => {
-        if (res.error) {
-          console.log("Error", res.error);
-        } else {
-          setProfileData(res.data || []);
-        }
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
+    await getProfileData().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setProfileData(res.data || []);
+      }
+    });
   };
 
   const fetchUploadPictures = async () => {
-    setImgLoading(true);
-    await getUploadedPictures()
-      .then((res) => {
-        if (res.error) {
-          console.log("Error", res.error);
+    await getUploadedPictures().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setUploadPictures(res.data || []);
+      }
+    });
+  };
+
+  const handleLoad = async () => {
+    setIsLoading(true);
+    try {
+      const results = await Promise.allSettled([
+        await fetchProfileData(),
+        await fetchUploadPictures(),
+        await fetchCheckAuthMethod(),
+        await getMaritalStatus(),
+        await fetchCurrentLocation(),
+      ]);
+
+      // Process results
+      results.forEach((result, index) => {
+        if (result.status === "fulfilled") {
         } else {
-          setUploadPictures(res.data || []);
+          console.log(`Method ${index + 1} failed with:`, result.reason);
         }
-      })
-      .finally(() => {
-        setImgLoading(false);
       });
+    } catch (err) {
+      console.error("Unexpected error:", err);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useFocusEffect(
     useCallback(() => {
-      fetchProfileData();
-      fetchUploadPictures();
-      fetchCheckAuthMethod();
-      getMaritalStatus();
-      fetchCurrentLocation();
+      handleLoad();
     }, [])
   );
 
@@ -200,7 +210,7 @@ const MainProfileScreen: FC = () => {
               imageSource={{
                 uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
               }}
-              loading={imgLoading}
+              loading={isLoading}
             />
           </View>
           <Text style={profileNameText}>
@@ -218,26 +228,13 @@ const MainProfileScreen: FC = () => {
             style={{ bottom: 80 }}
           >
             <View style={profileDetailsSection}>
-              {isLoading ? (
-                <ActivityIndicator
-                  style={{
-                    alignSelf: "center",
-                    justifyContent: "center",
-                    flex: 8,
-                    paddingVertical: 20,
-                  }}
-                  size="large"
-                  animating={true}
-                  color={Colors.primary000}
-                />
-              ) : (
-                <ProfileDetailsSection
-                  profileDetails={profileData[0]}
-                  phone={phone}
-                  location={location}
-                  maritalStatus={maritalStatus}
-                />
-              )}
+              <ProfileDetailsSection
+                profileDetails={profileData[0]}
+                phone={phone}
+                location={location}
+                maritalStatus={maritalStatus}
+                loading={isLoading}
+              />
             </View>
             <View style={{ flex: 1, marginTop: 10 }}>
               <View style={warningTextView}>

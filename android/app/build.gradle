@@ -79,9 +79,10 @@ android {
         applicationId "com.upview.upviewdatingapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 14
-        versionName "1.0.14"
+        versionCode 15
+        versionName "1.0.15"
         vectorDrawables.useSupportLibrary = true
+        missingDimensionStrategy "store", "play"
     }
     signingConfigs {
         debug {
@@ -112,6 +113,34 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
+
+    // flavorDimensions "store"
+    // productFlavors {
+    //     play {
+    //         dimension "store"
+    //         // Customize for Play Store
+    //     }
+    //     amazon {
+    //         dimension "store"
+    //         // Customize for Amazon
+    //     }
+    // }
+    flavorDimensions "appstore"
+
+    productFlavors {
+        googlePlay {
+            dimension "appstore"
+            missingDimensionStrategy "store", "play"
+                    }
+
+        amazon {
+            dimension "appstore"
+            missingDimensionStrategy "store", "amazon"
+                }
+ }
+ tasks.register("installDebug") {
+    dependsOn "installGooglePlayDebug" // Or the variant you prefer
+}
 }
 
 dependencies {
@@ -119,7 +148,10 @@ dependencies {
     implementation("com.facebook.react:react-android")
     implementation 'com.facebook.android:facebook-android-sdk:latest.release'
     implementation ("com.google.android.gms:play-services-auth:21.0.0")
+    implementation 'com.android.billingclient:billing:6.0.1'
 
+    implementation project(':react-native-iap')
+    
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {

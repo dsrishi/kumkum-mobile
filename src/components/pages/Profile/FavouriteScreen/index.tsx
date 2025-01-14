@@ -178,8 +178,6 @@ const FavouriteScreen: FC = () => {
     //   'aee59931-1291-4043-a9aa-16bbd3d35d20'];
 
     // const allIncluded = qeustionIds.every(item => selectedOptionsArray?.map((x)=> x.quickPickId).includes(item));
-
-    console.log("selectedOptionsArray", selectedOptionsArray);
     if (selectedOptionsArray?.length === 6) {
       for (const selectedOption of selectedOptionsArray) {
         try {

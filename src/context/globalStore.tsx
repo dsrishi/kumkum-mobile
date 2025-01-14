@@ -13,6 +13,8 @@ interface GlobalContextType {
     skipStep: boolean;
     setSkipStep: (val: boolean) => void;
     clear: () => void;
+    profileLoading: boolean;
+    setProfileLoading: (val: boolean) => void;
 }
 
 
@@ -22,6 +24,7 @@ const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
 export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const STORED_SKIP_STEP = 'STORED_SKIP_STEP';
     const [skipStep, setSkipStep] = useState<boolean>(false);
+    const [profileLoading, setProfileLoading] = useState<boolean>(false);
 
     const getStoredSkipStep = async () => {
         const val = await AsyncStorage.getItem(STORED_SKIP_STEP);
@@ -38,12 +41,15 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         setSkipStep(false);
     };
 
+
     return (
         <GlobalContext.Provider
             value={{
                 skipStep,
                 setSkipStep: setStoredSkipStep,
                 clear,
+                profileLoading,
+                setProfileLoading,
             }}>
             {children}
         </GlobalContext.Provider>

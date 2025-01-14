@@ -751,6 +751,18 @@ export const updateProfileCompletePercentage = async (value: number) => {
   return { data, error };
 };
 
+export const updatePremium = async (value: boolean) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ premium: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+
 export const updateProfilePercentageValue = async (isIncrement: boolean, value: number) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data: currentData, error: fetchError } = await supabase

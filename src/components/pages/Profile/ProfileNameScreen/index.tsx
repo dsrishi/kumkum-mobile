@@ -254,7 +254,7 @@ const ProfileNameScreen: FC = () => {
                   />
                 </View>
               </View>
-              {displayName && !isUse && suggestions?.length > 0 ? (
+              {(!isUse && suggestions?.length > 0) && (
                 <View style={existNameWarningSection}>
                   <View style={contentPoint}>
                     <IconI
@@ -313,7 +313,7 @@ const ProfileNameScreen: FC = () => {
                     </View>
                   </View>
                 </View>
-              ) : null}
+              )}
             </KeyboardAwareScrollView>
           </ScrollView>
         </View>

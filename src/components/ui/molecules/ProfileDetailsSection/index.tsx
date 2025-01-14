@@ -9,6 +9,7 @@ import { MainProfileType } from "../../../../dataTypes";
 import { calculateAge } from "../../../../helpers/Utils/Utils";
 import styles from "./styles";
 import { getQuestionAnswer } from "../../../../services/ProfileServices/ProfileService";
+import { ActivityIndicator } from "react-native-paper";
 
 interface Props {
   profileDetails: MainProfileType;
@@ -17,6 +18,7 @@ interface Props {
   location?: string;
   isInProfileDetailsPage?: boolean;
   onPressHoroscope?: () => void;
+  loading?: boolean;
 }
 
 const ProfileDetailsSection: FC<Props> = ({
@@ -26,6 +28,7 @@ const ProfileDetailsSection: FC<Props> = ({
   phone,
   maritalStatus,
   location,
+  loading,
 }) => {
   const {
     container,
@@ -81,9 +84,21 @@ const ProfileDetailsSection: FC<Props> = ({
     fetchQuetionAnswer("3d2bff22-e5f3-4129-9c53-c21070811a22");
   }, []);
 
-  return (
+  return loading ? (
+    <ActivityIndicator
+      style={{
+        alignSelf: "center",
+        justifyContent: "center",
+        flex: 8,
+        paddingVertical: 20,
+      }}
+      size="large"
+      animating={true}
+      color={Colors.primary000}
+    />
+  ) : (
     <View style={container}>
-       <View style={detailRowWrapper}>
+      <View style={detailRowWrapper}>
         <View style={{ flexDirection: "row" }}>
           <IconI
             name="shield-checkmark-outline"
@@ -91,26 +106,28 @@ const ProfileDetailsSection: FC<Props> = ({
             color={Colors.primary300}
           />
           <Text style={detailsText}>
-            {(phone ? phone+', ': '')+profileDetails?.email ? profileDetails?.email : "Not provided"}
+            {(phone ? phone + ", " : "") + profileDetails?.email
+              ? profileDetails?.email
+              : "Not provided"}
           </Text>
         </View>
       </View>
 
       <View style={detailRowWrapper}>
         <View style={detailRowInnerWrapperLeft}>
-        <IconI name="briefcase-outline" size={20} color={Colors.primary300} />
+          <IconI name="briefcase-outline" size={20} color={Colors.primary300} />
           <Text style={detailsText}>
             {profileDetails?.career || "Not provided"}
           </Text>
         </View>
         <View style={detailRowInnerWrapperRight}>
-        <IconI name="location-outline" size={20} color={Colors.primary300} />
-        <Text style={detailsText}>{location || "Not provided"}</Text>
+          <IconI name="location-outline" size={20} color={Colors.primary300} />
+          <Text style={detailsText}>{location || "Not provided"}</Text>
         </View>
       </View>
       <View style={detailRowWrapper}>
         <View style={detailRowInnerWrapperLeft}>
-        <IconI
+          <IconI
             name="heart-half-outline"
             size={20}
             color={Colors.primary300}
@@ -118,7 +135,7 @@ const ProfileDetailsSection: FC<Props> = ({
           <Text style={detailsText}>{maritalStatus || "Not provided"}</Text>
         </View>
         <View style={detailRowInnerWrapperRight}>
-        <IconMC
+          <IconMC
             name="cake-variant-outline"
             size={20}
             color={Colors.primary300}
@@ -130,13 +147,13 @@ const ProfileDetailsSection: FC<Props> = ({
       </View>
       <View style={detailRowWrapper}>
         <View style={detailRowInnerWrapperLeft}>
-        <IconMC name="arrow-up-down" size={20} color={Colors.primary300} />
+          <IconMC name="arrow-up-down" size={20} color={Colors.primary300} />
           <Text style={detailsText}>
             {profileDetails?.height || "Not provided"}cm
           </Text>
         </View>
         <View style={detailRowInnerWrapperRight}>
-        <IconSL name="graduation" size={20} color={Colors.primary300} />
+          <IconSL name="graduation" size={20} color={Colors.primary300} />
           <Text style={detailsText}>
             {profileDetails?.education || "Not provided"}
           </Text>
@@ -144,7 +161,7 @@ const ProfileDetailsSection: FC<Props> = ({
       </View>
       <View style={detailRowWrapper}>
         <View style={detailRowInnerWrapperLeft}>
-        <IconMC
+          <IconMC
             name="palette-swatch-outline"
             size={20}
             color={Colors.primary300}
@@ -156,27 +173,27 @@ const ProfileDetailsSection: FC<Props> = ({
           )}
         </View>
         <View style={detailRowInnerWrapperRight}>
-        <IconMC
-                name="palette-swatch-outline"
-                size={20}
-                color={Colors.primary300}
-              />
-              {Workout ? (
-                <Text style={detailsText}>
-                  Workout,{" "}
-                  {Workout === "No, Never"
-                    ? "never"
-                    : Workout === "Yes, often"
-                      ? "often"
-                      : Workout === "Yes, sometimes"
-                        ? "sometimes"
-                        : Workout === "Rarely"
-                          ? "rarely"
-                          : Workout}
-                </Text>
-              ) : (
-                <Text style={detailsText}>No info about workout</Text>
-              )}
+          <IconMC
+            name="palette-swatch-outline"
+            size={20}
+            color={Colors.primary300}
+          />
+          {Workout ? (
+            <Text style={detailsText}>
+              Workout,{" "}
+              {Workout === "No, Never"
+                ? "never"
+                : Workout === "Yes, often"
+                  ? "often"
+                  : Workout === "Yes, sometimes"
+                    ? "sometimes"
+                    : Workout === "Rarely"
+                      ? "rarely"
+                      : Workout}
+            </Text>
+          ) : (
+            <Text style={detailsText}>No info about workout</Text>
+          )}
         </View>
       </View>
       {!isClickedSeeMore && !isInProfileDetailsPage ? (
@@ -194,7 +211,7 @@ const ProfileDetailsSection: FC<Props> = ({
         <View>
           <View style={detailRowWrapper}>
             <View style={detailRowInnerWrapperLeft}>
-            <IconMC
+              <IconMC
                 name="palette-swatch-outline"
                 size={20}
                 color={Colors.primary300}
@@ -206,13 +223,17 @@ const ProfileDetailsSection: FC<Props> = ({
               )}
             </View>
             <View style={detailRowInnerWrapperRight}>
-            <IconMC
+              <IconMC
                 name="palette-swatch-outline"
                 size={20}
                 color={Colors.primary300}
               />
               {drink ? (
-                <Text style={detailsText}>{drink === 'Socially' ? 'Drink Socially' : 'No Drinking habit'}</Text>
+                <Text style={detailsText}>
+                  {drink === "Socially"
+                    ? "Drink Socially"
+                    : "No Drinking habit"}
+                </Text>
               ) : (
                 <Text style={detailsText}>No info about drink</Text>
               )}
@@ -220,7 +241,7 @@ const ProfileDetailsSection: FC<Props> = ({
           </View>
           <View style={detailRowWrapper}>
             <View style={detailRowInnerWrapperLeft}>
-            <IconMC
+              <IconMC
                 name="palette-swatch-outline"
                 size={20}
                 color={Colors.primary300}
@@ -232,7 +253,7 @@ const ProfileDetailsSection: FC<Props> = ({
               )}
             </View>
             <View style={detailRowInnerWrapperRight}>
-            <IconMC
+              <IconMC
                 name="palette-swatch-outline"
                 size={20}
                 color={Colors.primary300}
