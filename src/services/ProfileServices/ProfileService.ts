@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { decode } from "base64-arraybuffer";
 import { nanoid } from "nanoid/non-secure";
 import { supabase } from "../../api/Supabase";
+import { Screens } from "../../dataTypes";
 
 //-----------------Insert Functions-------------------//
 
@@ -83,6 +84,18 @@ export const addQuickPicksAndFavorites = async (
 
   return { data, error };
 };
+
+export const alreadyAddedQuickPicks = async (quickPickId : string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_quick_picks")
+    .select("quickPickId")
+    .eq("quickPickId", quickPickId)
+    .eq("profileId", getUserToken)
+    .single();
+
+  return { data, error };
+}
 
 export const addOrUpdateQuickPicksAndFavorites = async (
   quickPickId: string,
@@ -342,6 +355,61 @@ export const getFilteredValues = async () => {
   return { data, error };
 };
 
+export const getReligion = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("religion")
+    .eq("id", getUserToken)
+    .single();
+
+  return { data, error };
+};
+
+export const getMarital= async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_quick_picks")
+    .select("quickPickAnswerId")
+    .eq("profileId", getUserToken)
+    .eq("quickPickId", "03977c9f-f351-4407-9bba-905fd4cbd14b")
+    .single();
+
+    if(data){
+      const { data: maritalData, error: maritalError } = await supabase
+      .from("quick_pick_answers")
+      .select("answer")
+      .eq("id", data.quickPickAnswerId)
+      .single();
+
+      return { data: maritalData, error: maritalError };
+    }else{
+      return { data: null, error };
+    }
+};
+
+export const getQuestionAnswer= async (quickPickId : string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_quick_picks")
+    .select("quickPickAnswerId")
+    .eq("profileId", getUserToken)
+    .eq("quickPickId", quickPickId)
+    .single();
+
+    if(data){
+      const { data: resData, error: resError } = await supabase
+      .from("quick_pick_answers")
+      .select("answer")
+      .eq("id", data.quickPickAnswerId)
+      .single();
+
+      return { data: resData, error: resError };
+    }else{
+      return { data: null, error };
+    }
+};
+
 export const getPreferredReligion = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -362,6 +430,25 @@ export const getProfilePercentage = async () => {
   return { data, error };
 };
 
+export const getUserGender = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("gender")
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
+export const getCurrentScreen = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("currentScreen")
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
 //-----------------Update Functions-------------------//
 
 export const updateRole = async (value: string) => {
@@ -603,6 +690,17 @@ export const updateHoroscopePref = async (value: string) => {
   return { data, error };
 };
 
+export const updateSignUp = async (value: Screens) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ currentScreen: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
 export const updateBio = async (value: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -665,10 +763,20 @@ export const updateProfileCompletePercentage = async (value: number) => {
   return { data, error };
 };
 
-export const updateProfilePercentageValue = async (
-  isIncrement: boolean,
-  value: number
-) => {
+
+export const updatePremium = async (value: boolean) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ premium: value })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+
+export const updateProfilePercentageValue = async (isIncrement: boolean, value: number) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data: currentData, error: fetchError } = await supabase
     .from("profiles")

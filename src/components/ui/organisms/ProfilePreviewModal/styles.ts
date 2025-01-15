@@ -123,7 +123,7 @@ export default (width: number): Styles =>
     textButton: {
       backgroundColor: Colors.primary400,
       borderRadius: 10,
-      paddingVertical: 5,
+      paddingVertical: 2,
       paddingRight: 10,
       marginLeft: 10,
     },

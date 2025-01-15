@@ -20,20 +20,40 @@ import IconF from "react-native-vector-icons/Feather";
 import IconI from "react-native-vector-icons/Ionicons";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
-import { updateBio } from "../../../../../services/ProfileServices/ProfileService";
+import { getProfilePercentage, getUploadedPictures, updateBio, updateSignUp } from "../../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import useGqlQuery from "../../../../../graphQl/useGqlQuery";
 import { useNavigation } from "@react-navigation/native";
+import { ProfilePictureType, Screens } from "../../../../../dataTypes";
+import ProfileSuccessModal from "../../../../ui/organisms/ProfileSuccessModal";
 
 const ConfirmBioScreen: FC = () => {
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.ConfirmBioScreen>["navigation"]
     >();
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault(); // Prevent the default behavior
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+  
   const [generatedBio, setGeneratedBio] = useState<string>("");
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(true);
-  const navigateToShareDetailsScreen = () => {
-    navigation.navigate(ScreenNames.BioShareDetailsScreen);
+  const [visibleSuccessModal, setVisibleSuccessModal] = useState(false);
+  const [profilePercentage, setProfilePercentage] = useState<number>(0);
+  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+      []
+    );
+  // const navigateToShareDetailsScreen = () => {
+  //   navigation.navigate(ScreenNames.BioShareDetailsScreen);
+  // };
+
+  const navigateToMainProfile = async () => {
+    navigation.navigate(ScreenNames.MainProfileScreen);
   };
 
   useEffect(() => {
@@ -52,15 +72,52 @@ const ConfirmBioScreen: FC = () => {
   };
 
   const onPressContinue = async () => {
-    await updateBio(generatedBio).then((res) => {
+    await updateBio(generatedBio).then(async (res) => {
       if (res.error) {
         console.log("Error", res.error);
       } else {
+        await updateSignUp(Screens.MainProfileScreen);
         updateProfilePercentage(4);
-        navigateToShareDetailsScreen();
+        setVisibleSuccessModal(true);
       }
     });
   };
+
+  const fetchUploadPictures = async () => {
+      await getUploadedPictures().then((res) => {
+        if (res.error) {
+          console.log("Error", res.error);
+        } else {
+          setUploadPictures(res.data || []);
+        }
+      });
+    };
+
+  const getProfilePercentageData = async () => {
+      await getProfilePercentage().then((res) => {
+        if (res.error) {
+          console.log("Error in getting profile percentage", res.error);
+        } else {
+          if (res.data) {
+            setProfilePercentage(res.data[0].profilePercentage || 0);
+          }
+        }
+      });
+    };
+
+    useEffect(() => {
+      fetchUploadPictures();
+      getProfilePercentageData();
+    }, []);
+
+    const hideSuccessModal = () => {
+      setVisibleSuccessModal(false);
+    };
+
+    const skipScreen = async () => {
+      await updateSignUp(Screens.MainProfileScreen);
+      setVisibleSuccessModal(true);
+    }
 
   const {
     container,
@@ -93,7 +150,7 @@ const ConfirmBioScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
           <ProfileProgressBarSection progress={2} />
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={navigationWrapper}
             onPress={() => navigation.goBack()}
           >
@@ -104,7 +161,7 @@ const ConfirmBioScreen: FC = () => {
               color={Colors.primary600}
             />
             <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
         <Pressable style={headingWrapper} onPress={Keyboard.dismiss}>
           <Text style={heading}>
@@ -168,8 +225,18 @@ const ConfirmBioScreen: FC = () => {
               onPress={onPressContinue}
               isPrimary
             />
+            <Text style={skipText} onPress={skipScreen}>
+              I'll do this later.
+            </Text>
           </View>
         </View>
+        <ProfileSuccessModal
+          profileImage={uploadPictures[uploadPictures.length - 1]?.blobUrl}
+          profilePercentage={profilePercentage}
+          visible={visibleSuccessModal}
+          hideModal={hideSuccessModal}
+          onPressButton={navigateToMainProfile}
+        />
       </View>
     </View>
   );

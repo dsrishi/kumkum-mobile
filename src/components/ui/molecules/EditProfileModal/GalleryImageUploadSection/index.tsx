@@ -29,7 +29,7 @@ const GalleryImageUploadSection: FC<Props> = ({
     viewImageInnerWrapper,
   } = styles();
   return (
-    <View>
+    <View style={{width:'45%'}}>
       <View key={key}>
         {(image?.url || image?.base64) ? (
           <View style={addImageWrapper}>

@@ -113,7 +113,7 @@ const MainProfilePreviewCard: FC<Props> = ({
           variables,
         }).then((res) => {
           if (res.data) {
-            console.log(res.data.createInteraction.data.message);
+            console.log("message : ",res.data.createInteraction.data.message);
             if (res.data.createInteraction.data.message === "It's a Match") {
               console.log("It's a match");
               navigateToMatchScreen(item.profile.id, item.percentage);
@@ -408,12 +408,18 @@ const MainProfilePreviewCard: FC<Props> = ({
         }}
       >
         <View style={actionWrapper}>
-          <TouchableOpacity style={actionContainer}>
+          <TouchableOpacity style={actionContainer} onPress={() => {
+             runOnJS(createInteraction)(InteractionType.SUPER_DISLIKE);
+             runOnJS(onSwipe)();
+          }}>
             <Text style={emojiText}>🥴</Text>
             <Text style={actionText}>Super Dislike</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => {}}
+            onPress={() => {
+              runOnJS(createInteraction)(InteractionType.SUPER_LIKE);
+              runOnJS(onSwipe)();
+            }}
             style={[actionContainer, { paddingLeft: 30 }]}
           >
             <Text style={emojiText}>😍</Text>

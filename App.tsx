@@ -6,12 +6,10 @@ import {
   remoteMessageListener,
 } from "./src/helpers/NotificationsHelper/NotificationsHelper";
 
-import AccountSettingsScreen from "./src/components/pages/AccountSettingsScreen";
 import { ApolloProvider } from "@apollo/client";
 import BioShareDetailsScreen from "./src/components/pages/Profile/BioScreen/BioShareDetailsScreen";
 import BirthDayScreen from "./src/components/pages/Profile/BirthDayScreen";
 import CareerScreen from "./src/components/pages/Profile/CareerScreen";
-import ChangePasswordScreen from "./src/components/pages/ChangePasswordScreen";
 import ChatMainScreen from "./src/components/pages/Chat/ChatMainScreen";
 import ChatScreen from "./src/components/pages/Chat/ChatScreen";
 import ChatSettingsScreen from "./src/components/pages/Chat/ChatSettingsScreen";
@@ -62,6 +60,11 @@ import VerifyEmailScreen from "./src/components/pages/Verification/EmailVerifica
 import VerifyPhoneScreen from "./src/components/pages/Verification/PhoneNumberVerification/VerifyPhoneScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { gqlClient } from "./src/api/ApolloClient";
+import { supabase } from "./src/api/Supabase";
+import AccountSettingsScreen from "./src/components/pages/AccountSettingsScreen";
+import ChangePasswordScreen from "./src/components/pages/ChangePasswordScreen";
+import { GlobalProvider } from "./src/context/globalStore";
+import ProfileModelHoroscopeScreen from "./src/components/pages/Profile/HoroscopeScreen/ProfileModelHoroscopeScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -71,6 +74,7 @@ const App: FC = () => {
     remoteMessageListener();
   }, []);
   return (
+    <GlobalProvider>
     <ApolloProvider client={gqlClient}>
       <SafeAreaProvider>
         <PaperProvider>
@@ -100,7 +104,7 @@ const App: FC = () => {
                 <Stack.Screen
                   name="LogInScreen"
                   component={LogInScreen}
-                  options={{ headerShown: false }}
+                  options={{ headerShown: false, gestureEnabled: false }}
                 />
                 <Stack.Screen
                   name="SignUpScreen"
@@ -150,7 +154,7 @@ const App: FC = () => {
                 <Stack.Screen
                   name="SelectRoleScreen"
                   component={SelectRoleScreen}
-                  options={{ headerShown: false }}
+                  options={{ headerShown: false, gestureEnabled: false }}
                 />
                 <Stack.Screen
                   name="ShareLocationScreen"
@@ -190,7 +194,7 @@ const App: FC = () => {
                 <Stack.Screen
                   name="EducationScreen"
                   component={EducationScreen}
-                  options={{ headerShown: false }}
+                  options={{ headerShown: false, gestureEnabled: false }}
                 />
                 <Stack.Screen
                   name="CareerScreen"
@@ -213,6 +217,11 @@ const App: FC = () => {
                   options={{ headerShown: false }}
                 />
                 <Stack.Screen
+                  name="ProfileModelHoroscopeScreen"
+                  component={ProfileModelHoroscopeScreen}
+                  options={{ headerShown: false }}
+                />
+                <Stack.Screen
                   name="HoroscopeDetailsScreen"
                   component={HoroscopeDetailsScreen}
                   options={{ headerShown: false }}
@@ -230,27 +239,27 @@ const App: FC = () => {
                 <Stack.Screen
                   name="QuickPicksScreen"
                   component={QuickPicksScreen}
-                  options={{ headerShown: false }}
+                  options={{ headerShown: false, gestureEnabled: false }}
                 />
                 <Stack.Screen
                   name="FavouriteScreen"
                   component={FavouriteScreen}
-                  options={{ headerShown: false }}
+                  options={{ headerShown: false, gestureEnabled: false }}
                 />
                 <Stack.Screen
                   name="ConfirmBioScreen"
                   component={ConfirmBioScreen}
-                  options={{ headerShown: false }}
+                  options={{ headerShown: false, gestureEnabled: false }}
                 />
                 <Stack.Screen
                   name="BioShareDetailsScreen"
                   component={BioShareDetailsScreen}
-                  options={{ headerShown: false }}
+                  options={{ headerShown: false, gestureEnabled: false }}
                 />
                 <Stack.Screen
                   name="MainProfileScreen"
                   component={MainProfileScreen}
-                  options={{ headerShown: false }}
+                  options={{ headerShown: false, gestureEnabled: false }}
                 />
                 <Stack.Screen
                   name="EditProfileScreen"
@@ -260,7 +269,7 @@ const App: FC = () => {
                 <Stack.Screen
                   name="SuggestionsScreen"
                   component={SuggestionsScreen}
-                  options={{ headerShown: false }}
+                  options={{ headerShown: false, gestureEnabled: false }}
                 />
                 <Stack.Screen
                   name="ProfileDetailsScreen"
@@ -338,6 +347,7 @@ const App: FC = () => {
         </PaperProvider>
       </SafeAreaProvider>
     </ApolloProvider>
+    </GlobalProvider>
   );
 };
 

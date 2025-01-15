@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useCallback, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
@@ -11,20 +11,43 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
-import { updateGenderPref } from "../../../../services/ProfileServices/ProfileService";
+import { getUserGender, updateGenderPref, updateProfilePercentageValue, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { Screens } from "../../../../dataTypes";
 
 const GenderPreferenceScreen: FC = () => {
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.GenderPreferenceScreen>["navigation"]
     >();
+
   const [checked, setChecked] = useState("");
-  const navigateToBirthdayScreen = () => {
+  const navigateToBirthdayScreen = async () => {
+    await updateSignUp(Screens.BirthDayScreen)
     updateProfilePercentage(3);
     navigation.navigate(ScreenNames.BirthDayScreen);
   };
+
+  const fetchUserGender = async () => {
+    await getUserGender().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        if (res.data && res.data[0]) {
+          setChecked(
+            res.data[0].gender === 'Male' ? 'Female' : 'Male'
+          );
+        }
+      }
+    });
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchUserGender();
+    }, [])
+  );
 
   const onPressNext = () => {
     if (checked) {
@@ -37,6 +60,12 @@ const GenderPreferenceScreen: FC = () => {
       });
     }
   };
+
+  const goBack = async () => {
+    await updateSignUp(Screens.GenderSelectionScreen)
+    await updateProfilePercentageValue(false, 3);
+    navigation.goBack();
+  }
   const {
     container,
     gradientView,
@@ -67,7 +96,7 @@ const GenderPreferenceScreen: FC = () => {
           <ProfileProgressBarSection />
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
           >
             <IconF
               style={iconView}

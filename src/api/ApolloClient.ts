@@ -6,10 +6,10 @@ import {
 } from "@apollo/client";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { GraphQlOptions } from "../constants";
+import Config from "react-native-config";
 import { setContext } from "@apollo/client/link/context";
 
-const httpLink = createHttpLink({ uri: GraphQlOptions.GRAPHQL_URL });
+const httpLink = createHttpLink({ uri: Config.GRAPHQL_URL });
 
 const authLink = setContext(async (_, { headers }) => {
   const token = await AsyncStorage.getItem("access_token");

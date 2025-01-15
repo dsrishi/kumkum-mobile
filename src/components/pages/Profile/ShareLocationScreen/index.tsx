@@ -2,11 +2,13 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import {
   updateLatitude,
   updateLongitude,
+  updateProfilePercentageValue,
+  updateSignUp,
 } from "../../../../services/ProfileServices/ProfileService";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -14,14 +16,17 @@ import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import IconF from "react-native-vector-icons/Feather";
 import InfoModal from "../../../ui/organisms/InfoModal";
-import { LocationType } from "../../../../dataTypes";
+import { LocationType, Screens } from "../../../../dataTypes";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { fetchLocation } from "../../../../helpers/LocationHelper/LocationHelper";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
+import { useGlobalContext } from "../../../../context/globalStore";
+import requestLocationPermission from "../../../../helpers/Utils/LocationPermission";
 
 const ShareLocationScreen: FC = () => {
+  const { setSkipStep } = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.ShareLocationScreen>["navigation"]
@@ -31,36 +36,51 @@ const ShareLocationScreen: FC = () => {
   const [isLocationFetching, setIsLocationFetching] = useState<boolean>(false);
 
   const navigateToProfileName = async () => {
-    const location: LocationType = (await fetchLocation()) as LocationType;
-    if (location) {
-      setIsLocationFetching(true);
-      updateLatitude(location.coords.latitude).then((res) => {
-        if (res.data) {
-          updateLongitude(location.coords.longitude).then((result) => {
-            if (result.data) {
-              updateProfilePercentage(5);
-              navigation.navigate(ScreenNames.ProfileNameScreen);
-              setIsLocationFetching(false);
-            } else {
-              setIsLocationFetching(false);
-              console.log("Error in updating longitude", result.error);
-            }
-          });
-        } else {
-          setIsLocationFetching(false);
-          console.log("Error in updating latitude", res.error);
-        }
-      });
+    const access = await requestLocationPermission();
+    if (access) {
+      const location: LocationType = (await fetchLocation()) as LocationType;
+      if (location) {
+        setIsLocationFetching(true);
+        updateLatitude(location.coords.latitude).then((res) => {
+          if (res.data) {
+            updateLongitude(location.coords.longitude).then(async (result) => {
+              if (result.data) {
+                setSkipStep(false);
+                await updateSignUp(Screens.ProfileNameScreen)
+                updateProfilePercentage(5);
+                navigation.navigate(ScreenNames.ProfileNameScreen);
+                setIsLocationFetching(false);
+              } else {
+                setIsLocationFetching(false);
+                console.log("Error in updating longitude", result.error);
+              }
+            });
+          } else {
+            setIsLocationFetching(false);
+            console.log("Error in updating latitude", res.error);
+          }
+        });
+      }
+    } else {
+      setIsLocationFetching(false);
     }
   };
 
-  const skipToProfileNameScreen = () => {
+  const skipToProfileNameScreen = async () => {
+    setSkipStep(true);
+    await updateSignUp(Screens.ProfileNameScreen)
     navigation.navigate(ScreenNames.ProfileNameScreen);
   };
 
   const hideInfoModal = () => {
     setInfoModalVisible(false);
   };
+
+  const onHandleAllowLocation = async () => {
+    setIsLocationFetching(true);
+    //setInfoModalVisible(true);
+    await navigateToProfileName();
+  }
   const {
     container,
     gradientView,
@@ -78,6 +98,13 @@ const ShareLocationScreen: FC = () => {
     contentItemWrapper,
     contentText,
   } = styles();
+
+  const goBack = async () => {
+    await updateSignUp(Screens.SelectRoleScreen)
+    await updateProfilePercentageValue(false, 3);
+    navigation.goBack();
+  }
+
   return (
     <View style={container}>
       <View style={gradientView}>
@@ -91,7 +118,7 @@ const ShareLocationScreen: FC = () => {
         <ProfileProgressBarSection />
         <TouchableOpacity
           style={navigationWrapper}
-          onPress={() => navigation.goBack()}
+          onPress={goBack}
         >
           <IconF
             style={iconView}
@@ -130,10 +157,7 @@ const ShareLocationScreen: FC = () => {
           <View>
             <DButton
               title="Allow Location"
-              onPress={() => {
-                setIsLocationFetching(true);
-                setInfoModalVisible(true);
-              }}
+              onPress={onHandleAllowLocation}
               isPrimary
               isLoading={isLocationFetching}
             />
@@ -142,11 +166,11 @@ const ShareLocationScreen: FC = () => {
             </Text>
           </View>
         </View>
-        <InfoModal
+        {/* <InfoModal
           visible={infoModalVisible}
           hideModal={hideInfoModal}
           onPressButton={navigateToProfileName}
-        />
+        /> */}
       </View>
     </View>
   );

@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
@@ -11,17 +11,30 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
-import { updateEducation } from "../../../../services/ProfileServices/ProfileService";
+import { updateEducation, updateProfilePercentageValue, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
+import { useGlobalContext } from "../../../../context/globalStore";
+import { Screens } from "../../../../dataTypes";
 
 const EducationScreen: FC = () => {
+  const { setSkipStep } = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.EducationScreen>["navigation"]
     >();
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault(); // Prevent the default behavior
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+
   const [checked, setChecked] = useState("");
-  const navigateToCareerScreen = () => {
+  const navigateToCareerScreen = async () => {
+    await updateSignUp(Screens.CareerScreen);
     navigation.navigate(ScreenNames.CareerScreen);
   };
 
@@ -31,6 +44,7 @@ const EducationScreen: FC = () => {
         if (res.error) {
           console.log(res.error);
         } else {
+          setSkipStep(false);
           updateProfilePercentage(5);
           navigateToCareerScreen();
         }
@@ -39,6 +53,7 @@ const EducationScreen: FC = () => {
   };
 
   const skipToCareer = () => {
+    setSkipStep(true);
     navigateToCareerScreen();
   };
 
@@ -54,6 +69,12 @@ const EducationScreen: FC = () => {
     radioButtonText,
     skipText,
   } = styles();
+
+  const goBack = async () => {
+    await updateProfilePercentageValue(false, 5);
+    await updateSignUp(Screens.ProfilePictureMainScreen);
+    navigation.goBack();
+  }
   return (
     <View style={container}>
       <View style={gradientView}>

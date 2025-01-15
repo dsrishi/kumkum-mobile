@@ -15,6 +15,7 @@
 		185B71AB7092758D9D30413F /* Pods_UpViewDatingApp_UpViewDatingAppTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3663DDA1ADC9F1F42C328E9D /* Pods_UpViewDatingApp_UpViewDatingAppTests.framework */; };
 		86F89E572C3D957A00C26A1A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 86F89E562C3D957A00C26A1A /* GoogleService-Info.plist */; };
 		86F89E582C3D957A00C26A1A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 86F89E562C3D957A00C26A1A /* GoogleService-Info.plist */; };
+		B0450B59F3690C6D41244E67 /* libPods-UpViewDatingApp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = EDE449CFAC799E1349EF4AC9 /* libPods-UpViewDatingApp.a */; };
 		BB33DB1177C2980CCA283372 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F650CD0F6B7CE06EB013AC79 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
@@ -48,6 +49,7 @@
 		BC0F87E862DC7DD3AF64EA9A /* Pods-UpViewDatingApp-UpViewDatingAppTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-UpViewDatingApp-UpViewDatingAppTests.release.xcconfig"; path = "Target Support Files/Pods-UpViewDatingApp-UpViewDatingAppTests/Pods-UpViewDatingApp-UpViewDatingAppTests.release.xcconfig"; sourceTree = "<group>"; };
 		C235978F82D6A10785C95C14 /* Pods-UpViewDatingApp-UpViewDatingAppTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-UpViewDatingApp-UpViewDatingAppTests.debug.xcconfig"; path = "Target Support Files/Pods-UpViewDatingApp-UpViewDatingAppTests/Pods-UpViewDatingApp-UpViewDatingAppTests.debug.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		EDE449CFAC799E1349EF4AC9 /* libPods-UpViewDatingApp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-UpViewDatingApp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F650CD0F6B7CE06EB013AC79 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = UpViewDatingApp/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -148,10 +150,10 @@
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				432B147413C9C19952775284 /* Pods-UpViewDatingApp.debug.xcconfig */,
-				A34C6448C85311FC24105466 /* Pods-UpViewDatingApp.release.xcconfig */,
-				C235978F82D6A10785C95C14 /* Pods-UpViewDatingApp-UpViewDatingAppTests.debug.xcconfig */,
-				BC0F87E862DC7DD3AF64EA9A /* Pods-UpViewDatingApp-UpViewDatingAppTests.release.xcconfig */,
+				BE73232071182DF637CE9D1A /* Pods-UpViewDatingApp.debug.xcconfig */,
+				32EDC4795D6166B135002504 /* Pods-UpViewDatingApp.release.xcconfig */,
+				C568906CA48029FF4062B7B3 /* Pods-UpViewDatingApp-UpViewDatingAppTests.debug.xcconfig */,
+				14CAC6221DD825789DF3494F /* Pods-UpViewDatingApp-UpViewDatingAppTests.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -163,12 +165,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "UpViewDatingAppTests" */;
 			buildPhases = (
-				155AC13873491D519467DF64 /* [CP] Check Pods Manifest.lock */,
+				242B5D11961ADB641698E77B /* [CP] Check Pods Manifest.lock */,
 				00E356EA1AD99517003FC87E /* Sources */,
 				00E356EB1AD99517003FC87E /* Frameworks */,
 				00E356EC1AD99517003FC87E /* Resources */,
-				E417AA772C3E14C612F098C3 /* [CP] Embed Pods Frameworks */,
-				FEA28E4A591CE173D3FBEDB3 /* [CP] Copy Pods Resources */,
+				A46AC13C6503D327A87F198F /* [CP] Embed Pods Frameworks */,
+				2C7F62DDB1C1AC921E1FEE32 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -184,7 +186,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "UpViewDatingApp" */;
 			buildPhases = (
-				885385CC309C7EB5639399C0 /* [CP] Check Pods Manifest.lock */,
+				785DD6AF9AA8A9AA9799F605 /* [CP] Check Pods Manifest.lock */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
@@ -276,7 +278,7 @@
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
 		};
-		155AC13873491D519467DF64 /* [CP] Check Pods Manifest.lock */ = {
+		242B5D11961ADB641698E77B /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -298,7 +300,24 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		5638DDCA3788A30B95E7EFC1 /* [CP] Copy Pods Resources */ = {
+		2C7F62DDB1C1AC921E1FEE32 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-UpViewDatingApp-UpViewDatingAppTests/Pods-UpViewDatingApp-UpViewDatingAppTests-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-UpViewDatingApp-UpViewDatingAppTests/Pods-UpViewDatingApp-UpViewDatingAppTests-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-UpViewDatingApp-UpViewDatingAppTests/Pods-UpViewDatingApp-UpViewDatingAppTests-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		3DBFD92D57F952A84F715FB0 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -350,7 +369,7 @@
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
 		};
-		A4EE3B80FE085874C329B8D7 /* [CP] Embed Pods Frameworks */ = {
+		9D55A4E299F9BBE44321DA9C /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -367,7 +386,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-UpViewDatingApp/Pods-UpViewDatingApp-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		E417AA772C3E14C612F098C3 /* [CP] Embed Pods Frameworks */ = {
+		A46AC13C6503D327A87F198F /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -382,23 +401,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-UpViewDatingApp-UpViewDatingAppTests/Pods-UpViewDatingApp-UpViewDatingAppTests-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		FEA28E4A591CE173D3FBEDB3 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-UpViewDatingApp-UpViewDatingAppTests/Pods-UpViewDatingApp-UpViewDatingAppTests-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-UpViewDatingApp-UpViewDatingAppTests/Pods-UpViewDatingApp-UpViewDatingAppTests-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-UpViewDatingApp-UpViewDatingAppTests/Pods-UpViewDatingApp-UpViewDatingAppTests-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -434,7 +436,7 @@
 /* Begin XCBuildConfiguration section */
 		00E356F61AD99517003FC87E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = C235978F82D6A10785C95C14 /* Pods-UpViewDatingApp-UpViewDatingAppTests.debug.xcconfig */;
+			baseConfigurationReference = C568906CA48029FF4062B7B3 /* Pods-UpViewDatingApp-UpViewDatingAppTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GCC_PREPROCESSOR_DEFINITIONS = (
@@ -461,7 +463,7 @@
 		};
 		00E356F71AD99517003FC87E /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = BC0F87E862DC7DD3AF64EA9A /* Pods-UpViewDatingApp-UpViewDatingAppTests.release.xcconfig */;
+			baseConfigurationReference = 14CAC6221DD825789DF3494F /* Pods-UpViewDatingApp-UpViewDatingAppTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COPY_PHASE_STRIP = NO;
@@ -485,12 +487,12 @@
 		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 432B147413C9C19952775284 /* Pods-UpViewDatingApp.debug.xcconfig */;
+			baseConfigurationReference = BE73232071182DF637CE9D1A /* Pods-UpViewDatingApp.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = UpViewDatingApp/UpViewDatingApp.entitlements;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 23;
 				DEVELOPMENT_TEAM = 5Z3V2Q7QN7;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = UpViewDatingApp/Info.plist;
@@ -498,7 +500,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.3;
+				MARKETING_VERSION = 2.0.4;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -514,19 +516,19 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = A34C6448C85311FC24105466 /* Pods-UpViewDatingApp.release.xcconfig */;
+			baseConfigurationReference = 32EDC4795D6166B135002504 /* Pods-UpViewDatingApp.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = UpViewDatingApp/UpViewDatingApp.entitlements;
-				CURRENT_PROJECT_VERSION = 22;
+				CURRENT_PROJECT_VERSION = 23;
 				DEVELOPMENT_TEAM = 5Z3V2Q7QN7;
 				INFOPLIST_FILE = UpViewDatingApp/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.3;
+				MARKETING_VERSION = 2.0.4;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",

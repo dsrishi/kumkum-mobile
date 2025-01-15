@@ -7,13 +7,13 @@ import {
 } from "@react-native-google-signin/google-signin";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { GoogleAuth } from "../../constants";
+import Config from "react-native-config";
 import { Platform } from "react-native";
+import { UserIdentity } from "@supabase/supabase-js";
 import appleAuth from "@invertase/react-native-apple-authentication";
 import { sha256 } from "react-native-sha256";
 import { supabase } from "../../api/Supabase";
 import { v4 as uuidv4 } from "uuid";
-import { UserIdentity } from "@supabase/supabase-js";
 
 //Authentication with email and password
 
@@ -83,11 +83,9 @@ export const signUpWithPhone = async (phone: string, password: string) => {
 };
 
 export const updateUserPhone = async (phone: string) => {
-  const { data, error } = await supabase.auth.updateUser(
-   { phone: phone,}
-  )
+  const { data, error } = await supabase.auth.updateUser({ phone: phone });
   return { data, error };
-}
+};
 
 export const sendOTPForPhoneVerification = async (phone: string) => {
   const { data, error } = await supabase.auth.signInWithOtp({
@@ -142,20 +140,29 @@ export const updatePassword = async (newPassword: string) => {
   return { data, error };
 };
 
-export const changePassword = async (email: string | undefined,phone: string | undefined, oldPassword: string, newPassword: string) => {
+export const changePassword = async (
+  email: string | undefined,
+  phone: string | undefined,
+  oldPassword: string,
+  newPassword: string
+) => {
   try {
     // Step 1: Re-authenticate the user with the old password
-    const { data: signInData, error: signInError } =  email ? await supabase.auth.signInWithPassword({
-      email,
-      password: oldPassword,
-    })
-    : await supabase.auth.signInWithPassword({
-      phone : phone ? phone : "",
-      password: oldPassword,
-    });
+    const { data: signInData, error: signInError } = email
+      ? await supabase.auth.signInWithPassword({
+          email,
+          password: oldPassword,
+        })
+      : await supabase.auth.signInWithPassword({
+          phone: phone ? phone : "",
+          password: oldPassword,
+        });
 
     if (signInError) {
-      return {success: false, message: 'Current password is incorrect. Please try again.' };
+      return {
+        success: false,
+        message: "Current password is incorrect. Please try again.",
+      };
     }
 
     // Step 2: Update the password
@@ -164,33 +171,36 @@ export const changePassword = async (email: string | undefined,phone: string | u
     });
 
     if (updateError) {
-      return {success: false, message: 'Failed to update password. Please try again later.' };
+      return {
+        success: false,
+        message: "Failed to update password. Please try again later.",
+      };
     }
-    return {success: true, message: 'Password updated successfully' };
+    return { success: true, message: "Password updated successfully" };
   } catch (error: any) {
-    return {success: false, message: error.message };
+    return { success: false, message: error.message };
   }
-}
+};
 
 //Authentication with Google
 
 export const signInWithGoogle = async (navigationFunction: () => void) => {
   GoogleSignin.configure({
     offlineAccess: true,
-    webClientId: GoogleAuth.WEB_CLIENT_ID,
-    //iosClientId: GoogleAuth.CLIENT_ID_IOS,
+    webClientId: Config.WEB_CLIENT_ID,
+    //iosClientId: Config.CLIENT_ID_IOS,
   });
 
   try {
     await GoogleSignin.hasPlayServices();
     const userInfo = await GoogleSignin.signIn();
-    console.log(userInfo);
+    console.log("google auth", userInfo);
     if (userInfo.idToken) {
       const { data, error } = await supabase.auth.signInWithIdToken({
         provider: "google",
         token: userInfo.idToken,
       });
-      console.log(error, data);
+      console.log("google res", error, data);
       if (error) {
         console.error("Error signing in with Google:", error.message);
       } else {
@@ -338,55 +348,104 @@ export const signOutUser = async () => {
   }
 };
 
-const returnIdentity = (email:string | undefined,new_email:string | undefined,phone:string | undefined,new_phone:string | undefined,provider:string) => {
+const returnIdentity = (
+  email: string | undefined,
+  new_email: string | undefined,
+  phone: string | undefined,
+  new_phone: string | undefined,
+  provider: string
+) => {
   return {
-    email : email ? email : new_email,
-    phone : phone ? phone : new_phone,
-    provider : provider
-  }
-}
+    email: email ? email : new_email,
+    phone: phone ? phone : new_phone,
+    provider: provider,
+  };
+};
 
 //Find Auth Method
 export const checkAuthMethod = async () => {
-  const { data: { user }, error } = await supabase.auth.getUser();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
 
   if (error) {
-    console.error('Error fetching user:', error);
+    console.error("Error fetching user:", error);
     return;
   }
 
   if (user) {
-    console.log('User:', user);
+    console.log("User:", user);
     const identities = user.identities || [];
 
     // Check if it's an email-based login
-    const emailIdentity = identities.find(identity => identity.provider === 'email');
+    const emailIdentity = identities.find(
+      (identity) => identity.provider === "email"
+    );
     if (emailIdentity) {
-      return returnIdentity(user?.email,user?.new_email,user?.phone,user?.new_phone,'email');
+      return returnIdentity(
+        user?.email,
+        user?.new_email,
+        user?.phone,
+        user?.new_phone,
+        "email"
+      );
     }
 
     // Check if it's a phone-based login
-    const phoneIdentity = identities.find(identity => identity.provider === 'phone');
+    const phoneIdentity = identities.find(
+      (identity) => identity.provider === "phone"
+    );
     if (phoneIdentity) {
-      return returnIdentity(user?.email,user?.new_email,user?.phone,user?.new_phone,'phone');
+      return returnIdentity(
+        user?.email,
+        user?.new_email,
+        user?.phone,
+        user?.new_phone,
+        "phone"
+      );
     }
 
     //check if it's a google-based login
-    const googleIdentity = identities.find(identity => identity.provider === 'google');
+    const googleIdentity = identities.find(
+      (identity) => identity.provider === "google"
+    );
     if (googleIdentity) {
-      return returnIdentity(user?.email,user?.new_email,user?.phone,user?.new_phone,'google');
+      return returnIdentity(
+        user?.email,
+        user?.new_email,
+        user?.phone,
+        user?.new_phone,
+        "google"
+      );
     }
 
     //check if it's a facebook-based login
-    const facebookIdentity = identities.find(identity => identity.provider === 'facebook');
+    const facebookIdentity = identities.find(
+      (identity) => identity.provider === "facebook"
+    );
     if (facebookIdentity) {
-      return returnIdentity(user?.email,user?.new_email,user?.phone,user?.new_phone,'facebook');
+      return returnIdentity(
+        user?.email,
+        user?.new_email,
+        user?.phone,
+        user?.new_phone,
+        "facebook"
+      );
     }
 
     //check if it's an apple-based login
-    const appleIdentity = identities.find(identity => identity.provider === 'apple');
+    const appleIdentity = identities.find(
+      (identity) => identity.provider === "apple"
+    );
     if (appleIdentity) {
-      return returnIdentity(user?.email,user?.new_email,user?.phone,user?.new_phone,'apple');
+      return returnIdentity(
+        user?.email,
+        user?.new_email,
+        user?.phone,
+        user?.new_phone,
+        "apple"
+      );
     }
   }
 };

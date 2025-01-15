@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Checkbox } from "react-native-paper";
@@ -14,15 +14,17 @@ import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarS
 import WarningModal from "../../../ui/organisms/WarningModal";
 import moment from "moment";
 import styles from "./styles";
-import { updateBirthDate } from "../../../../services/ProfileServices/ProfileService";
+import { updateBirthDate, updateProfilePercentageValue, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
+import { Screens } from "../../../../dataTypes";
 
 const BirthDayScreen: FC = () => {
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.BirthDayScreen>["navigation"]
     >();
+
   const [contentVisible, setContentVisible] = useState<boolean>(false);
   const [date, setDate] = useState(new Date());
   const [checked, setChecked] = useState<boolean>(false);
@@ -66,9 +68,10 @@ const BirthDayScreen: FC = () => {
   const onPressNext = () => {
     const birthdate: string = moment(date).format("YYYY-MM-DD HH:mm:ss");
     if (isOlderThan18(date)) {
-      updateBirthDate(birthdate).then((res) => {
+      updateBirthDate(birthdate).then(async (res) => {
         if (res.data) {
           updateProfilePercentage(5);
+          await updateSignUp(Screens.ProfilePictureMainScreen);
           navigation.navigate(ScreenNames.ProfilePictureMainScreen);
         } else {
           console.log(res.error);
@@ -78,6 +81,12 @@ const BirthDayScreen: FC = () => {
       setWarningModalVisible(true);
     }
   };
+
+  const goBack = async () => {
+    await updateProfilePercentageValue(false, 3);
+    await updateSignUp(Screens.GenderPreferenceScreen);
+    navigation.goBack();
+  }
   return (
     <View style={container}>
       <View style={gradientView}>
@@ -92,7 +101,7 @@ const BirthDayScreen: FC = () => {
           <ProfileProgressBarSection />
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
           >
             <IconF
               style={iconView}
@@ -205,7 +214,7 @@ const BirthDayScreen: FC = () => {
         <WarningModal
           visible={warningModalVisible}
           hideModal={hideWarningModal}
-          onPressButton={() => {}}
+          onPressButton={() => { }}
           title={"Hey there!"}
           descriptionValue={
             "Our community is for users 18 and over.  If your birthday is correct, you can try joining us again when you reach 18."

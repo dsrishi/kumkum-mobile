@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../../globalStyles";
@@ -12,10 +12,13 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
-import { updateReligion } from "../../../../../services/ProfileServices/ProfileService";
+import { updateProfilePercentageValue, updateReligion, updateSignUp } from "../../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
+import { useGlobalContext } from "../../../../../context/globalStore";
+import { Screens } from "../../../../../dataTypes";
 
 const SelectReligionScreen: FC = () => {
+  const { setSkipStep, skipStep } = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.SelectReligionScreen>["navigation"]
@@ -37,7 +40,8 @@ const SelectReligionScreen: FC = () => {
     { label: "Other", value: "Other" },
   ];
 
-  const navigateToPreferredReligionScreen = () => {
+  const navigateToPreferredReligionScreen = async () => {
+    await updateSignUp(Screens.PreferedReligionScreen);
     navigation.navigate(ScreenNames.PreferedReligionScreen, {
       selectedReligion: value,
     });
@@ -49,6 +53,7 @@ const SelectReligionScreen: FC = () => {
         if (res.error) {
           console.log("Error", res.error);
         } else {
+          setSkipStep(false);
           updateProfilePercentage(4);
           navigateToPreferredReligionScreen();
         }
@@ -57,8 +62,18 @@ const SelectReligionScreen: FC = () => {
   };
 
   const skipToHoroscope = () => {
+    setSkipStep(true);
     navigation.navigate(ScreenNames.HoroscopeDetailsScreen);
   };
+
+  const goBack = async () => {
+    if (!skipStep) {
+      await updateProfilePercentageValue(false, 5);
+    }
+    await updateSignUp(Screens.CareerScreen);
+    navigation.goBack();
+  }
+
 
   const {
     container,
@@ -100,7 +115,7 @@ const SelectReligionScreen: FC = () => {
           <ProfileProgressBarSection progress={1} />
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
           >
             <IconF
               style={iconView}

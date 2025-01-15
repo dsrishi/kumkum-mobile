@@ -80,9 +80,10 @@ android {
         applicationId "com.upview.upviewdatingapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 14
-        versionName "1.0.14"
+        versionCode 15
+        versionName "1.0.15"
         vectorDrawables.useSupportLibrary = true
+        missingDimensionStrategy "store", "play"
     }
     signingConfigs {
         debug {
@@ -113,6 +114,34 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
+
+    // flavorDimensions "store"
+    // productFlavors {
+    //     play {
+    //         dimension "store"
+    //         // Customize for Play Store
+    //     }
+    //     amazon {
+    //         dimension "store"
+    //         // Customize for Amazon
+    //     }
+    // }
+    flavorDimensions "appstore"
+
+    productFlavors {
+        googlePlay {
+            dimension "appstore"
+            missingDimensionStrategy "store", "play"
+                    }
+
+        amazon {
+            dimension "appstore"
+            missingDimensionStrategy "store", "amazon"
+                }
+ }
+ tasks.register("installDebug") {
+    dependsOn "installGooglePlayDebug" // Or the variant you prefer
+}
 }
 
 dependencies {
@@ -122,7 +151,10 @@ dependencies {
     implementation ("com.google.android.gms:play-services-auth:21.0.0")
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation project(':react-native-push-notification')
+    implementation 'com.android.billingclient:billing:6.0.1'
 
+    implementation project(':react-native-iap')
+    
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {
@@ -132,3 +164,4 @@ dependencies {
 
 apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesAppBuildGradle(project)
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle");
+apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
