@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "5C96DDA2DF6511A77EC9F0B3F2CA62BD"
-               BuildableName = "libPods-UpViewDatingApp.a"
+               BuildableName = "Pods_UpViewDatingApp.framework"
                BlueprintName = "Pods-UpViewDatingApp"
                ReferencedContainer = "container:Pods.xcodeproj">
             </BuildableReference>

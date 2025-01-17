@@ -27,6 +27,7 @@ import {
   getCurrentScreen,
   getFilteredValues,
   getProfileData,
+  updateFcmToken,
 } from "../../../services/ProfileServices/ProfileService";
 import {
   fetchLocation,
@@ -120,6 +121,10 @@ const SuggestionsScreen: FC = () => {
     });
   };
 
+  useEffect(() => {
+    updateFcmToken();
+  }, []);
+  
   const signUpContinue = async () => {
     const response = await getCurrentScreen();
     if (response.error) {

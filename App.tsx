@@ -1,6 +1,10 @@
 import "react-native-devsettings";
 
-import React, { FC } from "react";
+import React, { FC, useEffect } from "react";
+import {
+  getFcmToken,
+  remoteMessageListener,
+} from "./src/helpers/NotificationsHelper/NotificationsHelper";
 
 import { ApolloProvider } from "@apollo/client";
 import BioShareDetailsScreen from "./src/components/pages/Profile/BioScreen/BioShareDetailsScreen";
@@ -50,13 +54,13 @@ import SplashScreen from "./src/components/pages/SplashScreen";
 import SuggestionsScreen from "./src/components/pages/SuggestionsScreen";
 import SummaryScreen from "./src/components/pages/SummaryScreen";
 import { ToastProvider } from "react-native-toast-notifications";
+import VerifyEditEmailScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditEmailScreen";
+import VerifyEditPhoneScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditPhoneScreen";
 import VerifyEmailScreen from "./src/components/pages/Verification/EmailVerification/VerifyEmailScreen";
 import VerifyPhoneScreen from "./src/components/pages/Verification/PhoneNumberVerification/VerifyPhoneScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { gqlClient } from "./src/api/ApolloClient";
 import { supabase } from "./src/api/Supabase";
-import VerifyEditEmailScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditEmailScreen";
-import VerifyEditPhoneScreen from "./src/components/ui/molecules/EditProfileModal/VerifyEditPhoneScreen";
 import AccountSettingsScreen from "./src/components/pages/AccountSettingsScreen";
 import ChangePasswordScreen from "./src/components/pages/ChangePasswordScreen";
 import { GlobalProvider } from "./src/context/globalStore";
@@ -65,6 +69,10 @@ import ProfileModelHoroscopeScreen from "./src/components/pages/Profile/Horoscop
 const Stack = createNativeStackNavigator();
 
 const App: FC = () => {
+  useEffect(() => {
+    getFcmToken();
+    remoteMessageListener();
+  }, []);
   return (
     <GlobalProvider>
     <ApolloProvider client={gqlClient}>
@@ -218,12 +226,12 @@ const App: FC = () => {
                   component={HoroscopeDetailsScreen}
                   options={{ headerShown: false }}
                 />
-                  <Stack.Screen
+                <Stack.Screen
                   name="VerifyEditEmailScreen"
                   component={VerifyEditEmailScreen}
                   options={{ headerShown: false }}
                 />
-                 <Stack.Screen
+                <Stack.Screen
                   name="VerifyEditPhoneScreen"
                   component={VerifyEditPhoneScreen}
                   options={{ headerShown: false }}
