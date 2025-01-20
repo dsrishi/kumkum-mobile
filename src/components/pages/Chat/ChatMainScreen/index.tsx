@@ -49,8 +49,16 @@ const ChatMainScreen: FC = () => {
         setProfileData(res.data || []);
         if (res.data && res.data.length > 0) {
           getChatRooms(res.data[0].id).then((result) => {
-            setChatList(result?.data || []);
-          });
+                      const formattedChats = result?.data?.map(chat => ({
+                        ...chat,
+                        chat: {
+                          id: chat.chat[0]?.id,
+                          lastMessage: chat.chat[0]?.lastMessage
+                        },
+                        partner: chat.partner[0]
+                      })) || [];
+                      return setChatList(formattedChats);
+                    });
         }
       }
     });
@@ -204,10 +212,10 @@ const ChatMainScreen: FC = () => {
                 marginTop: 0,
               }}
             >
-              You haven't started a talk to anyone
+            Start swiping to find your perfect match. Create meaningful connections, start conversations, and let the sparks fly!
             </Text>
             <View style={{ marginTop: 20, width: "40%" }}>
-              <DButton title="let's start" onPress={onPress} isPrimary />
+              <DButton title="Let's Start" onPress={onPress} isPrimary />
             </View>
           </View>
         )}

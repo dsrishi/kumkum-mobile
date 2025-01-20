@@ -212,9 +212,6 @@ const PremiumScreen: FC = () => {
                     paddingBottom: 20,
                   }}
                 >
-                  <TouchableOpacity style={premiumButton}>
-                    <Text style={buttonText}>continue</Text>
-                  </TouchableOpacity>
                 </View>
               </View>
             )}
