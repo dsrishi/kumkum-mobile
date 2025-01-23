@@ -24,6 +24,7 @@ import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
 import requestLocationPermission from "../../../../helpers/Utils/LocationPermission";
+import { requestNotificationPermission } from "../../../../helpers/NotificationsHelper/NotificationsHelper";
 
 const ShareLocationScreen: FC = () => {
   const { setSkipStep } = useGlobalContext();
@@ -37,6 +38,7 @@ const ShareLocationScreen: FC = () => {
 
   const navigateToProfileName = async () => {
     const access = await requestLocationPermission();
+
     if (access) {
       const location: LocationType = (await fetchLocation()) as LocationType;
       if (location) {
@@ -46,7 +48,7 @@ const ShareLocationScreen: FC = () => {
             updateLongitude(location.coords.longitude).then(async (result) => {
               if (result.data) {
                 setSkipStep(false);
-                await updateSignUp(Screens.ProfileNameScreen)
+                await updateSignUp(Screens.ProfileNameScreen);
                 updateProfilePercentage(5);
                 navigation.navigate(ScreenNames.ProfileNameScreen);
                 setIsLocationFetching(false);
@@ -64,11 +66,13 @@ const ShareLocationScreen: FC = () => {
     } else {
       setIsLocationFetching(false);
     }
+
+    const notificationAccess = await requestNotificationPermission();
   };
 
   const skipToProfileNameScreen = async () => {
     setSkipStep(true);
-    await updateSignUp(Screens.ProfileNameScreen)
+    await updateSignUp(Screens.ProfileNameScreen);
     navigation.navigate(ScreenNames.ProfileNameScreen);
   };
 
@@ -80,7 +84,7 @@ const ShareLocationScreen: FC = () => {
     setIsLocationFetching(true);
     //setInfoModalVisible(true);
     await navigateToProfileName();
-  }
+  };
   const {
     container,
     gradientView,
@@ -100,10 +104,10 @@ const ShareLocationScreen: FC = () => {
   } = styles();
 
   const goBack = async () => {
-    await updateSignUp(Screens.SelectRoleScreen)
+    await updateSignUp(Screens.SelectRoleScreen);
     await updateProfilePercentageValue(false, 3);
     navigation.goBack();
-  }
+  };
 
   return (
     <View style={container}>
@@ -116,10 +120,7 @@ const ShareLocationScreen: FC = () => {
       </View>
       <View style={topGradientView}>
         <ProfileProgressBarSection />
-        <TouchableOpacity
-          style={navigationWrapper}
-          onPress={goBack}
-        >
+        <TouchableOpacity style={navigationWrapper} onPress={goBack}>
           <IconF
             style={iconView}
             name={"chevron-left"}
