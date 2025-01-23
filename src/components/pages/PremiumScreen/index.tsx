@@ -6,15 +6,14 @@ import { BottomNavigationScreens } from "../../../constants";
 import { Colors } from "../../../../globalStyles";
 import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
-import * as RNIap from 'react-native-iap';
+import * as RNIap from "react-native-iap";
 import { updatePremium } from "../../../services/ProfileServices/ProfileService";
 
 const PremiumScreen: FC = () => {
-
-  const skus = ['20250107']; // Replace with your product IDs
-  const productId = '20250107'; // Replace with your product ID
+  const skus = ["20250107"]; // Replace with your product IDs
+  const productId = "20250107"; // Replace with your product ID
   // const [products, setProducts] = useState<RNIap.Subscription[]>([]);
-  const [selectedTab, setSelectedTab] = useState("Free");
+  const [selectedTab, setSelectedTab] = useState("Premium");
   const [subscriptions, setSubscriptions] = useState<RNIap.Subscription[]>([]);
   const [purchase, setPurchase] = useState<RNIap.Purchase | null>(null);
 
@@ -23,27 +22,29 @@ const PremiumScreen: FC = () => {
       try {
         await RNIap.initConnection();
         const products = await RNIap.getSubscriptions({ skus });
-        console.log("sub", products)
+        console.log("sub", products);
         setSubscriptions(products);
       } catch (error) {
-        console.error('Error initializing IAP:', error);
+        console.error("Error initializing IAP:", error);
       }
     };
 
     initIAP();
 
-    const purchaseUpdateSubscription = RNIap.purchaseUpdatedListener((purchase) => {
-      const receipt = purchase.transactionReceipt;
-      if (receipt) {
-        // Validate receipt with your server
-        setPurchase(purchase);
-        RNIap.finishTransaction({ purchase });
+    const purchaseUpdateSubscription = RNIap.purchaseUpdatedListener(
+      (purchase) => {
+        const receipt = purchase.transactionReceipt;
+        if (receipt) {
+          // Validate receipt with your server
+          setPurchase(purchase);
+          RNIap.finishTransaction({ purchase });
+        }
       }
-    });
+    );
 
     const purchaseErrorSubscription = RNIap.purchaseErrorListener((error) => {
-      console.error('Purchase Error:', error);
-      Alert.alert('Error', error.message);
+      console.error("Purchase Error:", error);
+      Alert.alert("Error", error.message);
     });
 
     return () => {
@@ -58,8 +59,8 @@ const PremiumScreen: FC = () => {
       await RNIap.requestSubscription({ sku: productId });
       //await updatePremium(true);
     } catch (error) {
-      console.error('Purchase Error:', error);
-      Alert.alert('Error', 'Failed to purchase subscription.');
+      console.error("Purchase Error:", error);
+      Alert.alert("Error", "Failed to purchase subscription.");
     }
   };
   const {
@@ -172,7 +173,10 @@ const PremiumScreen: FC = () => {
                       paddingRight: 10,
                     }}
                   >
-                    <TouchableOpacity onPress={() =>handlePurchase()} style={premiumButton}>
+                    <TouchableOpacity
+                      onPress={() => handlePurchase()}
+                      style={premiumButton}
+                    >
                       <Text style={buttonText}>Subscribe</Text>
                     </TouchableOpacity>
                   </View>
@@ -211,8 +215,7 @@ const PremiumScreen: FC = () => {
                     paddingTop: 20,
                     paddingBottom: 20,
                   }}
-                >
-                </View>
+                ></View>
               </View>
             )}
           </View>

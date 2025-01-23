@@ -22,6 +22,7 @@ export default (): Styles =>
     detailRowWrapper: {
       flexDirection: "row",
       paddingTop: 10,
+      gap: 20,
       alignSelf: "flex-start",
     },
     detailRowInnerWrapperLeft: {

@@ -12,6 +12,7 @@ import IconFAV from "react-native-vector-icons/FontAwesome5";
 import IconM from "react-native-vector-icons/MaterialCommunityIcons";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
+import HeartListIcon from "./HeartListIcon";
 
 interface Props {
   screenName: string;
@@ -68,7 +69,8 @@ const BottomNavigationBar: FC<Props> = ({ screenName }) => {
               : menuItemWrapper
           }
         >
-          <IconF name="sliders" size={20} color="white" />
+          {/* <IconF name="sliders" size={20} color="white" /> */}
+          <HeartListIcon height={20} width={20} color="white" />
           <Text style={menuText}>Suggestions</Text>
         </TouchableOpacity>
         <TouchableOpacity

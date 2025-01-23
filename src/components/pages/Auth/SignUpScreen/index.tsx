@@ -16,6 +16,7 @@ import SocialLoginSection from "../../../ui/molecules/SocialLoginSection";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
+import { KeyboardHiddenContent } from "../../../../helpers/Utils/KeyboardHiddenWrapper";
 
 const SignUpScreen: FC = () => {
   const navigation =
@@ -253,16 +254,18 @@ const SignUpScreen: FC = () => {
         <KeyboardAwareScrollView>
           <View style={{ flex: 8 }}>
             <Text style={heading}>Sign Up to KumKum</Text>
-            <View style={socialLoginSection}>
-              <SocialLoginSection
-                navigationFunction={navigateToSummaryScreen}
-              />
-            </View>
-            <View style={dividerWrapper}>
-              <View style={filterDivider} />
-              <Text style={orText}>Or</Text>
-              <View style={filterDivider} />
-            </View>
+            <KeyboardHiddenContent>
+              <View style={socialLoginSection}>
+                <SocialLoginSection
+                  navigationFunction={navigateToSummaryScreen}
+                />
+              </View>
+              <View style={dividerWrapper}>
+                <View style={filterDivider} />
+                <Text style={orText}>Or</Text>
+                <View style={filterDivider} />
+              </View>
+            </KeyboardHiddenContent>
           </View>
           <View style={{ paddingTop: 60, flex: 6 }}>
             <View style={inputWrapper}>

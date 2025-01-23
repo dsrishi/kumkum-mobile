@@ -17,6 +17,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 import { getCurrentScreen } from "../../../../services/ProfileServices/ProfileService";
 import { Screens } from "../../../../dataTypes";
+import { KeyboardHiddenContent } from "../../../../helpers/Utils/KeyboardHiddenWrapper";
 
 const LogInScreen: FC = () => {
   const navigation =
@@ -36,7 +37,7 @@ const LogInScreen: FC = () => {
   const onPressVisibleIcon = () => {
     setPasswordVisibility(!passwordVisibility);
   };
-  
+
   useEffect(() => {
     const backAction = () => {
       return true;
@@ -79,7 +80,7 @@ const LogInScreen: FC = () => {
   };
 
   const signUpContinue = async () => {
-    const response = await getCurrentScreen()
+    const response = await getCurrentScreen();
     if (response.error) {
       console.log("Error in getting current screen", response.error);
     } else {
@@ -102,21 +103,15 @@ const LogInScreen: FC = () => {
           response.data[0].currentScreen === Screens.GenderPreferenceScreen
         ) {
           navigation.navigate(ScreenNames.GenderPreferenceScreen);
-        } else if (
-          response.data[0].currentScreen === Screens.BirthDayScreen
-        ) {
+        } else if (response.data[0].currentScreen === Screens.BirthDayScreen) {
           navigation.navigate(ScreenNames.BirthDayScreen);
         } else if (
           response.data[0].currentScreen === Screens.ProfilePictureMainScreen
         ) {
           navigation.navigate(ScreenNames.ProfilePictureMainScreen);
-        } else if (
-          response.data[0].currentScreen === Screens.EducationScreen
-        ) {
+        } else if (response.data[0].currentScreen === Screens.EducationScreen) {
           navigation.navigate(ScreenNames.EducationScreen);
-        } else if (
-          response.data[0].currentScreen === Screens.CareerScreen
-        ) {
+        } else if (response.data[0].currentScreen === Screens.CareerScreen) {
           navigation.navigate(ScreenNames.CareerScreen);
         } else if (
           response.data[0].currentScreen === Screens.SelectReligionScreen
@@ -134,14 +129,11 @@ const LogInScreen: FC = () => {
           response.data[0].currentScreen === Screens.SelectHeightScreen
         ) {
           navigation.navigate(ScreenNames.SelectHeightScreen);
-        }
-        else if (
+        } else if (
           response.data[0].currentScreen === Screens.QuickPicksScreen
         ) {
           navigation.navigate(ScreenNames.QuickPicksScreen);
-        } else if (
-          response.data[0].currentScreen === Screens.FavouriteScreen
-        ) {
+        } else if (response.data[0].currentScreen === Screens.FavouriteScreen) {
           navigation.navigate(ScreenNames.FavouriteScreen);
         } else if (
           response.data[0].currentScreen === Screens.BioShareDetailsScreen
@@ -151,15 +143,14 @@ const LogInScreen: FC = () => {
           response.data[0].currentScreen === Screens.ConfirmBioScreen
         ) {
           navigation.navigate(ScreenNames.ConfirmBioScreen);
-        }
-        else if (
+        } else if (
           response.data[0].currentScreen === Screens.MainProfileScreen
         ) {
           navigation.navigate(ScreenNames.SuggestionsScreen);
         }
       }
     }
-  }
+  };
 
   const onPressLogIn = () => {
     if (email && password) {
@@ -255,16 +246,18 @@ const LogInScreen: FC = () => {
         <KeyboardAwareScrollView>
           <View style={{ flex: 6 }}>
             <Text style={heading}>Log In to KumKum</Text>
-            <View style={socialLoginSection}>
-              <SocialLoginSection
-                navigationFunction={navigateToSuggestionsScreen}
-              />
-            </View>
-            <View style={dividerWrapper}>
-              <View style={filterDivider} />
-              <Text style={orText}>Or</Text>
-              <View style={filterDivider} />
-            </View>
+            <KeyboardHiddenContent>
+              <View style={socialLoginSection}>
+                <SocialLoginSection
+                  navigationFunction={navigateToSuggestionsScreen}
+                />
+              </View>
+              <View style={dividerWrapper}>
+                <View style={filterDivider} />
+                <Text style={orText}>Or</Text>
+                <View style={filterDivider} />
+              </View>
+            </KeyboardHiddenContent>
           </View>
           <View style={{ paddingTop: 60, flex: 4 }}>
             <View style={inputWrapper}>

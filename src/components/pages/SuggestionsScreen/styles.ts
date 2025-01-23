@@ -32,7 +32,7 @@ export default (): Styles =>
     topGradientView: {
       flex: 1,
       position: "absolute",
-      top: Platform.OS === "ios" ? 80 : 50,
+      top: Platform.OS === "ios" ? 80 : 30,
       width: "100%",
       bottom: 50,
       paddingHorizontal: 20,
