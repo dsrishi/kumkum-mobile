@@ -117,7 +117,7 @@ export default (selectedTab: string): Styles =>
       borderTopRightRadius: selectedTab === "Free" ? 10 : 0,
       borderTopLeftRadius: selectedTab === "Premium" ? 10 : 0,
       marginTop: -4,
-      zIndex: -1,
+      zIndex: 1,
     },
     contentContainerView: {
       backgroundColor: Colors.primary400,

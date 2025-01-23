@@ -65,6 +65,8 @@
 #import "rnasyncstorageJSI.h"
 #import "RNDatePickerSpecs/RNDatePickerSpecs.h"
 #import "RNDatePickerSpecsJSI.h"
+#import "RNExitAppSpec/RNExitAppSpec.h"
+#import "RNExitAppSpecJSI.h"
 #import "rngesturehandler_codegen/rngesturehandler_codegen.h"
 #import "rngesturehandler_codegenJSI.h"
 #import "RNGoogleSignInCGen/RNGoogleSignInCGen.h"

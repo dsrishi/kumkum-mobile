@@ -10,6 +10,7 @@ interface Props {
   image: string;
   onPressAddMore?: () => void;
   onPressRemove?: (index: number) => void;
+  isEditOption?: boolean;
 }
 
 const GalleryImageUploadSection: FC<Props> = ({
@@ -17,6 +18,7 @@ const GalleryImageUploadSection: FC<Props> = ({
   image,
   onPressAddMore,
   onPressRemove,
+  isEditOption
 }) => {
   const {
     addImageWrapper,
@@ -50,14 +52,14 @@ const GalleryImageUploadSection: FC<Props> = ({
               >
                 <IconA name={"close"} size={12} color={Colors.primary300} />
               </TouchableOpacity>
-              <TouchableOpacity style={editImageIconWrapper}>
+              {isEditOption && <TouchableOpacity style={editImageIconWrapper}>
                 <IconA
                   style={{ padding: 5 }}
                   name={"edit"}
                   size={18}
                   color={Colors.primary300}
                 />
-              </TouchableOpacity>
+              </TouchableOpacity>}
             </View>
           </View>
         ) : (

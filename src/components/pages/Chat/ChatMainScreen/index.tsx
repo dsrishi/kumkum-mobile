@@ -20,6 +20,7 @@ import { getProfileData } from "../../../../services/ProfileServices/ProfileServ
 import styles from "./styles";
 import { supabase } from "../../../../api/Supabase";
 import DButton from "../../../ui/atoms/DButton";
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
 
 const ChatMainScreen: FC = () => {
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
@@ -48,8 +49,16 @@ const ChatMainScreen: FC = () => {
         setProfileData(res.data || []);
         if (res.data && res.data.length > 0) {
           getChatRooms(res.data[0].id).then((result) => {
-            setChatList(result?.data || []);
-          });
+                      const formattedChats = result?.data?.map(chat => ({
+                        ...chat,
+                        chat: {
+                          id: chat.chat[0]?.id,
+                          lastMessage: chat.chat[0]?.lastMessage
+                        },
+                        partner: chat.partner[0]
+                      })) || [];
+                      return setChatList(formattedChats);
+                    });
         }
       }
     });
@@ -170,27 +179,46 @@ const ChatMainScreen: FC = () => {
         <View style={headingWrapper}>
           <Text style={heading}>Messages</Text>
         </View>
-       {chatList?.length > 0 ? <View style={{ flex: 9, marginTop: 80 }}>
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            style={{ bottom: 80 }}
-          >
-            <ChatMainItemList
-              chatList={chatList}
-              unreadMessagesCount={unreadMessagesCount || []}
-              lastMessages={lastMessages}
-              navigateToChat={navigateToChat}
-            />
-          </ScrollView>
-        </View>
-        :
-        <View style={{alignItems: 'flex-start', justifyContent: 'flex-start', flex: 9}}>
-          <Text style={{color: 'white', fontSize: 18}}>You haven't started a talk to anyone</Text>
-          <View style={{marginTop:30, width:'40%'}}>
-          <DButton title="let's start" onPress={onPress} isPrimary />
+        {chatList?.length > 0 ? (
+          <View style={{ flex: 9, marginTop: 80 }}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              style={{ bottom: 80 }}
+            >
+              <ChatMainItemList
+                chatList={chatList}
+                unreadMessagesCount={unreadMessagesCount || []}
+                lastMessages={lastMessages}
+                navigateToChat={navigateToChat}
+              />
+            </ScrollView>
           </View>
-        </View>  
-        }
+        ) : (
+          <View
+            style={{
+              alignItems: "flex-start",
+              justifyContent: "flex-start",
+              flex: 14,
+            }}
+          >
+            <Text
+              style={{
+                fontFamily: FontFamily.interRegular,
+                fontWeight: "400",
+                fontSize: FontSize.sizeMedium,
+                lineHeight: 20,
+                color: Colors.primary300,
+                marginRight: 10,
+                marginTop: 0,
+              }}
+            >
+            Start swiping to find your perfect match. Create meaningful connections, start conversations, and let the sparks fly!
+            </Text>
+            <View style={{ marginTop: 20, width: "40%" }}>
+              <DButton title="Let's Start" onPress={onPress} isPrimary />
+            </View>
+          </View>
+        )}
         <View
           style={{
             bottom: 0,

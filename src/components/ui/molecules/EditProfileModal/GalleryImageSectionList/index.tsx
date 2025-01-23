@@ -35,8 +35,8 @@ const GalleryImageSectionList: FC<Props> = ({
 
   return (
     <View style={{ width:'100%',justifyContent:'center',alignItems:'baseline' }}>
-      <View style={{flexDirection: "row",paddingLeft:8}}>{renderImageSquares().slice(0, 2)}</View>
-      <View style={{flexDirection: "row",paddingLeft:8}}>{renderImageSquares().slice(2, 4)}</View>
+      <View style={{flexDirection: "row",paddingLeft:12}}>{renderImageSquares().slice(0, 2)}</View>
+      <View style={{flexDirection: "row",paddingLeft:12}}>{renderImageSquares().slice(2, 4)}</View>
     </View>
   );
 };

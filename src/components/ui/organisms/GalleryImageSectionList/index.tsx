@@ -8,12 +8,14 @@ interface Props {
   images: string[];
   onPressAddMore?: () => void;
   onPressRemove?: (index: number) => void;
+  isEditOption?: boolean;
 }
 
 const GalleryImageSectionList: FC<Props> = ({
   images,
   onPressAddMore,
   onPressRemove,
+  isEditOption
 }) => {
   const { imageRow } = styles();
   const renderImageSquares = () => {
@@ -26,6 +28,7 @@ const GalleryImageSectionList: FC<Props> = ({
           image={images[i]}
           onPressAddMore={onPressAddMore}
           onPressRemove={() => onPressRemove && onPressRemove(i)}
+          isEditOption={isEditOption}
         />
       );
     }

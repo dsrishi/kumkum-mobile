@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -12,20 +12,23 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
-import { updateGender } from "../../../../services/ProfileServices/ProfileService";
+import { updateGender, updateProfilePercentageValue, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
+import { Screens } from "../../../../dataTypes";
 
 const GenderSelectionScreen: FC = () => {
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.GenderSelectionScreen>["navigation"]
     >();
+
   const [checked, setChecked] = useState("");
 
   const onPressNext = async () => {
-    await updateGender(checked).then((res) => {
+    await updateGender(checked).then(async (res) => {
       if (res.data) {
+        await updateSignUp(Screens.GenderPreferenceScreen)
         updateProfilePercentage(3);
         navigation.navigate(ScreenNames.GenderPreferenceScreen);
       } else {
@@ -33,6 +36,12 @@ const GenderSelectionScreen: FC = () => {
       }
     });
   };
+
+  const goBack = async () => {
+    await updateSignUp(Screens.ProfileNameScreen)
+    await updateProfilePercentageValue(false, 6);
+    navigation.goBack();
+  }
 
   const {
     container,
@@ -64,7 +73,7 @@ const GenderSelectionScreen: FC = () => {
           <ProfileProgressBarSection />
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
           >
             <IconF
               style={iconView}

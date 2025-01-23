@@ -2,9 +2,13 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useCallback, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
@@ -14,23 +18,56 @@ import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressB
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
-import { updateReligionPref } from "../../../../../services/ProfileServices/ProfileService";
+import {
+  getReligion,
+  updateProfilePercentageValue,
+  updateReligionPref,
+  updateSignUp,
+} from "../../../../../services/ProfileServices/ProfileService";
+import { useGlobalContext } from "../../../../../context/globalStore";
+import { Screens } from "../../../../../dataTypes";
 
 const PreferedReligionScreen: FC = () => {
+  const { setSkipStep, skipStep } = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.PreferedReligionScreen>["navigation"]
     >();
+
   const route =
     useRoute<
       CreateProfileScreenProps<ScreenNames.PreferedReligionScreen>["route"]
     >();
   const { selectedReligion } = route.params as { selectedReligion: string };
+
+  const [selected, setSelected] = useState<string>("");
+
+  const getSelectedReligion = async () => {
+    await getReligion().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setSelected(res.data?.religion);
+      }
+    });
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      if (selectedReligion) {
+        setSelected(selectedReligion);
+      } else {
+        getSelectedReligion();
+      }
+    }, [])
+  );
+
   const [checked, setChecked] = useState("");
   const [value, setValue] = useState<string>("");
   const [isFocus, setIsFocus] = useState<boolean>(false);
 
-  const navigateToHoroscopeMainScreen = () => {
+  const navigateToHoroscopeMainScreen = async () => {
+    await updateSignUp(Screens.HoroscopeMainScreen);
     navigation.navigate(ScreenNames.HoroscopeMainScreen);
   };
 
@@ -53,6 +90,7 @@ const PreferedReligionScreen: FC = () => {
         if (res.error) {
           console.log("Error", res.error);
         } else {
+          setSkipStep(false);
           updateProfilePercentage(4);
           navigateToHoroscopeMainScreen();
         }
@@ -62,11 +100,25 @@ const PreferedReligionScreen: FC = () => {
         if (res.error) {
           console.log("Error", res.error);
         } else {
+          setSkipStep(false);
           updateProfilePercentage(4);
           navigateToHoroscopeMainScreen();
         }
       });
     }
+  };
+
+  const goBack = async () => {
+    if (!skipStep) {
+      await updateProfilePercentageValue(false, 4);
+    }
+    await updateSignUp(Screens.SelectReligionScreen);
+    navigation.goBack();
+  };
+
+  const skipPerferedReligion = () => {
+    setSkipStep(true);
+    navigateToHoroscopeMainScreen();
   };
 
   const {
@@ -105,10 +157,7 @@ const PreferedReligionScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
           <ProfileProgressBarSection progress={1} />
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={() => navigation.goBack()}
-          >
+          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
             <IconF
               style={iconView}
               name={"chevron-left"}
@@ -123,7 +172,7 @@ const PreferedReligionScreen: FC = () => {
             Which religious background are you interested in connecting with?
           </Text>
         </View>
-        {selectedReligion === "Other" ? (
+        {selected === "Other" ? (
           <View style={{ flex: 5 }}>
             <Dropdown
               style={dropdown}
@@ -154,13 +203,13 @@ const PreferedReligionScreen: FC = () => {
           <View style={radioButtonWrapper}>
             <View style={radioButtonItemWrapper}>
               <RadioButton.Android
-                value={selectedReligion}
-                status={checked === selectedReligion ? "checked" : "unchecked"}
-                onPress={() => setChecked(selectedReligion)}
+                value={selected}
+                status={checked === selected ? "checked" : "unchecked"}
+                onPress={() => setChecked(selected)}
                 color={Colors.primary300}
                 uncheckedColor={Colors.primary600}
               />
-              <Text style={radioButtonText}>{selectedReligion}</Text>
+              <Text style={radioButtonText}>{selected}</Text>
             </View>
             <View style={radioButtonItemWrapper}>
               <RadioButton.Android
@@ -185,7 +234,7 @@ const PreferedReligionScreen: FC = () => {
         >
           <View>
             <DButton title="Next" onPress={onPressNext} isPrimary />
-            <Text style={skipText} onPress={() => {}}>
+            <Text style={skipText} onPress={skipPerferedReligion}>
               I'll do this later.
             </Text>
           </View>

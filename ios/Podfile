@@ -5,7 +5,7 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
-platform :ios, min_ios_version_supported
+platform :ios, '13.4'
 prepare_react_native_project!
 
 linkage = ENV['USE_FRAMEWORKS']
@@ -17,11 +17,17 @@ end
 target 'UpViewDatingApp' do
   config = use_native_modules!
 
+  # Firebase requires use_frameworks
+  use_frameworks! :linkage => :static
+  $RNFirebaseAsStaticFramework = true
+
   use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
+
+  pod 'RNFBMessaging', :path => '../node_modules/@react-native-firebase/messaging'
 
   target 'UpViewDatingAppTests' do
     inherit! :complete
@@ -44,6 +50,7 @@ setup_permissions([
  'Camera',
  'PhotoLibrary',
  'LocationWhenInUse',
+ 'Notifications',
 ])
 
   post_install do |installer|

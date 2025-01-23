@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
@@ -12,11 +12,14 @@ import { Dropdown } from "react-native-element-dropdown";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
-import { updateCareer } from "../../../../services/ProfileServices/ProfileService";
+import { updateCareer, updateProfilePercentageValue, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
+import { useGlobalContext } from "../../../../context/globalStore";
+import { Screens } from "../../../../dataTypes";
 
 const CareerScreen: FC = () => {
+  const { setSkipStep, skipStep } = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.CareerScreen>["navigation"]
@@ -26,7 +29,8 @@ const CareerScreen: FC = () => {
   const [isFocus, setIsFocus] = useState<boolean>(false);
   const [career, setCareer] = useState<string>("");
 
-  const navigateToReligionScreen = () => {
+  const navigateToReligionScreen = async () => {
+    await updateSignUp(Screens.SelectReligionScreen);
     navigation.navigate(ScreenNames.SelectReligionScreen);
   };
 
@@ -48,6 +52,7 @@ const CareerScreen: FC = () => {
           if (res.error) {
             console.log(res.error);
           } else {
+            setSkipStep(false);
             updateProfilePercentage(5);
             navigateToReligionScreen();
           }
@@ -74,8 +79,17 @@ const CareerScreen: FC = () => {
   ];
 
   const skipToReligion = () => {
+    setSkipStep(true);
     navigateToReligionScreen();
   };
+
+  const goBack = async () => {
+    if (!skipStep) {
+      await updateProfilePercentageValue(false, 5);
+    }
+    await updateSignUp(Screens.EducationScreen);
+    navigation.goBack();
+  }
 
   const {
     container,
@@ -117,7 +131,7 @@ const CareerScreen: FC = () => {
           <ProfileProgressBarSection progress={1} />
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
           >
             <IconF
               style={iconView}

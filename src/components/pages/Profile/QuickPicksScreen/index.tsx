@@ -11,11 +11,15 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
-import { QuestionType, QuickPickSelectionType } from "../../../../dataTypes";
+import { QuestionType, QuickPickSelectionType, Screens } from "../../../../dataTypes";
 import {
+  addOrUpdateQuickPicksAndFavorites,
   addQuickPicksAndFavorites,
+  alreadyAddedQuickPicks,
   getQuickPicsAnswers,
   getQuickPicsQuestions,
+  updateProfilePercentageValue,
+  updateSignUp,
 } from "../../../../services/ProfileServices/ProfileService";
 
 import { Colors } from "../../../../../globalStyles";
@@ -26,15 +30,26 @@ import QuestionSection from "../../../ui/molecules/QuestionSection";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
+import { useGlobalContext } from "../../../../context/globalStore";
+import { Alert } from "react-native";
 
 const QuickPicksScreen: FC = () => {
+  const { setSkipStep, skipStep } = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.QuickPicksScreen>["navigation"]
     >();
 
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault(); // Prevent the default behavior
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+
   const [selectedOptions, setSelectedOptions] = useState<{
-    [key: string]: { questionId: string; selectedOptions: string[] };
+    [key: string]: { questionId: string; selectedOptions: string[]; preferNotToSay: boolean };
   }>({});
   const [quickPicksQuestions, setQuickPicksQuestions] = useState<any[]>([]);
   const [quickPicksAnswers, setQuickPicksAnswers] = useState<any[]>([]);
@@ -92,47 +107,61 @@ const QuickPicksScreen: FC = () => {
         question: question,
         options: options,
         isEnablePreferNotToSay: true,
-        multipleSelection: true,
+        multipleSelection: false,
       });
     });
 
     return questionsAndAnswersWithQuestionType;
   };
 
-  const navigateToFavouritesScreen = () => {
+  const navigateToFavouritesScreen = async () => {
+    await updateSignUp(Screens.FavouriteScreen);
     navigation.navigate(ScreenNames.FavouriteScreen, {
       favoritesData: getFavoriteQuestionsAndAnswersWithQuestionType(),
     });
   };
 
+  const alreadyExist = async (quickPickId: string, value : number) => {
+    const data = await alreadyAddedQuickPicks(quickPickId);
+    if (data.error) {
+      return 0;
+    } else {
+      if(data?.data?.quickPickId === quickPickId) {
+        return 0;
+      } else {
+        return value
+      }
+    }
+  }
+
   //update profile percentage for each question
-  const updateProfilePercentageByQuestion = (selectedOption: any): number => {
+  const updateProfilePercentageByQuestion = async (selectedOption: any): Promise<number> => {
     if (selectedOption.quickPickId === "3d2bff22-e5f3-4129-9c53-c21070811a22") {
-      return 4;
+      return await alreadyExist('3d2bff22-e5f3-4129-9c53-c21070811a22', 4);
     } else if (
       selectedOption.quickPickId === "03977c9f-f351-4407-9bba-905fd4cbd14b"
     ) {
-      return 3;
+      return await alreadyExist('03977c9f-f351-4407-9bba-905fd4cbd14b', 3);
     } else if (
       selectedOption.quickPickId === "1d9e4eb5-acfb-47f8-923e-e2b38f0d6c41"
     ) {
-      return 3;
+      return await alreadyExist('1d9e4eb5-acfb-47f8-923e-e2b38f0d6c41', 3);
     } else if (
       selectedOption.quickPickId === "2393f869-824f-4d39-b88c-922c058a313f"
     ) {
-      return 3;
+      return await alreadyExist('2393f869-824f-4d39-b88c-922c058a313f', 3);
     } else if (
       selectedOption.quickPickId === "660d34f8-31f0-4a3c-bc88-78534d5820e6"
     ) {
-      return 3;
+      return await alreadyExist('660d34f8-31f0-4a3c-bc88-78534d5820e6', 3);
     } else if (
       selectedOption.quickPickId === "cc6d19e8-a936-41f4-a93e-041aabc563f7"
     ) {
-      return 2;
+      return await alreadyExist('cc6d19e8-a936-41f4-a93e-041aabc563f7', 2);
     } else if (
       selectedOption.quickPickId === "aea93db5-9c63-4f43-b5ae-7a11425edb68"
     ) {
-      return 2;
+      return await alreadyExist('aea93db5-9c63-4f43-b5ae-7a11425edb68', 2);
     } else {
       return 0;
     }
@@ -144,34 +173,53 @@ const QuickPicksScreen: FC = () => {
       return {
         quickPickId: selectedOptions[key].questionId,
         quickPickAnswerId: selectedOptions[key].selectedOptions[0],
-        preferred: false,
+        preferred: selectedOptions[key].preferNotToSay,
       };
     });
-    for (const selectedOption of selectedOptionsArray) {
-      try {
-        const res = await addQuickPicksAndFavorites(
-          selectedOption.quickPickId,
-          selectedOption.quickPickAnswerId,
-          selectedOption.preferred
-        );
+    if (selectedOptionsArray?.length === 7) {
+      for (const selectedOption of selectedOptionsArray) {
+        try {
+          const res = await addOrUpdateQuickPicksAndFavorites(
+            selectedOption.quickPickId,
+            selectedOption.quickPickAnswerId,
+            selectedOption.preferred
+          );
 
-        if (res.error) {
+          if (res.error) {
+            setIsLoading(false);
+            console.log("Error", res.error);
+          } else {
+            setSkipStep(false);
+            const value: number =
+              await updateProfilePercentageByQuestion(selectedOption);
+
+            await updateProfilePercentage(value); // Ensure this completes before the next iteration
+          }
+        } catch (error) {
           setIsLoading(false);
-          console.log("Error", res.error);
-        } else {
-          const value: number =
-            updateProfilePercentageByQuestion(selectedOption);
-          await updateProfilePercentage(value); // Ensure this completes before the next iteration
-          console.log("Success", res.data);
+          console.error("Error during processing:", error);
         }
-      } catch (error) {
-        setIsLoading(false);
-        console.error("Error during processing:", error);
       }
+      navigateToFavouritesScreen();
+    } else {
+      Alert.alert(
+        'Anser all questions',
+        'Please select an option for all questions',
+        [
+          { text: 'Okay', style: 'cancel', onPress: () => {} }
+        ]
+      );
     }
     setIsLoading(false);
-    navigateToFavouritesScreen();
   };
+
+  const goBack = async () => {
+    if (!skipStep) {
+      await updateProfilePercentageValue(false, 4);
+    }
+    await updateSignUp(Screens.SelectHeightScreen);
+    navigation.goBack();
+  }
 
   const {
     container,
@@ -195,11 +243,11 @@ const QuickPicksScreen: FC = () => {
         />
       </View>
       <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
+        {/* <View style={{ flex: 1 }}>
           <ProfileProgressBarSection progress={2} />
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={goBack}
           >
             <IconF
               style={iconView}
@@ -209,7 +257,7 @@ const QuickPicksScreen: FC = () => {
             />
             <Text style={navigationText}>Back</Text>
           </TouchableOpacity>
-        </View>
+        </View> */}
         <View style={headingWrapper}>
           <Text style={heading}>Just a few more quick picks!</Text>
           <View style={{ flexDirection: "row", paddingTop: 20 }}>
