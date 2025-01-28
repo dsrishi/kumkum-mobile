@@ -133,6 +133,7 @@ const ProfileDetailsScreen: FC = () => {
                     size={20}
                     color={Colors.secondary000}
                   />
+                  {/* //matching percentage issue */}
                   <Text style={subContentText}>Last seen Today</Text>
                 </View>
               </View>

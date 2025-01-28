@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useState } from "react";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import {
   updateDisplayName,
@@ -22,12 +22,13 @@ import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarS
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 import useGqlQuery from "../../../../graphQl/useGqlQuery";
 import { getSuggestUserNameQuery } from "../../../../graphQl/DisplayName/suggestUserName";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { Screens } from "../../../../dataTypes";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const ProfileNameScreen: FC = () => {
   const { skipStep, setSkipStep } = useGlobalContext();
@@ -67,6 +68,22 @@ const ProfileNameScreen: FC = () => {
       setSuggestions([]);
     }
   }, [JSON.stringify(result?.suggestUserName?.data)]);
+
+  const googleFetch = async () => {
+    const firstName = await AsyncStorage.getItem("google_first_name");
+    const lastName = await AsyncStorage.getItem("google_last_name");
+
+    if (firstName && lastName) {
+      setFirstName(firstName);
+      setLastName(lastName);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      googleFetch();
+    }, [])
+  );
 
   useEffect(() => {
     if (!displayName && displayName?.length < 0) {
@@ -254,7 +271,7 @@ const ProfileNameScreen: FC = () => {
                   />
                 </View>
               </View>
-              {(!isUse && suggestions?.length > 0) && (
+              {!isUse && suggestions?.length > 0 && (
                 <View style={existNameWarningSection}>
                   <View style={contentPoint}>
                     <IconI

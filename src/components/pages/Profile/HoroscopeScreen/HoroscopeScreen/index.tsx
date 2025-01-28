@@ -20,13 +20,16 @@ import { GenerateHoroscopeDataType } from "../../../../../dataTypes";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import { SvgXml } from "react-native-svg";
 import styles from "./styles";
-import { updateBirthPlace, updateProfilePercentageValue } from "../../../../../services/ProfileServices/ProfileService";
+import {
+  updateBirthPlace,
+  updateProfilePercentageValue,
+} from "../../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import useGqlMutation from "../../../../../graphQl/useGqlMutations";
 import { useGlobalContext } from "../../../../../context/globalStore";
 
 const HoroscopeScreen: FC = () => {
-  const {setSkipStep,skipStep} = useGlobalContext();
+  const { setSkipStep, skipStep } = useGlobalContext();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.HoroscopeScreen>["navigation"]
@@ -71,11 +74,13 @@ const HoroscopeScreen: FC = () => {
 
   const ConvertSvgToImage = ({ svgString }: { svgString: string }) => {
     return (
-      <SvgXml
-        xml={svgString}
-        width={Dimensions.get("window").width - 90}
-        height={270}
-      />
+      <View style={{ backgroundColor: "white", padding: 5 }}>
+        <SvgXml
+          xml={svgString}
+          width={Dimensions.get("window").width - 90}
+          height={270}
+        />
+      </View>
     );
   };
 
@@ -92,11 +97,11 @@ const HoroscopeScreen: FC = () => {
   };
 
   const goBack = async () => {
-    if(!skipStep){
-      await updateProfilePercentageValue(false,4);
+    if (!skipStep) {
+      await updateProfilePercentageValue(false, 4);
     }
-      navigation.goBack();
-    }
+    navigation.goBack();
+  };
   const {
     container,
     gradientView,
@@ -380,10 +385,7 @@ const HoroscopeScreen: FC = () => {
               >
                 <View>
                   <DButton title="Next" onPress={onClickNext} isPrimary />
-                  <Text
-                    style={skipText}
-                    onPress={goBack}
-                  >
+                  <Text style={skipText} onPress={goBack}>
                     Cancel and Go back to Re-enter
                   </Text>
                 </View>

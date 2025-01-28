@@ -83,11 +83,13 @@ const ProfileModelHoroscopeScreen: FC = () => {
 
   const ConvertSvgToImage = ({ svgString }: { svgString: string }) => {
     return (
-      <SvgXml
-        xml={svgString}
-        width={Dimensions.get("window").width - 90}
-        height={270}
-      />
+      <View style={{ backgroundColor: "white", padding: 5 }}>
+        <SvgXml
+          xml={svgString}
+          width={Dimensions.get("window").width - 90}
+          height={270}
+        />
+      </View>
     );
   };
 

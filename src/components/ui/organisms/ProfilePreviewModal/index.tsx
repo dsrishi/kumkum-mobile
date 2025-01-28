@@ -1,5 +1,9 @@
 import { Dimensions, Image, TouchableOpacity, View } from "react-native";
-import { LocationType, MainProfileType, ProfilePictureType } from "../../../../dataTypes";
+import {
+  LocationType,
+  MainProfileType,
+  ProfilePictureType,
+} from "../../../../dataTypes";
 import { Modal, Portal, Text } from "react-native-paper";
 
 import { Colors } from "../../../../../globalStyles";
@@ -12,7 +16,10 @@ import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 import { checkAuthMethod } from "../../../../services/supabase/SupabaseAuth";
 import { getMarital } from "../../../../services/ProfileServices/ProfileService";
-import { fetchLocation, getAddressFromCoordinates } from "../../../../helpers/LocationHelper/LocationHelper";
+import {
+  fetchLocation,
+  getAddressFromCoordinates,
+} from "../../../../helpers/LocationHelper/LocationHelper";
 
 interface Props {
   profileData: MainProfileType[];
@@ -29,10 +36,9 @@ const ProfilePreviewModal: FC<Props> = ({
   hideModal,
   onPressViewHoroscope,
 }) => {
-
   const navigation = useNavigation();
-  const [phone, setPhone] = useState("")
-  const [maritalStatus, setMaritalStatus] = useState("")
+  const [phone, setPhone] = useState("");
+  const [maritalStatus, setMaritalStatus] = useState("");
   const [location, setLocation] = useState<string>("");
   const width = Dimensions.get("screen").width;
   const {
@@ -54,47 +60,45 @@ const ProfilePreviewModal: FC<Props> = ({
   } = styles(width);
 
   const navigateScreen = () => {
-    hideModal()
-    navigation.navigate("ProfileModelHoroscopeScreen" as never)
-  }
+    hideModal();
+    navigation.navigate("ProfileModelHoroscopeScreen" as never);
+  };
 
   async function fetchCheckAuthMethod() {
-    const method = await checkAuthMethod()
-    if(method){
-      setPhone(method?.phone ? method?.phone : "")
+    const method = await checkAuthMethod();
+    if (method) {
+      setPhone(method?.phone ? method?.phone : "");
     }
   }
 
   async function getMaritalStatus() {
-    const data = await getMarital()
-    if(data?.error){
-      console.log("getMaritalStatus error",data?.error)
-    }else{
-      setMaritalStatus(data?.data?.answer)
+    const data = await getMarital();
+    if (data?.error) {
+      console.log("getMaritalStatus error", data?.error);
+    } else {
+      setMaritalStatus(data?.data?.answer);
     }
   }
 
   const fetchCurrentLocation = async () => {
-      const location: LocationType = (await fetchLocation()) as LocationType;
-      await getAddressFromCoordinates(
-        location.coords.latitude,
-        location.coords.longitude
-      ).then((res) => {
-        if (res) {
-          setLocation(res);
-        } else {
-          console.log("Error in fetching address from coordinates");
-        }
-      });
-    };
+    const location: LocationType = (await fetchLocation()) as LocationType;
+    await getAddressFromCoordinates(
+      location.coords.latitude,
+      location.coords.longitude
+    ).then((res) => {
+      if (res) {
+        setLocation(res);
+      } else {
+        console.log("Error in fetching address from coordinates");
+      }
+    });
+  };
 
   useEffect(() => {
-    fetchCheckAuthMethod()
-    getMaritalStatus()
-    fetchCurrentLocation()
-  }, [])
-
- 
+    fetchCheckAuthMethod();
+    getMaritalStatus();
+    fetchCurrentLocation();
+  }, []);
 
   return (
     <Portal>
@@ -143,51 +147,61 @@ const ProfilePreviewModal: FC<Props> = ({
             </View>
           </View>
           <View style={{ alignSelf: "center" }}>
-
-          <View style={detailRowWrapper}>
-              <View  style={{
+            <View style={detailRowWrapper}>
+              <View
+                style={{
                   flexDirection: "row",
-                }}>
+                }}
+              >
                 <IconI
                   name="shield-checkmark-outline"
                   size={18}
                   color={Colors.primary600}
                 />
                 <Text style={detailsText}>
-                  {(phone ? phone+', ': '')+ profileData && profileData?.length > 0 ? profileData[0]?.email ? profileData[0]?.email : "Not provided" : "Not provided"}
-                  </Text>
+                  {(phone ? phone + ", " : "") + profileData &&
+                  profileData?.length > 0
+                    ? profileData[0]?.email
+                      ? profileData[0]?.email
+                      : "Not provided"
+                    : "Not provided"}
+                </Text>
               </View>
             </View>
 
             <View style={detailRowWrapper}>
               <View style={detailRowInnerWrapperLeft}>
-              <IconI
+                <IconI
                   name="briefcase-outline"
                   size={18}
                   color={Colors.primary600}
                 />
-                <Text style={detailsText}>{profileData[0]?.career || 'Not provided'}</Text>
+                <Text style={detailsText}>
+                  {profileData[0]?.career || "Not provided"}
+                </Text>
               </View>
               <View style={detailRowInnerWrapperRight}>
-              <IconI
+                <IconI
                   name="location-outline"
                   size={18}
                   color={Colors.primary600}
                 />
-                <Text style={detailsText}>{location || 'Not provided'}</Text>
+                <Text style={detailsText}>{location || "Not provided"}</Text>
               </View>
             </View>
             <View style={detailRowWrapper}>
               <View style={detailRowInnerWrapperLeft}>
-              <IconI
+                <IconI
                   name="heart-half-outline"
                   size={18}
                   color={Colors.primary600}
                 />
-                <Text style={detailsText}>{maritalStatus || 'Not provided'}</Text>
+                <Text style={detailsText}>
+                  {maritalStatus || "Not provided"}
+                </Text>
               </View>
               <View style={detailRowInnerWrapperRight}>
-              <IconMC
+                <IconMC
                   name="cake-variant-outline"
                   size={18}
                   color={Colors.primary600}
@@ -199,23 +213,27 @@ const ProfilePreviewModal: FC<Props> = ({
             </View>
             <View style={detailRowWrapper}>
               <View style={detailRowInnerWrapperLeft}>
-              <IconMC
+                <IconMC
                   name="arrow-up-down"
                   size={18}
                   color={Colors.primary600}
                 />
-                <Text style={detailsText}>{profileData[0]?.height+"cm" || 'Not provided'}</Text>
+                <Text style={detailsText}>
+                  {profileData[0]?.height + "cm" || "Not provided"}
+                </Text>
               </View>
-             {profileData[0]?.horoscopePref !== 'IDontBelieveInHoroscopes' && <View style={detailRowInnerWrapperRight}>
-              <IconI
-                  name="star-half-outline"
-                  size={18}
-                  color={Colors.primary600}
-                />
-                <TouchableOpacity style={textButton} onPress={navigateScreen}>
-                  <Text style={detailsText}>View Horoscope</Text>
-                </TouchableOpacity>
-              </View>}
+              {profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes" && (
+                <View style={detailRowInnerWrapperRight}>
+                  <IconI
+                    name="star-half-outline"
+                    size={18}
+                    color={Colors.primary600}
+                  />
+                  <TouchableOpacity style={textButton} onPress={navigateScreen}>
+                    <Text style={detailsText}>View Horoscope</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
           </View>
         </View>

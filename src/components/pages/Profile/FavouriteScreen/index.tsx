@@ -11,8 +11,12 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useEffect, useState } from "react";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { FC, useCallback, useEffect, useState } from "react";
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
@@ -20,7 +24,13 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import QuestionSection from "../../../ui/molecules/QuestionSection";
 import { QuestionType, Screens } from "../../../../dataTypes";
-import { addQuickPicksAndFavorites, alreadyAddedQuickPicks, getQuickPicsAnswers, getQuickPicsQuestions, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
+import {
+  addQuickPicksAndFavorites,
+  alreadyAddedQuickPicks,
+  getQuickPicsAnswers,
+  getQuickPicsQuestions,
+  updateSignUp,
+} from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 
@@ -31,7 +41,7 @@ const FavouriteScreen: FC = () => {
     >();
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+    const unsubscribe = navigation.addListener("beforeRemove", (e) => {
       e.preventDefault(); // Prevent the default behavior
     });
 
@@ -41,88 +51,97 @@ const FavouriteScreen: FC = () => {
   const route =
     useRoute<CreateProfileScreenProps<ScreenNames.FavouriteScreen>["route"]>();
 
-    const [getfavoritesData, setFavoritesData] = useState<QuestionType[]>([]);
-  const { favoritesData } = route.params as { favoritesData: QuestionType[] };
+  const [getfavoritesData, setFavoritesData] = useState<QuestionType[]>([]);
+  const params = route.params as { favoritesData?: QuestionType[] } | undefined;
+  const favoritesData = params?.favoritesData;
   const [quickPicksQuestions, setQuickPicksQuestions] = useState<any[]>([]);
   const [quickPicksAnswers, setQuickPicksAnswers] = useState<any[]>([]);
 
-   const fetchQuickPicksQuestions = async () => {
-      await getQuickPicsQuestions().then((res) => {
-        if (res.error) {
-          console.log("Error", res.error);
-        } else {
-          setQuickPicksQuestions(res.data || []);
-        }
-      });
-    };
-  
-    const fetchQuickPicksAnswers = async () => {
-      await getQuickPicsAnswers().then((res) => {
-        if (res.error) {
-          console.log("Error", res.error);
-        } else {
-          setQuickPicksAnswers(res.data || []);
-        }
-      });
-    };
+  const fetchQuickPicksQuestions = async () => {
+    await getQuickPicsQuestions().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setQuickPicksQuestions(res.data || []);
+      }
+    });
+  };
 
-    const getFavoriteQuestionsAndAnswersWithQuestionType = () => {
-      let questionsAndAnswersWithQuestionType: QuestionType[] = [];
-      quickPicksQuestions.slice(7).forEach((question) => {
-        let options = quickPicksAnswers.filter(
-          (answer) => answer.quickPickId === question.id
-        );
-        questionsAndAnswersWithQuestionType.push({
-          question: question,
-          options: options,
-          isEnablePreferNotToSay: true,
-          multipleSelection: false,
-        });
-      });
-  
-      return questionsAndAnswersWithQuestionType;
-    };
+  const fetchQuickPicksAnswers = async () => {
+    await getQuickPicsAnswers().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setQuickPicksAnswers(res.data || []);
+      }
+    });
+  };
 
-    useEffect(() => {
-      fetchQuickPicksQuestions();
-      fetchQuickPicksAnswers();
-    }, []);
+  const getFavoriteQuestionsAndAnswersWithQuestionType = () => {
+    let questionsAndAnswersWithQuestionType: QuestionType[] = [];
+    quickPicksQuestions.slice(7).forEach((question) => {
+      let options = quickPicksAnswers.filter(
+        (answer) => answer.quickPickId === question.id
+      );
+      questionsAndAnswersWithQuestionType.push({
+        question: question,
+        options: options,
+        isEnablePreferNotToSay: true,
+        multipleSelection: true,
+      });
+    });
+
+    return questionsAndAnswersWithQuestionType;
+  };
 
   useEffect(() => {
-    if(favoritesData && favoritesData?.length > 0){
-      setFavoritesData(favoritesData);
-    }else{
-      setFavoritesData(getFavoriteQuestionsAndAnswersWithQuestionType());
-    }
-    
-  }, [favoritesData]);
+    fetchQuickPicksQuestions();
+    fetchQuickPicksAnswers();
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      console.log("favoritesDataTag:", favoritesData);
+      if (!favoritesData || favoritesData.length === 0) {
+        setFavoritesData(getFavoriteQuestionsAndAnswersWithQuestionType());
+      } else {
+        setFavoritesData(favoritesData);
+      }
+    }, [favoritesData, quickPicksQuestions, quickPicksAnswers])
+  );
 
   const [selectedOptions, setSelectedOptions] = useState<{
-    [key: string]: { questionId: string; selectedOptions: string[]; preferNotToSay: boolean };
+    [key: string]: {
+      questionId: string;
+      selectedOptions: string[];
+      preferNotToSay: boolean;
+    };
   }>({});
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const navigateToShareDetailsScreen = async () => {
     // navigation.navigate(ScreenNames.ConfirmBioScreen);
     await updateSignUp(Screens.BioShareDetailsScreen);
-    navigation.navigate(ScreenNames.BioShareDetailsScreen)
+    navigation.navigate(ScreenNames.BioShareDetailsScreen);
   };
 
-  const alreadyExist = async (quickPickId: string, value : number) => {
-      const data = await alreadyAddedQuickPicks(quickPickId);
-      if (data.error) {
+  const alreadyExist = async (quickPickId: string, value: number) => {
+    const data = await alreadyAddedQuickPicks(quickPickId);
+    if (data.error) {
+      return 0;
+    } else {
+      if (data?.data?.quickPickId === quickPickId) {
         return 0;
       } else {
-        if(data?.data?.quickPickId === quickPickId) {
-          return 0;
-        } else {
-          return value
-        }
+        return value;
       }
     }
+  };
 
   //update profile percentage for each question
-  const updateProfilePercentageByQuestion = async (selectedOption: any): Promise<number> => {
+  const updateProfilePercentageByQuestion = async (
+    selectedOption: any
+  ): Promise<number> => {
     if (selectedOption.quickPickId === "71545a88-8877-465f-82fa-52cf36e12dcf") {
       return await alreadyExist("71545a88-8877-465f-82fa-52cf36e12dcf", 3);
     } else if (
@@ -154,31 +173,49 @@ const FavouriteScreen: FC = () => {
 
   const onPressNext = async () => {
     setIsLoading(true);
-    // const selectedOptionsArray = Object.keys(selectedOptions).flatMap((key) => {
-    //   const quickPickId = selectedOptions[key].questionId;
-    //   return selectedOptions[key].selectedOptions.map((answerId) => ({
-    //     quickPickId: quickPickId,
-    //     quickPickAnswerId: answerId,
-    //     preferred: selectedOptions[key].preferNotToSay,
-    //   }));
-    // });
-    const selectedOptionsArray = Object.keys(selectedOptions).map((key) => {
-      return {
-        quickPickId: selectedOptions[key].questionId,
-        quickPickAnswerId: selectedOptions[key].selectedOptions[0],
+    const selectedOptionsArray = Object.keys(selectedOptions).flatMap((key) => {
+      const quickPickId = selectedOptions[key].questionId;
+      const list = selectedOptions[key].selectedOptions.map((answerId) => ({
+        quickPickId: quickPickId,
+        quickPickAnswerId: answerId,
         preferred: selectedOptions[key].preferNotToSay,
-      };
+      }));
+
+      const withoutSelectedOptionList =
+        selectedOptions[key].selectedOptions.length === 0
+          ? [
+              {
+                quickPickId: quickPickId,
+                quickPickAnswerId: "",
+                preferred: selectedOptions[key].preferNotToSay,
+              },
+            ]
+          : [];
+
+      return [...list, ...withoutSelectedOptionList];
     });
+    // const selectedOptionsArray = Object.keys(selectedOptions).map((key) => {
+    //   return {
+    //     quickPickId: selectedOptions[key].questionId,
+    //     quickPickAnswerId: selectedOptions[key].selectedOptions[0],
+    //     preferred: selectedOptions[key].preferNotToSay,
+    //   };
+    // });
 
-    // const qeustionIds = ['71545a88-8877-465f-82fa-52cf36e12dcf',
-    //   '773127a2-5c8a-411b-ba5e-8223113e4b2a',
-    //   '8e0fd0aa-1994-4486-ad25-1012f591e950',
-    //   'b5c7a7b6-5ea1-4dd2-835d-df729acfd5f7',
-    //   '286cff21-0c2f-4a05-bf01-1eaac5f149bf',
-    //   'aee59931-1291-4043-a9aa-16bbd3d35d20'];
+    const questionIds = [
+      "71545a88-8877-465f-82fa-52cf36e12dcf",
+      "773127a2-5c8a-411b-ba5e-8223113e4b2a",
+      "8e0fd0aa-1994-4486-ad25-1012f591e950",
+      "b5c7a7b6-5ea1-4dd2-835d-df729acfd5f7",
+      "286cff21-0c2f-4a05-bf01-1eaac5f149bf",
+      "aee59931-1291-4043-a9aa-16bbd3d35d20",
+    ];
 
-    // const allIncluded = qeustionIds.every(item => selectedOptionsArray?.map((x)=> x.quickPickId).includes(item));
-    if (selectedOptionsArray?.length === 6) {
+    const allIncluded = questionIds.every((item) =>
+      selectedOptionsArray?.map((x) => x.quickPickId).includes(item)
+    );
+
+    if (allIncluded) {
       for (const selectedOption of selectedOptionsArray) {
         try {
           const res = await addQuickPicksAndFavorites(
@@ -211,11 +248,9 @@ const FavouriteScreen: FC = () => {
       navigateToShareDetailsScreen();
     } else {
       Alert.alert(
-        'Anser all questions',
-        'Please select an option for all questions',
-        [
-          { text: 'Okay', style: 'cancel', onPress: () => { } }
-        ]
+        "Anser all questions",
+        "Please select an option for all questions",
+        [{ text: "Okay", style: "cancel", onPress: () => {} }]
       );
     }
     setIsLoading(false);

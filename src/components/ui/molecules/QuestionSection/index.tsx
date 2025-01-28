@@ -138,7 +138,12 @@ const QuestionSection: FC<Props> = ({ data, setSelection }) => {
     <View style={container}>
       {data.map((questionItem, index) => (
         <View key={index} style={questionContainer}>
-          <Text style={questionText}>{questionItem.question.question === 'What cause are You passionate About?' ? 'What cause is You passionate About?' : questionItem.question.question}</Text>
+          <Text style={questionText}>
+            {questionItem.question.question ===
+            "What cause are You passionate About?"
+              ? "What cause is You passionate About?"
+              : questionItem.question.question}
+          </Text>
           <FlatList
             data={chunkArray(questionItem.options, 2)}
             scrollEnabled={false}

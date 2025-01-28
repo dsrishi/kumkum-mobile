@@ -11,7 +11,11 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
-import { QuestionType, QuickPickSelectionType, Screens } from "../../../../dataTypes";
+import {
+  QuestionType,
+  QuickPickSelectionType,
+  Screens,
+} from "../../../../dataTypes";
 import {
   addOrUpdateQuickPicksAndFavorites,
   addQuickPicksAndFavorites,
@@ -41,7 +45,7 @@ const QuickPicksScreen: FC = () => {
     >();
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+    const unsubscribe = navigation.addListener("beforeRemove", (e) => {
       e.preventDefault(); // Prevent the default behavior
     });
 
@@ -49,7 +53,11 @@ const QuickPicksScreen: FC = () => {
   }, [navigation]);
 
   const [selectedOptions, setSelectedOptions] = useState<{
-    [key: string]: { questionId: string; selectedOptions: string[]; preferNotToSay: boolean };
+    [key: string]: {
+      questionId: string;
+      selectedOptions: string[];
+      preferNotToSay: boolean;
+    };
   }>({});
   const [quickPicksQuestions, setQuickPicksQuestions] = useState<any[]>([]);
   const [quickPicksAnswers, setQuickPicksAnswers] = useState<any[]>([]);
@@ -107,7 +115,7 @@ const QuickPicksScreen: FC = () => {
         question: question,
         options: options,
         isEnablePreferNotToSay: true,
-        multipleSelection: false,
+        multipleSelection: true,
       });
     });
 
@@ -121,47 +129,49 @@ const QuickPicksScreen: FC = () => {
     });
   };
 
-  const alreadyExist = async (quickPickId: string, value : number) => {
+  const alreadyExist = async (quickPickId: string, value: number) => {
     const data = await alreadyAddedQuickPicks(quickPickId);
     if (data.error) {
       return 0;
     } else {
-      if(data?.data?.quickPickId === quickPickId) {
+      if (data?.data?.quickPickId === quickPickId) {
         return 0;
       } else {
-        return value
+        return value;
       }
     }
-  }
+  };
 
   //update profile percentage for each question
-  const updateProfilePercentageByQuestion = async (selectedOption: any): Promise<number> => {
+  const updateProfilePercentageByQuestion = async (
+    selectedOption: any
+  ): Promise<number> => {
     if (selectedOption.quickPickId === "3d2bff22-e5f3-4129-9c53-c21070811a22") {
-      return await alreadyExist('3d2bff22-e5f3-4129-9c53-c21070811a22', 4);
+      return await alreadyExist("3d2bff22-e5f3-4129-9c53-c21070811a22", 4);
     } else if (
       selectedOption.quickPickId === "03977c9f-f351-4407-9bba-905fd4cbd14b"
     ) {
-      return await alreadyExist('03977c9f-f351-4407-9bba-905fd4cbd14b', 3);
+      return await alreadyExist("03977c9f-f351-4407-9bba-905fd4cbd14b", 3);
     } else if (
       selectedOption.quickPickId === "1d9e4eb5-acfb-47f8-923e-e2b38f0d6c41"
     ) {
-      return await alreadyExist('1d9e4eb5-acfb-47f8-923e-e2b38f0d6c41', 3);
+      return await alreadyExist("1d9e4eb5-acfb-47f8-923e-e2b38f0d6c41", 3);
     } else if (
       selectedOption.quickPickId === "2393f869-824f-4d39-b88c-922c058a313f"
     ) {
-      return await alreadyExist('2393f869-824f-4d39-b88c-922c058a313f', 3);
+      return await alreadyExist("2393f869-824f-4d39-b88c-922c058a313f", 3);
     } else if (
       selectedOption.quickPickId === "660d34f8-31f0-4a3c-bc88-78534d5820e6"
     ) {
-      return await alreadyExist('660d34f8-31f0-4a3c-bc88-78534d5820e6', 3);
+      return await alreadyExist("660d34f8-31f0-4a3c-bc88-78534d5820e6", 3);
     } else if (
       selectedOption.quickPickId === "cc6d19e8-a936-41f4-a93e-041aabc563f7"
     ) {
-      return await alreadyExist('cc6d19e8-a936-41f4-a93e-041aabc563f7', 2);
+      return await alreadyExist("cc6d19e8-a936-41f4-a93e-041aabc563f7", 2);
     } else if (
       selectedOption.quickPickId === "aea93db5-9c63-4f43-b5ae-7a11425edb68"
     ) {
-      return await alreadyExist('aea93db5-9c63-4f43-b5ae-7a11425edb68', 2);
+      return await alreadyExist("aea93db5-9c63-4f43-b5ae-7a11425edb68", 2);
     } else {
       return 0;
     }
@@ -203,11 +213,9 @@ const QuickPicksScreen: FC = () => {
       navigateToFavouritesScreen();
     } else {
       Alert.alert(
-        'Anser all questions',
-        'Please select an option for all questions',
-        [
-          { text: 'Okay', style: 'cancel', onPress: () => {} }
-        ]
+        "Anser all questions",
+        "Please select an option for all questions",
+        [{ text: "Okay", style: "cancel", onPress: () => {} }]
       );
     }
     setIsLoading(false);
@@ -219,7 +227,7 @@ const QuickPicksScreen: FC = () => {
     }
     await updateSignUp(Screens.SelectHeightScreen);
     navigation.goBack();
-  }
+  };
 
   const {
     container,

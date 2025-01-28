@@ -38,6 +38,7 @@ export const educations = [
   { label: "Bachelor's Degree", value: "Bachelor's" },
   { label: "Master's Degree", value: "Master's" },
   { label: "Doctoral Degree", value: "Doctoral" },
+  { label: "Doesn't matter", value: "" },
 ];
 
 export const careers = [
@@ -71,4 +72,6 @@ export const careersForFilters = [
     value: "Human Resources Specialist",
   },
   { label: "Project Manager", value: "Project Manager" },
+  // { label: "Search", value: "not_listed" },
+  { label: "Doesn't Matter", value: "" },
 ];

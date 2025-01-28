@@ -18,6 +18,7 @@ import {
   findEmailIsExistOrNot,
   getImageUrl,
   getProfileImagesCount,
+  updateBio,
   updateBirthDate,
   updateBirthDateVisibility,
   updateBirthPlace,
@@ -282,6 +283,38 @@ const EditProfileModal: FC<Props> = ({
             });
             hideModal();
             setUpdateCompleted(true);
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    }
+
+    if (title === "Bio") {
+      setIsLoading(true);
+      await updateBio(bio)
+        .then(async (res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            hideModal();
+            setUpdateCompleted(true);
+            const result = await updateProfilePercentageOnEdit(
+              profileData?.bio ? true : false,
+              bio ? true : false,
+              4
+            );
+            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -602,7 +635,7 @@ const EditProfileModal: FC<Props> = ({
     }
 
     if (title === "Photos") {
-      let isImageSuccess : boolean[] = [];
+      let isImageSuccess: boolean[] = [];
       setIsLoading(true);
       if (removedImages && removedImages?.length > 0) {
         const _removedImages = removedImages?.filter((image) => image !== null);
@@ -629,7 +662,7 @@ const EditProfileModal: FC<Props> = ({
               if (res?.data) {
                 await getImageUrl(res?.data.path).then(async (result) => {
                   await uploadProfilePicture(result.publicUrl).then((res) => {
-                    isImageSuccess.push(true)
+                    isImageSuccess.push(true);
                     if (res.error) {
                       console.log("Error", res.error);
                     }
@@ -666,7 +699,6 @@ const EditProfileModal: FC<Props> = ({
     result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
     hideModal();
     setUpdateCompleted(true);
-    
   };
 
   const setComponent = () => {
@@ -926,6 +958,7 @@ const EditProfileModal: FC<Props> = ({
                         borderRadius: 12,
                         right: 15,
                         top: 45,
+                        gap: 5,
                       }}
                     >
                       <View style={{ alignSelf: "center" }}>

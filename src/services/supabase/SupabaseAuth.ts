@@ -194,13 +194,12 @@ export const signInWithGoogle = async (navigationFunction: () => void) => {
   try {
     await GoogleSignin.hasPlayServices();
     const userInfo = await GoogleSignin.signIn();
-    console.log("google auth", userInfo);
     if (userInfo.idToken) {
       const { data, error } = await supabase.auth.signInWithIdToken({
         provider: "google",
         token: userInfo.idToken,
       });
-      console.log("google res", error, data);
+
       if (error) {
         console.error("Error signing in with Google:", error.message);
       } else {
@@ -209,6 +208,14 @@ export const signInWithGoogle = async (navigationFunction: () => void) => {
         await AsyncStorage.setItem(
           "access_token",
           data.session.access_token || ""
+        );
+        await AsyncStorage.setItem(
+          "google_first_name",
+          userInfo.user.givenName as string
+        );
+        await AsyncStorage.setItem(
+          "google_last_name",
+          userInfo.user.familyName as string
         );
         await AsyncStorage.setItem("refresh_token", data.session.refresh_token);
         await AsyncStorage.setItem("profile_percentage", "0" as string);

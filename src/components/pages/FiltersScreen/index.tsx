@@ -32,6 +32,7 @@ import IconF from "react-native-vector-icons/Feather";
 import MultiSlider from "@ptomasroos/react-native-multi-slider";
 import Slider from "@react-native-community/slider";
 import styles from "./styles";
+import DTextInput from "../../ui/atoms/DTextInput";
 
 const FiltersScreen: FC = () => {
   const navigation =
@@ -403,6 +404,20 @@ const FiltersScreen: FC = () => {
                 }}
               />
             </View>
+            {/* {career && career === "not_listed" ? (
+              <View
+                style={{
+                  marginBottom: 20,
+                  paddingTop: 10,
+                }}
+              >
+                <DTextInput
+                  placeholder="Type your career"
+                  placeholderTextColor={Colors.primary600}
+                  onChangeText={(text) => setCareer(text)}
+                />
+              </View>
+            ) : null} */}
             <View style={[contentView, { flexDirection: "row" }]}>
               <View style={{ flex: 8 }}>
                 <Text style={subTitle}>Premium Users Only</Text>

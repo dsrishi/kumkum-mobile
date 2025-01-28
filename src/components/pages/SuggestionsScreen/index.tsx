@@ -124,7 +124,7 @@ const SuggestionsScreen: FC = () => {
   useEffect(() => {
     updateFcmToken();
   }, []);
-  
+
   const signUpContinue = async () => {
     const response = await getCurrentScreen();
     if (response.error) {
@@ -262,6 +262,7 @@ const SuggestionsScreen: FC = () => {
 
   useEffect(() => {
     fetchProfileData();
+    //profile percentage issue check
     if (MatchProfileResponseType) {
       setCurrentProfileDetails(MatchProfileResponseType?.matchProfile?.data[0]);
     }
