@@ -2,12 +2,19 @@ import { Text, View } from "react-native";
 
 import { FC } from "react";
 import styles from "./styles";
+import dayjs from "dayjs";
 
 interface Props {
   isFirstTime: boolean;
+  matchedPerson: string;
+  matchedDate: Date;
 }
 
-const ChatInitialDisappearingMessage: FC<Props> = ({ isFirstTime }) => {
+const ChatInitialDisappearingMessage: FC<Props> = ({
+  isFirstTime,
+  matchedPerson,
+  matchedDate,
+}) => {
   const {
     disappearingMsg,
     disappearingMsgView,
@@ -17,6 +24,7 @@ const ChatInitialDisappearingMessage: FC<Props> = ({ isFirstTime }) => {
     personalInfoHeading,
     personalInfoDescription,
   } = styles();
+
   return (
     <View>
       {isFirstTime ? (
@@ -47,7 +55,8 @@ const ChatInitialDisappearingMessage: FC<Props> = ({ isFirstTime }) => {
       ) : (
         <View style={disappearingMsgView}>
           <Text style={disappearingMsg}>
-            You matched with Samir on 5 June, 2024
+            You matched with {matchedPerson} on{" "}
+            {dayjs(matchedDate).format("DD MMM, YYYY")}.
           </Text>
         </View>
       )}

@@ -41,6 +41,30 @@ const ChatMainScreen: FC = () => {
     });
   };
 
+  // const fetchSavedChatRooms = async () => {
+  //   await getProfileData().then((res) => {
+  //     if (res.error) {
+  //       console.log("Error", res.error);
+  //     } else {
+  //       setProfileData(res.data || []);
+  //       if (res.data && res.data.length > 0) {
+  //         getChatRooms(res.data[0].id).then((result) => {
+  //           const formattedChats =
+  //             result?.data?.map((chat) => ({
+  //               ...chat,
+  //               chat: {
+  //                 id: chat.chat[0]?.id,
+  //                 lastMessage: chat.chat[0]?.lastMessage,
+  //               },
+  //               partner: chat.partner[0],
+  //             })) || [];
+  //           return setChatList(formattedChats);
+  //         });
+  //       }
+  //     }
+  //   });
+  // };
+
   const fetchSavedChatRooms = async () => {
     await getProfileData().then((res) => {
       if (res.error) {
@@ -49,16 +73,7 @@ const ChatMainScreen: FC = () => {
         setProfileData(res.data || []);
         if (res.data && res.data.length > 0) {
           getChatRooms(res.data[0].id).then((result) => {
-            const formattedChats =
-              result?.data?.map((chat) => ({
-                ...chat,
-                chat: {
-                  id: chat.chat[0]?.id,
-                  lastMessage: chat.chat[0]?.lastMessage,
-                },
-                partner: chat.partner[0],
-              })) || [];
-            return setChatList(formattedChats);
+            setChatList(result?.data || []);
           });
         }
       }
@@ -81,6 +96,7 @@ const ChatMainScreen: FC = () => {
               .single();
 
             if (chatData) {
+              console.log("Chat data", chatData);
               setChatList((prevChatList) => [...prevChatList, chatData]);
             } else {
               console.error("No chat room data found");
@@ -153,7 +169,6 @@ const ChatMainScreen: FC = () => {
 
   useEffect(() => {
     getChatIds();
-    console.log("ChatList", chatList);
   }, [chatList]);
 
   const onPress = () => {

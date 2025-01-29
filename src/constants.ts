@@ -19,6 +19,7 @@ export enum InteractionType {
 }
 
 export const religions = [
+  { label: "Doesn’t matter", value: "Doesn’t matter" },
   { label: "Hinduism", value: "Hinduism" },
   { label: "Buddhism", value: "Buddhism" },
   { label: "Islam", value: "Islam" },
@@ -28,17 +29,16 @@ export const religions = [
   { label: "Judaism", value: "Judaism" },
   { label: "Zoroastrianism", value: "Zoroastrianism" },
   { label: "Atheism/Agnosticism", value: "Atheism/Agnosticism" },
-  { label: "Doesn’t matter", value: "Doesn’t matter" },
 ];
 
 export const educations = [
+  { label: "Doesn't matter", value: "" },
   { label: "School Education", value: "School" },
   { label: "Vocational/Technical Education", value: "Vocational" },
   { label: "Diploma/Certificate Course", value: "Diploma" },
   { label: "Bachelor's Degree", value: "Bachelor's" },
   { label: "Master's Degree", value: "Master's" },
   { label: "Doctoral Degree", value: "Doctoral" },
-  { label: "Doesn't matter", value: "" },
 ];
 
 export const careers = [
@@ -59,6 +59,7 @@ export const careers = [
 ];
 
 export const careersForFilters = [
+  { label: "Doesn't Matter", value: "" },
   { label: "Software Engineer", value: "Software Engineer" },
   { label: "Data Scientist", value: "Data Scientist" },
   { label: "Mechanical Engineer", value: "Mechanical Engineer" },
@@ -73,5 +74,4 @@ export const careersForFilters = [
   },
   { label: "Project Manager", value: "Project Manager" },
   // { label: "Search", value: "not_listed" },
-  { label: "Doesn't Matter", value: "" },
 ];

@@ -1,4 +1,4 @@
-import { Text, View,TouchableOpacity } from "react-native";
+import { Text, View, TouchableOpacity } from "react-native";
 
 import EditProfileCard from "../../molecules/EditProfileCard";
 import EditProfileMultipleCard from "../../molecules/EditProfileMultipleCard";
@@ -8,55 +8,71 @@ import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
 import styles from "./styles";
 import dayjs from "dayjs";
 import EditProfileModal from "../../molecules/EditProfileModal";
-import { getProfileData, getProfileImagesData } from "../../../../services/ProfileServices/ProfileService";
+import {
+  getProfileData,
+  getProfileImagesData,
+} from "../../../../services/ProfileServices/ProfileService";
 import { useFocusEffect } from "@react-navigation/native";
+import { checkAuthMethod } from "../../../../services/supabase/SupabaseAuth";
 
 interface Props {
   //images: ProfilePictureType[];
   setIsProfileUpdated: (isUpdated: boolean) => void;
 }
 
-const BasicInformationSection: FC<Props> = ({setIsProfileUpdated}) => {
+const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
   const [profileData, setProfileData] = useState<MainProfileType>();
   const [profileImages, setProfileImages] = useState<ProfilePictureType[]>([]);
   const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
-  const fetchProfileData = async () => {
-    await getProfileData().then((res) => {
-      if (res.data) {
-        const data = {...res.data[0]};
-        setProfileData(data);
-      }else{
-        console.log("Error fetching profile data");
-      }
+  const [provider, setProvider] = useState<string>("");
+
+  async function fetchCheckAuthMethod() {
+    const method = await checkAuthMethod();
+    if (method) {
+      setProvider(method?.provider ? method?.provider : "");
     }
-    ).catch((err) => {
-      console.log("Error fetching profile data");
-    })
   }
 
+  const fetchProfileData = async () => {
+    await getProfileData()
+      .then((res) => {
+        if (res.data) {
+          const data = { ...res.data[0] };
+          setProfileData(data);
+        } else {
+          console.log("Error fetching profile data");
+        }
+      })
+      .catch((err) => {
+        console.log("Error fetching profile data");
+      });
+  };
+
   const fetchProfileImagesData = async () => {
-    await getProfileImagesData().then((res) => {
-      if (res.data) {
-        setProfileImages(res?.data);
-      }else{
+    await getProfileImagesData()
+      .then((res) => {
+        if (res.data) {
+          setProfileImages(res?.data);
+        } else {
+          console.log("Error fetching profile images data");
+        }
+      })
+      .catch((err) => {
         console.log("Error fetching profile images data");
-      }
-    }
-    ).catch((err) => {
-      console.log("Error fetching profile images data");
-    })
-  }
+      });
+  };
   useFocusEffect(
     useCallback(() => {
       fetchProfileData();
-      fetchProfileImagesData()
+      fetchProfileImagesData();
+      fetchCheckAuthMethod();
     }, [])
   );
 
   useFocusEffect(
     useCallback(() => {
-      if(updateCompleted){
-        fetchProfileImagesData()
+      if (updateCompleted) {
+        fetchProfileImagesData();
         fetchProfileData();
         setUpdateCompleted(false);
         setIsProfileUpdated(false);
@@ -75,7 +91,7 @@ const BasicInformationSection: FC<Props> = ({setIsProfileUpdated}) => {
     setEditTitle(property);
     setModalVisible(true);
   };
- 
+
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1, marginTop: 10 }}>
@@ -83,8 +99,16 @@ const BasicInformationSection: FC<Props> = ({setIsProfileUpdated}) => {
           <Text style={heading}>Basic Information</Text>
           <Text style={subheading}>Photos</Text>
         </View>
-        <TouchableOpacity onPress={() => handleEdit("Photos")} style={{ marginTop: 20 }}>
-          <ImageSectionList images={profileImages} onPressEdit={()=>handleEdit("Photos")} onPressAddMore={()=>handleEdit("Photos")} onPressRemove={()=>handleEdit("Photos")} />
+        <TouchableOpacity
+          onPress={() => handleEdit("Photos")}
+          style={{ marginTop: 20 }}
+        >
+          <ImageSectionList
+            images={profileImages}
+            onPressEdit={() => handleEdit("Photos")}
+            onPressAddMore={() => handleEdit("Photos")}
+            onPressRemove={() => handleEdit("Photos")}
+          />
         </TouchableOpacity>
       </View>
       <View style={whiteDivider}></View>
@@ -99,21 +123,25 @@ const BasicInformationSection: FC<Props> = ({setIsProfileUpdated}) => {
         enableEdit
       />
       <View style={whiteDivider}></View>
-      <EditProfileCard
-        title="Email Address"
-        description="Verify your email to easily recover your account when needed."
-        enableEdit
-        enableVerifySuccess
-        handleEdit={() => handleEdit("Email Address")}
-      />
-      <View style={whiteDivider}></View>
-      <EditProfileCard
-        title="Phone number"
-        description="Verify your phone to help us fight fake profiles and build trust."
-        enableEdit
-        enableVerify
-        handleEdit={() => handleEdit("Phone Number")}
-      />
+      {provider !== "phone" ? (
+        <EditProfileCard
+          title="Email Address"
+          description="Verify your email to easily recover your account when needed."
+          enableEdit
+          enableVerifySuccess
+          handleEdit={() => handleEdit("Email Address")}
+        />
+      ) : (
+        <EditProfileCard
+          title="Phone number"
+          description="Verify your phone to help us fight fake profiles and build trust."
+          enableEdit
+          enableVerify
+          handleEdit={() => handleEdit("Phone Number")}
+        />
+      )}
+      {/* <View style={whiteDivider}></View> */}
+
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="For whom are you looking for a match?"
@@ -192,7 +220,11 @@ const BasicInformationSection: FC<Props> = ({setIsProfileUpdated}) => {
             : "Add your birth day"
         }
         handleEdit={() => handleEdit("Birth Day Visibility")}
-        description2={profileData?.dateOfBirthVisible ? "Visible to the Public." : "Not visible to the Public."}
+        description2={
+          profileData?.dateOfBirthVisible
+            ? "Visible to the Public."
+            : "Not visible to the Public."
+        }
         enableEdit
       />
 

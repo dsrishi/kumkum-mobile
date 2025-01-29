@@ -36,14 +36,23 @@ const ChatMainListItem: FC<Props> = ({
   }, []);
 
   const convertDateToMinutes = (date: string) => {
+    console.log("date", date);
+    const messageDate = moment.utc(date).local();
     const currentDate = moment();
-    const messageDate = moment(date);
     const duration = moment.duration(currentDate.diff(messageDate));
-    return duration.asMinutes() < 60
-      ? `${Math.floor(duration.asMinutes())}min`
-      : duration.asHours() < 24
-        ? `${Math.floor(duration.asHours())}hrs`
-        : `${Math.floor(duration.asDays())}days ago`;
+    const minutes = Math.floor(duration.asMinutes());
+
+    if (minutes < 1) {
+      return "just now";
+    } else if (minutes < 60) {
+      return `${minutes}min`;
+    } else if (duration.asHours() < 24) {
+      return `${Math.floor(duration.asHours())}hrs`;
+    } else if (duration.asDays() < 7) {
+      return `${Math.floor(duration.asDays())}d`;
+    } else {
+      return messageDate.format("MMM D");
+    }
   };
   const {
     container,

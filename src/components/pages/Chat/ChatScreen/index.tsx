@@ -217,7 +217,11 @@ const ChatScreen: FC = () => {
             showsVerticalScrollIndicator={false}
           >
             {/* Disappearing Message for the First Time */}
-            <ChatInitialDisappearingMessage isFirstTime={isFirstTime} />
+            <ChatInitialDisappearingMessage
+              isFirstTime={isFirstTime}
+              matchedPerson={chatRoomDetails?.partner?.displayName as string}
+              matchedDate={new Date(messages[0]?.timestamp)}
+            />
             <View>
               {/* <View style={dateTimeView}>
                 <Text style={dateText}>Today</Text>

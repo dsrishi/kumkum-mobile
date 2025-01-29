@@ -382,9 +382,7 @@ export const checkAuthMethod = async () => {
   }
 
   if (user) {
-    console.log("User:", user);
     const identities = user.identities || [];
-
     // Check if it's an email-based login
     const emailIdentity = identities.find(
       (identity) => identity.provider === "email"
