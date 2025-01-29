@@ -33,6 +33,7 @@ import {
   getAddressFromCoordinates,
 } from "../../../../helpers/LocationHelper/LocationHelper";
 import { ActivityIndicator } from "react-native-paper";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 const MainProfileScreen: FC = () => {
   const navigation =
@@ -69,6 +70,7 @@ const MainProfileScreen: FC = () => {
   const [maritalStatus, setMaritalStatus] = useState("");
   const [location, setLocation] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const { profileLoading, setProfileLoading } = useGlobalContext();
 
   async function fetchCheckAuthMethod() {
     const method = await checkAuthMethod();
@@ -166,7 +168,23 @@ const MainProfileScreen: FC = () => {
 
   useFocusEffect(
     useCallback(() => {
-      handleLoad();
+      if (profileLoading) {
+        handleLoad();
+        setProfileLoading(false);
+      }
+    }, [profileLoading])
+  );
+
+  let isActive = true;
+  useFocusEffect(
+    useCallback(() => {
+      if (isActive) {
+        handleLoad();
+      }
+
+      return () => {
+        isActive = false;
+      };
     }, [])
   );
 
@@ -236,19 +254,22 @@ const MainProfileScreen: FC = () => {
                 loading={isLoading}
               />
             </View>
-            <View style={{ flex: 1, marginTop: 10 }}>
-              <View style={warningTextView}>
-                <IconI
-                  name="warning-outline"
-                  size={15}
-                  color={Colors.primary000}
-                />
-                <Text style={warningText}>
-                  Most users with completed profiles get more connections. Let's
-                  make yours shine by adding some details!
-                </Text>
+            {profileData[0]?.profilePercentage !== 100 && (
+              <View style={{ flex: 1, marginTop: 10 }}>
+                <View style={warningTextView}>
+                  <IconI
+                    name="warning-outline"
+                    size={15}
+                    color={Colors.primary000}
+                  />
+
+                  <Text style={warningText}>
+                    Most users with completed profiles get more connections.
+                    Let's make yours shine by adding some details!
+                  </Text>
+                </View>
               </View>
-            </View>
+            )}
             <View style={{ flex: 1, marginTop: 10 }}>
               <ProfileTaskSection
                 profileData={profileData}

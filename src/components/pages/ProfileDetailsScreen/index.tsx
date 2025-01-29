@@ -139,9 +139,7 @@ const ProfileDetailsScreen: FC = () => {
               </View>
               <View>
                 <View style={percentageWrapper}>
-                  <Text style={percentageText}>
-                    {profileData?.profile.profilePercentage}%
-                  </Text>
+                  <Text style={percentageText}>{profileData?.percentage}%</Text>
                 </View>
               </View>
             </View>

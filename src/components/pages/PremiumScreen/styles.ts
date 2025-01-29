@@ -178,7 +178,7 @@ export default (selectedTab: string): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeMediumLarge,
       fontWeight: "200",
-      lineHeight: 20,
+      lineHeight: 25,
       color: Colors.primary300,
       textAlign: "center",
     },

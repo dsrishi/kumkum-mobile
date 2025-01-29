@@ -239,9 +239,10 @@ export type MainProfileType = {
   genderPref: string;
   religionPref: string;
   birthPlace: string;
-  dateOfBirthVisible: boolean
-  horoscopePref: string
+  dateOfBirthVisible: boolean;
+  horoscopePref: string;
   profilePercentage: number;
+  percentage?: number;
   isImageBlur?: boolean;
 };
 
@@ -257,8 +258,8 @@ export type ProfileQuickPickType = {
   quickPickId: string;
   quickPickAnswerId: string;
   preferred: boolean;
-  quick_picks: QuickPickType
-  quick_pick_answers: QuickPickAnswerType | QuickPickAnswerType[]
+  quick_picks: QuickPickType;
+  quick_pick_answers: QuickPickAnswerType | QuickPickAnswerType[];
 };
 
 export interface QuickPickType {
@@ -372,7 +373,6 @@ export type textContentType =
   | "newPassword"
   | "oneTimeCode";
 
-
 export enum Screens {
   SelectRoleScreen = "SelectRoleScreen",
   ShareLocationScreen = "ShareLocationScreen",
@@ -392,5 +392,4 @@ export enum Screens {
   BioShareDetailsScreen = "BioShareDetailsScreen",
   ConfirmBioScreen = "ConfirmBioScreen",
   MainProfileScreen = "MainProfileScreen",
-
 }

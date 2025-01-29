@@ -8,6 +8,7 @@ import { ActivityIndicator } from "react-native-paper";
 interface Props {
   data: QuestionType[];
   defaultValue?: string[],
+  defaultPreferNotToSay?: boolean,
   quickPickId?: string,
   setSelection: (options: {
     [key: number]: {
@@ -19,7 +20,7 @@ interface Props {
   multiSelectLimit?: number;
 }
 
-const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickId,multiSelectLimit }) => {
+const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickId,multiSelectLimit,defaultPreferNotToSay }) => {
   const {
     container,
     questionText,
@@ -106,13 +107,13 @@ const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickI
   };
  
   useEffect(() => {
-    if(data && defaultValue && quickPickId){
+    if(data && (defaultValue || defaultPreferNotToSay) && quickPickId){
       setSelectedOptions((prevSelectedOptions) => ({
         ...prevSelectedOptions,
         [0]: {
           questionId: quickPickId,
-          selectedOptions: [...defaultValue],
-          preferNotToSay: false,
+          selectedOptions: (defaultValue && defaultValue?.length > 0) ? [...defaultValue] : [],
+          preferNotToSay: defaultPreferNotToSay || false,
         },
       }))
     }

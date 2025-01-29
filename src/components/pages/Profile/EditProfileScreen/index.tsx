@@ -32,6 +32,7 @@ import {
   getProfilePercentage,
   getUploadedPictures,
 } from "../../../../services/ProfileServices/ProfileService";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 const EditProfileScreen: FC = () => {
   const navigation =
@@ -51,6 +52,7 @@ const EditProfileScreen: FC = () => {
   const [profilePercentage, setProfilePercentage] = useState<number>(0);
   const [isProfileUpdated, setIsProfileUpdated] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const { setProfileLoading } = useGlobalContext();
 
   useFocusEffect(
     useCallback(() => {
@@ -63,6 +65,7 @@ const EditProfileScreen: FC = () => {
     useCallback(() => {
       fetchProfilePercentage();
       fetchUploadPictures();
+      setProfileLoading(true);
     }, [isProfileUpdated])
   );
 

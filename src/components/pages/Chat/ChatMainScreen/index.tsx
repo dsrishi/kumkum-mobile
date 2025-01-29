@@ -49,16 +49,17 @@ const ChatMainScreen: FC = () => {
         setProfileData(res.data || []);
         if (res.data && res.data.length > 0) {
           getChatRooms(res.data[0].id).then((result) => {
-                      const formattedChats = result?.data?.map(chat => ({
-                        ...chat,
-                        chat: {
-                          id: chat.chat[0]?.id,
-                          lastMessage: chat.chat[0]?.lastMessage
-                        },
-                        partner: chat.partner[0]
-                      })) || [];
-                      return setChatList(formattedChats);
-                    });
+            const formattedChats =
+              result?.data?.map((chat) => ({
+                ...chat,
+                chat: {
+                  id: chat.chat[0]?.id,
+                  lastMessage: chat.chat[0]?.lastMessage,
+                },
+                partner: chat.partner[0],
+              })) || [];
+            return setChatList(formattedChats);
+          });
         }
       }
     });
@@ -152,6 +153,7 @@ const ChatMainScreen: FC = () => {
 
   useEffect(() => {
     getChatIds();
+    console.log("ChatList", chatList);
   }, [chatList]);
 
   const onPress = () => {
@@ -212,7 +214,8 @@ const ChatMainScreen: FC = () => {
                 marginTop: 0,
               }}
             >
-            Start swiping to find your perfect match. Create meaningful connections, start conversations, and let the sparks fly!
+              Start swiping to find your perfect match. Create meaningful
+              connections, start conversations, and let the sparks fly!
             </Text>
             <View style={{ marginTop: 20, width: "40%" }}>
               <DButton title="Let's Start" onPress={onPress} isPrimary />

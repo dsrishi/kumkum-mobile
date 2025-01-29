@@ -7,29 +7,25 @@ import IconO from "react-native-vector-icons/Octicons";
 import styles from "./styles";
 
 interface Props {
-  mainTitle?: string;
-  title1?: string;
-  title2?: string;
-  description1?: string;
-  description2?: string;
+  title?: string;
+  description?: string;
   handleEdit?: () => void;
-  option1?: string;
-  option2?: string;
+  handleAdd?: () => void;
+  options?: string[];
   isQuestion?: boolean;
   enableEdit?: boolean;
+  enableAdd?: boolean;
 }
 
 const EditProfileMultipleCard: FC<Props> = ({
-  mainTitle,
-  title1,
-  title2,
-  description1,
-  description2,
+  title,
+  description,
   handleEdit,
-  option1,
-  option2,
+  handleAdd,
+  options,
   isQuestion = false,
   enableEdit = false,
+  enableAdd = false,
 }) => {
   const {
     container,
@@ -39,51 +35,49 @@ const EditProfileMultipleCard: FC<Props> = ({
     optionContainer,
     optionText,
     primaryIconWrapper,
+    addIconWrapper,
   } = styles();
   return (
     <View style={container}>
       {isQuestion ? (
         <View>
-          <Text style={titleText}>{mainTitle}</Text>
+          <Text style={titleText}>{title}</Text>
         </View>
       ) : null}
       <View style={contentContainer}>
-        <View style={{flexDirection:'column', width:'100%',flex:0.9}}>
-        <View>
+        <View style={{ flex: 0.8 }}>
           {isQuestion ? (
-            <View style={optionContainer}>
-              <Text style={optionText}>{option1}</Text>
+            <View
+              style={{
+                flex: 1,
+                flexDirection: "row",
+                flexWrap: "wrap",
+                justifyContent: "flex-start",
+              }}
+            >
+              {options?.map((option, index) => (
+                <View key={index} style={optionContainer}>
+                  <Text style={optionText}>{option}</Text>
+                </View>
+              ))}
             </View>
           ) : (
             <View>
-              <Text style={titleText}>{title1}</Text>
-              <Text style={descriptionText}>{description1}</Text>
+              <Text style={descriptionText}>{description}</Text>
             </View>
           )}
         </View>
-       {option2 && <View style={{ marginTop: 6 }}>
-          {isQuestion ? (
-            <View style={optionContainer}>
-              <Text style={optionText}>{option2}</Text>
-            </View>
-          ) : (
-            <View>
-              <Text style={titleText}>{title2}</Text>
-              <Text style={descriptionText}>{description2}</Text>
-            </View>
-          )}
-        </View>}
-        </View>
-        <View
-          style={{
-            flexDirection: "row",
-            flex: 0.3,
-            justifyContent: "flex-end",
-            marginRight: 10,
-          }}
-        >
-          {enableEdit ? (
-            <TouchableOpacity onPress={handleEdit}  style={primaryIconWrapper}>
+        {enableEdit && (
+          <View
+            style={{
+              flexDirection: "row",
+              flex: 0.2,
+              justifyContent: "flex-end",
+              marginRight: 10,
+              marginTop: 10,
+            }}
+          >
+            <TouchableOpacity onPress={handleEdit} style={primaryIconWrapper}>
               <IconA
                 style={{ padding: 10 }}
                 name={"edit"}
@@ -91,8 +85,29 @@ const EditProfileMultipleCard: FC<Props> = ({
                 color={Colors.primary000}
               />
             </TouchableOpacity>
-          ) : null}
-        </View>
+          </View>
+        )}
+
+        {enableAdd && (
+          <View
+            style={{
+              flexDirection: "row",
+              flex: 0.3,
+              justifyContent: "flex-end",
+              marginRight: 10,
+              marginTop: 10,
+            }}
+          >
+            <TouchableOpacity onPress={handleAdd} style={addIconWrapper}>
+              <IconA
+                style={{ padding: 10 }}
+                name={"plus"}
+                size={18}
+                color={Colors.primary900}
+              />
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     </View>
   );

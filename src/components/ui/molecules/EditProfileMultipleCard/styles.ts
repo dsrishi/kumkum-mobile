@@ -9,6 +9,7 @@ interface Styles {
   optionContainer: ViewStyle;
   optionText: TextStyle;
   primaryIconWrapper: ViewStyle;
+  addIconWrapper: ViewStyle;
 }
 
 export default (): Styles =>
@@ -20,6 +21,7 @@ export default (): Styles =>
     contentContainer: {
       flex: 1,
       flexDirection: "row",
+      justifyContent: "space-between",
     },
     titleText: {
       fontFamily: FontFamily.interRegular,
@@ -51,6 +53,7 @@ export default (): Styles =>
       fontWeight: "300",
       lineHeight: 20,
       paddingVertical: 10,
+      paddingHorizontal: 15,
       textAlign: "center",
     },
     primaryIconWrapper: {
@@ -58,6 +61,13 @@ export default (): Styles =>
       alignSelf: "center",
       justifyContent: "center",
       backgroundColor: Colors.primary400,
+      marginRight: 5,
+    },
+    addIconWrapper: {
+      borderRadius: 12,
+      alignSelf: "center",
+      justifyContent: "center",
+      backgroundColor: Colors.primary000,
       marginRight: 5,
     },
   });

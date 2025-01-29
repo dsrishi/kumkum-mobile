@@ -85,7 +85,7 @@ export const addQuickPicksAndFavorites = async (
   return { data, error };
 };
 
-export const alreadyAddedQuickPicks = async (quickPickId : string) => {
+export const alreadyAddedQuickPicks = async (quickPickId: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
     .from("profile_quick_picks")
@@ -95,7 +95,7 @@ export const alreadyAddedQuickPicks = async (quickPickId : string) => {
     .single();
 
   return { data, error };
-}
+};
 
 export const addOrUpdateQuickPicksAndFavorites = async (
   quickPickId: string,
@@ -148,12 +148,72 @@ export const addOrUpdateQuickPicksAndFavorites = async (
   }
 };
 
+const insertQuickPicksAndFavorites = async (
+  quickPickId: string,
+  quickPickAnswerId: string | null,
+  preferred: boolean
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data: insertedData, error: insertError } = await supabase
+    .from("profile_quick_picks")
+    .insert({
+      profileId: getUserToken,
+      quickPickId,
+      quickPickAnswerId,
+      preferred,
+    })
+    .select();
+
+  if (insertError) {
+    console.error("Error inserting quick pick:", insertError);
+    return false;
+  } else {
+    return insertedData ? true : false;
+  }
+};
+
+const insertOrUpdateQuickPicksAndFavorites = async (
+  quickPickId: string,
+  quickPickAnswerIds: string[],
+  preferred: boolean
+) => {
+  if (quickPickAnswerIds && quickPickAnswerIds?.length > 0) {
+    const isSuccess = quickPickAnswerIds?.every(async (quickPickAnswerId) => {
+      const result = await insertQuickPicksAndFavorites(
+        quickPickId,
+        quickPickAnswerId,
+        preferred
+      );
+      return result;
+    });
+
+    return {
+      data: isSuccess,
+      error: !isSuccess ? "updating data failed" : null,
+    };
+  } else {
+    const result = await insertQuickPicksAndFavorites(
+      quickPickId,
+      null,
+      preferred
+    );
+    return { data: result, error: !result ? "updating data failed" : null };
+  }
+};
+
 export const addOrUpdateQuickPicksAndFavoritesMultiple = async (
   quickPickId: string,
   quickPickAnswerIds: string[],
   preferred: boolean
 ) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
+
+  const _quickPickAnswerIds =
+    quickPickAnswerIds && quickPickAnswerIds?.length > 0
+      ? quickPickAnswerIds?.filter(
+          (id): id is string => id !== null && id !== undefined
+        )
+      : [];
 
   // Fetch the existing entry
   const { data: existingData, error: fetchError } = await supabase
@@ -180,29 +240,18 @@ export const addOrUpdateQuickPicksAndFavoritesMultiple = async (
       console.error("Error deleting quick pick:", deleteError);
       return { data: null, error: "adding data failed" };
     } else {
-      const isSuccess = quickPickAnswerIds.every(async (quickPickAnswerId) => {
-        const { data: insertedData, error: insertError } = await supabase
-          .from("profile_quick_picks")
-          .insert({
-            profileId: getUserToken,
-            quickPickId,
-            quickPickAnswerId,
-            preferred,
-          })
-          .select();
-
-        if (insertError) {
-          console.error("Error inserting quick pick:", insertError);
-          return false;
-        } else {
-          return insertedData ? true : false;
-        }
-      });
-
-      return { data: isSuccess, error: "adding data failed" };
+      return insertOrUpdateQuickPicksAndFavorites(
+        quickPickId,
+        _quickPickAnswerIds,
+        preferred
+      );
     }
   } else {
-    return { data: null, error: "No data found" };
+    return insertOrUpdateQuickPicksAndFavorites(
+      quickPickId,
+      _quickPickAnswerIds,
+      preferred
+    );
   }
 };
 
@@ -211,8 +260,8 @@ export const getProfileQuickPicks = async () => {
   const { data, error } = await supabase
     .from("profile_quick_picks")
     .select(
-      `id, 
-      quickPickId, 
+      `id,
+      quickPickId,
       quickPickAnswerId,
       profileId,
       preferred,
@@ -231,6 +280,17 @@ export const getProfileQuickPicks = async () => {
 
   return { data, error };
 };
+
+export const getQuestionById = async (question: string) => {
+  const { data, error } = await supabase
+    .from("quick_picks")
+    .select("id")
+    .eq("question", question)
+    .single();
+
+  return { data, error };
+};
+
 export const addInteraction = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -366,7 +426,7 @@ export const getReligion = async () => {
   return { data, error };
 };
 
-export const getMarital= async () => {
+export const getMarital = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
     .from("profile_quick_picks")
@@ -375,20 +435,20 @@ export const getMarital= async () => {
     .eq("quickPickId", "03977c9f-f351-4407-9bba-905fd4cbd14b")
     .single();
 
-    if(data){
-      const { data: maritalData, error: maritalError } = await supabase
+  if (data) {
+    const { data: maritalData, error: maritalError } = await supabase
       .from("quick_pick_answers")
       .select("answer")
       .eq("id", data.quickPickAnswerId)
       .single();
 
-      return { data: maritalData, error: maritalError };
-    }else{
-      return { data: null, error };
-    }
+    return { data: maritalData, error: maritalError };
+  } else {
+    return { data: null, error };
+  }
 };
 
-export const getQuestionAnswer= async (quickPickId : string) => {
+export const getQuestionAnswer = async (quickPickId: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
     .from("profile_quick_picks")
@@ -397,17 +457,17 @@ export const getQuestionAnswer= async (quickPickId : string) => {
     .eq("quickPickId", quickPickId)
     .single();
 
-    if(data){
-      const { data: resData, error: resError } = await supabase
+  if (data) {
+    const { data: resData, error: resError } = await supabase
       .from("quick_pick_answers")
       .select("answer")
       .eq("id", data.quickPickAnswerId)
       .single();
 
-      return { data: resData, error: resError };
-    }else{
-      return { data: null, error };
-    }
+    return { data: resData, error: resError };
+  } else {
+    return { data: null, error };
+  }
 };
 
 export const getPreferredReligion = async () => {
@@ -763,7 +823,6 @@ export const updateProfileCompletePercentage = async (value: number) => {
   return { data, error };
 };
 
-
 export const updatePremium = async (value: boolean) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -775,8 +834,10 @@ export const updatePremium = async (value: boolean) => {
   return { data, error };
 };
 
-
-export const updateProfilePercentageValue = async (isIncrement: boolean, value: number) => {
+export const updateProfilePercentageValue = async (
+  isIncrement: boolean,
+  value: number
+) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data: currentData, error: fetchError } = await supabase
     .from("profiles")

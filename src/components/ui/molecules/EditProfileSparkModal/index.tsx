@@ -9,6 +9,7 @@ import EditQA from "./components/EditQA";
 import {
   addOrUpdateQuickPicksAndFavorites,
   addOrUpdateQuickPicksAndFavoritesMultiple,
+  alreadyAddedQuickPicks,
 } from "../../../../services/ProfileServices/ProfileService";
 import { Colors } from "../../../../../globalStyles";
 import { updateProfilePercentageOnEdit } from "../../../../helpers/Utils/Utils";
@@ -24,6 +25,7 @@ interface Props {
   isMultipleSelection?: boolean;
   mainIsLoading: boolean;
   setIsProfileUpdated: (isUpdated: boolean) => void;
+  questionId: string;
 }
 
 const EditProfileSparkModal: FC<Props> = ({
@@ -37,6 +39,7 @@ const EditProfileSparkModal: FC<Props> = ({
   isMultipleSelection,
   mainIsLoading,
   setIsProfileUpdated,
+  questionId,
 }) => {
   const _isMultipleSelection = isMultipleSelection
     ? isMultipleSelection
@@ -53,7 +56,6 @@ const EditProfileSparkModal: FC<Props> = ({
     // setBio(profileData?.bio);
   };
 
-  
   const [selectedValue, setSelectedValue] = useState<{
     quickPickAnswerIds: string[];
     preferred: boolean;
@@ -75,32 +77,71 @@ const EditProfileSparkModal: FC<Props> = ({
     }
   };
 
+  const alreadyExist = async (quickPickId: string, value: number) => {
+    const data = await alreadyAddedQuickPicks(quickPickId);
+    if (data.error) {
+      return 0;
+    } else {
+      if (data?.data?.quickPickId === quickPickId) {
+        return 0;
+      } else {
+        return value;
+      }
+    }
+  };
+
+  const updateProfilePercentageByQuestion = async (
+    qId: string
+  ): Promise<number> => {
+    if (qId === "71545a88-8877-465f-82fa-52cf36e12dcf") {
+      return await alreadyExist("71545a88-8877-465f-82fa-52cf36e12dcf", 3);
+    } else if (qId === "773127a2-5c8a-411b-ba5e-8223113e4b2a") {
+      return await alreadyExist("773127a2-5c8a-411b-ba5e-8223113e4b2a", 3);
+    } else if (qId === "8e0fd0aa-1994-4486-ad25-1012f591e950") {
+      return await alreadyExist("8e0fd0aa-1994-4486-ad25-1012f591e950", 3);
+    } else if (qId === "b5c7a7b6-5ea1-4dd2-835d-df729acfd5f7") {
+      return await alreadyExist("b5c7a7b6-5ea1-4dd2-835d-df729acfd5f7", 3);
+    } else if (qId === "286cff21-0c2f-4a05-bf01-1eaac5f149bf") {
+      return await alreadyExist("286cff21-0c2f-4a05-bf01-1eaac5f149bf", 2);
+    } else if (qId === "aee59931-1291-4043-a9aa-16bbd3d35d20") {
+      return await alreadyExist("aee59931-1291-4043-a9aa-16bbd3d35d20", 2);
+    } else {
+      return 0;
+    }
+  };
+
   const handleUpdate = async () => {
-    if (
-      selectedValue &&
-      selectedValue?.quickPickAnswerIds &&
-      selectedValue?.quickPickAnswerIds?.length > 0
-    ) {
+    try {
       setIsLoading(true);
       if (_isMultipleSelection) {
         await addOrUpdateQuickPicksAndFavoritesMultiple(
-          profileData[0].quickPickId,
+          profileData[0]?.quickPickId ? profileData[0].quickPickId : questionId,
           selectedValue?.quickPickAnswerIds!,
           selectedValue?.preferred!
         )
           .then(async (res) => {
-            if (res.data) {
+            if (res?.data) {
               toast.show("Changes have been done successfully!", {
                 type: "success",
               });
               hideModal();
               setUpdateCompleted(true);
-              const result = await updateProfilePercentageOnEdit(
-                (profileData && profileData?.length > 0) ? true : false,
-                selectedValue?.quickPickAnswerIds?.length > 0 ? true : false,
-                questionPercentage(title),
+              const value = await updateProfilePercentageByQuestion(
+                profileData[0]?.quickPickId
+                  ? profileData[0].quickPickId
+                  : questionId
               );
-              result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
+              const result = await updateProfilePercentageOnEdit(
+                true,
+                false,
+                value
+              );
+              console.log("result Tag:", result);
+              if (result) {
+                setIsProfileUpdated(true);
+              } else {
+                setIsProfileUpdated(false);
+              }
             } else {
               toast.show("Something went wrong!", {
                 type: "danger",
@@ -117,7 +158,7 @@ const EditProfileSparkModal: FC<Props> = ({
           });
       } else {
         await addOrUpdateQuickPicksAndFavorites(
-          profileData[0].quickPickId,
+          profileData[0]?.quickPickId ? profileData[0].quickPickId : questionId,
           selectedValue?.quickPickAnswerIds[0]!,
           selectedValue?.preferred!
         )
@@ -129,14 +170,25 @@ const EditProfileSparkModal: FC<Props> = ({
               hideModal();
               setUpdateCompleted(true);
 
-              selectedValue?.quickPickAnswerIds?.some(id => profileData?.map((ans) => ans?.quickPickAnswerId)?.includes(id))
-              
-              const result = await updateProfilePercentageOnEdit(
-                (profileData && profileData?.length > 0) ? true : false,
-                selectedValue?.quickPickAnswerIds?.length > 0 ? true : false,
-                questionPercentage(title),
+              selectedValue?.quickPickAnswerIds?.some((id) =>
+                profileData?.map((ans) => ans?.quickPickAnswerId)?.includes(id)
               );
-              result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
+
+              const value = await updateProfilePercentageByQuestion(
+                profileData[0]?.quickPickId
+                  ? profileData[0].quickPickId
+                  : questionId
+              );
+              const result = await updateProfilePercentageOnEdit(
+                true,
+                false,
+                value
+              );
+              if (result) {
+                setIsProfileUpdated(true);
+              } else {
+                setIsProfileUpdated(false);
+              }
             } else {
               toast.show("Something went wrong!", {
                 type: "danger",
@@ -152,6 +204,11 @@ const EditProfileSparkModal: FC<Props> = ({
             setIsLoading(false);
           });
       }
+    } catch (e) {
+      console.log("Error", e);
+    } finally {
+      setIsLoading(false);
+      setIsProfileUpdated(false);
     }
   };
 
@@ -184,6 +241,7 @@ const EditProfileSparkModal: FC<Props> = ({
           <View style={{ paddingTop: 10 }}>
             <EditQA
               data={profileData}
+              questionId={questionId}
               selectedValue={setSelectedValue}
               isEnablePreferNotToSay={isEnablePreferNotToSay}
               isMultipleSelection={isMultipleSelection ? true : false}
