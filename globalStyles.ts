@@ -9,6 +9,7 @@ export const Colors = {
   primary600: "#FFFFFF7A",
   primary900: "#0F131E",
   primary1000: "#F49899",
+  primary1100: "#FF4D4F",
 
   secondary000: "#00FF19",
   secondary100: "#1c1c1c",

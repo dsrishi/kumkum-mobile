@@ -138,6 +138,7 @@ export type AuthStackParamList = {
     | undefined;
   [ScreenNames.ConfirmBioScreen]: undefined;
   [ScreenNames.BioShareDetailsScreen]: undefined;
+  [ScreenNames.NotificationScreen]: undefined;
 };
 
 export type VerificationStackParamList = {

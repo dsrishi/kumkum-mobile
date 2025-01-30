@@ -65,7 +65,7 @@ import AccountSettingsScreen from "./src/components/pages/AccountSettingsScreen"
 import ChangePasswordScreen from "./src/components/pages/ChangePasswordScreen";
 import { GlobalProvider } from "./src/context/globalStore";
 import ProfileModelHoroscopeScreen from "./src/components/pages/Profile/HoroscopeScreen/ProfileModelHoroscopeScreen";
-import NotificationsScreen from "./src/components/pages/NotificationScreen";
+import NotificationScreen from "./src/components/pages/NotificationScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -343,8 +343,8 @@ const App: FC = () => {
                     options={{ headerShown: false }}
                   />
                   <Stack.Screen
-                    name="NotificationsScreen"
-                    component={NotificationsScreen}
+                    name="NotificationScreen"
+                    component={NotificationScreen}
                     options={{ headerShown: false }}
                   />
                 </Stack.Navigator>

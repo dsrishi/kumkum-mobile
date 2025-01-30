@@ -253,17 +253,10 @@ const SettingsScreen: FC = () => {
                           handleNotificationSettings("newMessage", value);
                       }}
                       thumbColor={"#575757"}
-                      // trackColor={
-                      //   selectedOptions[index]?.preferNotToSay
-                      //     ? {
-                      //         false: Colors.primary600,
-                      //         true: Colors.primary300,
-                      //       }
-                      //     : {
-                      //         false: Colors.primary600,
-                      //         true: Colors.primary300,
-                      //       }
-                      //}
+                      trackColor={{
+                        false: Colors.primary600,
+                        true: Colors.primary1100,
+                      }}
                       style={[toggleView, { marginLeft: 10 }]}
                     />
                   </View>
@@ -284,7 +277,10 @@ const SettingsScreen: FC = () => {
                           handleNotificationSettings("matchOnline", value);
                       }}
                       thumbColor={"#575757"}
-                      //trackColor={false: Colors.primary600, true: Colors.primary300}
+                      trackColor={{
+                        false: Colors.primary600,
+                        true: Colors.primary1100,
+                      }}
                       style={[toggleView, { marginLeft: 10 }]}
                     />
                   </View>
@@ -304,7 +300,10 @@ const SettingsScreen: FC = () => {
                           handleNotificationSettings("newProfileView", value);
                       }}
                       thumbColor={"#575757"}
-                      //trackColor={false: Colors.primary600, true: Colors.primary300}
+                      trackColor={{
+                        false: Colors.primary600,
+                        true: Colors.primary1100,
+                      }}
                       style={[toggleView, { marginLeft: 10 }]}
                     />
                   </View>
@@ -324,7 +323,10 @@ const SettingsScreen: FC = () => {
                           handleNotificationSettings("newMatch", value);
                       }}
                       thumbColor={"#575757"}
-                      //trackColor={false: Colors.primary600, true: Colors.primary300}
+                      trackColor={{
+                        false: Colors.primary600,
+                        true: Colors.primary1100,
+                      }}
                       style={[toggleView, { marginLeft: 10 }]}
                     />
                   </View>
@@ -347,7 +349,10 @@ const SettingsScreen: FC = () => {
                           );
                       }}
                       thumbColor={"#575757"}
-                      //trackColor={false: Colors.primary600, true: Colors.primary300}
+                      trackColor={{
+                        false: Colors.primary600,
+                        true: Colors.primary1100,
+                      }}
                       style={[toggleView, { marginLeft: 10 }]}
                     />
                   </View>
@@ -367,7 +372,10 @@ const SettingsScreen: FC = () => {
                           handleNotificationSettings("membershipOffer", value);
                       }}
                       thumbColor={"#575757"}
-                      //trackColor={false: Colors.primary600, true: Colors.primary300}
+                      trackColor={{
+                        false: Colors.primary600,
+                        true: Colors.primary1100,
+                      }}
                       style={[toggleView, { marginLeft: 10 }]}
                     />
                   </View>
@@ -393,7 +401,7 @@ const SettingsScreen: FC = () => {
                     thumbColor={"#575757"}
                     trackColor={{
                       false: Colors.primary600,
-                      true: Colors.primary300,
+                      true: Colors.primary1100,
                     }}
                     style={[toggleView, { marginLeft: 10 }]}
                   />

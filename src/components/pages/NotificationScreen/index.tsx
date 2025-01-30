@@ -23,7 +23,7 @@ import {
 import { useGlobalContext } from "../../../context/globalStore";
 import { NotificationDataType, NotificationType } from "../../../dataTypes";
 
-const NotificationsScreen: FC = () => {
+const NotificationScreen: FC = () => {
   const { clear } = useGlobalContext();
   const [notification, setNotification] = useState<NotificationDataType[]>([]);
   const [page, setPage] = useState<number>(1);
@@ -163,4 +163,4 @@ const NotificationsScreen: FC = () => {
   );
 };
 
-export default NotificationsScreen;
+export default NotificationScreen;
