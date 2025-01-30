@@ -82,13 +82,11 @@ const NotificationScreen: FC = () => {
       }
 
       setIsLoading(true);
-      console.log("list", list);
       await getNotificationData(list, page).then((res) => {
         if (res.error) {
           console.log("Error", res.error);
         } else {
           if (page === 1) {
-            console.log("res.data", res.data);
             setNotification(res.data || []);
           } else {
             setNotification((prev) => [...prev, ...(res.data || [])]);
@@ -141,29 +139,40 @@ const NotificationScreen: FC = () => {
         <View style={headingWrapper}>
           <Text style={heading}>Notification</Text>
         </View>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          showsHorizontalScrollIndicator={false}
-          onScroll={({ nativeEvent }) => {
-            const { layoutMeasurement, contentOffset, contentSize } =
-              nativeEvent;
-            const isEndReached =
-              layoutMeasurement.height + contentOffset.y >=
-              contentSize.height - 20;
-            if (isEndReached) {
-              handleLoadMore();
-            }
-          }}
-          scrollEventThrottle={400}
-        >
-          {notification.length > 0 &&
-            notification.map((item) => (
+        {notification.length > 0 ? (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            showsHorizontalScrollIndicator={false}
+            onScroll={({ nativeEvent }) => {
+              const { layoutMeasurement, contentOffset, contentSize } =
+                nativeEvent;
+              const isEndReached =
+                layoutMeasurement.height + contentOffset.y >=
+                contentSize.height - 20;
+              if (isEndReached) {
+                handleLoadMore();
+              }
+            }}
+            scrollEventThrottle={400}
+          >
+            {notification.map((item) => (
               <Text key={item.id} style={subHeading}>
                 {item.body}
               </Text>
             ))}
-          {isLoading && <Text style={subHeading}>Loading...</Text>}
-        </ScrollView>
+            {isLoading && (
+              <View style={{ padding: 20, alignItems: "center" }}>
+                <Text style={subHeading}>Loading...</Text>
+              </View>
+            )}
+          </ScrollView>
+        ) : (
+          <View
+            style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+          >
+            <Text style={subHeading}>No notifications yet</Text>
+          </View>
+        )}
       </View>
     </View>
   );

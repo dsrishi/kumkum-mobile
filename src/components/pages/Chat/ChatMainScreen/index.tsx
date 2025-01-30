@@ -8,7 +8,14 @@ import {
   MainProfileType,
   UnreadCountsType,
 } from "../../../../dataTypes";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+  ActivityIndicator,
+} from "react-native";
 import React, { FC, useCallback, useEffect, useState } from "react";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
@@ -29,6 +36,7 @@ const ChatMainScreen: FC = () => {
   const [unreadMessagesCount, setUnreadMessagesCount] =
     useState<UnreadCountsType[]>();
   const [lastMessages, setLastMessages] = useState<LastMessageDataType[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const navigation =
     useNavigation<
       BottomNavigationScreenProps<ScreenNames.ChatMainScreen>["navigation"]
@@ -41,6 +49,7 @@ const ChatMainScreen: FC = () => {
     });
   };
 
+  // Keep the commented version
   // const fetchSavedChatRooms = async () => {
   //   await getProfileData().then((res) => {
   //     if (res.error) {
@@ -66,18 +75,23 @@ const ChatMainScreen: FC = () => {
   // };
 
   const fetchSavedChatRooms = async () => {
-    await getProfileData().then((res) => {
+    setIsLoading(true);
+    try {
+      const res = await getProfileData();
       if (res.error) {
         console.log("Error", res.error);
       } else {
         setProfileData(res.data || []);
         if (res.data && res.data.length > 0) {
-          getChatRooms(res.data[0].id).then((result) => {
-            setChatList(result?.data || []);
-          });
+          const result = await getChatRooms(res.data[0].id);
+          setChatList(result?.data || []);
         }
       }
-    });
+    } catch (error) {
+      console.log("Error fetching chat rooms:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const subscribeToChatRooms = async () => {
@@ -196,7 +210,13 @@ const ChatMainScreen: FC = () => {
         <View style={headingWrapper}>
           <Text style={heading}>Messages</Text>
         </View>
-        {chatList?.length > 0 ? (
+        {isLoading ? (
+          <ActivityIndicator
+            style={{ alignSelf: "center", justifyContent: "center", flex: 30 }}
+            size="large"
+            color={Colors.primary1000}
+          />
+        ) : chatList?.length > 0 ? (
           <View style={{ flex: 9, marginTop: 80 }}>
             <ScrollView
               showsVerticalScrollIndicator={false}

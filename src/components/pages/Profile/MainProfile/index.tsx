@@ -12,6 +12,7 @@ import {
 } from "../../../../dataTypes";
 import React, { FC, useCallback, useEffect, useState } from "react";
 import {
+  checkAllNotificationsRead,
   getMarital,
   getNotificationData,
   getProfileData,
@@ -74,6 +75,7 @@ const MainProfileScreen: FC = () => {
   const [location, setLocation] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { profileLoading, setProfileLoading } = useGlobalContext();
+  const [isNotification, setIsNotification] = useState<boolean>(false);
 
   async function fetchCheckAuthMethod() {
     const method = await checkAuthMethod();
@@ -134,6 +136,14 @@ const MainProfileScreen: FC = () => {
     });
   };
 
+  const fetchNotificationRead = async () => {
+    await checkAllNotificationsRead().then((res) => {
+      if (res) {
+        setIsNotification(true);
+      }
+    });
+  };
+
   const fetchUploadPictures = async () => {
     await getUploadedPictures().then((res) => {
       if (res.error) {
@@ -182,6 +192,7 @@ const MainProfileScreen: FC = () => {
   useFocusEffect(
     useCallback(() => {
       if (isActive) {
+        fetchNotificationRead();
         handleLoad();
       }
 
@@ -222,7 +233,7 @@ const MainProfileScreen: FC = () => {
           }}
         >
           <NotificationIcon
-            newNotifications
+            newNotifications={isNotification}
             navigate={() => {
               navigation.navigate(ScreenNames.NotificationScreen);
             }}

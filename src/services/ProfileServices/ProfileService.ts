@@ -1002,3 +1002,18 @@ export const getProfileSettings = async () => {
 
   return { data, error };
 };
+
+export const checkAllNotificationsRead = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("notifications")
+    .select("read")
+    .eq("user_id", getUserToken);
+
+  if (error) {
+    console.error("Error checking notifications:", error);
+    return false;
+  }
+
+  return data && data.length > 0 ? !data.every((item) => item.read) : true;
+};
