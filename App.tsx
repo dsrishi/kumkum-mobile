@@ -65,6 +65,7 @@ import AccountSettingsScreen from "./src/components/pages/AccountSettingsScreen"
 import ChangePasswordScreen from "./src/components/pages/ChangePasswordScreen";
 import { GlobalProvider } from "./src/context/globalStore";
 import ProfileModelHoroscopeScreen from "./src/components/pages/Profile/HoroscopeScreen/ProfileModelHoroscopeScreen";
+import NotificationsScreen from "./src/components/pages/NotificationScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -75,278 +76,283 @@ const App: FC = () => {
   }, []);
   return (
     <GlobalProvider>
-    <ApolloProvider client={gqlClient}>
-      <SafeAreaProvider>
-        <PaperProvider>
-          <ToastProvider
-            placement="top"
-            duration={3000}
-            animationType="slide-in"
-            animationDuration={250}
-            dangerColor="red"
-            swipeEnabled={true}
-          >
-            <NavigationContainer>
-              <Stack.Navigator
-                screenOptions={{ headerShown: false }}
-                initialRouteName="SplashScreen"
-              >
-                <Stack.Screen
-                  name="SplashScreen"
-                  component={SplashScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="GetStartScreen"
-                  component={GetStartScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="LogInScreen"
-                  component={LogInScreen}
-                  options={{ headerShown: false, gestureEnabled: false }}
-                />
-                <Stack.Screen
-                  name="SignUpScreen"
-                  component={SignUpScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="RequestCodeScreen"
-                  component={RequestCodeScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="EnterOtpScreen"
-                  component={EnterOtpScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="ResetPasswordScreen"
-                  component={ResetPasswordScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SelectEmailScreen"
-                  component={SelectEmailScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="VerifyEmailScreen"
-                  component={VerifyEmailScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SelectNumberScreen"
-                  component={SelectNumberScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="VerifyPhoneScreen"
-                  component={VerifyPhoneScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SummaryScreen"
-                  component={SummaryScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SelectRoleScreen"
-                  component={SelectRoleScreen}
-                  options={{ headerShown: false, gestureEnabled: false }}
-                />
-                <Stack.Screen
-                  name="ShareLocationScreen"
-                  component={ShareLocationScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="ProfileNameScreen"
-                  component={ProfileNameScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="GenderSelectionScreen"
-                  component={GenderSelectionScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="GenderPreferenceScreen"
-                  component={GenderPreferenceScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="BirthDayScreen"
-                  component={BirthDayScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="ProfilePictureMainScreen"
-                  component={ProfilePictureMainScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="ProfilePictureUploadScreen"
-                  component={ProfilePictureUploadScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="EducationScreen"
-                  component={EducationScreen}
-                  options={{ headerShown: false, gestureEnabled: false }}
-                />
-                <Stack.Screen
-                  name="CareerScreen"
-                  component={CareerScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SelectReligionScreen"
-                  component={SelectReligionScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="PreferedReligionScreen"
-                  component={PreferedReligionScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="HoroscopeMainScreen"
-                  component={HoroscopeMainScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="ProfileModelHoroscopeScreen"
-                  component={ProfileModelHoroscopeScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="HoroscopeDetailsScreen"
-                  component={HoroscopeDetailsScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="VerifyEditEmailScreen"
-                  component={VerifyEditEmailScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="VerifyEditPhoneScreen"
-                  component={VerifyEditPhoneScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="QuickPicksScreen"
-                  component={QuickPicksScreen}
-                  options={{ headerShown: false, gestureEnabled: false }}
-                />
-                <Stack.Screen
-                  name="FavouriteScreen"
-                  component={FavouriteScreen}
-                  options={{ headerShown: false, gestureEnabled: false }}
-                />
-                <Stack.Screen
-                  name="ConfirmBioScreen"
-                  component={ConfirmBioScreen}
-                  options={{ headerShown: false, gestureEnabled: false }}
-                />
-                <Stack.Screen
-                  name="BioShareDetailsScreen"
-                  component={BioShareDetailsScreen}
-                  options={{ headerShown: false, gestureEnabled: false }}
-                />
-                <Stack.Screen
-                  name="MainProfileScreen"
-                  component={MainProfileScreen}
-                  options={{ headerShown: false, gestureEnabled: false }}
-                />
-                <Stack.Screen
-                  name="EditProfileScreen"
-                  component={EditProfileScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SuggestionsScreen"
-                  component={SuggestionsScreen}
-                  options={{ headerShown: false, gestureEnabled: false }}
-                />
-                <Stack.Screen
-                  name="ProfileDetailsScreen"
-                  component={ProfileDetailsScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="MatchScreen"
-                  component={MatchScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="HoroscopeScreen"
-                  component={HoroscopeScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SelectHeightScreen"
-                  component={SelectHeightScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="ProfileHoroscopeScreen"
-                  component={ProfileHoroscopeScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="SettingsScreen"
-                  component={SettingsScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="AccountSettingsScreen"
-                  component={AccountSettingsScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="ChangePasswordScreen"
-                  component={ChangePasswordScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="ChatMainScreen"
-                  component={ChatMainScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="ChatScreen"
-                  component={ChatScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="ChatSettingsScreen"
-                  component={ChatSettingsScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="MatchMainScreen"
-                  component={MatchMainScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="PremiumScreen"
-                  component={PremiumScreen}
-                  options={{ headerShown: false }}
-                />
-                <Stack.Screen
-                  name="FiltersScreen"
-                  component={FiltersScreen}
-                  options={{ headerShown: false }}
-                />
-              </Stack.Navigator>
-            </NavigationContainer>
-          </ToastProvider>
-        </PaperProvider>
-      </SafeAreaProvider>
-    </ApolloProvider>
+      <ApolloProvider client={gqlClient}>
+        <SafeAreaProvider>
+          <PaperProvider>
+            <ToastProvider
+              placement="top"
+              duration={3000}
+              animationType="slide-in"
+              animationDuration={250}
+              dangerColor="red"
+              swipeEnabled={true}
+            >
+              <NavigationContainer>
+                <Stack.Navigator
+                  screenOptions={{ headerShown: false }}
+                  initialRouteName="SplashScreen"
+                >
+                  <Stack.Screen
+                    name="SplashScreen"
+                    component={SplashScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="GetStartScreen"
+                    component={GetStartScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="LogInScreen"
+                    component={LogInScreen}
+                    options={{ headerShown: false, gestureEnabled: false }}
+                  />
+                  <Stack.Screen
+                    name="SignUpScreen"
+                    component={SignUpScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="RequestCodeScreen"
+                    component={RequestCodeScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="EnterOtpScreen"
+                    component={EnterOtpScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="ResetPasswordScreen"
+                    component={ResetPasswordScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SelectEmailScreen"
+                    component={SelectEmailScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="VerifyEmailScreen"
+                    component={VerifyEmailScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SelectNumberScreen"
+                    component={SelectNumberScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="VerifyPhoneScreen"
+                    component={VerifyPhoneScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SummaryScreen"
+                    component={SummaryScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SelectRoleScreen"
+                    component={SelectRoleScreen}
+                    options={{ headerShown: false, gestureEnabled: false }}
+                  />
+                  <Stack.Screen
+                    name="ShareLocationScreen"
+                    component={ShareLocationScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="ProfileNameScreen"
+                    component={ProfileNameScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="GenderSelectionScreen"
+                    component={GenderSelectionScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="GenderPreferenceScreen"
+                    component={GenderPreferenceScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="BirthDayScreen"
+                    component={BirthDayScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="ProfilePictureMainScreen"
+                    component={ProfilePictureMainScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="ProfilePictureUploadScreen"
+                    component={ProfilePictureUploadScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="EducationScreen"
+                    component={EducationScreen}
+                    options={{ headerShown: false, gestureEnabled: false }}
+                  />
+                  <Stack.Screen
+                    name="CareerScreen"
+                    component={CareerScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SelectReligionScreen"
+                    component={SelectReligionScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="PreferedReligionScreen"
+                    component={PreferedReligionScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="HoroscopeMainScreen"
+                    component={HoroscopeMainScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="ProfileModelHoroscopeScreen"
+                    component={ProfileModelHoroscopeScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="HoroscopeDetailsScreen"
+                    component={HoroscopeDetailsScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="VerifyEditEmailScreen"
+                    component={VerifyEditEmailScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="VerifyEditPhoneScreen"
+                    component={VerifyEditPhoneScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="QuickPicksScreen"
+                    component={QuickPicksScreen}
+                    options={{ headerShown: false, gestureEnabled: false }}
+                  />
+                  <Stack.Screen
+                    name="FavouriteScreen"
+                    component={FavouriteScreen}
+                    options={{ headerShown: false, gestureEnabled: false }}
+                  />
+                  <Stack.Screen
+                    name="ConfirmBioScreen"
+                    component={ConfirmBioScreen}
+                    options={{ headerShown: false, gestureEnabled: false }}
+                  />
+                  <Stack.Screen
+                    name="BioShareDetailsScreen"
+                    component={BioShareDetailsScreen}
+                    options={{ headerShown: false, gestureEnabled: false }}
+                  />
+                  <Stack.Screen
+                    name="MainProfileScreen"
+                    component={MainProfileScreen}
+                    options={{ headerShown: false, gestureEnabled: false }}
+                  />
+                  <Stack.Screen
+                    name="EditProfileScreen"
+                    component={EditProfileScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SuggestionsScreen"
+                    component={SuggestionsScreen}
+                    options={{ headerShown: false, gestureEnabled: false }}
+                  />
+                  <Stack.Screen
+                    name="ProfileDetailsScreen"
+                    component={ProfileDetailsScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="MatchScreen"
+                    component={MatchScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="HoroscopeScreen"
+                    component={HoroscopeScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SelectHeightScreen"
+                    component={SelectHeightScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="ProfileHoroscopeScreen"
+                    component={ProfileHoroscopeScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="SettingsScreen"
+                    component={SettingsScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="AccountSettingsScreen"
+                    component={AccountSettingsScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="ChangePasswordScreen"
+                    component={ChangePasswordScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="ChatMainScreen"
+                    component={ChatMainScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="ChatScreen"
+                    component={ChatScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="ChatSettingsScreen"
+                    component={ChatSettingsScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="MatchMainScreen"
+                    component={MatchMainScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="PremiumScreen"
+                    component={PremiumScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="FiltersScreen"
+                    component={FiltersScreen}
+                    options={{ headerShown: false }}
+                  />
+                  <Stack.Screen
+                    name="NotificationsScreen"
+                    component={NotificationsScreen}
+                    options={{ headerShown: false }}
+                  />
+                </Stack.Navigator>
+              </NavigationContainer>
+            </ToastProvider>
+          </PaperProvider>
+        </SafeAreaProvider>
+      </ApolloProvider>
     </GlobalProvider>
   );
 };

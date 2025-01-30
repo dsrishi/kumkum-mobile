@@ -252,6 +252,28 @@ export type ProfilePictureType = {
   ProfileId: boolean;
 };
 
+export enum NotificationType {
+  NewMessage = "NewMessage",
+  MatchOnline = "MatchOnline",
+  NewProfileView = "NewProfileView",
+  NewMatch = "NewMatch",
+  DailySuggestionUpdate = "DailySuggestionUpdate",
+  MembershipOffer = "MembershipOffer",
+}
+
+//Notification Type
+export type NotificationDataType = {
+  id: string;
+  body: string;
+  type: NotificationType;
+  read: boolean;
+  createdBy: string | null;
+  updatedBy: string | null;
+  createdOn: string;
+  updatedOn: string;
+  user_id: string;
+};
+
 export type ProfileQuickPickType = {
   id: string;
   ProfileId: string;

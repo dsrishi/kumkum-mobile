@@ -32,7 +32,9 @@ import {
 } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 import {
+  createOrUpdateSettings,
   getProfileData,
+  getProfileSettings,
   updateImageBlur,
 } from "../../../services/ProfileServices/ProfileService";
 import { useGlobalContext } from "../../../context/globalStore";
@@ -76,9 +78,41 @@ const SettingsScreen: FC = () => {
     }
   }
 
+  const [matchOnline, setMatchOnline] = useState<boolean>(true);
+  const [newMessage, setNewMessage] = useState<boolean>(true);
+  const [newProfileView, setNewProfileView] = useState<boolean>(true);
+  const [newMatch, setNewMatch] = useState<boolean>(true);
+  const [dailySuggestionUpdate, setDailySuggestionUpdate] =
+    useState<boolean>(true);
+  const [membershipOffer, setMembershipOffer] = useState<boolean>(true);
+
+  const fetchProfileSetting = async () => {
+    const { data, error } = await getProfileSettings();
+    if (error) {
+      console.log("fetch profile settings", error);
+    } else {
+      if (data.id) {
+        setMatchOnline(data.matchOnline);
+        setNewMessage(data.newMessage);
+        setNewProfileView(data.newProfileView);
+        setNewMatch(data.newMatch);
+        setDailySuggestionUpdate(data.dailySuggestionUpdate);
+        setMembershipOffer(data.membershipOffer);
+      }
+    }
+  };
+
+  const handleNotificationSettings = async (type: string, value: boolean) => {
+    const { data, error } = await createOrUpdateSettings(type, value);
+    if (error) {
+      console.log("Error", error);
+    }
+  };
+
   useFocusEffect(
     useCallback(() => {
       fetchProfileData();
+      fetchProfileSetting();
     }, [])
   );
 
@@ -213,10 +247,23 @@ const SettingsScreen: FC = () => {
                   </View>
                   <View style={accountItemIconWrapper}>
                     <Switch
-                      //value={}
-                      onValueChange={() => {}}
+                      value={newMessage}
+                      onValueChange={(value) => {
+                        setNewMessage(value),
+                          handleNotificationSettings("newMessage", value);
+                      }}
                       thumbColor={"#575757"}
-                      //trackColor={false: Colors.primary600, true: Colors.primary300}
+                      // trackColor={
+                      //   selectedOptions[index]?.preferNotToSay
+                      //     ? {
+                      //         false: Colors.primary600,
+                      //         true: Colors.primary300,
+                      //       }
+                      //     : {
+                      //         false: Colors.primary600,
+                      //         true: Colors.primary300,
+                      //       }
+                      //}
                       style={[toggleView, { marginLeft: 10 }]}
                     />
                   </View>
@@ -231,8 +278,11 @@ const SettingsScreen: FC = () => {
                   </View>
                   <View style={accountItemIconWrapper}>
                     <Switch
-                      //value={}
-                      onValueChange={() => {}}
+                      value={matchOnline}
+                      onValueChange={(value) => {
+                        setMatchOnline(value),
+                          handleNotificationSettings("matchOnline", value);
+                      }}
                       thumbColor={"#575757"}
                       //trackColor={false: Colors.primary600, true: Colors.primary300}
                       style={[toggleView, { marginLeft: 10 }]}
@@ -248,8 +298,11 @@ const SettingsScreen: FC = () => {
                   </View>
                   <View style={accountItemIconWrapper}>
                     <Switch
-                      //value={}
-                      onValueChange={() => {}}
+                      value={newProfileView}
+                      onValueChange={(value) => {
+                        setNewProfileView(value),
+                          handleNotificationSettings("newProfileView", value);
+                      }}
                       thumbColor={"#575757"}
                       //trackColor={false: Colors.primary600, true: Colors.primary300}
                       style={[toggleView, { marginLeft: 10 }]}
@@ -265,8 +318,11 @@ const SettingsScreen: FC = () => {
                   </View>
                   <View style={accountItemIconWrapper}>
                     <Switch
-                      //value={}
-                      onValueChange={() => {}}
+                      value={newMatch}
+                      onValueChange={(value) => {
+                        setNewMatch(value),
+                          handleNotificationSettings("newMatch", value);
+                      }}
                       thumbColor={"#575757"}
                       //trackColor={false: Colors.primary600, true: Colors.primary300}
                       style={[toggleView, { marginLeft: 10 }]}
@@ -282,8 +338,14 @@ const SettingsScreen: FC = () => {
                   </View>
                   <View style={accountItemIconWrapper}>
                     <Switch
-                      //value={}
-                      onValueChange={() => {}}
+                      value={dailySuggestionUpdate}
+                      onValueChange={(value) => {
+                        setDailySuggestionUpdate(value),
+                          handleNotificationSettings(
+                            "dailySuggestionUpdate",
+                            value
+                          );
+                      }}
                       thumbColor={"#575757"}
                       //trackColor={false: Colors.primary600, true: Colors.primary300}
                       style={[toggleView, { marginLeft: 10 }]}
@@ -299,8 +361,11 @@ const SettingsScreen: FC = () => {
                   </View>
                   <View style={accountItemIconWrapper}>
                     <Switch
-                      //value={}
-                      onValueChange={() => {}}
+                      value={membershipOffer}
+                      onValueChange={(value) => {
+                        setMembershipOffer(value),
+                          handleNotificationSettings("membershipOffer", value);
+                      }}
                       thumbColor={"#575757"}
                       //trackColor={false: Colors.primary600, true: Colors.primary300}
                       style={[toggleView, { marginLeft: 10 }]}

@@ -6,11 +6,14 @@ import { BackHandler, Image, ScrollView, Text, View } from "react-native";
 import {
   LocationType,
   MainProfileType,
+  NotificationDataType,
+  NotificationType,
   ProfilePictureType,
 } from "../../../../dataTypes";
 import React, { FC, useCallback, useEffect, useState } from "react";
 import {
   getMarital,
+  getNotificationData,
   getProfileData,
   getUploadedPictures,
 } from "../../../../services/ProfileServices/ProfileService";
@@ -218,7 +221,12 @@ const MainProfileScreen: FC = () => {
             justifyContent: "flex-end",
           }}
         >
-          <NotificationIcon newNotifications />
+          <NotificationIcon
+            newNotifications
+            navigate={() => {
+              navigation.navigate(ScreenNames.NotificationScreen);
+            }}
+          />
         </View>
         <View style={profileImageSection}>
           <View style={{ alignSelf: "center" }}>
@@ -270,6 +278,7 @@ const MainProfileScreen: FC = () => {
                 </View>
               </View>
             )}
+
             <View style={{ flex: 1, marginTop: 10 }}>
               <ProfileTaskSection
                 profileData={profileData}

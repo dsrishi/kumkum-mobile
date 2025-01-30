@@ -183,12 +183,12 @@ export const changePassword = async (
 };
 
 //Authentication with Google
-
 export const signInWithGoogle = async (navigationFunction: () => void) => {
   GoogleSignin.configure({
     offlineAccess: true,
     webClientId: Config.WEB_CLIENT_ID,
     //iosClientId: Config.CLIENT_ID_IOS,
+    scopes: ["profile", "https://www.googleapis.com/auth/user.birthday.read"],
   });
 
   try {
@@ -217,6 +217,7 @@ export const signInWithGoogle = async (navigationFunction: () => void) => {
           "google_last_name",
           userInfo.user.familyName as string
         );
+
         await AsyncStorage.setItem("refresh_token", data.session.refresh_token);
         await AsyncStorage.setItem("profile_percentage", "0" as string);
         navigationFunction();

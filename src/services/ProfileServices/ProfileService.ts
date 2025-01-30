@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { decode } from "base64-arraybuffer";
 import { nanoid } from "nanoid/non-secure";
 import { supabase } from "../../api/Supabase";
-import { Screens } from "../../dataTypes";
+import { NotificationType, Screens } from "../../dataTypes";
 
 //-----------------Insert Functions-------------------//
 
@@ -915,6 +915,94 @@ export const deleteInteractions = async (partnerId: string) => {
     .eq("userId", getUserToken)
     .eq("partnerId", partnerId)
     .select();
+
+  return { data, error };
+};
+
+export const getNotificationData = async (
+  types: NotificationType[],
+  page: number
+) => {
+  const limit = 5;
+  const offset = page * limit;
+
+  const getUserToken = await AsyncStorage.getItem("user_token");
+
+  // First get the total count
+  const { count, error: countError } = await supabase
+    .from("notifications")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", getUserToken)
+    .in("type", types);
+
+  if (countError) {
+    return { data: null, error: countError, total: 0 };
+  }
+
+  // Then get the paginated data
+  const { data: notificationData, error } = await supabase
+    .from("notifications")
+    .select("*")
+    .eq("user_id", getUserToken)
+    .in("type", types)
+    .order("createdOn", { ascending: false })
+    .range(offset, offset + limit - 1);
+
+  return {
+    data: notificationData,
+    error,
+    total: count || 0,
+    hasMore: count ? offset + limit < count : false,
+  };
+};
+
+export const readNotification = async (notificationId: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("notifications")
+    .update({ read: true })
+    .eq("user_id", getUserToken)
+    .eq("read", false)
+    .select();
+  return { data, error };
+};
+
+export const createOrUpdateSettings = async (field: string, value: boolean) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+
+  // First check if settings exist for this user
+  const { data: existingSettings } = await supabase
+    .from("profile_settings")
+    .select()
+    .eq("profileId", getUserToken)
+    .single();
+
+  if (existingSettings) {
+    // Update existing settings
+    const { data, error } = await supabase
+      .from("profile_settings")
+      .update({ [field]: value })
+      .eq("profileId", getUserToken)
+      .select();
+    return { data, error };
+  } else {
+    // Create new settings
+    const { data, error } = await supabase
+      .from("profile_settings")
+      .insert({ profileId: getUserToken, [field]: value })
+      .select();
+    return { data, error };
+  }
+};
+
+// fetch profile_settings by profileId
+export const getProfileSettings = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profile_settings")
+    .select()
+    .eq("id", getUserToken)
+    .single();
 
   return { data, error };
 };

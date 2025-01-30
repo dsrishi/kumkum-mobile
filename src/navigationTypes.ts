@@ -63,6 +63,7 @@ export enum ScreenNames {
   MatchMainScreen = "MatchMainScreen",
   PremiumScreen = "PremiumScreen",
   FiltersScreen = "FiltersScreen",
+  NotificationScreen = "NotificationScreen",
 }
 
 //Stack Parameter Lists
@@ -102,8 +103,8 @@ export type AuthStackParamList = {
       }
     | undefined;
 
-    //Sign up continuation
-    [ScreenNames.SelectRoleScreen]: undefined;
+  //Sign up continuation
+  [ScreenNames.SelectRoleScreen]: undefined;
   [ScreenNames.ShareLocationScreen]: undefined;
   [ScreenNames.ProfileNameScreen]: undefined;
   [ScreenNames.GenderSelectionScreen]: undefined;
@@ -136,7 +137,7 @@ export type AuthStackParamList = {
       }
     | undefined;
   [ScreenNames.ConfirmBioScreen]: undefined;
-  [ScreenNames.BioShareDetailsScreen]: undefined;   
+  [ScreenNames.BioShareDetailsScreen]: undefined;
 };
 
 export type VerificationStackParamList = {
@@ -167,6 +168,7 @@ export type VerificationStackParamList = {
 export type CreateProfileStackParamList = {
   [ScreenNames.ProfileModelHoroscopeScreen]: undefined;
   [ScreenNames.LogInScreen]: undefined;
+
   [ScreenNames.SignUpScreen]: undefined;
   [ScreenNames.SummaryScreen]: undefined;
   [ScreenNames.SelectRoleScreen]: undefined;
@@ -203,15 +205,15 @@ export type CreateProfileStackParamList = {
     | undefined;
   [ScreenNames.SelectHeightScreen]: undefined;
   [ScreenNames.VerifyEditEmailScreen]:
-  | {
-      selectedEmail: string | undefined;
-    }
-  | undefined;
+    | {
+        selectedEmail: string | undefined;
+      }
+    | undefined;
   [ScreenNames.VerifyEditPhoneScreen]:
-  | {
-    selectedNumber: string | undefined;
-    }
-  | undefined;
+    | {
+        selectedNumber: string | undefined;
+      }
+    | undefined;
   [ScreenNames.QuickPicksScreen]: undefined;
   [ScreenNames.FavouriteScreen]:
     | {
@@ -224,15 +226,18 @@ export type CreateProfileStackParamList = {
   [ScreenNames.EditProfileScreen]: undefined;
   [ScreenNames.SuggestionsScreen]: undefined;
   [ScreenNames.SettingsScreen]: undefined;
-  [ScreenNames.AccountSettingsScreen]: {
-    isUnmatched: boolean;
-  }
-  | undefined;
-  [ScreenNames.ChangePasswordScreen]: {
-    email: string | undefined;
-    phone: string | undefined;
-  }
-  | undefined;
+  [ScreenNames.AccountSettingsScreen]:
+    | {
+        isUnmatched: boolean;
+      }
+    | undefined;
+  [ScreenNames.ChangePasswordScreen]:
+    | {
+        email: string | undefined;
+        phone: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.NotificationScreen]: undefined;
 };
 
 export type BottomNavigationStackParamList = {
@@ -279,42 +284,42 @@ export type BottomNavigationStackParamList = {
       }
     | undefined;
 
-        //Sign up continuation
-        [ScreenNames.SelectRoleScreen]: undefined;
-        [ScreenNames.ShareLocationScreen]: undefined;
-        [ScreenNames.ProfileNameScreen]: undefined;
-        [ScreenNames.GenderSelectionScreen]: undefined;
-        [ScreenNames.GenderPreferenceScreen]: undefined;
-        [ScreenNames.BirthDayScreen]: undefined;
-        [ScreenNames.ProfilePictureMainScreen]: undefined;
-        [ScreenNames.ProfilePictureUploadScreen]:
-          | {
-              imageUri: string | undefined;
-              imageName: string | undefined;
-              imageType: string | undefined;
-              imageData: string | undefined | null;
-            }
-          | undefined;
-        [ScreenNames.EducationScreen]: undefined;
-        [ScreenNames.CareerScreen]: undefined;
-        [ScreenNames.SelectReligionScreen]: undefined;
-        [ScreenNames.PreferedReligionScreen]:
-          | {
-              selectedReligion: string | undefined;
-            }
-          | undefined;
-        [ScreenNames.HoroscopeMainScreen]: undefined;
-        [ScreenNames.HoroscopeDetailsScreen]: undefined;
-        [ScreenNames.SelectHeightScreen]: undefined;
-        [ScreenNames.QuickPicksScreen]: undefined;
-        [ScreenNames.FavouriteScreen]:
-          | {
-              favoritesData: QuestionType[] | undefined;
-            }
-          | undefined;
-        [ScreenNames.ConfirmBioScreen]: undefined;
-        [ScreenNames.BioShareDetailsScreen]: undefined;
-        [ScreenNames.MainProfileScreen]: undefined;
+  //Sign up continuation
+  [ScreenNames.SelectRoleScreen]: undefined;
+  [ScreenNames.ShareLocationScreen]: undefined;
+  [ScreenNames.ProfileNameScreen]: undefined;
+  [ScreenNames.GenderSelectionScreen]: undefined;
+  [ScreenNames.GenderPreferenceScreen]: undefined;
+  [ScreenNames.BirthDayScreen]: undefined;
+  [ScreenNames.ProfilePictureMainScreen]: undefined;
+  [ScreenNames.ProfilePictureUploadScreen]:
+    | {
+        imageUri: string | undefined;
+        imageName: string | undefined;
+        imageType: string | undefined;
+        imageData: string | undefined | null;
+      }
+    | undefined;
+  [ScreenNames.EducationScreen]: undefined;
+  [ScreenNames.CareerScreen]: undefined;
+  [ScreenNames.SelectReligionScreen]: undefined;
+  [ScreenNames.PreferedReligionScreen]:
+    | {
+        selectedReligion: string | undefined;
+      }
+    | undefined;
+  [ScreenNames.HoroscopeMainScreen]: undefined;
+  [ScreenNames.HoroscopeDetailsScreen]: undefined;
+  [ScreenNames.SelectHeightScreen]: undefined;
+  [ScreenNames.QuickPicksScreen]: undefined;
+  [ScreenNames.FavouriteScreen]:
+    | {
+        favoritesData: QuestionType[] | undefined;
+      }
+    | undefined;
+  [ScreenNames.ConfirmBioScreen]: undefined;
+  [ScreenNames.BioShareDetailsScreen]: undefined;
+  [ScreenNames.MainProfileScreen]: undefined;
 };
 
 //Screen Props

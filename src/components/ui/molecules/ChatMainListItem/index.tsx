@@ -36,7 +36,6 @@ const ChatMainListItem: FC<Props> = ({
   }, []);
 
   const convertDateToMinutes = (date: string) => {
-    console.log("date", date);
     const messageDate = moment.utc(date).local();
     const currentDate = moment();
     const duration = moment.duration(currentDate.diff(messageDate));

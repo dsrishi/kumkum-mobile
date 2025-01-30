@@ -2,7 +2,7 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { FC, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Checkbox } from "react-native-paper";
@@ -14,10 +14,15 @@ import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarS
 import WarningModal from "../../../ui/organisms/WarningModal";
 import moment from "moment";
 import styles from "./styles";
-import { updateBirthDate, updateProfilePercentageValue, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
+import {
+  updateBirthDate,
+  updateProfilePercentageValue,
+  updateSignUp,
+} from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Screens } from "../../../../dataTypes";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const BirthDayScreen: FC = () => {
   const navigation =
@@ -61,6 +66,47 @@ const BirthDayScreen: FC = () => {
     return age >= 18;
   };
 
+  const fetchDOBFromGooglePeopleAPI = async (accessToken: string) => {
+    try {
+      const response = await fetch(
+        "https://people.googleapis.com/v1/people/me?personFields=birthdays",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (data.birthdays && data.birthdays.length > 0) {
+        const dob = data.birthdays[0].date; // Extract the date object
+        return `${dob.month}/${dob.day}/${dob.year}`;
+      } else {
+        return null;
+      }
+    } catch (error) {
+      return null;
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      console.log("Fetching DOB from Google People API");
+      AsyncStorage.getItem("access_token").then(async (accessToken) => {
+        if (accessToken) {
+          console.log("Access Token", accessToken);
+          const dob = await fetchDOBFromGooglePeopleAPI(accessToken);
+          if (dob) {
+            console.log("DOB", dob);
+            setDate(new Date(dob));
+          }
+        }
+      });
+    }, [])
+  );
+
   const hideWarningModal = () => {
     setWarningModalVisible(false);
   };
@@ -86,7 +132,7 @@ const BirthDayScreen: FC = () => {
     await updateProfilePercentageValue(false, 3);
     await updateSignUp(Screens.GenderPreferenceScreen);
     navigation.goBack();
-  }
+  };
   return (
     <View style={container}>
       <View style={gradientView}>
@@ -99,10 +145,7 @@ const BirthDayScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
           <ProfileProgressBarSection />
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={goBack}
-          >
+          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
             <IconF
               style={iconView}
               name={"chevron-left"}
@@ -214,7 +257,7 @@ const BirthDayScreen: FC = () => {
         <WarningModal
           visible={warningModalVisible}
           hideModal={hideWarningModal}
-          onPressButton={() => { }}
+          onPressButton={() => {}}
           title={"Hey there!"}
           descriptionValue={
             "Our community is for users 18 and over.  If your birthday is correct, you can try joining us again when you reach 18."

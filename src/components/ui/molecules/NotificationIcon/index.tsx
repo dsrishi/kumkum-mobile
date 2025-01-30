@@ -4,15 +4,23 @@ import IconO from "react-native-vector-icons/Octicons";
 import IconSL from "react-native-vector-icons/SimpleLineIcons";
 import { TouchableOpacity } from "react-native";
 import styles from "./styles";
+import { ScreenNames } from "../../../../navigationTypes";
 
 interface Props {
   newNotifications?: boolean;
+  navigate: () => void;
 }
 
-const NotificationIcon: FC<Props> = ({ newNotifications = false }) => {
+const NotificationIcon: FC<Props> = ({
+  newNotifications = false,
+  navigate,
+}) => {
   const { notificationIconWrapper } = styles();
   return (
-    <TouchableOpacity style={notificationIconWrapper}>
+    <TouchableOpacity
+      style={notificationIconWrapper}
+      onPress={() => navigate()}
+    >
       <IconSL name="bell" size={20} color="white" />
       {newNotifications ? (
         <IconO
