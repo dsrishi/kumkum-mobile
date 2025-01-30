@@ -921,42 +921,38 @@ export const deleteInteractions = async (partnerId: string) => {
 
 export const getNotificationData = async (
   types: NotificationType[],
-  page: number
+  page: number,
+  limit: number = 10
 ) => {
-  const limit = 5;
-  const offset = page * limit;
-
   const getUserToken = await AsyncStorage.getItem("user_token");
+  const offset = (page - 1) * limit;
 
-  // First get the total count
-  const { count, error: countError } = await supabase
+  const { count: totalCount } = await supabase
     .from("notifications")
     .select("*", { count: "exact", head: true })
     .eq("user_id", getUserToken)
     .in("type", types);
 
-  if (countError) {
-    return { data: null, error: countError, total: 0 };
-  }
-
-  // Then get the paginated data
-  const { data: notificationData, error } = await supabase
+  let query = supabase
     .from("notifications")
     .select("*")
     .eq("user_id", getUserToken)
-    .in("type", types)
     .order("createdOn", { ascending: false })
     .range(offset, offset + limit - 1);
 
+  if (types.length > 0) {
+    query = query.in("type", types);
+  }
+  const { data, error } = await query;
+
   return {
-    data: notificationData,
+    data,
+    totalCount,
     error,
-    total: count || 0,
-    hasMore: count ? offset + limit < count : false,
   };
 };
 
-export const readNotification = async (notificationId: string) => {
+export const readNotification = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
     .from("notifications")
@@ -1001,7 +997,7 @@ export const getProfileSettings = async () => {
   const { data, error } = await supabase
     .from("profile_settings")
     .select()
-    .eq("id", getUserToken)
+    .eq("profileId", getUserToken)
     .single();
 
   return { data, error };

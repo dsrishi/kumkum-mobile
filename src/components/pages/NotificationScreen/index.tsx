@@ -18,6 +18,7 @@ import {
   getNotificationData,
   getProfileData,
   getProfileSettings,
+  readNotification,
   updateImageBlur,
 } from "../../../services/ProfileServices/ProfileService";
 import { useGlobalContext } from "../../../context/globalStore";
@@ -60,7 +61,7 @@ const NotificationScreen: FC = () => {
       console.log("fetch profile settings", error);
     } else {
       let list = [];
-      if (data.id) {
+      if (data.profileId) {
         list = [
           data.matchOnline && NotificationType.NewMatch,
           data.newMessage && NotificationType.NewMessage,
@@ -68,7 +69,7 @@ const NotificationScreen: FC = () => {
           data.newMatch && NotificationType.NewMatch,
           data.dailySuggestionUpdate && NotificationType.DailySuggestionUpdate,
           data.membershipOffer && NotificationType.MembershipOffer,
-        ];
+        ].filter(Boolean);
       } else {
         list = [
           NotificationType.NewMatch,
@@ -81,11 +82,13 @@ const NotificationScreen: FC = () => {
       }
 
       setIsLoading(true);
+      console.log("list", list);
       await getNotificationData(list, page).then((res) => {
         if (res.error) {
           console.log("Error", res.error);
         } else {
           if (page === 1) {
+            console.log("res.data", res.data);
             setNotification(res.data || []);
           } else {
             setNotification((prev) => [...prev, ...(res.data || [])]);
@@ -121,7 +124,10 @@ const NotificationScreen: FC = () => {
         <View style={{ flex: 1 }}>
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={async () => {
+              await readNotification();
+              navigation.goBack();
+            }}
           >
             <IconF
               style={iconView}
