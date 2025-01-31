@@ -21,8 +21,19 @@ import IconF from "react-native-vector-icons/Feather";
 import IconM from "react-native-vector-icons/MaterialCommunityIcons";
 import IconMI from "react-native-vector-icons/MaterialIcons";
 import ProfileDetailsSection from "../../../ui/molecules/ProfileDetailsSection";
-import { getProfileDataById } from "../../../../services/ProfileServices/ProfileService";
+import {
+  createOrUpdateSettings,
+  getProfileDataById,
+  getProfileSettings,
+} from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
+import {
+  deleteChat,
+  updateChatUnMatched,
+} from "../../../../services/ChatServices/ChatService";
+import { useToast } from "react-native-toast-notifications";
+import WarningModal from "../../../ui/organisms/WarningModal";
+import UnmatchedUserModal from "../../../ui/organisms/UnmatchedUserModal";
 
 const ChatSettingsScreen: FC = () => {
   const navigation =
@@ -34,9 +45,42 @@ const ChatSettingsScreen: FC = () => {
       BottomNavigationScreenProps<ScreenNames.ChatSettingsScreen>["route"]
     >();
 
+  const toast = useToast();
+
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
 
   const { chatDetails } = route.params as { chatDetails: ChatRoom };
+
+  const [chatActiveStatus, setChatActiveStatus] = useState<boolean>(true);
+  const [chatEnableRead, setChatEnableRead] = useState<boolean>(true);
+  const [chatEnableNotification, setChatEnableNotification] =
+    useState<boolean>(true);
+
+  const [isDeleteChatModalVisible, setIsDeleteChatModalVisible] =
+    useState(false);
+
+  const [unmatchedUserModalVisible, setUnmatchedUserModalVisible] =
+    useState(false);
+
+  const handleNotificationSettings = async (type: string, value: boolean) => {
+    const { data, error } = await createOrUpdateSettings(type, value);
+    if (error) {
+      console.log("Error", error);
+    }
+  };
+
+  const fetchProfileSetting = async () => {
+    const { data, error } = await getProfileSettings();
+    if (error) {
+      console.log("fetch profile settings", error);
+    } else {
+      if (data.id) {
+        setChatActiveStatus(data.chatActiveStatus);
+        setChatEnableRead(data.chatEnableRead);
+        setChatEnableNotification(data.chatEnableNotification);
+      }
+    }
+  };
 
   const fetchProfileData = async () => {
     await getProfileDataById(chatDetails.partner.id).then((res) => {
@@ -48,10 +92,47 @@ const ChatSettingsScreen: FC = () => {
     });
   };
 
+  const onUpdateChatUnMatched = async () => {
+    const { success, message } = await updateChatUnMatched(
+      chatDetails?.chatId?.toString(),
+      true
+    );
+    if (success) {
+      toast.show(message, {
+        type: "success",
+      });
+    } else {
+      toast.show(message, {
+        type: "danger",
+      });
+    }
+  };
+
   useEffect(() => {
     fetchProfileData();
+    fetchProfileSetting();
   }, []);
 
+  const deleteUserChat = async () => {
+    const { success, message } = await deleteChat(
+      chatDetails?.chatId?.toString()
+    );
+    if (success) {
+      navigation.navigate(ScreenNames.ChatMainScreen);
+    } else {
+      toast.show(message, {
+        type: "danger",
+      });
+    }
+  };
+
+  const closeDeleteChatModal = () => {
+    setIsDeleteChatModalVisible(false);
+  };
+
+  const closeUnmatchModal = () => {
+    setUnmatchedUserModalVisible(false);
+  };
   const {
     container,
     gradientView,
@@ -152,10 +233,16 @@ const ChatSettingsScreen: FC = () => {
                 </View>
                 <View style={profileTaskIconWrapper}>
                   <Switch
-                    //value={}
-                    onValueChange={() => {}}
+                    value={chatActiveStatus}
+                    onValueChange={(value) => {
+                      setChatActiveStatus(value),
+                        handleNotificationSettings("chatActiveStatus", value);
+                    }}
                     thumbColor={"#575757"}
-                    //trackColor={false: Colors.primary600, true: Colors.primary300}
+                    trackColor={{
+                      false: Colors.primary600,
+                      true: Colors.primary1100,
+                    }}
                     style={[toggleView, { marginLeft: 10 }]}
                   />
                 </View>
@@ -170,10 +257,16 @@ const ChatSettingsScreen: FC = () => {
                 </View>
                 <View style={profileTaskIconWrapper}>
                   <Switch
-                    //value={}
-                    onValueChange={() => {}}
+                    value={chatEnableRead}
+                    onValueChange={(value) => {
+                      setChatEnableRead(value),
+                        handleNotificationSettings("chatEnableRead", value);
+                    }}
                     thumbColor={"#575757"}
-                    //trackColor={false: Colors.primary600, true: Colors.primary300}
+                    trackColor={{
+                      false: Colors.primary600,
+                      true: Colors.primary1100,
+                    }}
                     style={[toggleView, { marginLeft: 10 }]}
                   />
                 </View>
@@ -184,10 +277,19 @@ const ChatSettingsScreen: FC = () => {
                 </View>
                 <View style={profileTaskIconWrapper}>
                   <Switch
-                    //value={}
-                    onValueChange={() => {}}
+                    value={chatEnableNotification}
+                    onValueChange={(value) => {
+                      setChatEnableNotification(value),
+                        handleNotificationSettings(
+                          "chatEnableNotification",
+                          value
+                        );
+                    }}
                     thumbColor={"#575757"}
-                    //trackColor={false: Colors.primary600, true: Colors.primary300}
+                    trackColor={{
+                      false: Colors.primary600,
+                      true: Colors.primary1100,
+                    }}
                     style={[toggleView, { marginLeft: 10 }]}
                   />
                 </View>
@@ -202,10 +304,18 @@ const ChatSettingsScreen: FC = () => {
                     size={20}
                     color={Colors.secondary300}
                   />
-                  <Text style={actionText}>Delete Chat</Text>
+                  <Text
+                    style={actionText}
+                    onPress={() => setIsDeleteChatModalVisible(true)}
+                  >
+                    Delete Chat
+                  </Text>
                 </TouchableOpacity>
                 <View style={whiteBorder} />
-                <TouchableOpacity style={chatActionWrapper}>
+                <TouchableOpacity
+                  onPress={()=> setUnmatchedUserModalVisible(true)}
+                  style={chatActionWrapper}
+                >
                   <IconM
                     style={actionIconView}
                     name={"heart-broken"}
@@ -215,7 +325,7 @@ const ChatSettingsScreen: FC = () => {
                   <Text style={actionText}>Unmatch Person</Text>
                 </TouchableOpacity>
                 <View style={whiteBorder} />
-                <TouchableOpacity style={chatActionWrapper}>
+                {/* <TouchableOpacity style={chatActionWrapper}>
                   <IconMI
                     style={actionIconView}
                     name={"report-gmailerrorred"}
@@ -223,12 +333,34 @@ const ChatSettingsScreen: FC = () => {
                     color={Colors.secondary300}
                   />
                   <Text style={actionText}>Report Account</Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
               </View>
             </View>
           </ScrollView>
         </View>
       </View>
+
+      <WarningModal
+        visible={isDeleteChatModalVisible}
+        hideModal={closeDeleteChatModal}
+        onPressButton={deleteUserChat}
+        title={"Are You Sure You Want to Delete the Chat ?"}
+        descriptionValue={"Deleting this chat will remove all  messages with "+chatDetails?.partner?.displayName.toString() +" permanently."}
+            descriptionValue2="However, you can still receive their messages and can message them again in the future without any issues."
+        buttonTitle={"Yes, Delete"}
+        skipTextEnabled={true}
+        skipTextValue={"Cancel"}
+        onPressSkip={closeDeleteChatModal}
+        isCloseIconVisible={false}
+      />
+
+      <UnmatchedUserModal
+      visible={unmatchedUserModalVisible}
+      hideModal={closeUnmatchModal}
+      onPressButton={onUpdateChatUnMatched}
+      onPressSkip={closeUnmatchModal}
+      patnerName={chatDetails?.partner?.displayName.toString()}
+      />
     </View>
   );
 };

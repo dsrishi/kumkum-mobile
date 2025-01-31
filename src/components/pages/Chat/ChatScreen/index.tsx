@@ -17,9 +17,14 @@ import {
   createChatMessage,
   getAllChatMessages,
   setAllMessagesAsRead,
+  setUnreadMessagesAsRead,
   updateLastMessage,
 } from "../../../../services/ChatServices/ChatService";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
 
 import BottomChatFieldBar from "../../../ui/molecules/BottomChatFieldBar";
 import ChatHeader from "../../../ui/molecules/ChatHeader";
@@ -28,6 +33,12 @@ import ChatText from "../../../ui/molecules/ChatText";
 import { RealtimeChannel } from "@supabase/supabase-js";
 import styles from "./styles";
 import { supabase } from "../../../../api/Supabase";
+import { groupMessagesByDate } from "../../../../utils/dateUtils";
+import DateSeparator from "../../../ui/molecules/DateSeparator";
+import {
+  getProfileSettings,
+  uploadAndGetImageUrls,
+} from "../../../../services/ProfileServices/ProfileService";
 
 const ChatScreen: FC = () => {
   const scrollViewRef = useRef<ScrollView>(null);
@@ -48,6 +59,37 @@ const ChatScreen: FC = () => {
     userId: string;
   };
 
+  const [chatActiveStatus, setChatActiveStatus] = useState<boolean>(true);
+  const [chatEnableRead, setChatEnableRead] = useState<boolean>(true);
+  const [chatEnableNotification, setChatEnableNotification] =
+    useState<boolean>(true);
+
+  const fetchProfileSetting = async () => {
+    const { data, error } = await getProfileSettings();
+    if (error) {
+      console.log("fetch profile settings", error);
+    } else {
+      if (data.id) {
+        setChatActiveStatus(data.chatActiveStatus);
+        setChatEnableRead(data.chatEnableRead);
+        setChatEnableNotification(data.chatEnableNotification);
+      }
+    }
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      fetchProfileSetting();
+    }, [])
+  );
+
+  useEffect(() => {
+    setUnreadMessagesAsRead(
+      chatRoomDetails?.partner?.id.toString(),
+      String(chatRoomDetails?.chatId)
+    );
+  }, []);
+
   const fetchAllChatMessages = async () => {
     const res = await getAllChatMessages(String(chatRoomDetails.chatId));
 
@@ -63,6 +105,8 @@ const ChatScreen: FC = () => {
     const presenceTrackStatus = await channel.untrack();
     console.log(presenceTrackStatus);
   };
+
+  const [isPartnerOnline, setIsPartnerOnline] = useState(false);
 
   const subscribeToChatMessages = async () => {
     const channelsMessage = await supabase
@@ -84,14 +128,26 @@ const ChatScreen: FC = () => {
         }
       )
       .on("presence", { event: "sync" }, () => {
-        const newState = channelsMessage.presenceState();
-        console.log("sync", newState);
+        const presenceState = channelsMessage.presenceState();
+        // Check if partner is in the presence state
+        const isOnline = Object.keys(presenceState).some((key) =>
+          presenceState[key].some(
+            (presence: any) => presence.user === chatRoomDetails.partner.id
+          )
+        );
+        setIsPartnerOnline(isOnline);
       })
       .on("presence", { event: "join" }, ({ key, newPresences }) => {
-        console.log("join", key, newPresences);
+        const joiningUser = newPresences[0]?.user;
+        if (joiningUser === chatRoomDetails.partner.id) {
+          setIsPartnerOnline(true);
+        }
       })
       .on("presence", { event: "leave" }, ({ key, leftPresences }) => {
-        console.log("leave", key, leftPresences);
+        const leavingUser = leftPresences[0]?.user;
+        if (leavingUser === chatRoomDetails.partner.id) {
+          setIsPartnerOnline(false);
+        }
       })
       .subscribe(async (status) => {
         if (status !== "SUBSCRIBED") {
@@ -146,23 +202,36 @@ const ChatScreen: FC = () => {
     }
   }, [messages]);
 
-  const sendChatMessage = async (message: string) => {
+  const sendChatMessage = async (message: string, type: "TEXT" | "IMAGE") => {
     // Send chat message
     await createChatMessage(
       userId,
       String(chatRoomDetails?.chatId),
-      message
+      message,
+      type
     ).then((res) => {
       if (res?.success) {
         updateLastMessage(
           String(chatRoomDetails?.chatId),
           userId,
-          message
+          type === "TEXT" ? message : "Image"
         ).then((res) => {
           console.log("Last message updated", res);
         });
       } else {
         console.error("Failed to create chat message", res?.message);
+      }
+    });
+  };
+
+  const onSendImage = async (imageUri: string) => {
+    await uploadAndGetImageUrls(imageUri).then(async (res) => {
+      if (res?.error) {
+        console.log("Error", res?.error);
+      } else {
+        if (res?.data) {
+          await sendChatMessage(res?.data?.path, "IMAGE");
+        }
       }
     });
   };
@@ -203,6 +272,8 @@ const ChatScreen: FC = () => {
             goBack={goBackToChat}
             goToSettings={navigateToChatSettings}
             chatDetails={chatRoomDetails}
+            isOnline={isPartnerOnline}
+            isShowActiveStatus={chatActiveStatus}
           />
         </View>
         <KeyboardAvoidingView
@@ -223,30 +294,36 @@ const ChatScreen: FC = () => {
               matchedDate={new Date(messages[0]?.timestamp)}
             />
             <View>
-              {/* <View style={dateTimeView}>
-                <Text style={dateText}>Today</Text>
-                <Text style={timeText}>1:00 PM</Text>
-              </View> */}
-              {messages.map((message, index) => {
-                return (
-                  <View key={index}>
-                    <ChatText
-                      message={message.message}
-                      isUser={message.profileId === userId}
-                      partnerImage={String(
-                        chatRoomDetails.partner.profile_pictures[
-                          chatRoomDetails.partner.profile_pictures.length - 1
-                        ].blobUrl
-                      )}
-                    />
+              {Object.entries(groupMessagesByDate(messages)).map(
+                ([date, dateMessages]) => (
+                  <View key={date}>
+                    <DateSeparator date={date} />
+                    {dateMessages.map((message, index) => (
+                      <View key={index}>
+                        <ChatText
+                          message={message.message}
+                          isUser={message.profileId === userId}
+                          isRead={message.isRead}
+                          isReadShow={chatEnableRead}
+                          type={message.type}
+                          partnerImage={String(
+                            chatRoomDetails.partner.profile_pictures[
+                              chatRoomDetails.partner.profile_pictures.length -
+                                1
+                            ].blobUrl
+                          )}
+                        />
+                      </View>
+                    ))}
                   </View>
-                );
-              })}
+                )
+              )}
             </View>
           </ScrollView>
           <BottomChatFieldBar
             onSendMessage={sendChatMessage}
             setLastMessage={setLastMessage}
+            onSendImage={onSendImage}
           />
         </KeyboardAvoidingView>
       </View>

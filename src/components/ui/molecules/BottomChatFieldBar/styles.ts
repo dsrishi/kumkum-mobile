@@ -34,7 +34,9 @@ export default (message: string): Styles =>
       borderWidth: 1,
       borderColor: Colors.primary600,
       borderRadius: 12,
-      height: 50,
+      flexDirection: "row",
+      alignItems: "center",
+     height: 50,
     },
     iconWrapper: {
       flex: 0.2,
