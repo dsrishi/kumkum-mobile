@@ -956,9 +956,9 @@ export const readNotification = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
     .from("notifications")
-    .update({ read: true })
-    .eq("user_id", getUserToken)
-    .eq("read", false)
+    .update({ read: true })  // Sets read field to true
+    .eq("user_id", getUserToken) // Matches the user_id
+    .eq("read", false) // Only updates unread notifications
     .select();
   return { data, error };
 };
