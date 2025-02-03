@@ -48,6 +48,7 @@ const ProfilePictureUploadScreen: FC = () => {
 
   const [permissionModalVisible, setPermissionModalVisible] =
     useState<boolean>(false);
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
 
   const hidePermissionModal = () => {
     setPermissionModalVisible(false);
@@ -80,26 +81,33 @@ const ProfilePictureUploadScreen: FC = () => {
   };
 
   const onPressContinue = async () => {
-    if (images) {
-      images.map(async (image) => {
-        await uploadAndGetImageUrls(image).then(async (res) => {
+    if (images && images.length > 0) {
+      setButtonLoading(true);
+      const maxImages = Math.min(images.length, 4); // Limit to 4 images
+      for (let i = 0; i < maxImages; i++) {
+        try {
+          const res = await uploadAndGetImageUrls(images[i]);
           if (res?.error) {
             console.log("Error", res?.error);
-          } else {
-            if (res?.data) {
-              await getImageUrl(res?.data.path).then(async (result) => {
-                await uploadProfilePicture(result.publicUrl).then((res) => {
-                  if (res.error) {
-                    console.log("Error", res.error);
-                  }
-                });
-              });
-            }
+            continue;
           }
-        });
-      });
-      updateProfilePercentage(5);
-      await updateSignUp(Screens.ProfilePictureMainScreen)
+
+          if (res?.data) {
+            const result = await getImageUrl(res.data.path);
+            const uploadRes = await uploadProfilePicture(result.publicUrl);
+            if (uploadRes.error) {
+              console.log("Error", uploadRes.error);
+              continue;
+            }
+            await updateProfilePercentage(1);
+          }
+        } catch (error) {
+          console.log("Error uploading image:", error);
+        }
+      }
+
+      await updateSignUp(Screens.ProfilePictureMainScreen);
+      setButtonLoading(false);
       navigation.navigate(ScreenNames.EducationScreen);
     }
   };
@@ -156,7 +164,13 @@ const ProfilePictureUploadScreen: FC = () => {
         >
           <View>
             <View>
-              <DButton title="Continue" onPress={onPressContinue} isPrimary />
+              <DButton
+                title="Continue"
+                onPress={onPressContinue}
+                isPrimary
+                isLoading={buttonLoading}
+                isDisabled={buttonLoading}
+              />
             </View>
           </View>
         </View>

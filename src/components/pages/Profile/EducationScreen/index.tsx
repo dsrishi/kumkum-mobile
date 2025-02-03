@@ -11,7 +11,11 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
-import { updateEducation, updateProfilePercentageValue, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
+import {
+  updateEducation,
+  updateProfilePercentageValue,
+  updateSignUp,
+} from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
@@ -25,7 +29,7 @@ const EducationScreen: FC = () => {
     >();
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+    const unsubscribe = navigation.addListener("beforeRemove", (e) => {
       e.preventDefault(); // Prevent the default behavior
     });
 
@@ -33,22 +37,31 @@ const EducationScreen: FC = () => {
   }, [navigation]);
 
   const [checked, setChecked] = useState("");
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
   const navigateToCareerScreen = async () => {
     await updateSignUp(Screens.CareerScreen);
     navigation.navigate(ScreenNames.CareerScreen);
   };
 
-  const onPressNext = () => {
-    if (checked) {
-      updateEducation(checked).then((res) => {
-        if (res.error) {
-          console.log(res.error);
-        } else {
-          setSkipStep(false);
-          updateProfilePercentage(5);
-          navigateToCareerScreen();
-        }
-      });
+  const onPressNext = async () => {
+    if (!checked) return;
+
+    try {
+      setButtonLoading(true);
+      const res = await updateEducation(checked);
+
+      if (res.error) {
+        console.log(res.error);
+        return;
+      }
+
+      setSkipStep(false);
+      await updateProfilePercentage(5);
+      await navigateToCareerScreen();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setButtonLoading(false);
     }
   };
 
@@ -74,7 +87,7 @@ const EducationScreen: FC = () => {
     await updateProfilePercentageValue(false, 5);
     await updateSignUp(Screens.ProfilePictureMainScreen);
     navigation.goBack();
-  }
+  };
   return (
     <View style={container}>
       <View style={gradientView}>
@@ -176,7 +189,13 @@ const EducationScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={onPressNext} isPrimary />
+            <DButton
+              title="Next"
+              onPress={onPressNext}
+              isPrimary
+              isLoading={buttonLoading}
+              isDisabled={!checked}
+            />
             <Text style={skipText} onPress={skipToCareer}>
               I'll do this later.
             </Text>

@@ -20,7 +20,11 @@ import { Dropdown } from "react-native-element-dropdown";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
-import { updateHeight, updateProfilePercentageValue, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
+import {
+  updateHeight,
+  updateProfilePercentageValue,
+  updateSignUp,
+} from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
@@ -37,6 +41,7 @@ const SelectHeightScreen: FC = () => {
   const [height, setHeight] = useState<number>(0);
   const [heightInFeet, setHeightInFeet] = useState<number>(0);
   const [isFocus, setIsFocus] = useState<boolean>(false);
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
 
   const religions = [
     { label: "cm", value: "cm" },
@@ -49,45 +54,47 @@ const SelectHeightScreen: FC = () => {
     navigation.navigate(ScreenNames.QuickPicksScreen);
   };
 
-  const onPressNext = () => {
-    if (value === "feetInches") {
-      let heightInCm = height * 30.48 + heightInFeet * 2.54;
-      if (heightInCm) {
-        updateHeight(heightInCm).then((res) => {
+  const onPressNext = async () => {
+    setButtonLoading(true);
+    try {
+      if (value === "feetInches") {
+        let heightInCm = height * 30.48 + heightInFeet * 2.54;
+        if (heightInCm) {
+          const res = await updateHeight(heightInCm);
           if (res.error) {
             console.log("Error", res.error);
           } else {
             setSkipStep(false);
             updateProfilePercentage(4);
-            navigateToQuickPicksScreen();
+            await navigateToQuickPicksScreen();
           }
-        });
-      }
-    } else if (value === "inches") {
-      let heightInCm = height * 2.54;
-      if (heightInCm) {
-        updateHeight(heightInCm).then((res) => {
+        }
+      } else if (value === "inches") {
+        let heightInCm = height * 2.54;
+        if (heightInCm) {
+          const res = await updateHeight(heightInCm);
           if (res.error) {
             console.log("Error", res.error);
           } else {
             setSkipStep(false);
             updateProfilePercentage(4);
-            navigateToQuickPicksScreen();
+            await navigateToQuickPicksScreen();
           }
-        });
-      }
-    } else {
-      if (height) {
-        updateHeight(height).then((res) => {
+        }
+      } else {
+        if (height) {
+          const res = await updateHeight(height);
           if (res.error) {
             console.log("Error", res.error);
           } else {
             setSkipStep(false);
             updateProfilePercentage(4);
-            navigateToQuickPicksScreen();
+            await navigateToQuickPicksScreen();
           }
-        });
+        }
       }
+    } finally {
+      setButtonLoading(false);
     }
   };
 
@@ -97,7 +104,7 @@ const SelectHeightScreen: FC = () => {
     }
     await updateSignUp(Screens.HoroscopeMainScreen);
     navigation.goBack();
-  }
+  };
 
   const skipToQuickPicks = () => {
     setSkipStep(true);
@@ -142,10 +149,7 @@ const SelectHeightScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
           <ProfileProgressBarSection progress={1} />
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={goBack}
-          >
+          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
             <IconF
               style={iconView}
               name={"chevron-left"}
@@ -229,7 +233,13 @@ const SelectHeightScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={onPressNext} isPrimary />
+            <DButton
+              title="Next"
+              onPress={onPressNext}
+              isPrimary
+              isLoading={buttonLoading}
+              isDisabled={buttonLoading}
+            />
             <Text style={skipText} onPress={skipToQuickPicks}>
               I'll do this later.
             </Text>

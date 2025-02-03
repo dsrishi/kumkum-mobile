@@ -131,6 +131,7 @@ const QuickPicksScreen: FC = () => {
 
   const alreadyExist = async (quickPickId: string, value: number) => {
     const data = await alreadyAddedQuickPicks(quickPickId);
+    console.log("Data", data, quickPickId);
     if (data.error) {
       return 0;
     } else {
@@ -200,10 +201,11 @@ const QuickPicksScreen: FC = () => {
             console.log("Error", res.error);
           } else {
             setSkipStep(false);
+
             const value: number =
               await updateProfilePercentageByQuestion(selectedOption);
 
-            await updateProfilePercentage(value); // Ensure this completes before the next iteration
+            await updateProfilePercentage(value);
           }
         } catch (error) {
           setIsLoading(false);
@@ -307,6 +309,7 @@ const QuickPicksScreen: FC = () => {
                     onPress={onPressNext}
                     isPrimary
                     isLoading={isLoading}
+                    isDisabled={isLoading}
                   />
                 </View>
               </View>

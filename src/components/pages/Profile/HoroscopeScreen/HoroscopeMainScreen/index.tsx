@@ -19,6 +19,7 @@ const HoroscopeMainScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.HoroscopeMainScreen>["navigation"]
     >();
   const [checked, setChecked] = useState("");
+
   const navigateToDetailsScreen = () => {
     navigation.navigate(ScreenNames.HoroscopeDetailsScreen);
   };

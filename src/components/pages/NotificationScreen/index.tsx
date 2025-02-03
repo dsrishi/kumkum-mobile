@@ -53,6 +53,7 @@ const NotificationScreen: FC = () => {
     whiteBorder,
     itemDescription,
     toggleView,
+    readSubHeading,
   } = styles();
 
   const fetchNotification = async (page: number) => {
@@ -156,9 +157,34 @@ const NotificationScreen: FC = () => {
             scrollEventThrottle={400}
           >
             {notification.map((item) => (
-              <Text key={item.id} style={subHeading}>
-                {item.body}
-              </Text>
+              <View
+                style={{
+                  display: "flex",
+                  flexDirection: "row",
+                  gap: 10,
+                  alignItems: "center",
+                }}
+                key={item.id}
+              >
+                <View
+                  style={{
+                    width: 10,
+                    height: 10,
+                    backgroundColor: !item.read ? "green" : "gray",
+                    borderRadius: 5,
+                    display: "flex",
+                    alignItems: "center",
+                    padding: 5,
+                    justifyContent: "center",
+                  }}
+                />
+                <Text
+                  key={item.id}
+                  style={!item.read ? subHeading : readSubHeading}
+                >
+                  {item.body}
+                </Text>
+              </View>
             ))}
             {isLoading && (
               <View style={{ padding: 20, alignItems: "center" }}>

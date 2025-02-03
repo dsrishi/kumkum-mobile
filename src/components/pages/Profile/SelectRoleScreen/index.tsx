@@ -12,7 +12,10 @@ import DButton from "../../../ui/atoms/DButton";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
-import { updateRole, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
+import {
+  updateRole,
+  updateSignUp,
+} from "../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 import { Screens } from "../../../../dataTypes";
 
@@ -23,7 +26,7 @@ const SelectRoleScreen: FC = () => {
     >();
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+    const unsubscribe = navigation.addListener("beforeRemove", (e) => {
       e.preventDefault(); // Prevent the default behavior
     });
 
@@ -31,22 +34,29 @@ const SelectRoleScreen: FC = () => {
   }, [navigation]);
 
   const [checked, setChecked] = useState("");
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
 
   const navigateToShareLocationScreen = async () => {
-    await updateSignUp(Screens.SelectRoleScreen)
+    await updateSignUp(Screens.SelectRoleScreen);
     updateProfilePercentage(3);
     navigation.navigate(ScreenNames.ShareLocationScreen);
   };
 
-  const onPressNext = () => {
+  const onPressNext = async () => {
     if (checked) {
-      updateRole(checked).then((res) => {
+      setButtonLoading(true);
+      try {
+        const res = await updateRole(checked);
         if (res.error) {
           console.log("Error in updating role", res.error);
         } else {
-          navigateToShareLocationScreen();
+          await navigateToShareLocationScreen();
         }
-      });
+      } catch (error) {
+        console.log("Error in updating role", error);
+      } finally {
+        setButtonLoading(false);
+      }
     }
   };
   const {
@@ -93,7 +103,7 @@ const SelectRoleScreen: FC = () => {
               value="Friend"
               status={checked === "Friend" ? "checked" : "unchecked"}
               // onPress={() => setChecked("Friend")}
-              onPress={() => { }}
+              onPress={() => {}}
               color={Colors.primary300}
               uncheckedColor={Colors.primary400}
             />
@@ -104,7 +114,7 @@ const SelectRoleScreen: FC = () => {
               value="MatchBroker"
               status={checked === "MatchBroker" ? "checked" : "unchecked"}
               //onPress={() => setChecked("MatchBroker")}
-              onPress={() => { }}
+              onPress={() => {}}
               color={Colors.primary300}
               uncheckedColor={Colors.primary400}
             />
@@ -113,7 +123,13 @@ const SelectRoleScreen: FC = () => {
         </View>
         <View style={footerView}>
           <View>
-            <DButton title="Next" onPress={() => onPressNext()} isPrimary />
+            <DButton
+              title="Next"
+              onPress={() => onPressNext()}
+              isPrimary
+              isLoading={buttonLoading}
+              isDisabled={buttonLoading}
+            />
           </View>
         </View>
       </View>

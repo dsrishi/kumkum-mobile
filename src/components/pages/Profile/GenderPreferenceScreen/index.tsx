@@ -11,7 +11,12 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
-import { getUserGender, updateGenderPref, updateProfilePercentageValue, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
+import {
+  getUserGender,
+  updateGenderPref,
+  updateProfilePercentageValue,
+  updateSignUp,
+} from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Screens } from "../../../../dataTypes";
@@ -23,8 +28,9 @@ const GenderPreferenceScreen: FC = () => {
     >();
 
   const [checked, setChecked] = useState("");
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
   const navigateToBirthdayScreen = async () => {
-    await updateSignUp(Screens.BirthDayScreen)
+    await updateSignUp(Screens.BirthDayScreen);
     updateProfilePercentage(3);
     navigation.navigate(ScreenNames.BirthDayScreen);
   };
@@ -35,9 +41,7 @@ const GenderPreferenceScreen: FC = () => {
         console.log("Error", res.error);
       } else {
         if (res.data && res.data[0]) {
-          setChecked(
-            res.data[0].gender === 'Male' ? 'Female' : 'Male'
-          );
+          setChecked(res.data[0].gender === "Male" ? "Female" : "Male");
         }
       }
     });
@@ -51,21 +55,28 @@ const GenderPreferenceScreen: FC = () => {
 
   const onPressNext = () => {
     if (checked) {
-      updateGenderPref(checked).then((res) => {
-        if (res.error) {
-          console.log(res.error);
-        } else {
-          navigateToBirthdayScreen();
-        }
-      });
+      setButtonLoading(true);
+      updateGenderPref(checked)
+        .then((res) => {
+          setButtonLoading(false);
+          if (res.error) {
+            console.log(res.error);
+          } else {
+            navigateToBirthdayScreen();
+          }
+        })
+        .catch((error) => {
+          setButtonLoading(false);
+          console.log(error);
+        });
     }
   };
 
   const goBack = async () => {
-    await updateSignUp(Screens.GenderSelectionScreen)
+    await updateSignUp(Screens.GenderSelectionScreen);
     await updateProfilePercentageValue(false, 3);
     navigation.goBack();
-  }
+  };
   const {
     container,
     gradientView,
@@ -94,10 +105,7 @@ const GenderPreferenceScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
           <ProfileProgressBarSection />
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={goBack}
-          >
+          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
             <IconF
               style={iconView}
               name={"chevron-left"}
@@ -152,7 +160,13 @@ const GenderPreferenceScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={onPressNext} isPrimary />
+            <DButton
+              title="Next"
+              onPress={onPressNext}
+              isPrimary
+              isLoading={buttonLoading}
+              isDisabled={buttonLoading}
+            />
           </View>
         </View>
       </View>

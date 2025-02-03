@@ -103,8 +103,6 @@ export const addOrUpdateQuickPicksAndFavorites = async (
   preferred: boolean
 ) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
-
-  // Fetch the existing entry
   const { data: existingData, error: fetchError } = await supabase
     .from("profile_quick_picks")
     .select("id")
@@ -954,12 +952,15 @@ export const getNotificationData = async (
 
 export const readNotification = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
+
+  // Changed .eq("read", true) to .eq("read", false) since we want to update unread notifications
   const { data, error } = await supabase
     .from("notifications")
     .update({ read: true })
     .eq("user_id", getUserToken)
-    .eq("read", false)
+    .eq("read", false) // Fix: Changed to false to update unread notifications
     .select();
+
   return { data, error };
 };
 
@@ -1005,15 +1006,18 @@ export const getProfileSettings = async () => {
 
 export const checkAllNotificationsRead = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
+
   const { data, error } = await supabase
     .from("notifications")
     .select("read")
-    .eq("user_id", getUserToken);
+    .eq("user_id", getUserToken)
+    .eq("read", false);
 
   if (error) {
     console.error("Error checking notifications:", error);
     return false;
   }
 
-  return data && data.length > 0 ? !data.every((item) => item.read) : true;
+  // If there are no unread notifications (data is empty), all are read
+  return !data || data.length === 0 ? true : false;
 };

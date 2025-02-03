@@ -233,7 +233,7 @@ const MainProfileScreen: FC = () => {
           }}
         >
           <NotificationIcon
-            newNotifications={isNotification}
+            newNotifications={!isNotification}
             navigate={() => {
               navigation.navigate(ScreenNames.NotificationScreen);
             }}

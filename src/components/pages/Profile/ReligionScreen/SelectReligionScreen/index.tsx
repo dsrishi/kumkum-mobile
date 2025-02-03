@@ -12,7 +12,11 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
-import { updateProfilePercentageValue, updateReligion, updateSignUp } from "../../../../../services/ProfileServices/ProfileService";
+import {
+  updateProfilePercentageValue,
+  updateReligion,
+  updateSignUp,
+} from "../../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../../context/globalStore";
 import { Screens } from "../../../../../dataTypes";
@@ -26,6 +30,7 @@ const SelectReligionScreen: FC = () => {
 
   const [value, setValue] = useState<string>("");
   const [isFocus, setIsFocus] = useState<boolean>(false);
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
 
   const religions = [
     { label: "Hinduism", value: "Hinduism" },
@@ -47,17 +52,23 @@ const SelectReligionScreen: FC = () => {
     });
   };
 
-  const onPressContinue = () => {
-    if (value) {
-      updateReligion(value).then((res) => {
-        if (res.error) {
-          console.log("Error", res.error);
-        } else {
-          setSkipStep(false);
-          updateProfilePercentage(4);
-          navigateToPreferredReligionScreen();
-        }
-      });
+  const onPressContinue = async () => {
+    if (!value) return;
+
+    setButtonLoading(true);
+    try {
+      const res = await updateReligion(value);
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setSkipStep(false);
+        await updateProfilePercentage(4);
+        await navigateToPreferredReligionScreen();
+      }
+    } catch (error) {
+      console.log("Error", error);
+    } finally {
+      setButtonLoading(false);
     }
   };
 
@@ -72,8 +83,7 @@ const SelectReligionScreen: FC = () => {
     }
     await updateSignUp(Screens.CareerScreen);
     navigation.goBack();
-  }
-
+  };
 
   const {
     container,
@@ -113,10 +123,7 @@ const SelectReligionScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
           <ProfileProgressBarSection progress={1} />
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={goBack}
-          >
+          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
             <IconF
               style={iconView}
               name={"chevron-left"}
@@ -181,7 +188,13 @@ const SelectReligionScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={onPressContinue} isPrimary />
+            <DButton
+              title="Next"
+              onPress={onPressContinue}
+              isPrimary
+              isLoading={buttonLoading}
+              isDisabled={buttonLoading}
+            />
             <Text style={skipText} onPress={skipToHoroscope}>
               I'll do this later.
             </Text>

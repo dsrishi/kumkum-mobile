@@ -33,6 +33,7 @@ const BirthDayScreen: FC = () => {
   const [contentVisible, setContentVisible] = useState<boolean>(false);
   const [date, setDate] = useState(new Date());
   const [checked, setChecked] = useState<boolean>(false);
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
   const [warningModalVisible, setWarningModalVisible] =
     useState<boolean>(false);
   const {
@@ -111,10 +112,12 @@ const BirthDayScreen: FC = () => {
     setWarningModalVisible(false);
   };
 
-  const onPressNext = () => {
-    const birthdate: string = moment(date).format("YYYY-MM-DD HH:mm:ss");
-    if (isOlderThan18(date)) {
-      updateBirthDate(birthdate).then(async (res) => {
+  const onPressNext = async () => {
+    setButtonLoading(true);
+    try {
+      const birthdate: string = moment(date).format("YYYY-MM-DD HH:mm:ss");
+      if (isOlderThan18(date)) {
+        const res = await updateBirthDate(birthdate);
         if (res.data) {
           updateProfilePercentage(5);
           await updateSignUp(Screens.ProfilePictureMainScreen);
@@ -122,9 +125,13 @@ const BirthDayScreen: FC = () => {
         } else {
           console.log(res.error);
         }
-      });
-    } else {
-      setWarningModalVisible(true);
+      } else {
+        setWarningModalVisible(true);
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setButtonLoading(false);
     }
   };
 
@@ -251,7 +258,13 @@ const BirthDayScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={onPressNext} isPrimary />
+            <DButton
+              title="Next"
+              onPress={onPressNext}
+              isPrimary
+              isLoading={buttonLoading}
+              isDisabled={buttonLoading}
+            />
           </View>
         </View>
         <WarningModal

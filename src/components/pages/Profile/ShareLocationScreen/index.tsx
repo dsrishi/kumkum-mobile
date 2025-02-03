@@ -161,6 +161,7 @@ const ShareLocationScreen: FC = () => {
               onPress={onHandleAllowLocation}
               isPrimary
               isLoading={isLocationFetching}
+              isDisabled={isLocationFetching}
             />
             <Text style={skipText} onPress={skipToProfileNameScreen}>
               No Thanks!

@@ -6,7 +6,11 @@ import { FC, useEffect, useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../../globalStyles";
-import { CoordinateType, GooglePlaceDetail, Screens } from "../../../../../dataTypes";
+import {
+  CoordinateType,
+  GooglePlaceDetail,
+  Screens,
+} from "../../../../../dataTypes";
 import DButton from "../../../../ui/atoms/DButton";
 import DTextInput from "../../../../ui/atoms/DTextInput";
 import DatePicker from "react-native-date-picker";
@@ -15,15 +19,17 @@ import IconI from "react-native-vector-icons/AntDesign";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import { getCoordinates } from "../../../../../helpers/LocationHelper/LocationHelper";
-import { getUserBirthDate, updateProfilePercentageValue, updateSignUp } from "../../../../../services/ProfileServices/ProfileService";
+import {
+  getUserBirthDate,
+  updateProfilePercentageValue,
+  updateSignUp,
+} from "../../../../../services/ProfileServices/ProfileService";
 import moment from "moment";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 import { useGlobalContext } from "../../../../../context/globalStore";
-
-
 
 const HoroscopeDetailsScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
@@ -39,6 +45,7 @@ const HoroscopeDetailsScreen: FC = () => {
   const [selectedPlace, setSelectedPlace] = useState<GooglePlaceDetail | null>(
     null
   );
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
 
   useEffect(() => {
     getUserBirthDate().then((birthDate) => {
@@ -60,19 +67,39 @@ const HoroscopeDetailsScreen: FC = () => {
       location,
     });
   };
-
   const onPressNext = async () => {
-    if (selectedPlace && selectedPlace?.lat && selectedPlace?.lng && date && time) {
-      // const coordinates: CoordinateType = await getCoordinates(location);
-      const coordinates: CoordinateType = selectedPlace?.lat && selectedPlace?.lng ? { lat: selectedPlace.lat, lng: selectedPlace.lng } : { lat: 0, lng: 0 };
-      const birthDateAndTime =
-        moment(date).format("YYYY-MM-DD") +
-        "T" +
-        moment(time).format("HH:mm:ss");
-      setSkipStep(false);
-      updateProfilePercentage(4);
-      await updateSignUp(Screens.HoroscopeMainScreen);
-      navigateToHoroscopeScreen(coordinates, birthDateAndTime, selectedPlace?.name || '');
+    if (
+      selectedPlace &&
+      selectedPlace?.lat &&
+      selectedPlace?.lng &&
+      date &&
+      time
+    ) {
+      try {
+        setButtonLoading(true);
+        const coordinates: CoordinateType =
+          selectedPlace?.lat && selectedPlace?.lng
+            ? { lat: selectedPlace.lat, lng: selectedPlace.lng }
+            : { lat: 0, lng: 0 };
+        const birthDateAndTime =
+          moment(date).format("YYYY-MM-DD") +
+          "T" +
+          moment(time).format("HH:mm:ss");
+        setSkipStep(false);
+        updateProfilePercentage(4);
+        await updateSignUp(Screens.HoroscopeMainScreen);
+        navigateToHoroscopeScreen(
+          coordinates,
+          birthDateAndTime,
+          selectedPlace?.name || ""
+        );
+      } catch (error) {
+        toast.show("Something went wrong!", {
+          type: "error",
+        });
+      } finally {
+        setButtonLoading(false);
+      }
     } else {
       toast.show("Missing Details!", {
         type: "warning",
@@ -92,7 +119,7 @@ const HoroscopeDetailsScreen: FC = () => {
     }
     await updateSignUp(Screens.PreferedReligionScreen);
     navigation.goBack();
-  }
+  };
 
   // const handleLocationSelect = (data: GooglePlaceData,
   //   details: GooglePlaceDetail | null) => {
@@ -134,10 +161,7 @@ const HoroscopeDetailsScreen: FC = () => {
         <KeyboardAwareScrollView>
           <View style={{ flex: 1 }}>
             <ProfileProgressBarSection progress={1} />
-            <TouchableOpacity
-              style={navigationWrapper}
-              onPress={goBack}
-            >
+            <TouchableOpacity style={navigationWrapper} onPress={goBack}>
               <IconF
                 style={iconView}
                 name={"chevron-left"}
@@ -177,9 +201,8 @@ const HoroscopeDetailsScreen: FC = () => {
                   // onChangeText={(text) => setLocation(text)}
                   googleAutocomplete={true}
                   setSelectedPlace={setSelectedPlace}
-                // handleLocationSelect={handleLocationSelect}
+                  // handleLocationSelect={handleLocationSelect}
                 />
-
               </View>
             </View>
             <View style={{ flex: 2 }}>
@@ -199,19 +222,21 @@ const HoroscopeDetailsScreen: FC = () => {
                   style={{
                     flexDirection: "row",
                     justifyContent: "center",
-                    padding: 10,
+                    alignItems: "center",
+                    padding: 6,
                     backgroundColor: Colors.primary200,
                     borderRadius: 8,
                     width: "100%",
+                    gap: 30,
                   }}
                 >
-                  <View style={{ paddingRight: 30 }}>
+                  <View>
                     <Text style={dateText}>{moment(date).format("DD")}</Text>
                   </View>
-                  <View style={{ paddingRight: 30 }}>
+                  <View>
                     <Text style={dateText}>{moment(date).format("MMMM")}</Text>
                   </View>
-                  <View style={{ paddingRight: 30 }}>
+                  <View>
                     <Text style={dateText}>{moment(date).format("YYYY")}</Text>
                   </View>
                 </View>
@@ -251,7 +276,13 @@ const HoroscopeDetailsScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={onPressNext} isPrimary />
+            <DButton
+              title="Next"
+              onPress={onPressNext}
+              isPrimary
+              isDisabled={buttonLoading}
+              isLoading={buttonLoading}
+            />
             <Text style={skipText} onPress={skipToHightScreen}>
               I'll do this later.
             </Text>

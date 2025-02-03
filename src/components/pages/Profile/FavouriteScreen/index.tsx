@@ -101,7 +101,6 @@ const FavouriteScreen: FC = () => {
 
   useFocusEffect(
     useCallback(() => {
-      console.log("favoritesDataTag:", favoritesData);
       if (!favoritesData || favoritesData.length === 0) {
         setFavoritesData(getFavoriteQuestionsAndAnswersWithQuestionType());
       } else {

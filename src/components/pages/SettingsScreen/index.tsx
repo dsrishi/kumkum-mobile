@@ -481,7 +481,7 @@ const SettingsScreen: FC = () => {
               </View>
               <View style={accountItemWrapper}>
                 <View style={accountItemTitleWrapper}>
-                  <Text style={logOutText}>LogOut</Text>
+                  <Text style={logOutText}>Log Out</Text>
                 </View>
                 <View style={accountItemIconWrapper}>
                   <TouchableOpacity

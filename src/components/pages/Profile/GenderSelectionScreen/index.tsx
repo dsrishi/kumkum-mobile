@@ -12,7 +12,11 @@ import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
-import { updateGender, updateProfilePercentageValue, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
+import {
+  updateGender,
+  updateProfilePercentageValue,
+  updateSignUp,
+} from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { Screens } from "../../../../dataTypes";
@@ -24,24 +28,32 @@ const GenderSelectionScreen: FC = () => {
     >();
 
   const [checked, setChecked] = useState("");
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
 
   const onPressNext = async () => {
-    await updateGender(checked).then(async (res) => {
-      if (res.data) {
-        await updateSignUp(Screens.GenderPreferenceScreen)
-        updateProfilePercentage(3);
-        navigation.navigate(ScreenNames.GenderPreferenceScreen);
-      } else {
-        console.log(res.error);
-      }
-    });
+    try {
+      setButtonLoading(true);
+      await updateGender(checked).then(async (res) => {
+        if (res.data) {
+          await updateSignUp(Screens.GenderPreferenceScreen);
+          updateProfilePercentage(3);
+          navigation.navigate(ScreenNames.GenderPreferenceScreen);
+        } else {
+          console.log(res.error);
+        }
+      });
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setButtonLoading(false);
+    }
   };
 
   const goBack = async () => {
-    await updateSignUp(Screens.ProfileNameScreen)
+    await updateSignUp(Screens.ProfileNameScreen);
     await updateProfilePercentageValue(false, 6);
     navigation.goBack();
-  }
+  };
 
   const {
     container,
@@ -71,10 +83,7 @@ const GenderSelectionScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
           <ProfileProgressBarSection />
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={goBack}
-          >
+          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
             <IconF
               style={iconView}
               name={"chevron-left"}
@@ -130,7 +139,13 @@ const GenderSelectionScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={onPressNext} isPrimary />
+            <DButton
+              title="Next"
+              onPress={onPressNext}
+              isPrimary
+              isDisabled={buttonLoading}
+              isLoading={buttonLoading}
+            />
           </View>
         </View>
       </View>

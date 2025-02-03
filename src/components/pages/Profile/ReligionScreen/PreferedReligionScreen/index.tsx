@@ -41,6 +41,7 @@ const PreferedReligionScreen: FC = () => {
   const { selectedReligion } = route.params as { selectedReligion: string };
 
   const [selected, setSelected] = useState<string>("");
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
 
   const getSelectedReligion = async () => {
     await getReligion().then((res) => {
@@ -84,27 +85,25 @@ const PreferedReligionScreen: FC = () => {
     { label: "Doesn’t matter", value: "Doesn’t matter" },
   ];
 
-  const onPressNext = () => {
-    if (checked) {
-      updateReligionPref(checked).then((res) => {
-        if (res.error) {
-          console.log("Error", res.error);
-        } else {
-          setSkipStep(false);
-          updateProfilePercentage(4);
-          navigateToHoroscopeMainScreen();
-        }
-      });
-    } else if (value) {
-      updateReligionPref(value).then((res) => {
-        if (res.error) {
-          console.log("Error", res.error);
-        } else {
-          setSkipStep(false);
-          updateProfilePercentage(4);
-          navigateToHoroscopeMainScreen();
-        }
-      });
+  const onPressNext = async () => {
+    if (!checked && !value) return;
+
+    setButtonLoading(true);
+    try {
+      const selectedValue = checked || value;
+      const res = await updateReligionPref(selectedValue);
+
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setSkipStep(false);
+        await updateProfilePercentage(4);
+        await navigateToHoroscopeMainScreen();
+      }
+    } catch (error) {
+      console.log("Error", error);
+    } finally {
+      setButtonLoading(false);
     }
   };
 
@@ -233,7 +232,13 @@ const PreferedReligionScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={onPressNext} isPrimary />
+            <DButton
+              title="Next"
+              onPress={onPressNext}
+              isPrimary
+              isDisabled={buttonLoading}
+              isLoading={buttonLoading}
+            />
             <Text style={skipText} onPress={skipPerferedReligion}>
               I'll do this later.
             </Text>

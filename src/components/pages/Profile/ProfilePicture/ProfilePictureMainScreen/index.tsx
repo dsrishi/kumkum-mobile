@@ -16,7 +16,10 @@ import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressB
 import WarningModal from "../../../../ui/organisms/WarningModal";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
-import { updateProfilePercentageValue, updateSignUp } from "../../../../../services/ProfileServices/ProfileService";
+import {
+  updateProfilePercentageValue,
+  updateSignUp,
+} from "../../../../../services/ProfileServices/ProfileService";
 import { Screens } from "../../../../../dataTypes";
 
 const ProfilePictureMainScreen: FC = () => {
@@ -71,10 +74,10 @@ const ProfilePictureMainScreen: FC = () => {
   };
 
   const goBack = async () => {
-    await updateSignUp(Screens.BirthDayScreen)
+    await updateSignUp(Screens.BirthDayScreen);
     await updateProfilePercentageValue(false, 5);
     navigation.goBack();
-  }
+  };
 
   const {
     container,
@@ -109,10 +112,7 @@ const ProfilePictureMainScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
           <ProfileProgressBarSection />
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={goBack}
-          >
+          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
             <IconF
               style={iconView}
               name={"chevron-left"}
@@ -188,7 +188,7 @@ const ProfilePictureMainScreen: FC = () => {
         <WarningModal
           visible={warningModalVisible}
           hideModal={hideWarningModal}
-          onPressButton={() => { }}
+          onPressButton={() => {}}
           title={"Don't Miss Out!"}
           descriptionValue={"Profile picture gets you seen 6 times more."}
           buttonTitle={"Set profile Pic"}

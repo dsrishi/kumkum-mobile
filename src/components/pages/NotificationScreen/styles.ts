@@ -26,6 +26,7 @@ interface Styles {
   whiteBorder: ViewStyle;
   itemDescription: TextStyle;
   toggleView: ViewStyle;
+  readSubHeading: TextStyle;
 }
 
 export default (): Styles =>
@@ -79,6 +80,14 @@ export default (): Styles =>
       flexDirection: "row",
       flex: 1,
       paddingTop: 10,
+    },
+    readSubHeading: {
+      fontFamily: FontFamily.interRegular,
+      fontWeight: "600",
+      fontSize: FontSize.sizeSmall,
+      color: "gray",
+      lineHeight: 20,
+      marginTop: 20,
     },
     subHeading: {
       fontFamily: FontFamily.interRegular,

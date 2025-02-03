@@ -145,7 +145,6 @@ export default (): Styles =>
       fontSize: FontSize.sizeLarge,
       color: Colors.primary600,
       fontWeight: "400",
-      lineHeight: 24,
       alignSelf: "center",
       justifyContent: "center",
     },

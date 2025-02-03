@@ -12,7 +12,11 @@ import { Dropdown } from "react-native-element-dropdown";
 import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
-import { updateCareer, updateProfilePercentageValue, updateSignUp } from "../../../../services/ProfileServices/ProfileService";
+import {
+  updateCareer,
+  updateProfilePercentageValue,
+  updateSignUp,
+} from "../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
@@ -28,36 +32,38 @@ const CareerScreen: FC = () => {
   const [value, setValue] = useState<string>("");
   const [isFocus, setIsFocus] = useState<boolean>(false);
   const [career, setCareer] = useState<string>("");
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
 
   const navigateToReligionScreen = async () => {
     await updateSignUp(Screens.SelectReligionScreen);
     navigation.navigate(ScreenNames.SelectReligionScreen);
   };
 
-  const onPressNext = () => {
-    if (value === "not_listed") {
-      if (career) {
-        updateCareer(career).then((res) => {
-          if (res.error) {
-            console.log(res.error);
-          } else {
-            updateProfilePercentage(5);
-            navigateToReligionScreen();
-          }
-        });
+  const onPressNext = async () => {
+    try {
+      setButtonLoading(true);
+      const careerValue = value === "not_listed" ? career : value;
+
+      if (!careerValue) {
+        return;
       }
-    } else {
-      if (value) {
-        updateCareer(value).then((res) => {
-          if (res.error) {
-            console.log(res.error);
-          } else {
-            setSkipStep(false);
-            updateProfilePercentage(5);
-            navigateToReligionScreen();
-          }
-        });
+
+      const res = await updateCareer(careerValue);
+      if (res.error) {
+        console.log(res.error);
+        return;
       }
+
+      if (value !== "not_listed") {
+        setSkipStep(false);
+      }
+
+      await updateProfilePercentage(5);
+      await navigateToReligionScreen();
+    } catch (error) {
+      console.log("Error updating career:", error);
+    } finally {
+      setButtonLoading(false);
     }
   };
 
@@ -89,7 +95,7 @@ const CareerScreen: FC = () => {
     }
     await updateSignUp(Screens.EducationScreen);
     navigation.goBack();
-  }
+  };
 
   const {
     container,
@@ -129,10 +135,7 @@ const CareerScreen: FC = () => {
       <View style={topGradientView}>
         <View style={{ flex: 1 }}>
           <ProfileProgressBarSection progress={1} />
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={goBack}
-          >
+          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
             <IconF
               style={iconView}
               name={"chevron-left"}
@@ -204,7 +207,13 @@ const CareerScreen: FC = () => {
           }}
         >
           <View>
-            <DButton title="Next" onPress={onPressNext} isPrimary />
+            <DButton
+              title="Next"
+              onPress={onPressNext}
+              isPrimary
+              isDisabled={buttonLoading}
+              isLoading={buttonLoading}
+            />
             <Text style={skipText} onPress={skipToReligion}>
               I'll do this later.
             </Text>
