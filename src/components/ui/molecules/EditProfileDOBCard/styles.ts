@@ -1,0 +1,73 @@
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+
+interface Styles {
+  container: ViewStyle;
+  contentContainer: ViewStyle;
+  titleText: TextStyle;
+  descriptionText: TextStyle;
+  optionContainer: ViewStyle;
+  optionText: TextStyle;
+  primaryIconWrapper: ViewStyle;
+  addIconWrapper: ViewStyle;
+}
+
+export default (): Styles =>
+  StyleSheet.create({
+    container: {
+      paddingVertical: 10,
+      flex: 1,
+    },
+    contentContainer: {
+      flex: 1,
+      flexDirection: "row",
+      justifyContent: "space-between",
+    },
+    titleText: {
+      fontFamily: FontFamily.interRegular,
+      fontWeight: "600",
+      fontSize: FontSize.sizeSmall,
+      lineHeight: 20,
+      color: Colors.primary300,
+    },
+    descriptionText: {
+      fontFamily: FontFamily.interRegular,
+      fontWeight: "200",
+      fontSize: FontSize.sizeXS,
+      lineHeight: 16,
+      color: Colors.primary600,
+      paddingTop: 5,
+    },
+    optionContainer: {
+      backgroundColor: Colors.primary400,
+      borderRadius: 50,
+      borderWidth: 0.5,
+      borderColor: Colors.primary600,
+      marginTop: 5,
+      marginRight: 5,
+    },
+    optionText: {
+      fontFamily: FontFamily.interRegular,
+      fontSize: FontSize.sizeXS,
+      color: Colors.primary300,
+      fontWeight: "300",
+      lineHeight: 20,
+      paddingVertical: 10,
+      paddingHorizontal: 15,
+      textAlign: "center",
+    },
+    primaryIconWrapper: {
+      borderRadius: 12,
+      alignSelf: "center",
+      justifyContent: "center",
+      backgroundColor: Colors.primary400,
+      marginRight: 5,
+    },
+    addIconWrapper: {
+      borderRadius: 12,
+      alignSelf: "center",
+      justifyContent: "center",
+      backgroundColor: Colors.primary000,
+      marginRight: 5,
+    },
+  });

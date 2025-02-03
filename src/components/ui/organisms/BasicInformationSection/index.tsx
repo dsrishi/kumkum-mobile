@@ -14,6 +14,7 @@ import {
 } from "../../../../services/ProfileServices/ProfileService";
 import { useFocusEffect } from "@react-navigation/native";
 import { checkAuthMethod } from "../../../../services/supabase/SupabaseAuth";
+import EditProfileDOBCard from "../../molecules/EditProfileDOBCard";
 
 interface Props {
   //images: ProfilePictureType[];
@@ -211,7 +212,7 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
         isQuestion
       />
       <View style={whiteDivider}></View>
-      <EditProfileMultipleCard
+      <EditProfileDOBCard
         title1="Birth Day"
         title2="Birth Day Visibility"
         description1={

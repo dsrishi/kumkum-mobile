@@ -209,7 +209,7 @@ const SuggestionsScreen: FC = () => {
 
   const {
     data: MatchProfileResponseType,
-    loading: boolean,
+    loading: isLoading,
     refetch,
     error,
   } = useGqlQuery(GET_MATCH_PROFILES, {
@@ -224,6 +224,11 @@ const SuggestionsScreen: FC = () => {
       career: filteredValues.filterCareer,
     },
   });
+
+  // Call refetch whenever you need to refresh the data
+  const refreshData = () => {
+    refetch();
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -421,11 +426,11 @@ const SuggestionsScreen: FC = () => {
                 color={Colors.primary900}
               />
             </TouchableOpacity>
-            <ActivityIndicator
+           {isLoading && <ActivityIndicator
               style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
               size="large"
               color={Colors.primary1000}
-            />
+            />}
           </>
         ) : (
           <>
@@ -470,7 +475,7 @@ const SuggestionsScreen: FC = () => {
         )}
         <View
           style={{
-            bottom: -10,
+            bottom: 0,
             position: "absolute",
             width: "100%",
             alignSelf: "center",

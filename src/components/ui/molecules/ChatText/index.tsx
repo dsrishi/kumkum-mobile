@@ -8,9 +8,19 @@ interface Props {
   message: string;
   isUser: boolean;
   partnerImage: string;
+  isRead?: boolean;
+  type?: string;
+  isReadShow?: boolean;
 }
 
-const ChatText: FC<Props> = ({ message, isUser, partnerImage }) => {
+const ChatText: FC<Props> = ({
+  message,
+  isUser,
+  partnerImage,
+  isRead,
+  type = "TEXT",
+  isReadShow,
+}) => {
   const {
     container,
     chatWrapper,
@@ -34,14 +44,51 @@ const ChatText: FC<Props> = ({ message, isUser, partnerImage }) => {
             ]}
           />
           <View style={chatTextWrapper}>
-            <Text style={chatText}>{message}</Text>
+            {type === "IMAGE" ? (
+              <Image
+                source={{
+                  uri:
+                    "https://sb-datingapp.upviewtech.com/storage/v1/object/public/everfound/" +
+                    message,
+                }}
+                style={{ width: 200, height: 200, borderRadius: 8 }}
+                resizeMode="cover"
+              />
+            ) : (
+              <Text style={chatText}>{message}</Text>
+            )}
           </View>
         </View>
       ) : (
         <View style={userChatWrapper}>
           <View style={userChatTextWrapper}>
-            <Text style={userChatText}>{message}</Text>
+            {type === "IMAGE" ? (
+              <Image
+                source={{
+                  uri:
+                    "https://sb-datingapp.upviewtech.com/storage/v1/object/public/everfound/" +
+                    message,
+                }}
+                style={{ width: 200, height: 200, borderRadius: 8 }}
+                resizeMode="cover"
+              />
+            ) : (
+              <Text style={userChatText}>{message}</Text>
+            )}
           </View>
+          {isReadShow && (
+            <Text
+              style={{
+                color: isRead ? "white" : "trasparent",
+                fontSize: 10,
+                alignSelf: "flex-end",
+                marginTop: 2,
+                marginRight: 10,
+              }}
+            >
+              {isRead ? "Read" : ""}
+            </Text>
+          )}
         </View>
       )}
     </View>

@@ -49,7 +49,7 @@ export default (): Styles =>
       marginLeft: 10,
     },
     userChatWrapper: {
-      flexDirection: "row",
+      flexDirection: "column",
       alignSelf: "flex-end",
       marginTop: 5,
     },

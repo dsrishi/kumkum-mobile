@@ -11,9 +11,17 @@ interface Props {
   goBack: () => void;
   goToSettings: () => void;
   chatDetails: ChatRoom;
+  isOnline: boolean;
+  isShowActiveStatus?: boolean;
 }
 
-const ChatHeader: FC<Props> = ({ goBack, goToSettings, chatDetails }) => {
+const ChatHeader: FC<Props> = ({
+  goBack,
+  goToSettings,
+  chatDetails,
+  isOnline,
+  isShowActiveStatus
+}) => {
   const {
     image,
     container,
@@ -55,6 +63,22 @@ const ChatHeader: FC<Props> = ({ goBack, goToSettings, chatDetails }) => {
         </View>
         <View style={nameWrapper}>
           <Text style={nameText}>{chatDetails.partner.displayName}</Text>
+         {isShowActiveStatus && <Text
+            style={{
+              paddingTop: 5,
+              color: isOnline ? "green" : "gray",
+              fontSize: 12,
+            }}
+          >
+            <View style={{
+              width: 10,
+              height: 10,
+              borderRadius: 5,
+              backgroundColor: isOnline ? "#00FF19" : "#AEAEAE",
+              marginRight: 5,
+              marginTop: 5,
+            }}></View> {isOnline ? "Online" : "Offline"}
+          </Text>}
         </View>
         <TouchableOpacity style={moreIconWrapper} onPress={goToSettings}>
           <View style={moreIconInnerWrapper}>
