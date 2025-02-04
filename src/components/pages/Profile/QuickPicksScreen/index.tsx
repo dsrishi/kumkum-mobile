@@ -135,7 +135,7 @@ const QuickPicksScreen: FC = () => {
     if (data.error) {
       return 0;
     } else {
-      if (data?.data?.quickPickId === quickPickId) {
+      if (data?.data![0]?.quickPickId === quickPickId) {
         return 0;
       } else {
         return value;
@@ -190,6 +190,9 @@ const QuickPicksScreen: FC = () => {
     if (selectedOptionsArray?.length === 7) {
       for (const selectedOption of selectedOptionsArray) {
         try {
+          const value: number =
+            await updateProfilePercentageByQuestion(selectedOption);
+          await updateProfilePercentage(value);
           const res = await addOrUpdateQuickPicksAndFavorites(
             selectedOption.quickPickId,
             selectedOption.quickPickAnswerId,
@@ -201,11 +204,6 @@ const QuickPicksScreen: FC = () => {
             console.log("Error", res.error);
           } else {
             setSkipStep(false);
-
-            const value: number =
-              await updateProfilePercentageByQuestion(selectedOption);
-
-            await updateProfilePercentage(value);
           }
         } catch (error) {
           setIsLoading(false);

@@ -89,10 +89,9 @@ export const alreadyAddedQuickPicks = async (quickPickId: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
     .from("profile_quick_picks")
-    .select("quickPickId")
-    .eq("quickPickId", quickPickId)
+    .select("*")
     .eq("profileId", getUserToken)
-    .single();
+    .eq("quickPickId", quickPickId);
 
   return { data, error };
 };
@@ -917,19 +916,14 @@ export const deleteInteractions = async (partnerId: string) => {
   return { data, error };
 };
 
-export const getNotificationData = async (
-  types: NotificationType[],
-  page: number,
-  limit: number = 10
-) => {
+export const getNotificationData = async (page: number, limit: number = 10) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const offset = (page - 1) * limit;
 
   const { count: totalCount } = await supabase
     .from("notifications")
     .select("*", { count: "exact", head: true })
-    .eq("user_id", getUserToken)
-    .in("type", types);
+    .eq("user_id", getUserToken);
 
   let query = supabase
     .from("notifications")
@@ -938,9 +932,6 @@ export const getNotificationData = async (
     .order("createdOn", { ascending: false })
     .range(offset, offset + limit - 1);
 
-  if (types.length > 0) {
-    query = query.in("type", types);
-  }
   const { data, error } = await query;
 
   return {

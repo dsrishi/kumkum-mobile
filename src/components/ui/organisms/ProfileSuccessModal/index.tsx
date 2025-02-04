@@ -64,14 +64,7 @@ const ProfileSuccessModal: FC<Props> = ({
           </Text>
         </View>
         <View style={{ paddingHorizontal: 50, paddingBottom: 50 }}>
-          <DButton
-            title="Got it"
-            onPress={() => {
-              hideModal();
-              onPressButton();
-            }}
-            isPrimary
-          />
+          <DButton title="Got it" onPress={onPressButton} isPrimary />
         </View>
       </Modal>
     </Portal>

@@ -20,7 +20,12 @@ import IconF from "react-native-vector-icons/Feather";
 import IconI from "react-native-vector-icons/Ionicons";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
-import { getProfilePercentage, getUploadedPictures, updateBio, updateSignUp } from "../../../../../services/ProfileServices/ProfileService";
+import {
+  getProfilePercentage,
+  getUploadedPictures,
+  updateBio,
+  updateSignUp,
+} from "../../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import useGqlQuery from "../../../../../graphQl/useGqlQuery";
 import { useNavigation } from "@react-navigation/native";
@@ -34,25 +39,26 @@ const ConfirmBioScreen: FC = () => {
     >();
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+    const unsubscribe = navigation.addListener("beforeRemove", (e) => {
       e.preventDefault(); // Prevent the default behavior
     });
 
     return unsubscribe;
   }, [navigation]);
-  
+
   const [generatedBio, setGeneratedBio] = useState<string>("");
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(true);
   const [visibleSuccessModal, setVisibleSuccessModal] = useState(false);
   const [profilePercentage, setProfilePercentage] = useState<number>(0);
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
-      []
-    );
+    []
+  );
   // const navigateToShareDetailsScreen = () => {
   //   navigation.navigate(ScreenNames.BioShareDetailsScreen);
   // };
 
   const navigateToMainProfile = async () => {
+    setVisibleSuccessModal(false);
     navigation.navigate(ScreenNames.MainProfileScreen);
   };
 
@@ -84,40 +90,40 @@ const ConfirmBioScreen: FC = () => {
   };
 
   const fetchUploadPictures = async () => {
-      await getUploadedPictures().then((res) => {
-        if (res.error) {
-          console.log("Error", res.error);
-        } else {
-          setUploadPictures(res.data || []);
-        }
-      });
-    };
+    await getUploadedPictures().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setUploadPictures(res.data || []);
+      }
+    });
+  };
 
   const getProfilePercentageData = async () => {
-      await getProfilePercentage().then((res) => {
-        if (res.error) {
-          console.log("Error in getting profile percentage", res.error);
-        } else {
-          if (res.data) {
-            setProfilePercentage(res.data[0].profilePercentage || 0);
-          }
+    await getProfilePercentage().then((res) => {
+      if (res.error) {
+        console.log("Error in getting profile percentage", res.error);
+      } else {
+        if (res.data) {
+          setProfilePercentage(res.data[0].profilePercentage || 0);
         }
-      });
-    };
+      }
+    });
+  };
 
-    useEffect(() => {
-      fetchUploadPictures();
-      getProfilePercentageData();
-    }, []);
+  useEffect(() => {
+    fetchUploadPictures();
+    getProfilePercentageData();
+  }, []);
 
-    const hideSuccessModal = () => {
-      setVisibleSuccessModal(false);
-    };
+  const hideSuccessModal = () => {
+    setVisibleSuccessModal(false);
+  };
 
-    const skipScreen = async () => {
-      await updateSignUp(Screens.MainProfileScreen);
-      setVisibleSuccessModal(true);
-    }
+  const skipScreen = async () => {
+    await updateSignUp(Screens.MainProfileScreen);
+    setVisibleSuccessModal(true);
+  };
 
   const {
     container,

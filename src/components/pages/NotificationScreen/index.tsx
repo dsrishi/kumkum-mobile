@@ -57,45 +57,20 @@ const NotificationScreen: FC = () => {
   } = styles();
 
   const fetchNotification = async (page: number) => {
-    const { data, error } = await getProfileSettings();
-    if (error) {
-      console.log("fetch profile settings", error);
-    } else {
-      let list = [];
-      if (data.profileId) {
-        list = [
-          data.matchOnline && NotificationType.NewMatch,
-          data.newMessage && NotificationType.NewMessage,
-          data.newProfileView && NotificationType.NewProfileView,
-          data.newMatch && NotificationType.NewMatch,
-          data.dailySuggestionUpdate && NotificationType.DailySuggestionUpdate,
-          data.membershipOffer && NotificationType.MembershipOffer,
-        ].filter(Boolean);
+    await getProfileSettings();
+    setIsLoading(true);
+    await getNotificationData(page).then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
       } else {
-        list = [
-          NotificationType.NewMatch,
-          NotificationType.NewMessage,
-          NotificationType.NewProfileView,
-          NotificationType.NewMatch,
-          NotificationType.DailySuggestionUpdate,
-          NotificationType.MembershipOffer,
-        ];
-      }
-
-      setIsLoading(true);
-      await getNotificationData(list, page).then((res) => {
-        if (res.error) {
-          console.log("Error", res.error);
+        if (page === 1) {
+          setNotification(res.data || []);
         } else {
-          if (page === 1) {
-            setNotification(res.data || []);
-          } else {
-            setNotification((prev) => [...prev, ...(res.data || [])]);
-          }
+          setNotification((prev) => [...prev, ...(res.data || [])]);
         }
-      });
-      setIsLoading(false);
-    }
+      }
+    });
+    setIsLoading(false);
   };
 
   const handleLoadMore = () => {

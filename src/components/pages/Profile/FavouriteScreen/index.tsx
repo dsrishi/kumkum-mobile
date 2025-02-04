@@ -129,7 +129,7 @@ const FavouriteScreen: FC = () => {
     if (data.error) {
       return 0;
     } else {
-      if (data?.data?.quickPickId === quickPickId) {
+      if (data?.data![0]?.quickPickId === quickPickId) {
         return 0;
       } else {
         return value;
@@ -217,6 +217,16 @@ const FavouriteScreen: FC = () => {
     if (allIncluded) {
       for (const selectedOption of selectedOptionsArray) {
         try {
+          if (!uniqueQuickPickIds.includes(selectedOption.quickPickId)) {
+            uniqueQuickPickIds.push(selectedOption.quickPickId);
+
+            // Calculate the value for updating profile percentage
+            const value: number =
+              await updateProfilePercentageByQuestion(selectedOption);
+
+            // Await the profile percentage update to ensure sequential execution
+            await updateProfilePercentage(value);
+          }
           const res = await addQuickPicksAndFavorites(
             selectedOption.quickPickId,
             selectedOption.quickPickAnswerId,
@@ -226,18 +236,6 @@ const FavouriteScreen: FC = () => {
           if (res.error) {
             setIsLoading(false);
             console.log("Error", res.error);
-          } else {
-            // Check if the quickPickId is unique before updating profile percentage
-            if (!uniqueQuickPickIds.includes(selectedOption.quickPickId)) {
-              uniqueQuickPickIds.push(selectedOption.quickPickId);
-
-              // Calculate the value for updating profile percentage
-              const value: number =
-                await updateProfilePercentageByQuestion(selectedOption);
-
-              // Await the profile percentage update to ensure sequential execution
-              await updateProfilePercentage(value);
-            }
           }
         } catch (error) {
           setIsLoading(false);
