@@ -46,6 +46,7 @@ import NoFoundModal from "../../ui/organisms/NoFoundModal";
 import WarningModal from "../../ui/organisms/WarningModal";
 import styles from "./styles";
 import useGqlQuery from "../../../graphQl/useGqlQuery";
+import { useAuthRefresh } from "../../../services/supabase/SupabaseAuth";
 
 const SuggestionsScreen: FC = () => {
   const navigation =
@@ -223,6 +224,13 @@ const SuggestionsScreen: FC = () => {
       education: filteredValues.filterEducation,
       career: filteredValues.filterCareer,
     },
+    fetchPolicy: 'network-only',
+  onError: async (error) => {
+    if (error.message.includes('JWT expired')) {
+      await useAuthRefresh();
+    }
+  }
+
   });
 
   // Call refetch whenever you need to refresh the data

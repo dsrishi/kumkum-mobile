@@ -233,26 +233,37 @@ const ChatMainScreen: FC = () => {
         ) : (
           <View
             style={{
-              alignItems: "flex-start",
+              alignItems: "center",
               justifyContent: "flex-start",
               flex: 14,
+              flexDirection: "column",
+              paddingTop: "20%",
+              gap: 60,
             }}
           >
+            <View style={{ alignItems: "center", justifyContent: "center" }}>
+            <Image
+              source={require("../../../../assets/chatIcon.png")}
+              style={{ width: 48, height: 48 }}
+              />
             <Text
               style={{
                 fontFamily: FontFamily.interRegular,
                 fontWeight: "400",
-                fontSize: FontSize.sizeMedium,
+                fontSize: FontSize.sizeSmall,
                 lineHeight: 20,
                 color: Colors.primary300,
                 marginRight: 10,
                 marginTop: 0,
+                textAlign: "center",
+                paddingTop : 10
               }}
             >
-              Start swiping to find your perfect match. Create meaningful
-              connections, start conversations, and let the sparks fly!
+            You haven't started a conversation with anyone yet.
             </Text>
-            <View style={{ marginTop: 20, width: "40%" }}>
+            </View>
+           
+            <View style={{ marginTop: 20, width: "90%" }}>
               <DButton title="Let's Start" onPress={onPress} isPrimary />
             </View>
           </View>

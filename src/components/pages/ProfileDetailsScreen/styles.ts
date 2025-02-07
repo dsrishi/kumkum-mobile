@@ -76,7 +76,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeMediumLarge,
       textAlign: "center",
       fontWeight: "700",
-      lineHeight: 20,
+      
     },
     subContentText: {
       color: Colors.primary100,

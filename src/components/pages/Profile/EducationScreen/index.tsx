@@ -56,7 +56,7 @@ const EducationScreen: FC = () => {
       }
 
       setSkipStep(false);
-      await updateProfilePercentage(5);
+      await updateProfilePercentage(6);
       await navigateToCareerScreen();
     } catch (error) {
       console.error(error);

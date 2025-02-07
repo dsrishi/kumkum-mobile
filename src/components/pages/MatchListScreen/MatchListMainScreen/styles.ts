@@ -43,6 +43,7 @@ export default (): Styles =>
       flex: 1,
       marginHorizontal: 5,
       marginTop: 10,
+     
     },
     heading: {
       fontFamily: FontFamily.interRegular,
@@ -53,11 +54,12 @@ export default (): Styles =>
     },
     subHeading: {
       fontFamily: FontFamily.interRegular,
-      fontWeight: "400",
-      fontSize: FontSize.sizeXS,
+      fontWeight: "ultralight",
+      fontSize: FontSize.sizeSmall,
       lineHeight: 20,
       color: Colors.primary300,
       marginRight: 10,
       marginTop: 10,
+      
     },
   });

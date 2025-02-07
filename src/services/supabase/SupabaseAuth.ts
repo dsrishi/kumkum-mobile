@@ -355,6 +355,34 @@ export const signOutUser = async () => {
     return true;
   }
 };
+export const useAuthRefresh = async () => {
+  const { data: { session }, error } = await supabase.auth.getSession();
+    
+  if (error) {
+    throw error;
+  }
+
+  if (!session) {
+    throw new Error('No session found');
+  }
+
+  const { data, error: refreshError } = await supabase.auth.refreshSession({
+    refresh_token: session.refresh_token,
+  });
+
+  if (refreshError) {
+    throw refreshError;
+  }
+
+  AsyncStorage.setItem(
+    "access_token",
+    data.session?.access_token || ""
+  );
+  AsyncStorage.setItem(
+    "refresh_token",
+    data.session?.refresh_token || ""
+  );
+};
 
 const returnIdentity = (
   email: string | undefined,

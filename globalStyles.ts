@@ -1,6 +1,6 @@
 /* Colors */
 export const Colors = {
-  primary000: "#FF514B",
+  primary000: "#FE0000",
   primary100: "#F6F6F6",
   primary200: "#FFFFFF1A",
   primary300: "#FFFFFF",
@@ -22,7 +22,8 @@ export const Colors = {
 
 /* fonts */
 export const FontFamily = {
-  interRegular: "Figtree",
+  interRegular: "Sora-ExtraLight",//Figtree
+  SoraBold: "Sora-Bold",
 };
 
 /* font sizes */

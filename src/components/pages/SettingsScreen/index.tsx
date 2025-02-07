@@ -53,22 +53,23 @@ const SettingsScreen: FC = () => {
   const [phone, setPhone] = useState<string | undefined>(undefined);
 
   const fetchProfileData = async () => {
-    await getProfileData().then(async (res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-        setIsImageBlur(false);
-      } else {
-        if (res.data) {
-          await fetchCheckAuthMethod();
-          setEmail(res?.data[0]?.email || undefined);
-          setIsImageBlur(res?.data[0]?.isImageBlur || false);
-          setIsPremium(true);
-          //setIsPremium(res?.data[0]?.premium ? true : false);
-        } else {
-          setIsImageBlur(false);
-        }
-      }
-    });
+ const {data,error} =   await getProfileData();
+ if (error) {
+  console.log("Error", error);
+  setIsImageBlur(false);
+} else {
+  if (data) {
+    await fetchCheckAuthMethod();
+    setEmail(data[0]?.email || undefined);
+    setIsImageBlur(data[0]?.isImageBlur === 'true' ? true : false);
+    setIsPremium(true);
+    //setIsPremium(res?.data[0]?.premium ? true : false);
+  } else {
+    setIsImageBlur(false);
+  }
+}
+      
+
   };
 
   async function fetchCheckAuthMethod() {
@@ -87,6 +88,7 @@ const SettingsScreen: FC = () => {
   const [membershipOffer, setMembershipOffer] = useState<boolean>(true);
 
   const fetchProfileSetting = async () => {
+    await fetchProfileData();
     const { data, error } = await getProfileSettings();
     if (error) {
       console.log("fetch profile settings", error);
@@ -111,7 +113,6 @@ const SettingsScreen: FC = () => {
 
   useFocusEffect(
     useCallback(() => {
-      fetchProfileData();
       fetchProfileSetting();
     }, [])
   );

@@ -16,6 +16,14 @@
 		86F89E582C3D957A00C26A1A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 86F89E562C3D957A00C26A1A /* GoogleService-Info.plist */; };
 		A11A0C1D7C103E7A8CD97F54 /* Pods_UpViewDatingApp.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BA15A0D5558E1B5D89F55FE5 /* Pods_UpViewDatingApp.framework */; };
 		BB33DB1177C2980CCA283372 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F650CD0F6B7CE06EB013AC79 /* PrivacyInfo.xcprivacy */; };
+		14AE0F58655946DBBB4D5B66 /* Sora-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 57CE9BC493C3455092F08868 /* Sora-Bold.ttf */; };
+		F21162F570B941ACA07DBCCC /* Sora-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BB92C681C7CC490AA14332B7 /* Sora-ExtraBold.ttf */; };
+		DFEB6173F8154D51A3E170DB /* Sora-ExtraLight.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1562298CF26640C29ECC220D /* Sora-ExtraLight.ttf */; };
+		9E78F92D52B64EB5942791A3 /* Sora-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D6924C98EE3D4EB390F99DB4 /* Sora-Light.ttf */; };
+		302BDDE156F646ACBE49F6FB /* Sora-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 44564167A55F4FD08BC9F88E /* Sora-Medium.ttf */; };
+		11AAA98A1ADB42E7A0D3DC9F /* Sora-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9B1EDF39A5AF4A35A02F1453 /* Sora-Regular.ttf */; };
+		3E6C2ABBF3B8486592AB0FB7 /* Sora-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8CB0E8FF1CE449E794CAC2BC /* Sora-SemiBold.ttf */; };
+		EDCDB90631A94C44ABAF0D22 /* Sora-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 87AF24EFE3DB41D991F3DD61 /* Sora-Thin.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -49,6 +57,14 @@
 		BA15A0D5558E1B5D89F55FE5 /* Pods_UpViewDatingApp.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_UpViewDatingApp.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F650CD0F6B7CE06EB013AC79 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = UpViewDatingApp/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		57CE9BC493C3455092F08868 /* Sora-Bold.ttf */ = {isa = PBXFileReference; name = "Sora-Bold.ttf"; path = "../assets/fonts/Sora-Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		BB92C681C7CC490AA14332B7 /* Sora-ExtraBold.ttf */ = {isa = PBXFileReference; name = "Sora-ExtraBold.ttf"; path = "../assets/fonts/Sora-ExtraBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		1562298CF26640C29ECC220D /* Sora-ExtraLight.ttf */ = {isa = PBXFileReference; name = "Sora-ExtraLight.ttf"; path = "../assets/fonts/Sora-ExtraLight.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		D6924C98EE3D4EB390F99DB4 /* Sora-Light.ttf */ = {isa = PBXFileReference; name = "Sora-Light.ttf"; path = "../assets/fonts/Sora-Light.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		44564167A55F4FD08BC9F88E /* Sora-Medium.ttf */ = {isa = PBXFileReference; name = "Sora-Medium.ttf"; path = "../assets/fonts/Sora-Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		9B1EDF39A5AF4A35A02F1453 /* Sora-Regular.ttf */ = {isa = PBXFileReference; name = "Sora-Regular.ttf"; path = "../assets/fonts/Sora-Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		8CB0E8FF1CE449E794CAC2BC /* Sora-SemiBold.ttf */ = {isa = PBXFileReference; name = "Sora-SemiBold.ttf"; path = "../assets/fonts/Sora-SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		87AF24EFE3DB41D991F3DD61 /* Sora-Thin.ttf */ = {isa = PBXFileReference; name = "Sora-Thin.ttf"; path = "../assets/fonts/Sora-Thin.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -130,6 +146,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				315369BCB5F84A548E1E62B2 /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -155,6 +172,22 @@
 			);
 			path = Pods;
 			sourceTree = "<group>";
+		};
+		315369BCB5F84A548E1E62B2 /* Resources */ = {
+			isa = "PBXGroup";
+			children = (
+				57CE9BC493C3455092F08868 /* Sora-Bold.ttf */,
+				BB92C681C7CC490AA14332B7 /* Sora-ExtraBold.ttf */,
+				1562298CF26640C29ECC220D /* Sora-ExtraLight.ttf */,
+				D6924C98EE3D4EB390F99DB4 /* Sora-Light.ttf */,
+				44564167A55F4FD08BC9F88E /* Sora-Medium.ttf */,
+				9B1EDF39A5AF4A35A02F1453 /* Sora-Regular.ttf */,
+				8CB0E8FF1CE449E794CAC2BC /* Sora-SemiBold.ttf */,
+				87AF24EFE3DB41D991F3DD61 /* Sora-Thin.ttf */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+			path = "";
 		};
 /* End PBXGroup section */
 
@@ -254,6 +287,14 @@
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				BB33DB1177C2980CCA283372 /* PrivacyInfo.xcprivacy in Resources */,
 				86F89E572C3D957A00C26A1A /* GoogleService-Info.plist in Resources */,
+				14AE0F58655946DBBB4D5B66 /* Sora-Bold.ttf in Resources */,
+				F21162F570B941ACA07DBCCC /* Sora-ExtraBold.ttf in Resources */,
+				DFEB6173F8154D51A3E170DB /* Sora-ExtraLight.ttf in Resources */,
+				9E78F92D52B64EB5942791A3 /* Sora-Light.ttf in Resources */,
+				302BDDE156F646ACBE49F6FB /* Sora-Medium.ttf in Resources */,
+				11AAA98A1ADB42E7A0D3DC9F /* Sora-Regular.ttf in Resources */,
+				3E6C2ABBF3B8486592AB0FB7 /* Sora-SemiBold.ttf in Resources */,
+				EDCDB90631A94C44ABAF0D22 /* Sora-Thin.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

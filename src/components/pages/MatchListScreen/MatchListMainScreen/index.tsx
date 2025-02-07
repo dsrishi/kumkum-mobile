@@ -15,6 +15,7 @@ import { createChatRoom } from "../../../../services/ChatServices/ChatService";
 import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import useGqlQuery from "../../../../graphQl/useGqlQuery";
+import DButton from "../../../ui/atoms/DButton";
 
 const MatchMainScreen: FC = () => {
   const navigation =
@@ -65,6 +66,10 @@ const MatchMainScreen: FC = () => {
     });
   };
 
+  const onPress = () => {
+    navigation.navigate(ScreenNames.SuggestionsScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -85,15 +90,29 @@ const MatchMainScreen: FC = () => {
       </View>
       <View style={topGradientView}>
         {!matchedProfiles?.matches?.data?.length ? (
-          <View style={headingWrapper}>
-            <Text style={heading}>No active matches! 👀</Text>
+          <View style={[headingWrapper,{
+            gap: 30,
+          
+          }]}>
+            <Text style={heading}>No active matches!</Text>
+           
+            <View style={{alignSelf: "center",  paddingTop : '25%'}}> 
+              <Image
+                source={require("../../../../assets/eyesIcon.png")}
+                style={{ width: 48, height: 48 }}
+              />
+              </View>
             <Text style={subHeading}>
-              You've either started chatting with your matches or don't have any
-              mutual matches from the past 24 hours.
-            </Text>
-            <Text style={subHeading}>
-              Keep engaging with Suggestions to find your perfect match. 💪
-            </Text>
+                You've either started chatting with your matches or don't have
+                any mutual matches from the{" "}
+                <Text style={{ fontWeight: "bold" }}>past 24 hours.</Text>
+              </Text>
+              <Text style={subHeading}>
+                Keep engaging with Suggestions to find your perfect match. 💪
+              </Text>
+              <View style={{width: "100%" ,alignSelf: "center", paddingTop: "10%", zIndex: 1}}>
+                <DButton title="View Suggestions" onPress={onPress} isPrimary />
+              </View>
           </View>
         ) : (
           <View style={headingWrapper}>
