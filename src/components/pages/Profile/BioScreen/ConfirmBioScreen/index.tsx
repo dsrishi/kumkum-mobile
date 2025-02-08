@@ -38,13 +38,13 @@ const ConfirmBioScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.ConfirmBioScreen>["navigation"]
     >();
 
-  useEffect(() => {
-    const unsubscribe = navigation.addListener("beforeRemove", (e) => {
-      e.preventDefault(); // Prevent the default behavior
-    });
+  // useEffect(() => {
+  //   const unsubscribe = navigation.addListener("beforeRemove", (e) => {
+  //     e.preventDefault(); // Prevent the default behavior
+  //   });
 
-    return unsubscribe;
-  }, [navigation]);
+  //   return unsubscribe;
+  // }, [navigation]);
 
   const [generatedBio, setGeneratedBio] = useState<string>("");
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(true);
@@ -53,14 +53,10 @@ const ConfirmBioScreen: FC = () => {
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []
   );
+  const [buttonLoading, setButtonLoading] = useState<boolean>(false);
   // const navigateToShareDetailsScreen = () => {
   //   navigation.navigate(ScreenNames.BioShareDetailsScreen);
   // };
-
-  const navigateToMainProfile = async () => {
-    setVisibleSuccessModal(false);
-    navigation.navigate(ScreenNames.MainProfileScreen);
-  };
 
   useEffect(() => {
     setTimeout(() => {
@@ -78,12 +74,15 @@ const ConfirmBioScreen: FC = () => {
   };
 
   const onPressContinue = async () => {
+    setButtonLoading(true);
     await updateBio(generatedBio).then(async (res) => {
       if (res.error) {
         console.log("Error", res.error);
+        setButtonLoading(false);
       } else {
         await updateSignUp(Screens.MainProfileScreen);
         updateProfilePercentage(4);
+        setButtonLoading(false);
         setVisibleSuccessModal(true);
       }
     });
@@ -230,6 +229,8 @@ const ConfirmBioScreen: FC = () => {
               title="Looks good, Continue"
               onPress={onPressContinue}
               isPrimary
+              isDisabled={buttonLoading}
+              isLoading={buttonLoading}
             />
             <Text style={skipText} onPress={skipScreen}>
               I'll do this later.
@@ -241,7 +242,9 @@ const ConfirmBioScreen: FC = () => {
           profilePercentage={profilePercentage}
           visible={visibleSuccessModal}
           hideModal={hideSuccessModal}
-          onPressButton={navigateToMainProfile}
+          onPressButton={() => {
+            navigation.navigate(ScreenNames.MainProfileScreen);
+          }}
         />
       </View>
     </View>

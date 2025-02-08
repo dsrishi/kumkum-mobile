@@ -128,13 +128,13 @@ const ProfileDetailsScreen: FC = () => {
                   {profileData?.profile.displayName}
                 </Text>
                 <View style={{ flexDirection: "row" }}>
-                  <IconO
+                  {/* <IconO
                     name="dot-fill"
                     size={20}
                     color={Colors.secondary000}
                   />
-                  {/* //matching percentage issue */}
-                  <Text style={subContentText}>Last seen Today</Text>
+
+                  <Text style={subContentText}>Last seen Today</Text> */}
                 </View>
               </View>
               <View>

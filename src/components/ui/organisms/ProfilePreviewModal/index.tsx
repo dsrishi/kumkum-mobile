@@ -121,12 +121,12 @@ const ProfilePreviewModal: FC<Props> = ({
                   {profileData[0]?.displayName}
                 </Text>
                 <View style={{ flexDirection: "row" }}>
-                  <IconO
+                  {/* <IconO
                     name="dot-fill"
                     size={20}
                     color={Colors.secondary000}
                   />
-                  <Text style={subContentText}>Last seen Today</Text>
+                  <Text style={subContentText}>Last seen Today</Text> */}
                 </View>
               </View>
               <View>

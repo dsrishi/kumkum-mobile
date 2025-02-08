@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import CircularProgressBar from "../../molecules/CircularProgressBar";
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../atoms/DButton";
-import { FC } from "react";
+import { FC, useState } from "react";
 import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
 
@@ -30,6 +30,7 @@ const ProfileSuccessModal: FC<Props> = ({
     description,
     mainHeadingText,
   } = styles();
+
   return (
     <Portal>
       <Modal
@@ -64,7 +65,14 @@ const ProfileSuccessModal: FC<Props> = ({
           </Text>
         </View>
         <View style={{ paddingHorizontal: 50, paddingBottom: 50 }}>
-          <DButton title="Got it" onPress={onPressButton} isPrimary />
+          <DButton
+            title="Got it"
+            onPress={() => {
+              hideModal();
+              onPressButton();
+            }}
+            isPrimary
+          />
         </View>
       </Modal>
     </Portal>
