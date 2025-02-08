@@ -41,5 +41,6 @@ export default (): Styles =>
       alignSelf: "flex-end",
       backgroundColor: Colors.primary300,
       borderRadius: 12,
+      marginBottom: 5,
     },
   });

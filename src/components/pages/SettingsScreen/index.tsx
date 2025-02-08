@@ -61,7 +61,7 @@ const SettingsScreen: FC = () => {
   if (data) {
     await fetchCheckAuthMethod();
     setEmail(data[0]?.email || undefined);
-    setIsImageBlur(data[0]?.isImageBlur === 'true' ? true : false);
+    setIsImageBlur(data[0]?.isImageBlur);
     setIsPremium(true);
     //setIsPremium(res?.data[0]?.premium ? true : false);
   } else {

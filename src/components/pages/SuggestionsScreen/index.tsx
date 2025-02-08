@@ -46,7 +46,6 @@ import NoFoundModal from "../../ui/organisms/NoFoundModal";
 import WarningModal from "../../ui/organisms/WarningModal";
 import styles from "./styles";
 import useGqlQuery from "../../../graphQl/useGqlQuery";
-import { useAuthRefresh } from "../../../services/supabase/SupabaseAuth";
 
 const SuggestionsScreen: FC = () => {
   const navigation =
@@ -224,13 +223,6 @@ const SuggestionsScreen: FC = () => {
       education: filteredValues.filterEducation,
       career: filteredValues.filterCareer,
     },
-    fetchPolicy: 'network-only',
-  onError: async (error) => {
-    if (error.message.includes('JWT expired')) {
-      await useAuthRefresh();
-    }
-  }
-
   });
 
   // Call refetch whenever you need to refresh the data
@@ -285,20 +277,26 @@ const SuggestionsScreen: FC = () => {
     setSwipeCount(swipeCount + 1);
     if (swipeCount === 5) {
       setFreeSwipeLimitModalVisible(true);
+      return;
     }
     if (
       swipeCount <= 5 &&
       flatListRef.current &&
-      currentIndex.current <
-        MatchProfileResponseType?.matchProfile?.data?.length
+      currentIndex.current < (MatchProfileResponseType?.matchProfile?.data?.length || 0) - 1
     ) {
-      setCurrentProfileDetails(
-        MatchProfileResponseType?.matchProfile?.data[index + 1]
-      );
-      flatListRef.current.scrollToIndex({
-        index: index + 1,
-        animated: true,
-      });
+      // Increment current index
+    currentIndex.current = index + 1;
+    
+    // Update current profile details
+    setCurrentProfileDetails(
+      MatchProfileResponseType?.matchProfile?.data[currentIndex.current]
+    );
+
+    // Scroll to next index
+    flatListRef.current.scrollToIndex({
+      index: currentIndex.current,
+      animated: true,
+    });
     }
   };
 
@@ -306,6 +304,11 @@ const SuggestionsScreen: FC = () => {
     item,
     index,
   }) => {
+    // Only render the card if it's the current index
+    if (index !== currentIndex.current) {
+      return null;
+    }
+
     return (
       <MainProfilePreviewCard
         item={item}
@@ -434,11 +437,17 @@ const SuggestionsScreen: FC = () => {
                 color={Colors.primary900}
               />
             </TouchableOpacity>
-           {isLoading && <ActivityIndicator
-              style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
-              size="large"
-              color={Colors.primary1000}
-            />}
+            {isLoading && (
+              <ActivityIndicator
+                style={{
+                  alignSelf: "center",
+                  justifyContent: "center",
+                  flex: 8,
+                }}
+                size="large"
+                color={Colors.primary1000}
+              />
+            )}
           </>
         ) : (
           <>
@@ -463,6 +472,10 @@ const SuggestionsScreen: FC = () => {
                   data={MatchProfileResponseType?.matchProfile?.data || []}
                   renderItem={renderCard}
                   scrollEnabled={false}
+                  removeClippedSubviews={true}
+                  initialNumToRender={1}
+                  maxToRenderPerBatch={1}
+                  windowSize={1}
                 />
               </View>
             ) : (

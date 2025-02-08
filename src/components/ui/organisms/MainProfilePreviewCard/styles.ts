@@ -37,7 +37,7 @@ export default (width: number, height: number): Styles =>
       padding: 20,
       marginTop: 20,
       marginBottom: 20,
-      minHeight: height - 330,
+      minHeight: height - 400, //330
     },
     modalWrapper: {
       alignSelf: "center",
@@ -45,7 +45,7 @@ export default (width: number, height: number): Styles =>
       flex: 1,
     },
     imageContainer: {
-      height: height - 560,
+      height: height - 570, //560
       width: width - 70,
       borderTopLeftRadius: 16,
       borderTopRightRadius: 16,
@@ -88,7 +88,7 @@ export default (width: number, height: number): Styles =>
       fontSize: FontSize.sizeXS,
       textAlign: "center",
       lineHeight: 20,
-      fontWeight: "600",
+      fontWeight: "bold",
       paddingHorizontal: 10,
       paddingVertical: 5,
     },

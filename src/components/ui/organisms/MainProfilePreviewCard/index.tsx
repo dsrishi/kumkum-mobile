@@ -70,11 +70,14 @@ const MainProfilePreviewCard: FC<Props> = ({
 
   const { width, height } = Dimensions.get("screen");
 
+  const ROTATION_FACTOR = 7;
+  const SWIPE_VELOCITY = 800;
+  const SWIPE_THRESHOLD = 120;
+
   const translationX = useSharedValue(0);
   const translationY = useSharedValue(0);
-  const prevTranslationX = useSharedValue(0);
-  const prevTranslationY = useSharedValue(0);
   const rotation = useSharedValue(0);
+  const scale = useSharedValue(1);
   const opacity = useSharedValue(1);
   const likeOpacity = useSharedValue(0);
   const dislikeOpacity = useSharedValue(0);
@@ -84,6 +87,7 @@ const MainProfilePreviewCard: FC<Props> = ({
       { translateX: translationX.value },
       { translateY: translationY.value },
       { rotate: `${rotation.value}deg` },
+      { scale: scale.value }
     ],
     opacity: opacity.value,
   }));
@@ -154,69 +158,91 @@ const MainProfilePreviewCard: FC<Props> = ({
 
   const pan = Gesture.Pan()
     .minDistance(1)
+    .onBegin(() => {
+      scale.value = withSpring(1.05, { damping: 15 });
+    })
     .onUpdate((event) => {
-      const maxTranslateX = width / 2 - 50;
-      const maxTranslateY = height / 2 - 50;
+      const maxTranslateX = width / 2;
+      const maxTranslateY = height / 2;
 
-      // Check for swipe up and swipe to top left gestures
       if (
         isSwipeUp(event.translationX, event.translationY) ||
         isSwipeToTopLeft(event.translationX, event.translationY)
       ) {
-        // Block the gesture by resetting the translation values
-        translationX.value = prevTranslationX.value;
-        translationY.value = prevTranslationY.value;
         return;
       }
 
-      translationX.value = withSpring(
-        clamp(event.translationX, -maxTranslateX, maxTranslateX)
-      );
-      translationY.value = withSpring(
-        clamp(event.translationY, -maxTranslateY, maxTranslateY)
-      );
-      // Rotate the card based on swipe progress
-      if (isSwipeToTopRight(event.translationX, event.translationY)) {
-        rotation.value = (-event.translationX / maxTranslateX) * 45; // Rotate clockwise
-        likeOpacity.value = withSpring(
-          clamp(event.translationX / maxTranslateX, 0, 1)
-        );
-      } else if (isSwipeToBottomLeft(event.translationX, event.translationY)) {
-        rotation.value = (event.translationX / maxTranslateX) * 45; // Rotate counterclockwise
-        dislikeOpacity.value = withSpring(
-          clamp(-event.translationX / maxTranslateX, 0, 1)
-        );
+      translationX.value = event.translationX;
+      translationY.value = event.translationY;
+
+      // Smoother rotation based on drag distance
+      rotation.value = (event.translationX / maxTranslateX) * ROTATION_FACTOR;
+
+      // Smooth opacity transitions for like/dislike overlays
+      if (event.translationX > 0) {
+        likeOpacity.value = withSpring(Math.min(event.translationX / SWIPE_THRESHOLD, 1), {
+          damping: 15,
+          stiffness: 100
+        });
+        dislikeOpacity.value = withSpring(0, { damping: 15 });
+      } else {
+        dislikeOpacity.value = withSpring(Math.min(-event.translationX / SWIPE_THRESHOLD, 1), {
+          damping: 15,
+          stiffness: 100
+        });
+        likeOpacity.value = withSpring(0, { damping: 15 });
       }
     })
     .onEnd((event) => {
       const dx = event.translationX;
       const dy = event.translationY;
+      const velocityX = event.velocityX;
 
-      if (isSwipeToTopRight(dx, dy)) {
+      const shouldSwipe = 
+        Math.abs(dx) > SWIPE_THRESHOLD || 
+        Math.abs(velocityX) > SWIPE_VELOCITY;
+
+      if (shouldSwipe) {
+        const swipeDirection = dx > 0 ? width * 1.5 : -width * 1.5;
+        
+        translationX.value = withSpring(swipeDirection, {
+          velocity: velocityX,
+          stiffness: 100,
+          damping: 12
+        });
+        translationY.value = withSpring(dy, {
+          velocity: event.velocityY,
+          stiffness: 100,
+          damping: 12
+        });
+        rotation.value = withSpring(dx > 0 ? 45 : -45, {
+          stiffness: 100,
+          damping: 12
+        });
         opacity.value = withTiming(0, { duration: 300 }, () => {
-          runOnJS(createInteraction)(InteractionType.LIKE);
+          runOnJS(createInteraction)(dx > 0 ? InteractionType.LIKE : InteractionType.DISLIKE);
           runOnJS(onSwipe)();
         });
-      } else if (isSwipeToBottomLeft(dx, dy)) {
-        opacity.value = withTiming(0, { duration: 300 }, () => {
-          runOnJS(createInteraction)(InteractionType.DISLIKE);
-          runOnJS(onSwipe)();
-        });
-      } else if (isSwipeUp(dx, dy) || isSwipeToTopLeft(dx, dy)) {
-        relocateTo(0, 0);
-        translationX.value = withSpring(0);
-        translationY.value = withSpring(0);
-        rotation.value = withSpring(0);
-        likeOpacity.value = withTiming(0, { duration: 300 });
-        dislikeOpacity.value = withTiming(0, { duration: 300 });
       } else {
-        relocateTo(0, 0); // Relocate to the center of the screen
-        translationX.value = withSpring(0);
-        translationY.value = withSpring(0);
-        rotation.value = withSpring(0);
-        likeOpacity.value = withTiming(0, { duration: 300 });
-        dislikeOpacity.value = withTiming(0, { duration: 300 });
+        // Reset card position with spring animation
+        translationX.value = withSpring(0, {
+          velocity: velocityX,
+          stiffness: 200,
+          damping: 15
+        });
+        translationY.value = withSpring(0, {
+          velocity: event.velocityY,
+          stiffness: 200,
+          damping: 15
+        });
+        rotation.value = withSpring(0, {
+          stiffness: 200,
+          damping: 15
+        });
+        likeOpacity.value = withTiming(0, { duration: 200 });
+        dislikeOpacity.value = withTiming(0, { duration: 200 });
       }
+      scale.value = withSpring(1, { damping: 15 });
     })
     .runOnJS(true);
 
