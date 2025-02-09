@@ -53,7 +53,7 @@ const SplashScreen: FC = () => {
       <Image
         style={logoInnerView}
         resizeMode="contain"
-        source={require("../../../assets/newBrand/logo_with_typo.png")}
+        source={require("../../../assets/newBrand/logo_with_typo_v2.png")}
       />
     </LinearGradient>
   );
