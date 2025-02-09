@@ -14,6 +14,9 @@ import appleAuth from "@invertase/react-native-apple-authentication";
 import { sha256 } from "react-native-sha256";
 import { supabase } from "../../api/Supabase";
 import { v4 as uuidv4 } from "uuid";
+import { ScreenNames } from "../../navigationTypes";
+
+import dayjs from "dayjs";
 
 //Authentication with email and password
 
@@ -183,11 +186,14 @@ export const changePassword = async (
 };
 
 //Authentication with Google
-export const signInWithGoogle = async (navigationFunction: () => void) => {
+export const signInWithGoogle = async (
+  navigationFunction: (
+    screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
+  ) => void
+) => {
   GoogleSignin.configure({
     offlineAccess: true,
     webClientId: Config.WEB_CLIENT_ID,
-    //iosClientId: Config.CLIENT_ID_IOS,
     scopes: ["profile", "https://www.googleapis.com/auth/user.birthday.read"],
   });
 
@@ -203,7 +209,6 @@ export const signInWithGoogle = async (navigationFunction: () => void) => {
       if (error) {
         console.error("Error signing in with Google:", error.message);
       } else {
-        console.log("Successfully signed in with Google:", data);
         await AsyncStorage.setItem("user_token", data.user.id as string);
         await AsyncStorage.setItem(
           "access_token",
@@ -217,10 +222,23 @@ export const signInWithGoogle = async (navigationFunction: () => void) => {
           "google_last_name",
           userInfo.user.familyName as string
         );
-
         await AsyncStorage.setItem("refresh_token", data.session.refresh_token);
         await AsyncStorage.setItem("profile_percentage", "0" as string);
-        navigationFunction();
+
+        const created_at = dayjs(data.user.created_at).format(
+          "YYYY-MM-DD HH:mm:ss"
+        );
+        const last_sign_in_at = dayjs(data.user.last_sign_in_at).format(
+          "YYYY-MM-DD HH:mm:ss"
+        );
+        // Check if user already exists by checking metadata or created_at timestamp
+        if (created_at === last_sign_in_at) {
+          // New user
+          navigationFunction(ScreenNames.SummaryScreen);
+        } else {
+          // Existing user
+          navigationFunction(ScreenNames.SuggestionsScreen);
+        }
       }
     } else {
       throw new Error("no ID token present!");
@@ -240,10 +258,12 @@ export const signInWithGoogle = async (navigationFunction: () => void) => {
 
 //Authentication with Apple
 
-export const signInWithApple = async (navigationFunction: () => void) => {
-  if (Platform.OS !== "ios") {
-    return;
-  }
+export const signInWithApple = async (
+  navigationFunction: (
+    screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
+  ) => void
+) => {
+  if (Platform.OS !== "ios") return;
 
   try {
     const rawNonce = uuidv4();
@@ -268,78 +288,141 @@ export const signInWithApple = async (navigationFunction: () => void) => {
 
       if (error) {
         console.error("Error signing in with Apple:", error.message);
-        // Handle the error appropriately (e.g., show an error message).
-      } else {
-        await AsyncStorage.setItem("user_token", data.user.id as string);
+        return;
+      }
+
+      if (data && data.user) {
+        await AsyncStorage.setItem("user_token", data.user.id);
         await AsyncStorage.setItem(
           "access_token",
-          data.session.access_token || ""
+          data.session?.access_token || ""
         );
-        await AsyncStorage.setItem("refresh_token", data.session.refresh_token);
-        await AsyncStorage.setItem("profile_percentage", "0" as string);
-        navigationFunction();
+        await AsyncStorage.setItem(
+          "refresh_token",
+          data.session?.refresh_token || ""
+        );
+        await AsyncStorage.setItem("profile_percentage", "0");
 
-        // Determine if this is a sign-up or sign-in based on the availability of email/fullName
+        if (fullName) {
+          await AsyncStorage.setItem(
+            "apple_first_name",
+            fullName.givenName || ""
+          );
+          await AsyncStorage.setItem(
+            "apple_last_name",
+            fullName.familyName || ""
+          );
+        }
+
+        const created_at = dayjs(data.user.created_at).format(
+          "YYYY-MM-DD HH:mm:ss"
+        );
+        const last_sign_in_at = dayjs(data.user.last_sign_in_at).format(
+          "YYYY-MM-DD HH:mm:ss"
+        );
+        // Check if user already exists by checking metadata or created_at timestamp
+        if (created_at === last_sign_in_at) {
+          // New user
+          navigationFunction(ScreenNames.SummaryScreen);
+        } else {
+          // Existing user
+          navigationFunction(ScreenNames.SuggestionsScreen);
+        }
       }
-    } else {
-      throw new Error("No identityToken.");
     }
   } catch (e: any) {
     if (e.code === appleAuth.Error.CANCELED) {
-      // User canceled the sign-in flow
       console.log("User canceled Apple Sign-In");
     } else {
-      // Handle other errors
       console.error("Apple Sign-In Error:", e.message);
     }
   }
 };
 
 //Authentication with Facebook
-export const signInWithFacebook = async (navigationFunction: () => void) => {
+export const signInWithFacebook = async (
+  navigationFunction: (
+    screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
+  ) => void
+) => {
   try {
-    // Initiate Facebook login
+    // Request permissions from Facebook
     const result = await LoginManager.logInWithPermissions([
       "public_profile",
       "email",
     ]);
+
     if (result.isCancelled) {
-      throw new Error("User cancelled the login");
+      console.log("User cancelled the login process");
+      return;
     }
 
-    // Get the access token
-    const token = await AccessToken.getCurrentAccessToken();
-    if (!token) {
-      throw new Error("Failed to get access token");
+    // Get Facebook access token
+    const fbToken = await AccessToken.getCurrentAccessToken();
+    if (!fbToken) {
+      throw new Error("Failed to get Facebook access token");
     }
 
-    // Authenticate with Supabase
-    const { accessToken } = token;
-    if (!accessToken) {
-      throw new Error("No access token");
-    }
-    const { data, error } = await supabase.auth.signInWithOAuth({
+    // Sign in to Supabase with Facebook token
+    const { data, error } = await supabase.auth.signInWithIdToken({
       provider: "facebook",
+      token: fbToken.accessToken,
     });
 
     if (error) {
-      console.error("Facebook login failed:", error);
-      throw error;
-    }
-    if (data) {
-      console.log("Facebook login successful:", data);
-      // await AsyncStorage.setItem("user_token", data.user.id as string);
-      // await AsyncStorage.setItem(
-      //   "access_token",
-      //   data.session.access_token || ""
-      // );
-      // await AsyncStorage.setItem("refresh_token", data.session.refresh_token);
-      navigationFunction();
+      console.error("Supabase Facebook auth error:", error.message);
+      return;
     }
 
-    // Navigate based on the button clicked
-  } catch (error) {
-    console.error("Facebook login failed:", error);
+    if (data && data.user) {
+      // Store user session data
+      await AsyncStorage.setItem("user_token", data.user.id);
+      await AsyncStorage.setItem(
+        "access_token",
+        data.session?.access_token || ""
+      );
+      await AsyncStorage.setItem(
+        "refresh_token",
+        data.session?.refresh_token || ""
+      );
+      await AsyncStorage.setItem("profile_percentage", "0");
+
+      // Get Facebook profile info
+      const response = await fetch(
+        `https://graph.facebook.com/me?fields=first_name,last_name&access_token=${fbToken.accessToken}`
+      );
+      const fbUserInfo = await response.json();
+
+      // Store Facebook user info
+      if (fbUserInfo) {
+        await AsyncStorage.setItem(
+          "facebook_first_name",
+          fbUserInfo.first_name || ""
+        );
+        await AsyncStorage.setItem(
+          "facebook_last_name",
+          fbUserInfo.last_name || ""
+        );
+      }
+
+      const created_at = dayjs(data.user.created_at).format(
+        "YYYY-MM-DD HH:mm:ss"
+      );
+      const last_sign_in_at = dayjs(data.user.last_sign_in_at).format(
+        "YYYY-MM-DD HH:mm:ss"
+      );
+      // Check if user already exists by checking metadata or created_at timestamp
+      if (created_at === last_sign_in_at) {
+        // New user
+        navigationFunction(ScreenNames.SummaryScreen);
+      } else {
+        // Existing user
+        navigationFunction(ScreenNames.SuggestionsScreen);
+      }
+    }
+  } catch (error: any) {
+    console.error("Facebook login failed:", error.message);
+    // You might want to show an error message to the user here
   }
 };
 
@@ -356,14 +439,17 @@ export const signOutUser = async () => {
   }
 };
 export const useAuthRefresh = async () => {
-  const { data: { session }, error } = await supabase.auth.getSession();
-    
+  const {
+    data: { session },
+    error,
+  } = await supabase.auth.getSession();
+
   if (error) {
     throw error;
   }
 
   if (!session) {
-    throw new Error('No session found');
+    throw new Error("No session found");
   }
 
   const { data, error: refreshError } = await supabase.auth.refreshSession({
@@ -374,14 +460,8 @@ export const useAuthRefresh = async () => {
     throw refreshError;
   }
 
-  AsyncStorage.setItem(
-    "access_token",
-    data.session?.access_token || ""
-  );
-  AsyncStorage.setItem(
-    "refresh_token",
-    data.session?.refresh_token || ""
-  );
+  AsyncStorage.setItem("access_token", data.session?.access_token || "");
+  AsyncStorage.setItem("refresh_token", data.session?.refresh_token || "");
 };
 
 const returnIdentity = (

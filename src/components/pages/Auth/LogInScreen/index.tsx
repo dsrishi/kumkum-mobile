@@ -65,8 +65,8 @@ const LogInScreen: FC = () => {
     });
   };
 
-  const navigateToSuggestionsScreen = () => {
-    navigation.navigate(ScreenNames.SuggestionsScreen);
+  const navigateToLogin = (screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen) => {
+    navigation.navigate(screen);
   };
 
   const isEmail = (email: string) => {
@@ -249,7 +249,7 @@ const LogInScreen: FC = () => {
             <KeyboardHiddenContent>
               <View style={socialLoginSection}>
                 <SocialLoginSection
-                  navigationFunction={navigateToSuggestionsScreen}
+                  navigationFunction={navigateToLogin}
                 />
               </View>
               <View style={dividerWrapper}>
