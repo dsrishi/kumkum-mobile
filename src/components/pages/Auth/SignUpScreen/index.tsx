@@ -101,8 +101,8 @@ const SignUpScreen: FC = () => {
     });
   };
 
-  const navigateToSummaryScreen = () => {
-    navigation.navigate(ScreenNames.SummaryScreen);
+  const navigateToSignUp = (screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen) => {
+    navigation.navigate(screen);
   };
 
   const onPressSignUp = () => {
@@ -257,7 +257,7 @@ const SignUpScreen: FC = () => {
             <KeyboardHiddenContent>
               <View style={socialLoginSection}>
                 <SocialLoginSection
-                  navigationFunction={navigateToSummaryScreen}
+                  navigationFunction={navigateToSignUp}
                 />
               </View>
               <View style={dividerWrapper}>

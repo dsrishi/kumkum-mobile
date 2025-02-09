@@ -7,9 +7,10 @@ import {
 } from "../../../../services/supabase/SupabaseAuth";
 
 import styles from "./styles";
+import { ScreenNames } from "../../../../navigationTypes";
 
 interface Props {
-  navigationFunction: () => void;
+  navigationFunction: (screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen) => void;
 }
 
 const SocialLoginSection: FC<Props> = ({ navigationFunction }) => {
