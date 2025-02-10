@@ -17,6 +17,8 @@ import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 import { KeyboardHiddenContent } from "../../../../helpers/Utils/KeyboardHiddenWrapper";
+import { Screens } from "../../../../dataTypes";
+import { getCurrentScreen } from "../../../../services/ProfileServices/ProfileService";
 
 const SignUpScreen: FC = () => {
   const navigation =
@@ -101,7 +103,8 @@ const SignUpScreen: FC = () => {
     });
   };
 
-  const navigateToSignUp = (screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen) => {
+
+  const navigateToSignUp = async (screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen) => {
     navigation.navigate(screen);
   };
 

@@ -185,6 +185,15 @@ export const changePassword = async (
   }
 };
 
+//create a function is the session is valid or expired
+export const isSessionValid = async () => {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) {
+    return false;
+  }
+  return data !== null ? true : false;
+};
+
 //Authentication with Google
 export const signInWithGoogle = async (
   navigationFunction: (

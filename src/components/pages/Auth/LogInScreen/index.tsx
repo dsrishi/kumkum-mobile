@@ -64,9 +64,12 @@ const LogInScreen: FC = () => {
       selectedEmail: email ? email : "",
     });
   };
-
-  const navigateToLogin = (screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen) => {
-    navigation.navigate(screen);
+  const navigateToLogin = async (screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen) => {
+    if(screen === ScreenNames.SummaryScreen) {
+      await signUpContinue();
+    }else{
+      navigation.navigate(screen);
+    }
   };
 
   const isEmail = (email: string) => {
@@ -148,6 +151,8 @@ const LogInScreen: FC = () => {
         ) {
           navigation.navigate(ScreenNames.SuggestionsScreen);
         }
+      }else{
+        navigation.navigate(ScreenNames.SummaryScreen);
       }
     }
   };
