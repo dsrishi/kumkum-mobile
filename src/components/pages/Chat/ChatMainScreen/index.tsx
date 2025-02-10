@@ -242,27 +242,27 @@ const ChatMainScreen: FC = () => {
             }}
           >
             <View style={{ alignItems: "center", justifyContent: "center" }}>
-            <Image
-              source={require("../../../../assets/chatIcon.png")}
-              style={{ width: 48, height: 48 }}
+              <Image
+                source={require("../../../../assets/chatIcon.png")}
+                style={{ width: 48, height: 48 }}
               />
-            <Text
-              style={{
-                fontFamily: FontFamily.interRegular,
-                fontWeight: "400",
-                fontSize: FontSize.sizeSmall,
-                lineHeight: 20,
-                color: Colors.primary300,
-                marginRight: 10,
-                marginTop: 0,
-                textAlign: "center",
-                paddingTop : 10
-              }}
-            >
-            You haven't started a conversation with anyone yet.
-            </Text>
+              <Text
+                style={{
+                  fontFamily: FontFamily.interRegular,
+                  fontWeight: "400",
+                  fontSize: FontSize.sizeSmall,
+                  lineHeight: 20,
+                  color: Colors.primary300,
+                  marginRight: 10,
+                  marginTop: 0,
+                  textAlign: "center",
+                  paddingTop: 10,
+                }}
+              >
+                You haven't started a conversation with anyone yet.
+              </Text>
             </View>
-           
+
             <View style={{ marginTop: 20, width: "90%" }}>
               <DButton title="Let's Start" onPress={onPress} isPrimary />
             </View>

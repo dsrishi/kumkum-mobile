@@ -264,6 +264,7 @@ const SuggestionsScreen: FC = () => {
       }
     });
   };
+  console.log("profile", profileData);
 
   useEffect(() => {
     fetchProfileData();
@@ -282,21 +283,22 @@ const SuggestionsScreen: FC = () => {
     if (
       swipeCount <= 5 &&
       flatListRef.current &&
-      currentIndex.current < (MatchProfileResponseType?.matchProfile?.data?.length || 0) - 1
+      currentIndex.current <
+        (MatchProfileResponseType?.matchProfile?.data?.length || 0) - 1
     ) {
       // Increment current index
-    currentIndex.current = index + 1;
-    
-    // Update current profile details
-    setCurrentProfileDetails(
-      MatchProfileResponseType?.matchProfile?.data[currentIndex.current]
-    );
+      currentIndex.current = index + 1;
 
-    // Scroll to next index
-    flatListRef.current.scrollToIndex({
-      index: currentIndex.current,
-      animated: true,
-    });
+      // Update current profile details
+      setCurrentProfileDetails(
+        MatchProfileResponseType?.matchProfile?.data[currentIndex.current]
+      );
+
+      // Scroll to next index
+      flatListRef.current.scrollToIndex({
+        index: currentIndex.current,
+        animated: true,
+      });
     }
   };
 
@@ -407,6 +409,11 @@ const SuggestionsScreen: FC = () => {
     });
   };
 
+  const onClickMainProfile = () => {
+    setNoFoundModalVisible(false);
+    navigation.navigate(ScreenNames.MainProfileScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -484,11 +491,17 @@ const SuggestionsScreen: FC = () => {
                   visible={noFoundModalVisible}
                   title={"We are Sorry!"}
                   descriptionText={
-                    "No profiles match your current filters. Try expanding your search criteria."
+                    profileData[0].profilePercentage > 70
+                      ? `No profiles match your current filters.Try expanding your search criteria.`
+                      : `No profiles match your current filters. Update your percentage for better suggestions`
                   }
                   buttonTitle={"Got it"}
                   hideModal={() => {}}
-                  onPressButton={onClickFilters}
+                  onPressButton={
+                    profileData[0].profilePercentage > 70
+                      ? onClickFilters
+                      : onClickMainProfile
+                  }
                 />
               </View>
             )}

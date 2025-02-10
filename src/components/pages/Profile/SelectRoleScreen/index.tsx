@@ -3,7 +3,7 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
-import { Image, Text, View } from "react-native";
+import { BackHandler, Image, Text, View } from "react-native";
 import { ProgressBar, RadioButton } from "react-native-paper";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -25,13 +25,26 @@ const SelectRoleScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.SelectRoleScreen>["navigation"]
     >();
 
-  useEffect(() => {
-    const unsubscribe = navigation.addListener("beforeRemove", (e) => {
-      e.preventDefault(); // Prevent the default behavior
-    });
+  // useEffect(() => {
+  //   const unsubscribe = navigation.addListener("beforeRemove", (e) => {
+  //     e.preventDefault(); // Prevent the default behavior
+  //   });
 
-    return unsubscribe;
-  }, [navigation]);
+  //   return unsubscribe;
+  // }, [navigation]);
+  useEffect(() => {
+    const backAction = () => {
+      console.log("Back Action");
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, []);
 
   const [checked, setChecked] = useState("");
   const [buttonLoading, setButtonLoading] = useState<boolean>(false);

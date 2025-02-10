@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  BackHandler,
   Image,
   ScrollView,
   Text,
@@ -44,13 +45,26 @@ const QuickPicksScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.QuickPicksScreen>["navigation"]
     >();
 
-  useEffect(() => {
-    const unsubscribe = navigation.addListener("beforeRemove", (e) => {
-      e.preventDefault(); // Prevent the default behavior
-    });
+  // useEffect(() => {
+  //   const unsubscribe = navigation.addListener("beforeRemove", (e) => {
+  //     e.preventDefault(); // Prevent the default behavior
+  //   });
 
-    return unsubscribe;
-  }, [navigation]);
+  //   return unsubscribe;
+  // }, [navigation]);
+  useEffect(() => {
+    const backAction = () => {
+      console.log("Back Action");
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, []);
 
   const [selectedOptions, setSelectedOptions] = useState<{
     [key: string]: {

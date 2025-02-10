@@ -100,50 +100,53 @@ const ChangePasswordScreen: FC = () => {
 
   const onPress = async () => {
     if (currentPassword && password && confirmPassword) {
-        validatePassword(password);
-        if (
-          passwordValidation.lowercase === true &&
-          passwordValidation.uppercase === true &&
-          passwordValidation.number === true &&
-          passwordValidation.length === true &&
-          password === confirmPassword
-        ) {
-          setIsLoading(true);
-          await changePassword(email, phone, currentPassword, password).then((response) => {
-              if (response?.success) {
-                toast.show("Password updated successfully", {
-                  type: "success",
-                });
-                signOut();
-              } else {
-                toast.show(response?.message, {
-                  type: "danger",
-                });
-              }
-          }).catch((error) => {
-            console.log('Change Password Error',error);
-            toast.show('Something went wrong!', {
+      validatePassword(password);
+      if (
+        passwordValidation.lowercase === true &&
+        passwordValidation.uppercase === true &&
+        passwordValidation.number === true &&
+        passwordValidation.length === true &&
+        password === confirmPassword
+      ) {
+        setIsLoading(true);
+        await changePassword(email, phone, currentPassword, password)
+          .then((response) => {
+            if (response?.success) {
+              toast.show("Password updated successfully", {
+                type: "success",
+              });
+              signOut();
+            } else {
+              toast.show(response?.message, {
+                type: "danger",
+              });
+            }
+          })
+          .catch((error) => {
+            console.log("Change Password Error", error);
+            toast.show("Something went wrong!", {
               type: "danger",
             });
-          }).finally(() => {
+          })
+          .finally(() => {
             setIsLoading(false);
           });
-        } else if (
-          !passwordValidation.lowercase ||
-          !passwordValidation.uppercase ||
-          !passwordValidation.number ||
-          !passwordValidation.length
-        ) {
-          setIsLoading(false);
-          toast.show("Password does not meet the requirements!", {
-            type: "danger",
-          });
-        } else if (password !== confirmPassword) {
-          setIsLoading(false);
-          toast.show("Password do not match!", {
-            type: "danger",
-          });
-        }
+      } else if (
+        !passwordValidation.lowercase ||
+        !passwordValidation.uppercase ||
+        !passwordValidation.number ||
+        !passwordValidation.length
+      ) {
+        setIsLoading(false);
+        toast.show("Password does not meet the requirements!", {
+          type: "danger",
+        });
+      } else if (password !== confirmPassword) {
+        setIsLoading(false);
+        toast.show("Password do not match!", {
+          type: "danger",
+        });
+      }
     }
     if (!currentPassword) {
       setIsConfirmPasswordFieldEmpty(true);

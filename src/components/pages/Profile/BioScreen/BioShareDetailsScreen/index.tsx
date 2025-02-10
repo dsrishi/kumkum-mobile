@@ -4,6 +4,7 @@ import {
 } from "../../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
 import {
+  BackHandler,
   Image,
   Platform,
   ScrollView,
@@ -34,13 +35,26 @@ const BioShareDetailsScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.BioShareDetailsScreen>["navigation"]
     >();
 
-    useEffect(() => {
-      const unsubscribe = navigation.addListener('beforeRemove', (e) => {
-        e.preventDefault(); // Prevent the default behavior
-      });
-  
-      return unsubscribe;
-    }, [navigation]);
+  // useEffect(() => {
+  //   const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+  //     e.preventDefault(); // Prevent the default behavior
+  //   });
+
+  //   return unsubscribe;
+  // }, [navigation]);
+
+  useEffect(() => {
+    const backAction = () => {
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, []);
 
   const [visibleSuccessModal, setVisibleSuccessModal] = useState(false);
   const [profilePercentage, setProfilePercentage] = useState<number>(0);
@@ -63,10 +77,10 @@ const BioShareDetailsScreen: FC = () => {
   const navigateToConfirmBioScreen = async () => {
     await updateSignUp(Screens.ConfirmBioScreen);
     navigation.navigate(ScreenNames.ConfirmBioScreen);
-   };
+  };
 
   const onPressConfirm = () => {
-    navigateToConfirmBioScreen()
+    navigateToConfirmBioScreen();
   };
   const hideSuccessModal = () => {
     setVisibleSuccessModal(false);
