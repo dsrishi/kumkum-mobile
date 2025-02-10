@@ -169,7 +169,6 @@ export type VerificationStackParamList = {
 export type CreateProfileStackParamList = {
   [ScreenNames.ProfileModelHoroscopeScreen]: undefined;
   [ScreenNames.LogInScreen]: undefined;
-
   [ScreenNames.SignUpScreen]: undefined;
   [ScreenNames.SummaryScreen]: undefined;
   [ScreenNames.SelectRoleScreen]: undefined;

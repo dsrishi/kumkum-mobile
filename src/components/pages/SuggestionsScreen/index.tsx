@@ -275,6 +275,7 @@ const SuggestionsScreen: FC = () => {
       }
     });
   };
+  console.log("profile", profileData);
 
   useEffect(() => {
     fetchProfileData();
@@ -419,6 +420,11 @@ const SuggestionsScreen: FC = () => {
     });
   };
 
+  const onClickMainProfile = () => {
+    setNoFoundModalVisible(false);
+    navigation.navigate(ScreenNames.MainProfileScreen);
+  };
+
   const {
     container,
     gradientView,
@@ -496,11 +502,17 @@ const SuggestionsScreen: FC = () => {
                   visible={noFoundModalVisible}
                   title={"We are Sorry!"}
                   descriptionText={
-                    "No profiles match your current filters. Try expanding your search criteria."
+                    profileData[0].profilePercentage > 70
+                      ? `No profiles match your current filters.Try expanding your search criteria.`
+                      : `No profiles match your current filters. Update your percentage for better suggestions`
                   }
                   buttonTitle={"Got it"}
                   hideModal={() => {}}
-                  onPressButton={onClickFilters}
+                  onPressButton={
+                    profileData[0].profilePercentage > 70
+                      ? onClickFilters
+                      : onClickMainProfile
+                  }
                 />
               </View>
             )}

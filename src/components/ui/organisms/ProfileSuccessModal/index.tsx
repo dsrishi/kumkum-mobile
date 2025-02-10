@@ -35,7 +35,9 @@ const ProfileSuccessModal: FC<Props> = ({
     <Portal>
       <Modal
         visible={visible}
-        onDismiss={hideModal}
+        onDismiss={() => {
+          hideModal();
+        }}
         contentContainerStyle={modalContainer}
       >
         <View>

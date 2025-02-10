@@ -103,8 +103,9 @@ const SignUpScreen: FC = () => {
     });
   };
 
-
-  const navigateToSignUp = async (screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen) => {
+  const navigateToSignUp = (
+    screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
+  ) => {
     navigation.navigate(screen);
   };
 
@@ -259,9 +260,7 @@ const SignUpScreen: FC = () => {
             <Text style={heading}>Sign Up to KumKum</Text>
             <KeyboardHiddenContent>
               <View style={socialLoginSection}>
-                <SocialLoginSection
-                  navigationFunction={navigateToSignUp}
-                />
+                <SocialLoginSection navigationFunction={navigateToSignUp} />
               </View>
               <View style={dividerWrapper}>
                 <View style={filterDivider} />

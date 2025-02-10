@@ -119,7 +119,7 @@ export default (): Styles =>
       borderRadius: 10,
       borderStyle: "dashed",
       width: "95%",
-      minHeight: 200,
+      minHeight: "65%",
       backgroundColor: Colors.primary200,
       color: Colors.primary300,
       padding: 10,

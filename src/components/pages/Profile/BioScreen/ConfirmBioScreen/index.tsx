@@ -2,8 +2,9 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
-import { FC, useEffect, useState } from "react";
+import { FC, useCallback, useEffect, useState } from "react";
 import {
+  BackHandler,
   Image,
   Keyboard,
   Pressable,
@@ -21,6 +22,7 @@ import IconI from "react-native-vector-icons/Ionicons";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
 import {
+  checkBio,
   getProfilePercentage,
   getUploadedPictures,
   updateBio,
@@ -28,7 +30,7 @@ import {
 } from "../../../../../services/ProfileServices/ProfileService";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import useGqlQuery from "../../../../../graphQl/useGqlQuery";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { ProfilePictureType, Screens } from "../../../../../dataTypes";
 import ProfileSuccessModal from "../../../../ui/organisms/ProfileSuccessModal";
 
@@ -46,6 +48,20 @@ const ConfirmBioScreen: FC = () => {
   //   return unsubscribe;
   // }, [navigation]);
 
+  // useEffect(() => {
+  //   const backAction = () => {
+  //     console.log("Back Action");
+  //     return true;
+  //   };
+
+  //   const backHandler = BackHandler.addEventListener(
+  //     "hardwareBackPress",
+  //     backAction
+  //   );
+
+  //   return () => backHandler.remove();
+  // }, []);
+
   const [generatedBio, setGeneratedBio] = useState<string>("");
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(true);
   const [visibleSuccessModal, setVisibleSuccessModal] = useState(false);
@@ -58,11 +74,28 @@ const ConfirmBioScreen: FC = () => {
   //   navigation.navigate(ScreenNames.BioShareDetailsScreen);
   // };
 
-  useEffect(() => {
-    setTimeout(() => {
-      setIsInfoVisible(false);
-    }, 5000);
-  }, []);
+  const navigateToShareDetailsScreen = () => {
+    try {
+      setVisibleSuccessModal(false);
+      return navigation.navigate(ScreenNames.MainProfileScreen);
+    } catch (e) {
+      console.log("Navigation Error", e);
+    }
+  };
+
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     setIsInfoVisible(false);
+  //   }, 5000);
+  // }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      setTimeout(() => {
+        setIsInfoVisible(false);
+      }, 5000);
+    }, [])
+  );
 
   const { data: AiGeneratedBio, loading: boolean } =
     useGqlQuery(GET_AI_GENERATED_BIO);
@@ -74,18 +107,30 @@ const ConfirmBioScreen: FC = () => {
   };
 
   const onPressContinue = async () => {
-    setButtonLoading(true);
-    await updateBio(generatedBio).then(async (res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-        setButtonLoading(false);
+    try {
+      setButtonLoading(true);
+      // First check if bio exists
+      const { data: bioData } = await checkBio();
+      const bioExists = bioData && bioData.length > 0 && bioData[0].bio;
+
+      // Update bio
+      const { error } = await updateBio(generatedBio);
+      if (error) {
+        console.log("Error", error);
       } else {
-        await updateSignUp(Screens.MainProfileScreen);
-        updateProfilePercentage(4);
-        setButtonLoading(false);
+        // Only update percentage if bio didn't exist before
+        if (!bioExists) {
+          await updateSignUp(Screens.MainProfileScreen);
+          await updateProfilePercentage(4);
+        }
+
         setVisibleSuccessModal(true);
       }
-    });
+    } catch (e) {
+      console.log("Error", e);
+    } finally {
+      setButtonLoading(false);
+    }
   };
 
   const fetchUploadPictures = async () => {
@@ -114,6 +159,13 @@ const ConfirmBioScreen: FC = () => {
     fetchUploadPictures();
     getProfilePercentageData();
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchUploadPictures();
+      getProfilePercentageData();
+    }, [])
+  );
 
   const hideSuccessModal = () => {
     setVisibleSuccessModal(false);
@@ -242,9 +294,7 @@ const ConfirmBioScreen: FC = () => {
           profilePercentage={profilePercentage}
           visible={visibleSuccessModal}
           hideModal={hideSuccessModal}
-          onPressButton={() => {
-            navigation.navigate(ScreenNames.MainProfileScreen);
-          }}
+          onPressButton={navigateToShareDetailsScreen}
         />
       </View>
     </View>

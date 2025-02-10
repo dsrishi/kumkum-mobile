@@ -758,6 +758,16 @@ export const updateSignUp = async (value: Screens) => {
   return { data, error };
 };
 
+export const checkBio = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("bio")
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
 export const updateBio = async (value: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
