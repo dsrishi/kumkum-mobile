@@ -1,4 +1,11 @@
-import { Alert, Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  Alert,
+  Image,
+  Platform,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import React, { FC, useEffect, useState } from "react";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
@@ -12,18 +19,31 @@ import { updatePremium } from "../../../services/ProfileServices/ProfileService"
 const PremiumScreen: FC = () => {
   const skus = ["20250107"]; // Replace with your product IDs
   const productId = "20250107"; // Replace with your product ID
+
+  const ios_productIds = ["20250107"];
   // const [products, setProducts] = useState<RNIap.Subscription[]>([]);
   const [selectedTab, setSelectedTab] = useState("Premium");
   const [subscriptions, setSubscriptions] = useState<RNIap.Subscription[]>([]);
+  const [products, setProducts] = useState<RNIap.Product[]>([]);
   const [purchase, setPurchase] = useState<RNIap.Purchase | null>(null);
+  const [purchasedItems, setPurchasedItems] = useState<RNIap.Purchase[]>([]);
 
   useEffect(() => {
     const initIAP = async () => {
       try {
         await RNIap.initConnection();
-        const products = await RNIap.getSubscriptions({ skus });
-        console.log("sub", products);
-        setSubscriptions(products);
+
+        if (Platform.OS === "ios") {
+          const ios_products = await RNIap.getProducts({
+            skus: ios_productIds,
+          });
+          console.log("IOS:Product", products);
+          setProducts(ios_products);
+        } else {
+          const products = await RNIap.getSubscriptions({ skus });
+          console.log("Android:Product", products);
+          setSubscriptions(products);
+        }
       } catch (error) {
         console.error("Error initializing IAP:", error);
       }
@@ -56,11 +76,32 @@ const PremiumScreen: FC = () => {
 
   const handlePurchase = async () => {
     try {
-      await RNIap.requestSubscription({ sku: productId });
+      if (Platform.OS === "ios") {
+        const purchase_ios = await RNIap.requestPurchase({
+          sku: ios_productIds[0],
+        });
+        console.log("IOS:purchase", purchase_ios);
+      } else {
+        const purchase_android = await RNIap.requestSubscription({
+          sku: productId,
+        });
+        console.log("Android:purchase", purchase_android);
+      }
+
       //await updatePremium(true);
     } catch (error) {
       console.error("Purchase Error:", error);
       Alert.alert("Error", "Failed to purchase subscription.");
+    }
+  };
+
+  const restorePurchases = async () => {
+    try {
+      const restored = await RNIap.getAvailablePurchases();
+      setPurchasedItems(restored);
+      Alert.alert("Purchases Restored", "Your previous purchases have been restored.");
+    } catch (error) {
+      console.error("Restore Purchases Error:", error);
     }
   };
   const {
