@@ -46,6 +46,7 @@ import NoFoundModal from "../../ui/organisms/NoFoundModal";
 import WarningModal from "../../ui/organisms/WarningModal";
 import styles from "./styles";
 import useGqlQuery from "../../../graphQl/useGqlQuery";
+import { useGlobalContext } from "../../../context/globalStore";
 
 const SuggestionsScreen: FC = () => {
   const navigation =
@@ -87,6 +88,7 @@ const SuggestionsScreen: FC = () => {
     filterEducation: null,
     filterCareer: null,
   });
+  const { clear } = useGlobalContext();
 
   const navigateToMatchScreen = (partnerId: string, percentage: number) => {
     navigation.navigate(ScreenNames.MatchScreen, {
@@ -223,6 +225,13 @@ const SuggestionsScreen: FC = () => {
       education: filteredValues.filterEducation,
       career: filteredValues.filterCareer,
     },
+    fetchPolicy: "network-only",
+    onError: async (error) => {
+      if (error.message.includes("JWT expired")) {
+        clear();
+        navigation.navigate(ScreenNames.LogInScreen);
+      }
+    },
   });
 
   // Call refetch whenever you need to refresh the data
@@ -258,7 +267,9 @@ const SuggestionsScreen: FC = () => {
   const fetchProfileData = async () => {
     await getProfileData().then((res) => {
       if (res.error) {
-        console.log("Error", res.error);
+        console.log("Error profile", res.error);
+        clear();
+        navigation.navigate(ScreenNames.LogInScreen);
       } else {
         setProfileData(res.data || []);
       }

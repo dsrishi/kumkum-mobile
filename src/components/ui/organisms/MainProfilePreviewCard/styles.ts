@@ -45,7 +45,7 @@ export default (width: number, height: number): Styles =>
       flex: 1,
     },
     imageContainer: {
-      height: height - 570, //560
+      height: height - 650, //560
       width: width - 70,
       borderTopLeftRadius: 16,
       borderTopRightRadius: 16,

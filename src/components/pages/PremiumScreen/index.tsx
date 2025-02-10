@@ -1,4 +1,11 @@
-import { Alert, Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  Alert,
+  Image,
+  Platform,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import React, { FC, useEffect, useState } from "react";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
@@ -10,59 +17,140 @@ import * as RNIap from "react-native-iap";
 import { updatePremium } from "../../../services/ProfileServices/ProfileService";
 
 const PremiumScreen: FC = () => {
-  const skus = ["20250107"]; // Replace with your product IDs
-  const productId = "20250107"; // Replace with your product ID
-  // const [products, setProducts] = useState<RNIap.Subscription[]>([]);
-  const [selectedTab, setSelectedTab] = useState("Premium");
+  const skus = Platform.select({
+    android: ["20250107"],
+    ios: ["20250107"]
+  });
+  
+  const [loading, setLoading] = useState(false);
   const [subscriptions, setSubscriptions] = useState<RNIap.Subscription[]>([]);
-  const [purchase, setPurchase] = useState<RNIap.Purchase | null>(null);
+  const [products, setProducts] = useState<RNIap.Product[]>([]);
+  const [selectedTab, setSelectedTab] = useState("Premium");
 
   useEffect(() => {
-    const initIAP = async () => {
+    let purchaseUpdateSubscription: any;
+    let purchaseErrorSubscription: any;
+
+    const initializeIAP = async () => {
       try {
         await RNIap.initConnection();
-        const products = await RNIap.getSubscriptions({ skus });
-        console.log("sub", products);
-        setSubscriptions(products);
+        await getProducts();
+
+        purchaseUpdateSubscription = RNIap.purchaseUpdatedListener(
+          async (purchase: RNIap.Purchase) => {
+            try {
+              const receipt = purchase.transactionReceipt;
+              if (receipt) {
+                await handlePurchaseCompletion(purchase);
+              }
+            } catch (error) {
+              console.error('Purchase completion error:', error);
+              Alert.alert('Error', 'Failed to process purchase.');
+            }
+          }
+        );
+
+        purchaseErrorSubscription = RNIap.purchaseErrorListener(
+          (error: RNIap.PurchaseError) => {
+            console.error('Purchase error:', error);
+            Alert.alert('Error', 'Purchase failed. Please try again.');
+          }
+        );
       } catch (error) {
-        console.error("Error initializing IAP:", error);
+        console.error('IAP initialization error:', error);
+        Alert.alert('Error', 'Failed to initialize payments.');
       }
     };
 
-    initIAP();
-
-    const purchaseUpdateSubscription = RNIap.purchaseUpdatedListener(
-      (purchase) => {
-        const receipt = purchase.transactionReceipt;
-        if (receipt) {
-          // Validate receipt with your server
-          setPurchase(purchase);
-          RNIap.finishTransaction({ purchase });
-        }
-      }
-    );
-
-    const purchaseErrorSubscription = RNIap.purchaseErrorListener((error) => {
-      console.error("Purchase Error:", error);
-      Alert.alert("Error", error.message);
-    });
+    initializeIAP();
 
     return () => {
-      purchaseUpdateSubscription.remove();
-      purchaseErrorSubscription.remove();
+      if (purchaseUpdateSubscription) {
+        purchaseUpdateSubscription.remove();
+      }
+      if (purchaseErrorSubscription) {
+        purchaseErrorSubscription.remove();
+      }
       RNIap.endConnection();
     };
   }, []);
 
-  const handlePurchase = async () => {
+  const getProducts = async () => {
     try {
-      await RNIap.requestSubscription({ sku: productId });
-      //await updatePremium(true);
+      if (!skus) return;
+      
+      if (Platform.OS === 'ios') {
+        const products = await RNIap.getProducts({ skus });
+        setProducts(products);
+      } else {
+        const subs = await RNIap.getSubscriptions({ skus });
+        setSubscriptions(subs);
+      }
     } catch (error) {
-      console.error("Purchase Error:", error);
-      Alert.alert("Error", "Failed to purchase subscription.");
+      console.error('Failed to get products:', error);
     }
   };
+
+  const handlePurchaseCompletion = async (purchase: RNIap.Purchase) => {
+    try {
+      const receipt = purchase.transactionReceipt;
+      if (!receipt) return;
+
+      // Validate receipt with your backend here
+      // await validateReceiptWithBackend(receipt);
+
+      await RNIap.finishTransaction({ purchase, isConsumable: false });
+      await updatePremium(true);
+      Alert.alert('Success', 'Premium subscription activated!');
+    } catch (error) {
+      console.error('Purchase completion error:', error);
+      Alert.alert('Error', 'Failed to verify purchase.');
+    }
+  };
+
+  const handlePurchase = async () => {
+    if (loading) return;
+    
+    try {
+      setLoading(true);
+      if (!skus?.[0]) throw new Error('No product ID available');
+
+      if (Platform.OS === 'ios') {
+        await RNIap.requestPurchase({ sku: skus[0] });
+      } else {
+        await RNIap.requestSubscription({ sku: skus[0] });
+      }
+    } catch (error) {
+      console.error('Purchase error:', error);
+      Alert.alert('Error', 'Failed to initiate purchase.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const restorePurchases = async () => {
+    if (loading) return;
+
+    try {
+      setLoading(true);
+      const purchases = await RNIap.getAvailablePurchases();
+      
+      if (purchases.length === 0) {
+        Alert.alert('Info', 'No purchases to restore.');
+        return;
+      }
+
+      // Handle the most recent purchase
+      const latestPurchase = purchases[purchases.length - 1];
+      await handlePurchaseCompletion(latestPurchase);
+    } catch (error) {
+      console.error('Restore error:', error);
+      Alert.alert('Error', 'Failed to restore purchases.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const {
     container,
     gradientView,
@@ -174,11 +262,23 @@ const PremiumScreen: FC = () => {
                     }}
                   >
                     <TouchableOpacity
-                      onPress={() => handlePurchase()}
-                      style={premiumButton}
+                      onPress={handlePurchase}
+                      disabled={loading}
+                      style={[premiumButton, loading && { opacity: 0.7 }]}
                     >
-                      <Text style={buttonText}>Subscribe</Text>
+                      <Text style={buttonText}>
+                        {loading ? 'Processing...' : 'Subscribe'}
+                      </Text>
                     </TouchableOpacity>
+                  {Platform.OS === 'ios'  && <TouchableOpacity
+                      onPress={restorePurchases}
+                      disabled={loading}
+                      style={{ marginTop: 10 }}
+                    >
+                      <Text style={{ color: Colors.secondary000 }}>
+                        Restore Purchases
+                      </Text>
+                    </TouchableOpacity>}
                   </View>
                 </View>
               </View>
