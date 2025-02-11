@@ -868,6 +868,12 @@ const EditProfileModal: FC<Props> = ({
     }
   };
 
+  useEffect(() => {
+    if (!visible) {
+      setIsInfoVisible(false);
+    }
+  }, [visible]);
+
   const openAlTool = () => {
     setIsInfoVisible(!isInfoVisible);
   };
@@ -901,43 +907,49 @@ const EditProfileModal: FC<Props> = ({
           {title && title === "Bio" ? (
             <View
               style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
+                flexDirection: "column",
+                justifyContent: "flex-end",
                 width: "100%",
-                alignItems: "center",
+                alignItems: "flex-end",
               }}
             >
-              <Text style={headingBioText}>Edit {title}</Text>
-
-              {/* <TouchableOpacity
-                onPress={openAlTool}
+              <View
                 style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 12,
-                  backgroundColor: "#FFFFFF26",
-                  display: "flex",
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  width: "100%",
                   alignItems: "center",
-                  justifyContent: "center",
                 }}
               >
-                <Image
-                  source={require("../../../../assets/ai.png")}
-                  style={{ width: 19, height: 19, alignSelf: "center" }}
-                />
-              </TouchableOpacity> */}
-              <Pressable style={{ flex: 5 }} onPress={Keyboard.dismiss}>
-                <View style={{ justifyContent: "center", paddingBottom: 36 }}>
+                <Text style={headingBioText}>Edit {title}</Text>
+
+                {/* <TouchableOpacity
+  onPress={openAlTool}
+  style={{
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF26",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  }}
+>
+  <Image
+    source={require("../../../../assets/ai.png")}
+    style={{ width: 19, height: 19, alignSelf: "center" }}
+  />
+</TouchableOpacity> */}
+                <View style={{ position: "relative" }}>
                   <TouchableOpacity
                     style={{
-                      position: "absolute",
-                      right: 15,
-                      top: 5,
                       backgroundColor: Colors.primary400,
                       borderRadius: 12,
-                      zIndex: 1,
                     }}
-                    onPress={openAlTool}
+                    onPress={() => {
+                      openAlTool();
+                      Keyboard.dismiss();
+                    }}
                   >
                     <IconI
                       style={{ padding: 10 }}
@@ -946,54 +958,61 @@ const EditProfileModal: FC<Props> = ({
                       color={Colors.primary300}
                     />
                   </TouchableOpacity>
-                  {isInfoVisible ? (
-                    <TouchableOpacity
-                      onPress={onPressAiGenerate}
+                </View>
+              </View>
+              {isInfoVisible ? (
+                <TouchableOpacity
+                  onPress={onPressAiGenerate}
+                  style={{
+                    marginTop: 10,
+                    flexDirection: "row",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    backgroundColor: Colors.primary400,
+                    padding: 5,
+                    borderRadius: 12,
+
+                    gap: 5,
+                  }}
+                >
+                  <View style={{ alignSelf: "center" }}>
+                    <Text
                       style={{
-                        position: "absolute",
-                        flexDirection: "row",
-                        zIndex: 1,
-                        backgroundColor: Colors.primary400,
-                        padding: 5,
-                        borderRadius: 12,
-                        right: 15,
-                        top: 45,
-                        gap: 5,
+                        fontFamily: FontFamily.interRegular,
+                        fontSize: FontSize.sizeSmall,
+                        color: Colors.primary600,
+                        fontWeight: "400",
+                        lineHeight: 20,
                       }}
                     >
-                      <View style={{ alignSelf: "center" }}>
-                        <Text
-                          style={{
-                            fontFamily: FontFamily.interRegular,
-                            fontSize: FontSize.sizeSmall,
-                            color: Colors.primary600,
-                            fontWeight: "400",
-                            lineHeight: 20,
-                          }}
-                        >
-                          Generate with AI
-                        </Text>
-                      </View>
-                      <View
-                        style={{
-                          borderRadius: 999,
-                          backgroundColor: Colors.secondary100,
-                          marginLeft: 5,
-                          justifyContent: "center",
-                          alignSelf: "center",
-                        }}
-                      >
-                        <IconI
-                          style={{ padding: 5 }}
-                          name="information"
-                          size={15}
-                          color={Colors.secondary300}
-                        />
-                      </View>
-                    </TouchableOpacity>
-                  ) : null}
-                </View>
-              </Pressable>
+                      Generate with AI
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      borderRadius: 999,
+                      backgroundColor: Colors.secondary100,
+                      marginLeft: 5,
+                      justifyContent: "center",
+                      alignSelf: "center",
+                    }}
+                  >
+                    <IconI
+                      style={{ padding: 5 }}
+                      name="information"
+                      size={15}
+                      color={Colors.secondary300}
+                    />
+                  </View>
+                </TouchableOpacity>
+              ) : (
+                <View
+                  style={{
+                    padding: 5,
+                    height: 46,
+                  }}
+                ></View>
+              )}
             </View>
           ) : (
             <Text style={headingText}>Edit {title}</Text>

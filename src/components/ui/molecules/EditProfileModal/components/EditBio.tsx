@@ -5,15 +5,21 @@ import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
 
 interface Props {
   value: string;
-  setValue: React.Dispatch<React.SetStateAction<string>>;
+  setValue: (text: string) => void;
   generatedBio?: string;
 }
 
 const EditBio: FC<Props> = ({ value, setValue, generatedBio }) => {
   const [isValueFieldEmpty, setIsValueFieldEmpty] = useState<boolean>(false);
+  const [localValue, setLocalValue] = useState(value);
+
+  useEffect(() => {
+    setLocalValue(value);
+  }, [value]);
 
   useEffect(() => {
     if (generatedBio) {
+      setLocalValue(generatedBio);
       setValue(generatedBio);
     }
   }, [generatedBio]);
@@ -26,12 +32,17 @@ const EditBio: FC<Props> = ({ value, setValue, generatedBio }) => {
     }
   }, [value]);
 
+  const handleChangeText = (text: string) => {
+    setLocalValue(text);
+    setValue(text);
+  };
+
   return (
     <View
       style={{
         justifyContent: "center",
         paddingBottom: 20,
-        marginTop: 45,
+        marginTop: 10,
       }}
     >
       <TextInput
@@ -48,13 +59,11 @@ const EditBio: FC<Props> = ({ value, setValue, generatedBio }) => {
           paddingHorizontal: 10,
           marginBottom: 10,
         }}
-        onChangeText={(text) => {
-          setValue(text);
-        }}
+        onChangeText={handleChangeText}
         textAlign="left"
         multiline
         scrollEnabled
-        value={value}
+        value={localValue}
       />
       <Text
         style={{
@@ -77,4 +86,4 @@ const EditBio: FC<Props> = ({ value, setValue, generatedBio }) => {
   );
 };
 
-export default EditBio;
+export default React.memo(EditBio);

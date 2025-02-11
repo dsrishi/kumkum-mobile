@@ -12,7 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { FC, useCallback, useState } from "react";
+import { FC, useCallback, useRef, useState } from "react";
 import {
   checkAuthMethod,
   deleteAccount,
@@ -51,6 +51,7 @@ const SettingsScreen: FC = () => {
   const [openPremiumModal, setOpenPremiumModal] = useState(false);
   const [email, setEmail] = useState<string | undefined>(undefined);
   const [phone, setPhone] = useState<string | undefined>(undefined);
+  const provider = useRef<string | undefined>(undefined);
 
   const fetchProfileData = async () => {
  const {data,error} =   await getProfileData();
@@ -68,16 +69,7 @@ const SettingsScreen: FC = () => {
     setIsImageBlur(false);
   }
 }
-      
-
   };
-
-  async function fetchCheckAuthMethod() {
-    const method = await checkAuthMethod();
-    if (method) {
-      setPhone(method?.phone ? method?.phone : undefined);
-    }
-  }
 
   const [matchOnline, setMatchOnline] = useState<boolean>(true);
   const [newMessage, setNewMessage] = useState<boolean>(true);
@@ -88,6 +80,7 @@ const SettingsScreen: FC = () => {
   const [membershipOffer, setMembershipOffer] = useState<boolean>(true);
 
   const fetchProfileSetting = async () => {
+
     await fetchProfileData();
     const { data, error } = await getProfileSettings();
     if (error) {
@@ -110,6 +103,14 @@ const SettingsScreen: FC = () => {
       console.log("Error", error);
     }
   };
+
+  async function fetchCheckAuthMethod() {
+    const method = await checkAuthMethod();
+    if (method) {
+      setPhone(method?.phone ? method?.phone : undefined);
+      provider.current = method?.provider ? method?.provider : undefined
+    }
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -459,7 +460,7 @@ const SettingsScreen: FC = () => {
                 </View>
               </View>
               <View style={whiteBorder} />
-              <View style={accountItemWrapper}>
+             {(provider.current === 'email' || provider.current === 'phone') && <View style={accountItemWrapper}>
                 <View style={accountItemTitleWrapper}>
                   <Text style={logOutText}>Change Password</Text>
                 </View>
@@ -479,7 +480,7 @@ const SettingsScreen: FC = () => {
                     />
                   </TouchableOpacity>
                 </View>
-              </View>
+              </View>}
               <View style={accountItemWrapper}>
                 <View style={accountItemTitleWrapper}>
                   <Text style={logOutText}>Log Out</Text>
