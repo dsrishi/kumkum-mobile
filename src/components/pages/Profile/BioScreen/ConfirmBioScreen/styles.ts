@@ -117,7 +117,7 @@ export default (): Styles =>
       borderRadius: 10,
       borderStyle: "dashed",
       width: "95%",
-      minHeight: "65%",
+      minHeight: Platform.OS === 'ios' ? '25%' : "30%",
       backgroundColor: Colors.primary200,
       padding: 10,
     },

@@ -7,6 +7,7 @@ import LinearGradient from "react-native-linear-gradient";
 import styles from "./styles";
 import { supabase } from "../../../api/Supabase";
 import { useNavigation } from "@react-navigation/native";
+import { useGlobalContext } from "../../../context/globalStore";
 
 const SplashScreen: FC = () => {
   const { gradientView, logoInnerView } = styles();
@@ -15,6 +16,8 @@ const SplashScreen: FC = () => {
     useNavigation<
       AuthStackScreenProps<ScreenNames.SplashScreen>["navigation"]
     >();
+
+     const { clear } = useGlobalContext();
 
   useEffect(() => {
     const timer = setTimeout(async () => {
@@ -28,7 +31,7 @@ const SplashScreen: FC = () => {
         });
 
         if (error) {
-          console.log("Error restoring session:", error);
+          clear();
           navigation.navigate(ScreenNames.GetStartScreen);
         } else {
           navigation.navigate(ScreenNames.SuggestionsScreen);

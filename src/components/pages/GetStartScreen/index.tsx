@@ -39,9 +39,7 @@ const GetStartScreen: FC = () => {
     };
 
     useEffect(() => {
-      const unsubscribe = navigation.addListener('beforeRemove', (e) => {
-        e.preventDefault(); // Prevent the default behavior
-  
+      const backAction = () => {
         Alert.alert(
           'Exit App',
           'Are you sure you want to exit the app?',
@@ -54,10 +52,16 @@ const GetStartScreen: FC = () => {
             },
           ]
         );
-      });
+        return true;
+      };
   
-      return unsubscribe;
-    }, [navigation]);
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        backAction,
+      );
+  
+      return () => backHandler.remove();
+    }, [])
 
   const onPressLogIn = () => {
     navigation.navigate(ScreenNames.LogInScreen);

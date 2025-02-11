@@ -105,24 +105,21 @@ const ConfirmBioScreen: FC = () => {
   //     }, 5000);
   //   }, [])
   // );
- 
-
-  useFocusEffect(
-    useCallback(() => {
-      setTimeout(() => {
-        setIsInfoVisible(false);
-      }, 5000);
-    }, [])
-  );
 
   const { data: AiGeneratedBio, loading: boolean } =
     useGqlQuery(GET_AI_GENERATED_BIO);
  
   const onPressAiGenerate = () => {
-    if (AiGeneratedBio) {
+    if (AiGeneratedBio?.generateBio?.data) {
+      setGeneratedBio("");
       setGeneratedBio(AiGeneratedBio.generateBio.data);
     }
+    setIsInfoVisible(false);
   };
+
+  const handleText = (text: string) => {
+    setGeneratedBio(text);
+  }
  
   const generateBioDropDown = () => {
     setIsInfoVisible(!isInfoVisible);
@@ -295,9 +292,7 @@ const ConfirmBioScreen: FC = () => {
               style={[addImageInnerWrapper,{
                 textAlignVertical:'top',
               }]}
-              onChangeText={(text) => {
-                setGeneratedBio(text);
-              }}
+              onChangeText={handleText}
               textAlign="left"
               multiline
               value={generatedBio}

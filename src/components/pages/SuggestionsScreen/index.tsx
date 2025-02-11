@@ -98,17 +98,26 @@ const SuggestionsScreen: FC = () => {
   };
 
   const fetchCurrentLocation = async () => {
-    const location: LocationType = (await fetchLocation()) as LocationType;
-    await getAddressFromCoordinates(
-      location.coords.latitude,
-      location.coords.longitude
-    ).then((res) => {
-      if (res) {
-        setFilterLocation(res);
-      } else {
-        console.log("Error in fetching address from coordinates");
+    try {
+      const location: LocationType = (await fetchLocation()) as LocationType;
+      if (!location?.coords) {
+        console.error('Invalid location data');
+        return;
       }
-    });
+      
+      const address = await getAddressFromCoordinates(
+        location.coords.latitude,
+        location.coords.longitude
+      );
+      
+      if (address) {
+        setFilterLocation(address);
+      } else {
+        console.error("Error fetching address from coordinates");
+      }
+    } catch (error) {
+      console.error("Error fetching location:", error);
+    }
   };
 
   const fetchFilteredValues = async () => {
@@ -268,14 +277,11 @@ const SuggestionsScreen: FC = () => {
     await getProfileData().then((res) => {
       if (res.error) {
         console.log("Error profile", res.error);
-        clear();
-        navigation.navigate(ScreenNames.LogInScreen);
       } else {
         setProfileData(res.data || []);
       }
     });
   };
-  console.log("profile", profileData);
 
   useEffect(() => {
     fetchProfileData();
@@ -318,7 +324,7 @@ const SuggestionsScreen: FC = () => {
     index,
   }) => {
     // Only render the card if it's the current index
-    if (index !== currentIndex.current) {
+    if (!item || index !== currentIndex.current) {
       return null;
     }
 
@@ -338,6 +344,10 @@ const SuggestionsScreen: FC = () => {
   };
 
   const fetchGirlAndBoyDetails = () => {
+    if (!profileData || profileData.length === 0 || !currentProfileDetails?.profile) {
+      return { boyDetails: undefined, girlDetails: undefined };
+    }
+    
     const boyDetails: HoroscopePersonDetailsType = {
       latitude: "",
       longitude: "",
@@ -397,11 +407,13 @@ const SuggestionsScreen: FC = () => {
 
   const navigateToProfileDetails = () => {
     const { boyDetails, girlDetails } = fetchGirlAndBoyDetails();
-    navigation.navigate(ScreenNames.ProfileDetailsScreen, {
-      profileData: currentProfileDetails,
-      boyDetails: boyDetails,
-      girlDetails: girlDetails,
-    });
+    if (boyDetails && girlDetails && currentProfileDetails?.profile?.id) {
+      navigation.navigate(ScreenNames.ProfileDetailsScreen, {
+        profileData: currentProfileDetails,
+        boyDetails: boyDetails,
+        girlDetails: girlDetails,
+      });
+    }
   };
 
   const navigateToPremiumScreen = () => {

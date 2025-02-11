@@ -40,6 +40,7 @@ const LogInScreen: FC = () => {
 
   useEffect(() => {
     const backAction = () => {
+      navigation.navigate(ScreenNames.GetStartScreen);
       return true;
     };
 

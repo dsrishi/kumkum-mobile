@@ -1,4 +1,11 @@
-import { Alert, Image, ScrollView, Text, View } from "react-native";
+import {
+  Alert,
+  BackHandler,
+  Image,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
 import React, { FC, useEffect, useState } from "react";
 import {
@@ -25,6 +32,20 @@ const SignUpScreen: FC = () => {
     useNavigation<
       AuthStackScreenProps<ScreenNames.SignUpScreen>["navigation"]
     >();
+
+  useEffect(() => {
+    const backAction = () => {
+      navigation.navigate(ScreenNames.GetStartScreen);
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, []);
 
   const toast = useToast();
 
