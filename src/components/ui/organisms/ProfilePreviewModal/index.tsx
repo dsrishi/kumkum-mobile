@@ -100,6 +100,117 @@ const ProfilePreviewModal: FC<Props> = ({
     fetchCurrentLocation();
   }, []);
 
+  type DetailItem = {
+    icon: JSX.Element;
+    text: string | number | undefined;
+  };
+
+  const ProfileDetailRow = () => {
+    // Create initial data array with all possible items
+    const allDetails: DetailItem[] = [
+      {
+        icon: (
+          <IconI name="briefcase-outline" size={20} color={Colors.primary300} />
+        ),
+        text: profileData[0]?.career && profileData[0]?.career,
+      },
+      {
+        icon: (
+          <IconI name="location-outline" size={20} color={Colors.primary300} />
+        ),
+        text: location && location,
+      },
+      {
+        icon: (
+          <IconI
+            name="heart-half-outline"
+            size={20}
+            color={Colors.primary300}
+          />
+        ),
+        text: maritalStatus && maritalStatus,
+      },
+      {
+        icon: (
+          <IconMC
+            name="cake-variant-outline"
+            size={20}
+            color={Colors.primary300}
+          />
+        ),
+        text:
+          profileData[0]?.dateOfBirth &&
+          `${calculateAge(profileData[0]?.dateOfBirth)}yrs`,
+      },
+      {
+        icon: (
+          <IconMC name="arrow-up-down" size={20} color={Colors.primary300} />
+        ),
+        text:
+          profileData[0]?.height && profileData[0]?.height !== 1
+            ? `${profileData[0]?.height} cm`
+            : "",
+      },
+      {
+        icon: (
+          <IconI name="star-half-outline" size={18} color={Colors.primary600} />
+        ),
+        text:
+          profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes"
+            ? "View Horoscope"
+            : undefined,
+      },
+    ];
+
+    // Filter out invalid entries and create a single array of valid items
+    const validDetails = allDetails.filter((item) => item.text);
+
+    // Distribute details between left and right columns
+    const leftDetails: DetailItem[] = [];
+    const rightDetails: DetailItem[] = [];
+
+    validDetails.forEach((item, index) => {
+      if (index % 2 === 0) {
+        leftDetails.push(item);
+      } else {
+        rightDetails.push(item);
+      }
+    });
+
+    return leftDetails.map((leftItem: DetailItem, index: number) => (
+      <View key={index} style={detailRowWrapper}>
+        <View key={leftItem.text} style={detailRowInnerWrapperLeft}>
+          {leftDetails[index].icon}
+
+          {leftItem.text === "View Horoscope" ? (
+            <TouchableOpacity style={textButton} onPress={navigateScreen}>
+              <Text style={detailsText}>View Horoscope</Text>
+            </TouchableOpacity>
+          ) : (
+            <Text style={detailsText}>{leftItem.text || "Not provided"}</Text>
+          )}
+        </View>
+        {rightDetails[index] && (
+          <View
+            key={rightDetails[index].text}
+            style={detailRowInnerWrapperRight}
+          >
+            {rightDetails[index].icon}
+            {rightDetails[index].text === "View Horoscope" ? (
+              <TouchableOpacity style={textButton} onPress={navigateScreen}>
+                <Text style={detailsText}>View Horoscope</Text>
+              </TouchableOpacity>
+            ) : (
+              <Text style={detailsText}>
+                {rightDetails[index].text || "Not provided"}
+              </Text>
+            )}
+          </View>
+        )}
+      </View>
+    ));
+  };
+
   return (
     <Portal>
       <Modal
@@ -169,7 +280,7 @@ const ProfilePreviewModal: FC<Props> = ({
               </View>
             </View>
 
-            <View style={detailRowWrapper}>
+            {/* <View style={detailRowWrapper}>
               <View style={detailRowInnerWrapperLeft}>
                 <IconI
                   name="briefcase-outline"
@@ -211,6 +322,7 @@ const ProfilePreviewModal: FC<Props> = ({
                 </Text>
               </View>
             </View>
+           
             <View style={detailRowWrapper}>
               <View style={detailRowInnerWrapperLeft}>
                 <IconMC
@@ -234,7 +346,8 @@ const ProfilePreviewModal: FC<Props> = ({
                   </TouchableOpacity>
                 </View>
               )}
-            </View>
+            </View> */}
+            <ProfileDetailRow />
           </View>
         </View>
       </Modal>
