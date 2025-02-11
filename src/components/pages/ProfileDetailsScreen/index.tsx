@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect, useMemo, useState } from "react";
 import {
   HoroscopePersonDetailsType,
   MainProfileType,
@@ -53,10 +53,14 @@ const ProfileDetailsScreen: FC = () => {
   const width = Dimensions.get("window").width;
 
   const navigateToProfileHoroscopeScreen = () => {
+    try {
     navigation.navigate(ScreenNames.ProfileHoroscopeScreen, {
       boyDetails: boyDetails,
       girlDetails: girlDetails,
     });
+  } catch (error) {
+    console.warn('Navigation failed:', error);
+  }
   };
 
   useEffect(() => {
@@ -65,13 +69,17 @@ const ProfileDetailsScreen: FC = () => {
         if (res.error) {
           console.log("Error", res.error);
         } else {
-          setUploadPictures(res.data || []);
+          setUploadPictures(res?.data || []);
         }
       });
     };
 
     fetchUploadPictures();
   }, []);
+
+  const memoizedCarousel = useMemo(() => (
+    <ProfileImageCarousel profileImages={uploadPictures} />
+  ), [uploadPictures]);
 
   const {
     container,
@@ -120,12 +128,12 @@ const ProfileDetailsScreen: FC = () => {
             style={{ maxHeight: "90%" }}
           >
             <View style={carouselContainer}>
-              <ProfileImageCarousel profileImages={uploadPictures} />
+             {memoizedCarousel}
             </View>
             <View style={imageContentContainer}>
               <View style={{ flexDirection: "column" }}>
                 <Text style={contentTitleText}>
-                  {profileData?.profile.displayName}
+                  {profileData?.profile?.displayName || ""}
                 </Text>
                 <View style={{ flexDirection: "row" }}>
                   {/* <IconO
@@ -139,7 +147,7 @@ const ProfileDetailsScreen: FC = () => {
               </View>
               <View>
                 <View style={percentageWrapper}>
-                  <Text style={percentageText}>{profileData?.percentage}%</Text>
+                  <Text style={percentageText}>{profileData?.percentage ?? 0}%</Text>
                 </View>
               </View>
             </View>
