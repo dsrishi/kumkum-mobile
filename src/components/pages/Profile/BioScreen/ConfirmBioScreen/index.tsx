@@ -22,7 +22,7 @@ import IconI from "react-native-vector-icons/Ionicons";
 import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
 import styles from "./styles";
 import {
-  // checkBio,
+  checkBio,
   getProfilePercentage,
   getUploadedPictures,
   updateBio,
@@ -49,12 +49,14 @@ const ConfirmBioScreen: FC = () => {
   //   return unsubscribe;
   // }, [navigation]);
  
+
   // useEffect(() => {
   //   const backAction = () => {
   //     console.log("Back Action");
   //     return true;
   //   };
  
+
   //   const backHandler = BackHandler.addEventListener(
   //     "hardwareBackPress",
   //     backAction
@@ -63,6 +65,10 @@ const ConfirmBioScreen: FC = () => {
   //   return () => backHandler.remove();
   // }, []);
  
+
+  //   return () => backHandler.remove();
+  // }, []);
+
   const [generatedBio, setGeneratedBio] = useState<string>("");
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(false);
   const [visibleSuccessModal, setVisibleSuccessModal] = useState(false);
@@ -75,6 +81,7 @@ const ConfirmBioScreen: FC = () => {
   //   navigation.navigate(ScreenNames.BioShareDetailsScreen);
   // };
  
+
   const navigateToShareDetailsScreen = () => {
     try {
       setVisibleSuccessModal(false);
@@ -84,6 +91,7 @@ const ConfirmBioScreen: FC = () => {
     }
   };
  
+
   // useEffect(() => {
   //   setTimeout(() => {
   //     setIsInfoVisible(false);
@@ -98,6 +106,15 @@ const ConfirmBioScreen: FC = () => {
   //   }, [])
   // );
  
+
+  useFocusEffect(
+    useCallback(() => {
+      setTimeout(() => {
+        setIsInfoVisible(false);
+      }, 5000);
+    }, [])
+  );
+
   const { data: AiGeneratedBio, loading: boolean } =
     useGqlQuery(GET_AI_GENERATED_BIO);
  
@@ -109,37 +126,35 @@ const ConfirmBioScreen: FC = () => {
  
   const generateBioDropDown = () => {
     setIsInfoVisible(!isInfoVisible);
-  };
- 
+  }
+
   const onPressContinue = async () => {
     try {
       setButtonLoading(true);
       // First check if bio exists
-      //
-      // const { data: bioData } = await checkBio();
-      // const bioExists = bioData && bioData.length > 0 && bioData[0].bio;
- 
-      // // Update bio
-      // const { error } = await updateBio(generatedBio);
-      // if (error) {
-      //   console.log("Error", error);
-      // } else {
-      //   // Only update percentage if bio didn't exist before
-      //   if (!bioExists) {
-      //     await updateSignUp(Screens.MainProfileScreen);
-      //     // await updateProfilePercentage(4);
-      //     await profilePercentage();
-      //   }
- 
-      //   setVisibleSuccessModal(true);
-      // }
-      //
+      const { data: bioData } = await checkBio();
+      const bioExists = bioData && bioData.length > 0 && bioData[0].bio;
+
+      // Update bio
+      const { error } = await updateBio(generatedBio);
+      if (error) {
+        console.log("Error", error);
+      } else {
+        // Only update percentage if bio didn't exist before
+        if (!bioExists) {
+          await updateSignUp(Screens.MainProfileScreen);
+          await updateProfilePercentage(4);
+        }
+
+        setVisibleSuccessModal(true);
+      }
     } catch (e) {
       console.log("Error", e);
     } finally {
       setButtonLoading(false);
     }
   };
+
  
   const fetchUploadPictures = async () => {
     await getUploadedPictures().then((res) => {
@@ -163,11 +178,7 @@ const ConfirmBioScreen: FC = () => {
     });
   };
  
-  useEffect(() => {
-    fetchUploadPictures();
-    getProfilePercentageData();
-  }, []);
- 
+
   useFocusEffect(
     useCallback(() => {
       fetchUploadPictures();
@@ -175,6 +186,7 @@ const ConfirmBioScreen: FC = () => {
     }, [])
   );
  
+
   const hideSuccessModal = () => {
     setVisibleSuccessModal(false);
   };
