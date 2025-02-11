@@ -101,15 +101,15 @@ const SuggestionsScreen: FC = () => {
     try {
       const location: LocationType = (await fetchLocation()) as LocationType;
       if (!location?.coords) {
-        console.error('Invalid location data');
+        console.error("Invalid location data");
         return;
       }
-      
+
       const address = await getAddressFromCoordinates(
         location.coords.latitude,
         location.coords.longitude
       );
-      
+
       if (address) {
         setFilterLocation(address);
       } else {
@@ -344,10 +344,14 @@ const SuggestionsScreen: FC = () => {
   };
 
   const fetchGirlAndBoyDetails = () => {
-    if (!profileData || profileData.length === 0 || !currentProfileDetails?.profile) {
+    if (
+      !profileData ||
+      profileData.length === 0 ||
+      !currentProfileDetails?.profile
+    ) {
       return { boyDetails: undefined, girlDetails: undefined };
     }
-    
+
     const boyDetails: HoroscopePersonDetailsType = {
       latitude: "",
       longitude: "",
@@ -514,14 +518,14 @@ const SuggestionsScreen: FC = () => {
                   visible={noFoundModalVisible}
                   title={"We are Sorry!"}
                   descriptionText={
-                    profileData[0].profilePercentage > 70
+                    profileData[0]?.profilePercentage > 70
                       ? `No profiles match your current filters.Try expanding your search criteria.`
                       : `No profiles match your current filters. Update your percentage for better suggestions`
                   }
                   buttonTitle={"Got it"}
                   hideModal={() => {}}
                   onPressButton={
-                    profileData[0].profilePercentage > 70
+                    profileData[0]?.profilePercentage > 70
                       ? onClickFilters
                       : onClickMainProfile
                   }

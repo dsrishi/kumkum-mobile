@@ -457,6 +457,27 @@ export const getMarital = async () => {
   }
 };
 
+export const getSuggsesstionMarital = async (id: string) => {
+  const { data, error } = await supabase
+    .from("profile_quick_picks")
+    .select("quickPickAnswerId")
+    .eq("profileId", id)
+    .eq("quickPickId", "03977c9f-f351-4407-9bba-905fd4cbd14b")
+    .single();
+
+  if (data) {
+    const { data: maritalData, error: maritalError } = await supabase
+      .from("quick_pick_answers")
+      .select("answer")
+      .eq("id", data.quickPickAnswerId)
+      .single();
+
+    return { data: maritalData, error: maritalError };
+  } else {
+    return { data: null, error };
+  }
+};
+
 export const getQuestionAnswer = async (quickPickId: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase

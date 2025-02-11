@@ -35,7 +35,7 @@ const BottomNavigationBar: FC<Props> = ({ screenName }) => {
       <View style={innerContainer}>
         <TouchableOpacity
           onPress={() => {
-            navigation.navigate(ScreenNames.MainProfileScreen);
+            navigation.push(ScreenNames.MainProfileScreen);
           }}
           style={
             screenName === BottomNavigationScreens.PROFILE
@@ -48,7 +48,7 @@ const BottomNavigationBar: FC<Props> = ({ screenName }) => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            navigation.navigate(ScreenNames.ChatMainScreen);
+            navigation.push(ScreenNames.ChatMainScreen);
           }}
           style={
             screenName === BottomNavigationScreens.MESSAGES
@@ -61,7 +61,7 @@ const BottomNavigationBar: FC<Props> = ({ screenName }) => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            navigation.navigate(ScreenNames.SuggestionsScreen);
+            navigation.push(ScreenNames.SuggestionsScreen);
           }}
           style={
             screenName === BottomNavigationScreens.SUGGESTIONS
@@ -75,7 +75,7 @@ const BottomNavigationBar: FC<Props> = ({ screenName }) => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            navigation.navigate(ScreenNames.MatchMainScreen);
+            navigation.push(ScreenNames.MatchMainScreen);
           }}
           style={
             screenName === BottomNavigationScreens.MATCHES
@@ -88,7 +88,7 @@ const BottomNavigationBar: FC<Props> = ({ screenName }) => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            navigation.navigate(ScreenNames.PremiumScreen);
+            navigation.push(ScreenNames.PremiumScreen);
           }}
           style={
             screenName === BottomNavigationScreens.PREMIUM

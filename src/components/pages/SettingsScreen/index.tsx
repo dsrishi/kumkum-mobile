@@ -54,21 +54,21 @@ const SettingsScreen: FC = () => {
   const provider = useRef<string | undefined>(undefined);
 
   const fetchProfileData = async () => {
- const {data,error} =   await getProfileData();
- if (error) {
-  console.log("Error", error);
-  setIsImageBlur(false);
-} else {
-  if (data) {
-    await fetchCheckAuthMethod();
-    setEmail(data[0]?.email || undefined);
-    setIsImageBlur(data[0]?.isImageBlur);
-    setIsPremium(true);
-    //setIsPremium(res?.data[0]?.premium ? true : false);
-  } else {
-    setIsImageBlur(false);
-  }
-}
+    const { data, error } = await getProfileData();
+    if (error) {
+      console.log("Error", error);
+      setIsImageBlur(false);
+    } else {
+      if (data) {
+        await fetchCheckAuthMethod();
+        setEmail(data[0]?.email || undefined);
+        setIsImageBlur(data[0]?.isImageBlur);
+        setIsPremium(true);
+        //setIsPremium(res?.data[0]?.premium ? true : false);
+      } else {
+        setIsImageBlur(false);
+      }
+    }
   };
 
   const [matchOnline, setMatchOnline] = useState<boolean>(true);
@@ -80,7 +80,6 @@ const SettingsScreen: FC = () => {
   const [membershipOffer, setMembershipOffer] = useState<boolean>(true);
 
   const fetchProfileSetting = async () => {
-
     await fetchProfileData();
     const { data, error } = await getProfileSettings();
     if (error) {
@@ -108,7 +107,7 @@ const SettingsScreen: FC = () => {
     const method = await checkAuthMethod();
     if (method) {
       setPhone(method?.phone ? method?.phone : undefined);
-      provider.current = method?.provider ? method?.provider : undefined
+      provider.current = method?.provider ? method?.provider : undefined;
     }
   }
 
@@ -146,8 +145,9 @@ const SettingsScreen: FC = () => {
   const deleteUserAccount = async () => {
     const isDeleted = await deleteAccount();
     if (isDeleted) {
+      clear();
       hideDeleteAccountModal();
-      navigation.navigate(ScreenNames.SignUpScreen);
+      navigation.push(ScreenNames.SignUpScreen);
     } else {
       hideDeleteAccountModal();
       toast.show("Something went wrong!", {
@@ -460,27 +460,30 @@ const SettingsScreen: FC = () => {
                 </View>
               </View>
               <View style={whiteBorder} />
-             {(provider.current === 'email' || provider.current === 'phone') && <View style={accountItemWrapper}>
-                <View style={accountItemTitleWrapper}>
-                  <Text style={logOutText}>Change Password</Text>
+              {(provider.current === "email" ||
+                provider.current === "phone") && (
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>Change Password</Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <TouchableOpacity
+                      style={primaryIconWrapper}
+                      onPress={navigateChangePassword}
+                    >
+                      <IconF
+                        style={{
+                          padding: 11,
+                          alignSelf: "center",
+                        }}
+                        name={"arrow-up-right"}
+                        size={23}
+                        color={Colors.primary000}
+                      />
+                    </TouchableOpacity>
+                  </View>
                 </View>
-                <View style={accountItemIconWrapper}>
-                  <TouchableOpacity
-                    style={primaryIconWrapper}
-                    onPress={navigateChangePassword}
-                  >
-                    <IconF
-                      style={{
-                        padding: 11,
-                        alignSelf: "center",
-                      }}
-                      name={"arrow-up-right"}
-                      size={23}
-                      color={Colors.primary000}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>}
+              )}
               <View style={accountItemWrapper}>
                 <View style={accountItemTitleWrapper}>
                   <Text style={logOutText}>Log Out</Text>

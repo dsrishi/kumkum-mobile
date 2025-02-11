@@ -22,6 +22,13 @@ const MatchMainScreen: FC = () => {
     useNavigation<
       BottomNavigationScreenProps<ScreenNames.MatchMainScreen>["navigation"]
     >();
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("state", (e) => {
+      console.log("Navigation state changed:", e);
+    });
+
+    return unsubscribe;
+  }, [navigation]);
 
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
 
@@ -90,29 +97,40 @@ const MatchMainScreen: FC = () => {
       </View>
       <View style={topGradientView}>
         {!matchedProfiles?.matches?.data?.length ? (
-          <View style={[headingWrapper,{
-            gap: 30,
-          
-          }]}>
+          <View
+            style={[
+              headingWrapper,
+              {
+                gap: 30,
+              },
+            ]}
+          >
             <Text style={heading}>No active matches!</Text>
-           
-            <View style={{alignSelf: "center",  paddingTop : '25%'}}> 
+
+            <View style={{ alignSelf: "center", paddingTop: "25%" }}>
               <Image
                 source={require("../../../../assets/eyesIcon.png")}
                 style={{ width: 48, height: 48 }}
               />
-              </View>
+            </View>
             <Text style={subHeading}>
-                You've either started chatting with your matches or don't have
-                any mutual matches from the{" "}
-                <Text style={{ fontWeight: "bold" }}>past 24 hours.</Text>
-              </Text>
-              <Text style={subHeading}>
-                Keep engaging with Suggestions to find your perfect match. 💪
-              </Text>
-              <View style={{width: "100%" ,alignSelf: "center", paddingTop: "10%", zIndex: 1}}>
-                <DButton title="View Suggestions" onPress={onPress} isPrimary />
-              </View>
+              You've either started chatting with your matches or don't have any
+              mutual matches from the{" "}
+              <Text style={{ fontWeight: "bold" }}>past 24 hours.</Text>
+            </Text>
+            <Text style={subHeading}>
+              Keep engaging with Suggestions to find your perfect match. 💪
+            </Text>
+            <View
+              style={{
+                width: "100%",
+                alignSelf: "center",
+                paddingTop: "10%",
+                zIndex: 1,
+              }}
+            >
+              <DButton title="View Suggestions" onPress={onPress} isPrimary />
+            </View>
           </View>
         ) : (
           <View style={headingWrapper}>

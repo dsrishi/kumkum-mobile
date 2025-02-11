@@ -116,14 +116,13 @@ export default (): Styles =>
       borderWidth: 1,
       borderRadius: 10,
       borderStyle: "dashed",
-      width: "95%",
-      minHeight: Platform.OS === 'ios' ? '25%' : "30%",
+      width: "100%",
+      minHeight: Platform.OS === "ios" ? "25%" : "40%",
       backgroundColor: Colors.primary200,
       padding: 10,
     },
     addImageInnerWrapper: {
       alignSelf: "center",
-
       width: "95%",
       minHeight: 200,
       color: Colors.primary300,

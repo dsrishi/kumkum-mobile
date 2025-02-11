@@ -120,11 +120,11 @@ const MainProfileScreen: FC = () => {
   };
 
   const navigateToEditProfile = () => {
-    navigation.navigate(ScreenNames.EditProfileScreen);
+    navigation.push(ScreenNames.EditProfileScreen);
   };
 
   const navigateToSettings = () => {
-    navigation.navigate(ScreenNames.SettingsScreen);
+    navigation.push(ScreenNames.SettingsScreen);
   };
 
   const fetchProfileData = async () => {

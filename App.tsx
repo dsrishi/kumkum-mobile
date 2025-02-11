@@ -66,7 +66,8 @@ import ChangePasswordScreen from "./src/components/pages/ChangePasswordScreen";
 import { GlobalProvider } from "./src/context/globalStore";
 import ProfileModelHoroscopeScreen from "./src/components/pages/Profile/HoroscopeScreen/ProfileModelHoroscopeScreen";
 import NotificationScreen from "./src/components/pages/NotificationScreen";
-
+import { enableScreens } from "react-native-screens";
+enableScreens();
 const Stack = createNativeStackNavigator();
 
 const App: FC = () => {

@@ -93,7 +93,7 @@ const ImageCarousel: FC = () => {
           {images.map((image, imageIndex) => {
             return (
               <View style={imageWrapper} key={imageIndex}>
-                <ImageBackground source={{ uri: image.imageUri }} style={card}>
+                <ImageBackground source={image.imageUri} style={card}>
                   <View style={textContainer}>
                     <Text style={infoTextHeading}>{image.heading}</Text>
                     <Text style={infoText}>{image.description}</Text>

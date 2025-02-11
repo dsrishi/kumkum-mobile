@@ -38,6 +38,7 @@ export const GET_MATCH_PROFILES = gql(`
                     genderPref
                     religionPref
                     profilePercentage
+                   
                 }
             }
         }

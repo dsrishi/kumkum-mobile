@@ -14,6 +14,7 @@ import {
   ScrollView,
 } from "react-native-gesture-handler";
 import {
+  LocationType,
   MatchProfileDataType,
   ProfilePictureType,
 } from "../../../../dataTypes";
@@ -27,10 +28,18 @@ import { InteractionType } from "../../../../constants";
 import React from "react";
 import { Text } from "react-native-paper";
 import { calculateAge } from "../../../../helpers/Utils/Utils";
-import { getProfilePictureById } from "../../../../services/ProfileServices/ProfileService";
+import {
+  getMarital,
+  getProfilePictureById,
+  getSuggsesstionMarital,
+} from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import useGqlMutation from "../../../../graphQl/useGqlMutations";
 import { BlurView } from "@react-native-community/blur";
+import {
+  fetchLocation,
+  getAddressFromCoordinates,
+} from "../../../../helpers/LocationHelper/LocationHelper";
 
 interface Props {
   item: MatchProfileDataType;
@@ -87,7 +96,7 @@ const MainProfilePreviewCard: FC<Props> = ({
       { translateX: translationX.value },
       { translateY: translationY.value },
       { rotate: `${rotation.value}deg` },
-      { scale: scale.value }
+      { scale: scale.value },
     ],
     opacity: opacity.value,
   }));
@@ -117,7 +126,7 @@ const MainProfilePreviewCard: FC<Props> = ({
           variables,
         }).then((res) => {
           if (res.data) {
-            console.log("message : ",res.data.createInteraction.data.message);
+            console.log("message : ", res.data.createInteraction.data.message);
             if (res.data.createInteraction.data.message === "It's a Match") {
               console.log("It's a match");
               navigateToMatchScreen(item.profile.id, item.percentage);
@@ -180,16 +189,22 @@ const MainProfilePreviewCard: FC<Props> = ({
 
       // Smooth opacity transitions for like/dislike overlays
       if (event.translationX > 0) {
-        likeOpacity.value = withSpring(Math.min(event.translationX / SWIPE_THRESHOLD, 1), {
-          damping: 15,
-          stiffness: 100
-        });
+        likeOpacity.value = withSpring(
+          Math.min(event.translationX / SWIPE_THRESHOLD, 1),
+          {
+            damping: 15,
+            stiffness: 100,
+          }
+        );
         dislikeOpacity.value = withSpring(0, { damping: 15 });
       } else {
-        dislikeOpacity.value = withSpring(Math.min(-event.translationX / SWIPE_THRESHOLD, 1), {
-          damping: 15,
-          stiffness: 100
-        });
+        dislikeOpacity.value = withSpring(
+          Math.min(-event.translationX / SWIPE_THRESHOLD, 1),
+          {
+            damping: 15,
+            stiffness: 100,
+          }
+        );
         likeOpacity.value = withSpring(0, { damping: 15 });
       }
     })
@@ -198,29 +213,30 @@ const MainProfilePreviewCard: FC<Props> = ({
       const dy = event.translationY;
       const velocityX = event.velocityX;
 
-      const shouldSwipe = 
-        Math.abs(dx) > SWIPE_THRESHOLD || 
-        Math.abs(velocityX) > SWIPE_VELOCITY;
+      const shouldSwipe =
+        Math.abs(dx) > SWIPE_THRESHOLD || Math.abs(velocityX) > SWIPE_VELOCITY;
 
       if (shouldSwipe) {
         const swipeDirection = dx > 0 ? width * 1.5 : -width * 1.5;
-        
+
         translationX.value = withSpring(swipeDirection, {
           velocity: velocityX,
           stiffness: 100,
-          damping: 12
+          damping: 12,
         });
         translationY.value = withSpring(dy, {
           velocity: event.velocityY,
           stiffness: 100,
-          damping: 12
+          damping: 12,
         });
         rotation.value = withSpring(dx > 0 ? 45 : -45, {
           stiffness: 100,
-          damping: 12
+          damping: 12,
         });
         opacity.value = withTiming(0, { duration: 300 }, () => {
-          runOnJS(createInteraction)(dx > 0 ? InteractionType.LIKE : InteractionType.DISLIKE);
+          runOnJS(createInteraction)(
+            dx > 0 ? InteractionType.LIKE : InteractionType.DISLIKE
+          );
           runOnJS(onSwipe)();
         });
       } else {
@@ -228,16 +244,16 @@ const MainProfilePreviewCard: FC<Props> = ({
         translationX.value = withSpring(0, {
           velocity: velocityX,
           stiffness: 200,
-          damping: 15
+          damping: 15,
         });
         translationY.value = withSpring(0, {
           velocity: event.velocityY,
           stiffness: 200,
-          damping: 15
+          damping: 15,
         });
         rotation.value = withSpring(0, {
           stiffness: 200,
-          damping: 15
+          damping: 15,
         });
         likeOpacity.value = withTiming(0, { duration: 200 });
         dislikeOpacity.value = withTiming(0, { duration: 200 });
@@ -271,6 +287,151 @@ const MainProfilePreviewCard: FC<Props> = ({
     emojiText,
     actionText,
   } = styles(width, height);
+
+  useEffect(() => {
+    fetchCurrentLocation();
+    getMaritalStatus();
+  }, [item]);
+
+  const [location, setLocation] = useState<string>("");
+  const [maritalStatus, setMaritalStatus] = useState<string>("");
+
+  type DetailItem = {
+    icon: JSX.Element;
+    text: string | number | undefined;
+  };
+  const fetchCurrentLocation = async () => {
+    const location: LocationType = (await fetchLocation()) as LocationType;
+    await getAddressFromCoordinates(
+      item.profile.latitude,
+      item.profile.longitude
+    ).then((res) => {
+      if (res) {
+        setLocation(res);
+      } else {
+        console.log("Error in fetching address from coordinates");
+      }
+    });
+  };
+
+  async function getMaritalStatus() {
+    const data = await getSuggsesstionMarital(item.profile.id);
+    if (data?.error) {
+      console.log("getMaritalStatus error", data?.error);
+    } else {
+      setMaritalStatus(data?.data?.answer);
+    }
+  }
+  const ProfileDetailRow = () => {
+    // Create initial data array with all possible items
+    const allDetails: DetailItem[] = [
+      {
+        icon: (
+          <IconI name="briefcase-outline" size={18} color={Colors.primary600} />
+        ),
+        text: item.profile.career && item.profile.career,
+      },
+      {
+        icon: (
+          <IconI name="location-outline" size={20} color={Colors.primary300} />
+        ),
+        text: location && location,
+      },
+      {
+        icon: (
+          <IconI
+            name="heart-half-outline"
+            size={20}
+            color={Colors.primary300}
+          />
+        ),
+        text: maritalStatus && maritalStatus,
+      },
+      {
+        icon: (
+          <IconMC
+            name="cake-variant-outline"
+            size={20}
+            color={Colors.primary300}
+          />
+        ),
+        text:
+          item?.profile?.dateOfBirth &&
+          `${calculateAge(item?.profile?.dateOfBirth)}yrs`,
+      },
+      {
+        icon: (
+          <IconMC name="arrow-up-down" size={20} color={Colors.primary300} />
+        ),
+        text:
+          item?.profile?.height?.toString() && item?.profile?.height !== 1
+            ? `${item?.profile?.height.toString()} cm`
+            : "",
+      },
+      {
+        icon: (
+          <IconI
+            name="star-half-outline"
+            size={18}
+            style={{ paddingTop: 5 }}
+            color={Colors.primary600}
+          />
+        ),
+        text:
+          item?.profile?.horoscopePref !== "IDontBelieveInHoroscopes"
+            ? "View Horoscope"
+            : undefined,
+      },
+    ];
+
+    // Filter out invalid entries and create a single array of valid items
+    const validDetails = allDetails.filter((item) => item.text);
+
+    // Distribute details between left and right columns
+    const leftDetails: DetailItem[] = [];
+    const rightDetails: DetailItem[] = [];
+
+    validDetails.forEach((item, index) => {
+      if (index % 2 === 0) {
+        leftDetails.push(item);
+      } else {
+        rightDetails.push(item);
+      }
+    });
+
+    return leftDetails.map((leftItem: DetailItem, index: number) => (
+      <View key={index} style={detailRowWrapper}>
+        <View key={leftItem.text} style={detailRowInnerWrapperLeft}>
+          {leftDetails[index].icon}
+
+          {leftItem.text === "View Horoscope" ? (
+            <TouchableOpacity style={textButton} onPress={onPressHoroscope}>
+              <Text style={detailsText}>Check Horoscope Match</Text>
+            </TouchableOpacity>
+          ) : (
+            <Text style={detailsText}>{leftItem.text || "Not provided"}</Text>
+          )}
+        </View>
+        {rightDetails[index] && (
+          <View
+            key={rightDetails[index].text}
+            style={detailRowInnerWrapperRight}
+          >
+            {rightDetails[index].icon}
+            {rightDetails[index].text === "View Horoscope" ? (
+              <TouchableOpacity style={textButton} onPress={onPressHoroscope}>
+                <Text style={detailsText}>Check Horoscope Match</Text>
+              </TouchableOpacity>
+            ) : (
+              <Text style={detailsText}>
+                {rightDetails[index].text || "Not provided"}
+              </Text>
+            )}
+          </View>
+        )}
+      </View>
+    ));
+  };
   return (
     <>
       <GestureHandlerRootView>
@@ -296,26 +457,28 @@ const MainProfilePreviewCard: FC<Props> = ({
                     }}
                   />
 
-                 {item?.profile?.isImageBlur && <View
-                    style={{
-                      ...imageContainer,
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      bottom: 0,
-                      right: 0,
-                      overflow: "hidden",
-                      zIndex: 1,
-                      elevation: 1,
-                    }}
-                  >
-                    <BlurView
-                      style={{ flex: 1 }}
-                      overlayColor="rgba(0, 0, 0, 0)"
-                      //blurType="light" // Options: 'light', 'dark', 'xlight'
-                      blurAmount={18} // Adjust the amount of blur
-                    />
-                  </View>}
+                  {item?.profile?.isImageBlur && (
+                    <View
+                      style={{
+                        ...imageContainer,
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        bottom: 0,
+                        right: 0,
+                        overflow: "hidden",
+                        zIndex: 1,
+                        elevation: 1,
+                      }}
+                    >
+                      <BlurView
+                        style={{ flex: 1 }}
+                        overlayColor="rgba(0, 0, 0, 0)"
+                        //blurType="light" // Options: 'light', 'dark', 'xlight'
+                        blurAmount={18} // Adjust the amount of blur
+                      />
+                    </View>
+                  )}
                   <View style={imageContentContainer}>
                     <View style={{ flexDirection: "column" }}>
                       <Text style={contentTitleText}>
@@ -345,7 +508,7 @@ const MainProfilePreviewCard: FC<Props> = ({
                 </View>
               </View>
               <View style={{ alignSelf: "center" }}>
-                <View style={detailRowWrapper}>
+                {/* <View style={detailRowWrapper}>
                   <View style={detailRowInnerWrapperLeft}>
                     <IconI
                       name="shield-checkmark-outline"
@@ -420,7 +583,8 @@ const MainProfilePreviewCard: FC<Props> = ({
                       <Text style={detailsText}>Check Horoscope Match</Text>
                     </TouchableOpacity>
                   </View>
-                </View>
+                </View> */}
+                <ProfileDetailRow />
               </View>
             </View>
           </Animated.View>
@@ -434,10 +598,13 @@ const MainProfilePreviewCard: FC<Props> = ({
         }}
       >
         <View style={actionWrapper}>
-          <TouchableOpacity style={actionContainer} onPress={() => {
-             runOnJS(createInteraction)(InteractionType.SUPER_DISLIKE);
-             runOnJS(onSwipe)();
-          }}>
+          <TouchableOpacity
+            style={actionContainer}
+            onPress={() => {
+              runOnJS(createInteraction)(InteractionType.SUPER_DISLIKE);
+              runOnJS(onSwipe)();
+            }}
+          >
             <Text style={emojiText}>🥴</Text>
             <Text style={actionText}>Super Dislike</Text>
           </TouchableOpacity>

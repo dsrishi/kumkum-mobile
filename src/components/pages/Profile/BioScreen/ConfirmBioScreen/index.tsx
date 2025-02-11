@@ -7,13 +7,14 @@ import {
   BackHandler,
   Image,
   Keyboard,
+  LogBox,
   Pressable,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
- 
+
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import { GET_AI_GENERATED_BIO } from "../../../../../graphQl/AiBioQueries/generateBio";
@@ -34,41 +35,51 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { ProfilePictureType, Screens } from "../../../../../dataTypes";
 import ProfileSuccessModal from "../../../../ui/organisms/ProfileSuccessModal";
 import { profilePercentage } from "../../../../../utils/profilePercentage";
-
+import { KeyboardHiddenContent } from "../../../../../helpers/Utils/KeyboardHiddenWrapper";
+import { useKeyboard } from "@react-native-community/hooks";
+LogBox.ignoreLogs(["Sending `onAnimatedValueUpdate`"]);
 const ConfirmBioScreen: FC = () => {
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.ConfirmBioScreen>["navigation"]
     >();
- 
+
+  useEffect(() => {
+    console.log("Navigation mounted:", navigation);
+    return () => console.log("Navigation unmounted:", navigation);
+  }, []);
   // useEffect(() => {
   //   const unsubscribe = navigation.addListener("beforeRemove", (e) => {
   //     e.preventDefault(); // Prevent the default behavior
   //   });
- 
+
   //   return unsubscribe;
   // }, [navigation]);
- 
 
   // useEffect(() => {
   //   const backAction = () => {
   //     console.log("Back Action");
   //     return true;
   //   };
- 
 
   //   const backHandler = BackHandler.addEventListener(
   //     "hardwareBackPress",
   //     backAction
   //   );
- 
-  //   return () => backHandler.remove();
-  // }, []);
- 
 
   //   return () => backHandler.remove();
   // }, []);
 
+  //   return () => backHandler.remove();
+  // }, []);
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("state", (e) => {
+      console.log("Navigation state changed:", e);
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+  const keyboard = useKeyboard();
   const [generatedBio, setGeneratedBio] = useState<string>("");
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(false);
   const [visibleSuccessModal, setVisibleSuccessModal] = useState(false);
@@ -80,17 +91,15 @@ const ConfirmBioScreen: FC = () => {
   // const navigateToShareDetailsScreen = () => {
   //   navigation.navigate(ScreenNames.BioShareDetailsScreen);
   // };
- 
 
   const navigateToShareDetailsScreen = () => {
     try {
       setVisibleSuccessModal(false);
-      return navigation.navigate(ScreenNames.MainProfileScreen);
+      navigation.push(ScreenNames.MainProfileScreen);
     } catch (e) {
       console.log("Navigation Error", e);
     }
   };
- 
 
   // useEffect(() => {
   //   setTimeout(() => {
@@ -107,7 +116,7 @@ const ConfirmBioScreen: FC = () => {
 
   const { data: AiGeneratedBio, loading: boolean } =
     useGqlQuery(GET_AI_GENERATED_BIO);
- 
+
   const onPressAiGenerate = () => {
     if (AiGeneratedBio?.generateBio?.data) {
       setGeneratedBio("");
@@ -118,8 +127,8 @@ const ConfirmBioScreen: FC = () => {
 
   const handleText = (text: string) => {
     setGeneratedBio(text);
-  }
- 
+  };
+
   const generateBioDropDown = () => {
     setIsInfoVisible(!isInfoVisible);
   };
@@ -150,7 +159,6 @@ const ConfirmBioScreen: FC = () => {
     }
   };
 
- 
   const fetchUploadPictures = async () => {
     await getUploadedPictures().then((res) => {
       if (res.error) {
@@ -160,7 +168,7 @@ const ConfirmBioScreen: FC = () => {
       }
     });
   };
- 
+
   const getProfilePercentageData = async () => {
     await getProfilePercentage().then((res) => {
       if (res.error) {
@@ -172,7 +180,6 @@ const ConfirmBioScreen: FC = () => {
       }
     });
   };
- 
 
   // useEffect(() => {
   //   fetchUploadPictures();
@@ -183,17 +190,16 @@ const ConfirmBioScreen: FC = () => {
       fetchUploadPictures();
     }, [])
   );
- 
 
   const hideSuccessModal = () => {
     setVisibleSuccessModal(false);
   };
- 
+
   const skipScreen = async () => {
     await updateSignUp(Screens.MainProfileScreen);
     setVisibleSuccessModal(true);
   };
- 
+
   const {
     container,
     gradientView,
@@ -245,54 +251,65 @@ const ConfirmBioScreen: FC = () => {
         </Pressable>
         <Pressable style={{ flex: 5 }} onPress={Keyboard.dismiss}>
           <View style={addImageWrapper}>
-            <View style={{
-              flexDirection:'column',
-              justifyContent:'flex-end',
-              alignItems:'flex-end',
-              marginBottom:10
-            }}>
-            <TouchableOpacity
-              style={[aiButtonWrapper,{
-                alignSelf:'flex-end',
-              }]}
-              onPress={generateBioDropDown}
+            <View
+              style={{
+                flexDirection: "column",
+                justifyContent: "flex-end",
+                alignItems: "flex-end",
+                marginBottom: 10,
+              }}
             >
-              <IconI
-                style={{ padding: 10 }}
-                name="sparkles-outline"
-                size={15}
-                color={Colors.primary300}
-              />
-            </TouchableOpacity>
-            {isInfoVisible ? (
               <TouchableOpacity
-                style={hoverInfoWrapper}
-                onPress={onPressAiGenerate}
+                style={[
+                  aiButtonWrapper,
+                  {
+                    alignSelf: "flex-end",
+                    marginTop: keyboard?.keyboardShown ? "10%" : 0,
+                  },
+                ]}
+                onPress={generateBioDropDown}
               >
-                <View style={{ alignSelf: "center" }}>
-                  <Text style={hoverInfoText}>Generate with AI</Text>
-                </View>
-                <View style={hoverInfoIconWrapper}>
-                  <IconI
-                    style={{ padding: 5 }}
-                    name="information"
-                    size={15}
-                    color={Colors.secondary300}
-                  />
-                </View>
+                <IconI
+                  style={{ padding: 10 }}
+                  name="sparkles-outline"
+                  size={15}
+                  color={Colors.primary300}
+                />
               </TouchableOpacity>
-            ) : <View
-            style={{
-              padding:5,
-              height: 46,
-            }}
-            />}
+              {isInfoVisible ? (
+                <TouchableOpacity
+                  style={hoverInfoWrapper}
+                  onPress={onPressAiGenerate}
+                >
+                  <View style={{ alignSelf: "center" }}>
+                    <Text style={hoverInfoText}>Generate with AI</Text>
+                  </View>
+                  <View style={hoverInfoIconWrapper}>
+                    <IconI
+                      style={{ padding: 5 }}
+                      name="information"
+                      size={15}
+                      color={Colors.secondary300}
+                    />
+                  </View>
+                </TouchableOpacity>
+              ) : (
+                <View
+                  style={{
+                    padding: 5,
+                    height: 46,
+                  }}
+                />
+              )}
             </View>
-           
+
             <TextInput
-              style={[addImageInnerWrapper,{
-                textAlignVertical:'top',
-              }]}
+              style={[
+                addImageInnerWrapper,
+                {
+                  textAlignVertical: "top",
+                },
+              ]}
               onChangeText={handleText}
               textAlign="left"
               multiline
@@ -304,27 +321,30 @@ const ConfirmBioScreen: FC = () => {
             <Text style={maxWordCountText}>(Max: 250 Characters)</Text>
           </View>
         </Pressable>
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
-          <View>
-            <DButton
-              title="Looks good, Continue"
-              onPress={onPressContinue}
-              isPrimary
-              isDisabled={buttonLoading}
-              isLoading={buttonLoading}
-            />
-            <Text style={skipText} onPress={skipScreen}>
-              I'll do this later.
-            </Text>
+        <KeyboardHiddenContent>
+          <View
+            style={{
+              bottom: 0,
+              position: "absolute",
+              width: "100%",
+              alignSelf: "center",
+            }}
+          >
+            <View>
+              <DButton
+                title="Looks good, Continue"
+                onPress={onPressContinue}
+                isPrimary
+                isDisabled={buttonLoading}
+                isLoading={buttonLoading}
+              />
+              <Text style={skipText} onPress={skipScreen}>
+                I'll do this later.
+              </Text>
+            </View>
           </View>
-        </View>
+        </KeyboardHiddenContent>
+
         <ProfileSuccessModal
           profileImage={uploadPictures[uploadPictures.length - 1]?.blobUrl}
           profilePercentage={profilePer}
@@ -336,5 +356,5 @@ const ConfirmBioScreen: FC = () => {
     </View>
   );
 };
- 
+
 export default ConfirmBioScreen;
