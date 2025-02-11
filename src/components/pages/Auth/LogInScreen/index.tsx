@@ -65,10 +65,12 @@ const LogInScreen: FC = () => {
       selectedEmail: email ? email : "",
     });
   };
-  const navigateToLogin = async (screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen) => {
-    if(screen === ScreenNames.SummaryScreen) {
+  const navigateToLogin = async (
+    screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
+  ) => {
+    if (screen === ScreenNames.SummaryScreen) {
       await signUpContinue();
-    }else{
+    } else {
       navigation.navigate(screen);
     }
   };
@@ -152,7 +154,7 @@ const LogInScreen: FC = () => {
         ) {
           navigation.navigate(ScreenNames.SuggestionsScreen);
         }
-      }else{
+      } else {
         navigation.navigate(ScreenNames.SummaryScreen);
       }
     }
@@ -254,9 +256,7 @@ const LogInScreen: FC = () => {
             <Text style={heading}>Log In to KumKum</Text>
             <KeyboardHiddenContent>
               <View style={socialLoginSection}>
-                <SocialLoginSection
-                  navigationFunction={navigateToLogin}
-                />
+                <SocialLoginSection navigationFunction={navigateToLogin} />
               </View>
               <View style={dividerWrapper}>
                 <View style={filterDivider} />

@@ -319,6 +319,18 @@ export const getProfileData = async () => {
   return { data, error };
 };
 
+export const getProfileFullData = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      "*,profile_pictures:profile_pictures(*),profile_quick_picks:profile_quick_picks(*)"
+    )
+    .eq("id", getUserToken);
+
+  return { data, error };
+};
+
 export const getProfileImagesData = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase

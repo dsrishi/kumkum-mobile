@@ -29,6 +29,7 @@ import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { Screens } from "../../../../dataTypes";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const SelectHeightScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
@@ -65,7 +66,8 @@ const SelectHeightScreen: FC = () => {
             console.log("Error", res.error);
           } else {
             setSkipStep(false);
-            updateProfilePercentage(4);
+            // updateProfilePercentage(4);
+
             await navigateToQuickPicksScreen();
           }
         }
@@ -77,7 +79,8 @@ const SelectHeightScreen: FC = () => {
             console.log("Error", res.error);
           } else {
             setSkipStep(false);
-            updateProfilePercentage(4);
+            // updateProfilePercentage(4);
+
             await navigateToQuickPicksScreen();
           }
         }
@@ -88,7 +91,8 @@ const SelectHeightScreen: FC = () => {
             console.log("Error", res.error);
           } else {
             setSkipStep(false);
-            updateProfilePercentage(4);
+            // updateProfilePercentage(4);
+
             await navigateToQuickPicksScreen();
           }
         }

@@ -38,6 +38,7 @@ import {
 } from "../../../../helpers/LocationHelper/LocationHelper";
 import { ActivityIndicator } from "react-native-paper";
 import { useGlobalContext } from "../../../../context/globalStore";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const MainProfileScreen: FC = () => {
   const navigation =

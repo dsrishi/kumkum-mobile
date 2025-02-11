@@ -23,6 +23,7 @@ import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Screens } from "../../../../dataTypes";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const BirthDayScreen: FC = () => {
   const navigation =
@@ -119,7 +120,7 @@ const BirthDayScreen: FC = () => {
       if (isOlderThan18(date)) {
         const res = await updateBirthDate(birthdate);
         if (res.data) {
-          updateProfilePercentage(5);
+          // updateProfilePercentage(5);
           await updateSignUp(Screens.ProfilePictureMainScreen);
           navigation.navigate(ScreenNames.ProfilePictureMainScreen);
         } else {

@@ -33,8 +33,8 @@ import useGqlQuery from "../../../../../graphQl/useGqlQuery";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { ProfilePictureType, Screens } from "../../../../../dataTypes";
 import ProfileSuccessModal from "../../../../ui/organisms/ProfileSuccessModal";
-// import { profilePercentage } from "../../../../../utils/profilePercentage";
- 
+import { profilePercentage } from "../../../../../utils/profilePercentage";
+
 const ConfirmBioScreen: FC = () => {
   const navigation =
     useNavigation<
@@ -97,7 +97,6 @@ const ConfirmBioScreen: FC = () => {
   //     setIsInfoVisible(false);
   //   }, 5000);
   // }, []);
- 
   // useFocusEffect(
   //   useCallback(() => {
   //     setTimeout(() => {
@@ -123,7 +122,7 @@ const ConfirmBioScreen: FC = () => {
  
   const generateBioDropDown = () => {
     setIsInfoVisible(!isInfoVisible);
-  }
+  };
 
   const onPressContinue = async () => {
     try {
@@ -137,12 +136,11 @@ const ConfirmBioScreen: FC = () => {
       if (error) {
         console.log("Error", error);
       } else {
-        // Only update percentage if bio didn't exist before
         if (!bioExists) {
           await updateSignUp(Screens.MainProfileScreen);
-          await updateProfilePercentage(4);
+          const data = await profilePercentage();
+          setProfilePer(data!);
         }
-
         setVisibleSuccessModal(true);
       }
     } catch (e) {
@@ -176,10 +174,13 @@ const ConfirmBioScreen: FC = () => {
   };
  
 
+  // useEffect(() => {
+  //   fetchUploadPictures();
+  // }, []);
+
   useFocusEffect(
     useCallback(() => {
       fetchUploadPictures();
-      getProfilePercentageData();
     }, [])
   );
  

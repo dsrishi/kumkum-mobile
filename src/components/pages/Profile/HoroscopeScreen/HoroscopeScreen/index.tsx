@@ -27,6 +27,7 @@ import {
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import useGqlMutation from "../../../../../graphQl/useGqlMutations";
 import { useGlobalContext } from "../../../../../context/globalStore";
+import { profilePercentage } from "../../../../../utils/profilePercentage";
 
 const HoroscopeScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
@@ -90,7 +91,7 @@ const HoroscopeScreen: FC = () => {
         console.log("Error", res.error);
       } else {
         setSkipStep(false);
-        updateProfilePercentage(4);
+        // updateProfilePercentage(4);
         navigateToHeightScreen();
       }
     });

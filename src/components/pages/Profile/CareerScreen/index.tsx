@@ -21,6 +21,7 @@ import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { Screens } from "../../../../dataTypes";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const CareerScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
@@ -58,7 +59,8 @@ const CareerScreen: FC = () => {
         setSkipStep(false);
       }
 
-      await updateProfilePercentage(5);
+      // await updateProfilePercentage(5);
+
       await navigateToReligionScreen();
     } catch (error) {
       console.log("Error updating career:", error);

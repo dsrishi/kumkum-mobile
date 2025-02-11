@@ -82,6 +82,7 @@ const BioShareDetailsScreen: FC = () => {
   const onPressConfirm = () => {
     navigateToConfirmBioScreen();
   };
+
   const hideSuccessModal = () => {
     setVisibleSuccessModal(false);
   };

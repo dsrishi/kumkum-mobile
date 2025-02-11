@@ -29,6 +29,7 @@ import { getSuggestUserNameQuery } from "../../../../graphQl/DisplayName/suggest
 import { useGlobalContext } from "../../../../context/globalStore";
 import { Screens } from "../../../../dataTypes";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const ProfileNameScreen: FC = () => {
   const { skipStep, setSkipStep } = useGlobalContext();
@@ -96,7 +97,8 @@ const ProfileNameScreen: FC = () => {
   const navigateToGenderSelection = async () => {
     setSkipStep(false);
     await updateSignUp(Screens.GenderSelectionScreen);
-    updateProfilePercentage(6);
+
+    // updateProfilePercentage(6);
     navigation.navigate(ScreenNames.GenderSelectionScreen);
   };
 
