@@ -82,7 +82,7 @@ const EditProfileSparkModal: FC<Props> = ({
     if (data.error) {
       return 0;
     } else {
-      if (data?.data?.quickPickId === quickPickId) {
+      if (data?.data![0]?.quickPickId === quickPickId) {
         return 0;
       } else {
         return value;

@@ -26,6 +26,8 @@ interface Props {
   textContentType?: textContentType;
   googleAutocomplete?: boolean;
   setSelectedPlace?: (place: GooglePlaceDetail) => void;
+  onPress?: () => void;
+  customHeight?: number;
 }
 
 const DTextInput: FC<Props> = ({
@@ -42,7 +44,9 @@ const DTextInput: FC<Props> = ({
   emptyFieldText,
   textContentType,
   googleAutocomplete,
-  setSelectedPlace
+  setSelectedPlace,
+  onPress,
+  customHeight
 }) => {
 
   const { inputWrapper, textInputView, inputIcon, warningText } = styles();
@@ -104,7 +108,7 @@ const DTextInput: FC<Props> = ({
     <View>
       <View style={inputWrapper}>
         {googleAutocomplete ?
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, height: customHeight ? customHeight ? customHeight : 60 : 'auto' }}>
             <TextInput
               style={textInputView}
               placeholder={placeholder}
@@ -116,6 +120,7 @@ const DTextInput: FC<Props> = ({
               textContentType={textContentType}
               blurOnSubmit={false}
               onSubmitEditing={() => Keyboard.dismiss()}
+              onPress={onPress}
             />
             <FlatList
                data={places}
@@ -143,6 +148,7 @@ const DTextInput: FC<Props> = ({
             textContentType={textContentType}
             blurOnSubmit={false}
             onSubmitEditing={() => Keyboard.dismiss()}
+            onPress={onPress}
           />}
         {enableIcon ? (
           <IconF
