@@ -30,6 +30,7 @@ import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 import { useGlobalContext } from "../../../../../context/globalStore";
+import { profilePercentage } from "../../../../../utils/profilePercentage";
 
 const HoroscopeDetailsScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
@@ -86,7 +87,8 @@ const HoroscopeDetailsScreen: FC = () => {
           "T" +
           moment(time).format("HH:mm:ss");
         setSkipStep(false);
-        updateProfilePercentage(4);
+        // updateProfilePercentage(4);
+
         await updateSignUp(Screens.HoroscopeMainScreen);
         navigateToHoroscopeScreen(
           coordinates,

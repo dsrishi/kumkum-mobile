@@ -20,6 +20,7 @@ import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { Screens } from "../../../../dataTypes";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const EducationScreen: FC = () => {
   const { setSkipStep } = useGlobalContext();
@@ -69,7 +70,8 @@ const EducationScreen: FC = () => {
       }
 
       setSkipStep(false);
-      await updateProfilePercentage(6);
+      // await updateProfilePercentage(6);
+
       await navigateToCareerScreen();
     } catch (error) {
       console.error(error);

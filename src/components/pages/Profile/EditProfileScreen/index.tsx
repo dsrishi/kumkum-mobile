@@ -129,8 +129,8 @@ const EditProfileScreen: FC = () => {
 
   const progress: number = profilePercentage;
   const progressBarWidth: number = Dimensions.get("window").width - 50;
-  const progressPadding: number = (progressBarWidth / 100) * progress - 35;
-
+  const progressPadding: number =
+    (progressBarWidth / 100) * progress - (progress < 10 ? 0 : 35);
   const {
     container,
     gradientView,

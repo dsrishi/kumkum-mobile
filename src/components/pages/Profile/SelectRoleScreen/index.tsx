@@ -18,6 +18,7 @@ import {
 } from "../../../../services/ProfileServices/ProfileService";
 import { useNavigation } from "@react-navigation/native";
 import { Screens } from "../../../../dataTypes";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const SelectRoleScreen: FC = () => {
   const navigation =
@@ -51,7 +52,7 @@ const SelectRoleScreen: FC = () => {
 
   const navigateToShareLocationScreen = async () => {
     await updateSignUp(Screens.SelectRoleScreen);
-    updateProfilePercentage(3);
+    // updateProfilePercentage(3);
     navigation.navigate(ScreenNames.ShareLocationScreen);
   };
 

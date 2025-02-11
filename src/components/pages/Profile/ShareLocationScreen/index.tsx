@@ -25,6 +25,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
 import requestLocationPermission from "../../../../helpers/Utils/LocationPermission";
 import { requestNotificationPermission } from "../../../../helpers/NotificationsHelper/NotificationsHelper";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const ShareLocationScreen: FC = () => {
   const { setSkipStep } = useGlobalContext();
@@ -49,7 +50,8 @@ const ShareLocationScreen: FC = () => {
               if (result.data) {
                 setSkipStep(false);
                 await updateSignUp(Screens.ProfileNameScreen);
-                updateProfilePercentage(5);
+                // updateProfilePercentage(5);
+
                 navigation.navigate(ScreenNames.ProfileNameScreen);
                 setIsLocationFetching(false);
               } else {

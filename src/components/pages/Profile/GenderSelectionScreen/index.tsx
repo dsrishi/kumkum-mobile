@@ -20,6 +20,7 @@ import {
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { Screens } from "../../../../dataTypes";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const GenderSelectionScreen: FC = () => {
   const navigation =
@@ -36,7 +37,8 @@ const GenderSelectionScreen: FC = () => {
       await updateGender(checked).then(async (res) => {
         if (res.data) {
           await updateSignUp(Screens.GenderPreferenceScreen);
-          updateProfilePercentage(3);
+
+          // updateProfilePercentage(3);
           navigation.navigate(ScreenNames.GenderPreferenceScreen);
         } else {
           console.log(res.error);

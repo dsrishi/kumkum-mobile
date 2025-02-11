@@ -37,6 +37,7 @@ import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { Alert } from "react-native";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const QuickPicksScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
@@ -206,7 +207,7 @@ const QuickPicksScreen: FC = () => {
         try {
           const value: number =
             await updateProfilePercentageByQuestion(selectedOption);
-          await updateProfilePercentage(value);
+          // await updateProfilePercentage(value);
           const res = await addOrUpdateQuickPicksAndFavorites(
             selectedOption.quickPickId,
             selectedOption.quickPickAnswerId,
@@ -224,7 +225,9 @@ const QuickPicksScreen: FC = () => {
           console.error("Error during processing:", error);
         }
       }
-      navigateToFavouritesScreen();
+
+      setIsLoading(false);
+      await navigateToFavouritesScreen();
     } else {
       Alert.alert(
         "Anser all questions",

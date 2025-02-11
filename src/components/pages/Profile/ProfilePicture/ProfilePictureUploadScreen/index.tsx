@@ -23,6 +23,7 @@ import WarningModal from "../../../../ui/organisms/WarningModal";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import { Screens } from "../../../../../dataTypes";
+import { profilePercentage } from "../../../../../utils/profilePercentage";
 
 const ProfilePictureUploadScreen: FC = () => {
   const navigation =
@@ -99,7 +100,7 @@ const ProfilePictureUploadScreen: FC = () => {
               console.log("Error", uploadRes.error);
               continue;
             }
-            await updateProfilePercentage(1);
+            // await updateProfilePercentage(1);
           }
         } catch (error) {
           console.log("Error uploading image:", error);

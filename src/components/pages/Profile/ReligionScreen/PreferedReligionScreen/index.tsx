@@ -26,6 +26,7 @@ import {
 } from "../../../../../services/ProfileServices/ProfileService";
 import { useGlobalContext } from "../../../../../context/globalStore";
 import { Screens } from "../../../../../dataTypes";
+import { profilePercentage } from "../../../../../utils/profilePercentage";
 
 const PreferedReligionScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
@@ -97,7 +98,8 @@ const PreferedReligionScreen: FC = () => {
         console.log("Error", res.error);
       } else {
         setSkipStep(false);
-        await updateProfilePercentage(4);
+        // await updateProfilePercentage(4);
+
         await navigateToHoroscopeMainScreen();
       }
     } catch (error) {

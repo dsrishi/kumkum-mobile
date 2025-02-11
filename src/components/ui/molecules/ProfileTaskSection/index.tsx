@@ -83,7 +83,7 @@ const ProfileTaskSection: FC<Props> = ({
           </View>
         </View>
       )}
-      <View style={profileTaskWrapper}>
+      {/* <View style={profileTaskWrapper}>
         <View style={profileTaskContentWrapper}>
           <Text style={profileTaskHeading}>Verify your Social Media</Text>
           <Text style={profileTaskSubText}>
@@ -95,7 +95,7 @@ const ProfileTaskSection: FC<Props> = ({
             <IconF name="arrow-up-right" size={20} color={Colors.primary000} />
           </TouchableOpacity>
         </View>
-      </View>
+      </View> */}
     </View>
   );
 };

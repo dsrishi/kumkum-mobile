@@ -20,6 +20,7 @@ import {
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Screens } from "../../../../dataTypes";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const GenderPreferenceScreen: FC = () => {
   const navigation =
@@ -31,7 +32,7 @@ const GenderPreferenceScreen: FC = () => {
   const [buttonLoading, setButtonLoading] = useState<boolean>(false);
   const navigateToBirthdayScreen = async () => {
     await updateSignUp(Screens.BirthDayScreen);
-    updateProfilePercentage(3);
+    // updateProfilePercentage(3);
     navigation.navigate(ScreenNames.BirthDayScreen);
   };
 

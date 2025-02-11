@@ -12,6 +12,7 @@ import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressB
 import { RadioButton } from "react-native-paper";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
+import { profilePercentage } from "../../../../../utils/profilePercentage";
 
 const HoroscopeMainScreen: FC = () => {
   const navigation =
@@ -27,7 +28,7 @@ const HoroscopeMainScreen: FC = () => {
     navigation.navigate(ScreenNames.SelectHeightScreen);
   };
 
-  const onPressNext = () => {
+  const onPressNext = async () => {
     if (checked === "dontBelieve") {
       navigateToHeightScreen();
     } else {

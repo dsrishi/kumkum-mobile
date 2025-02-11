@@ -33,6 +33,7 @@ import {
 } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const FavouriteScreen: FC = () => {
   const navigation =
@@ -221,11 +222,11 @@ const FavouriteScreen: FC = () => {
             uniqueQuickPickIds.push(selectedOption.quickPickId);
 
             // Calculate the value for updating profile percentage
-            const value: number =
-              await updateProfilePercentageByQuestion(selectedOption);
+            // const value: number =
+            //   await updateProfilePercentageByQuestion(selectedOption);
 
             // Await the profile percentage update to ensure sequential execution
-            await updateProfilePercentage(value);
+            // await updateProfilePercentage(value);
           }
           const res = await addQuickPicksAndFavorites(
             selectedOption.quickPickId,
@@ -242,6 +243,7 @@ const FavouriteScreen: FC = () => {
           console.error("Error during processing:", error);
         }
       }
+
       navigateToShareDetailsScreen();
     } else {
       Alert.alert(

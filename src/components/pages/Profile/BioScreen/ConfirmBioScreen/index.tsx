@@ -33,6 +33,7 @@ import useGqlQuery from "../../../../../graphQl/useGqlQuery";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { ProfilePictureType, Screens } from "../../../../../dataTypes";
 import ProfileSuccessModal from "../../../../ui/organisms/ProfileSuccessModal";
+import { profilePercentage } from "../../../../../utils/profilePercentage";
 
 const ConfirmBioScreen: FC = () => {
   const navigation =
@@ -63,9 +64,9 @@ const ConfirmBioScreen: FC = () => {
   // }, []);
 
   const [generatedBio, setGeneratedBio] = useState<string>("");
-  const [isInfoVisible, setIsInfoVisible] = useState<boolean>(true);
+  const [isInfoVisible, setIsInfoVisible] = useState<boolean>(false);
   const [visibleSuccessModal, setVisibleSuccessModal] = useState(false);
-  const [profilePercentage, setProfilePercentage] = useState<number>(0);
+  const [profilePer, setProfilePer] = useState<number>(0);
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []
   );
@@ -89,13 +90,13 @@ const ConfirmBioScreen: FC = () => {
   //   }, 5000);
   // }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      setTimeout(() => {
-        setIsInfoVisible(false);
-      }, 5000);
-    }, [])
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     setTimeout(() => {
+  //       setIsInfoVisible(false);
+  //     }, 5000);
+  //   }, [])
+  // );
 
   const { data: AiGeneratedBio, loading: boolean } =
     useGqlQuery(GET_AI_GENERATED_BIO);
@@ -104,6 +105,10 @@ const ConfirmBioScreen: FC = () => {
     if (AiGeneratedBio) {
       setGeneratedBio(AiGeneratedBio.generateBio.data);
     }
+  };
+
+  const generateBioDropDown = () => {
+    setIsInfoVisible(!isInfoVisible);
   };
 
   const onPressContinue = async () => {
@@ -118,12 +123,11 @@ const ConfirmBioScreen: FC = () => {
       if (error) {
         console.log("Error", error);
       } else {
-        // Only update percentage if bio didn't exist before
         if (!bioExists) {
           await updateSignUp(Screens.MainProfileScreen);
-          await updateProfilePercentage(4);
+          const data = await profilePercentage();
+          setProfilePer(data!);
         }
-
         setVisibleSuccessModal(true);
       }
     } catch (e) {
@@ -143,27 +147,13 @@ const ConfirmBioScreen: FC = () => {
     });
   };
 
-  const getProfilePercentageData = async () => {
-    await getProfilePercentage().then((res) => {
-      if (res.error) {
-        console.log("Error in getting profile percentage", res.error);
-      } else {
-        if (res.data) {
-          setProfilePercentage(res.data[0].profilePercentage || 0);
-        }
-      }
-    });
-  };
-
-  useEffect(() => {
-    fetchUploadPictures();
-    getProfilePercentageData();
-  }, []);
+  // useEffect(() => {
+  //   fetchUploadPictures();
+  // }, []);
 
   useFocusEffect(
     useCallback(() => {
       fetchUploadPictures();
-      getProfilePercentageData();
     }, [])
   );
 
@@ -229,7 +219,7 @@ const ConfirmBioScreen: FC = () => {
           <View style={addImageWrapper}>
             <TouchableOpacity
               style={aiButtonWrapper}
-              onPress={onPressAiGenerate}
+              onPress={generateBioDropDown}
             >
               <IconI
                 style={{ padding: 10 }}
@@ -239,7 +229,10 @@ const ConfirmBioScreen: FC = () => {
               />
             </TouchableOpacity>
             {isInfoVisible ? (
-              <View style={hoverInfoWrapper}>
+              <TouchableOpacity
+                style={hoverInfoWrapper}
+                onPress={onPressAiGenerate}
+              >
                 <View style={{ alignSelf: "center" }}>
                   <Text style={hoverInfoText}>Generate with AI</Text>
                 </View>
@@ -251,7 +244,7 @@ const ConfirmBioScreen: FC = () => {
                     color={Colors.secondary300}
                   />
                 </View>
-              </View>
+              </TouchableOpacity>
             ) : null}
             <TextInput
               style={addImageInnerWrapper}
@@ -291,7 +284,7 @@ const ConfirmBioScreen: FC = () => {
         </View>
         <ProfileSuccessModal
           profileImage={uploadPictures[uploadPictures.length - 1]?.blobUrl}
-          profilePercentage={profilePercentage}
+          profilePercentage={profilePer}
           visible={visibleSuccessModal}
           hideModal={hideSuccessModal}
           onPressButton={navigateToShareDetailsScreen}
