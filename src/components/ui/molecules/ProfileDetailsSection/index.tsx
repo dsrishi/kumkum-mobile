@@ -84,6 +84,98 @@ const ProfileDetailsSection: FC<Props> = ({
     fetchQuetionAnswer("3d2bff22-e5f3-4129-9c53-c21070811a22");
   }, []);
 
+  type DetailItem = {
+    icon: JSX.Element;
+    text: string | number | undefined;
+  };
+
+  const ProfileDetailRow = () => {
+    // Create initial data array with all possible items
+    const allDetails: DetailItem[] = [
+      {
+        icon: (
+          <IconI name="briefcase-outline" size={20} color={Colors.primary300} />
+        ),
+        text: profileDetails?.career,
+      },
+      {
+        icon: (
+          <IconI name="location-outline" size={20} color={Colors.primary300} />
+        ),
+        text: location,
+      },
+      {
+        icon: (
+          <IconI
+            name="heart-half-outline"
+            size={20}
+            color={Colors.primary300}
+          />
+        ),
+        text: maritalStatus,
+      },
+      {
+        icon: (
+          <IconMC
+            name="cake-variant-outline"
+            size={20}
+            color={Colors.primary300}
+          />
+        ),
+        text: profileDetails?.dateOfBirth
+          ? `${calculateAge(profileDetails.dateOfBirth)}yrs`
+          : undefined,
+      },
+      {
+        icon: (
+          <IconMC name="arrow-up-down" size={20} color={Colors.primary300} />
+        ),
+        text: profileDetails?.height
+          ? `${profileDetails.height} cm`
+          : undefined,
+      },
+      {
+        icon: <IconSL name="graduation" size={20} color={Colors.primary300} />,
+        text: profileDetails?.education,
+      },
+    ];
+
+    // Filter out invalid entries and create a single array of valid items
+    const validDetails = allDetails.filter((item) => item.text);
+
+    // Distribute details between left and right columns
+    const leftDetails: DetailItem[] = [];
+    const rightDetails: DetailItem[] = [];
+
+    validDetails.forEach((item, index) => {
+      if (index % 2 === 0) {
+        leftDetails.push(item);
+      } else {
+        rightDetails.push(item);
+      }
+    });
+
+    return leftDetails.map((leftItem: DetailItem, index: number) => (
+      <View key={index} style={detailRowWrapper}>
+        <View key={leftItem.text} style={detailRowInnerWrapperLeft}>
+          {leftDetails[index].icon}
+          <Text style={detailsText}>{leftItem.text || "Not provided"}</Text>
+        </View>
+        {rightDetails[index] && (
+          <View
+            key={rightDetails[index].text}
+            style={detailRowInnerWrapperRight}
+          >
+            {rightDetails[index].icon}
+            <Text style={detailsText}>
+              {rightDetails[index].text || "Not provided"}
+            </Text>
+          </View>
+        )}
+      </View>
+    ));
+  };
+
   return loading ? (
     <ActivityIndicator
       style={{
@@ -112,8 +204,14 @@ const ProfileDetailsSection: FC<Props> = ({
           </Text>
         </View>
       </View>
-
-      <View style={detailRowWrapper}>
+      <View
+        style={{
+          paddingBottom: 10,
+        }}
+      >
+        <ProfileDetailRow />
+      </View>
+      {/* <View style={detailRowWrapper}>
         <View style={detailRowInnerWrapperLeft}>
           <IconI name="briefcase-outline" size={20} color={Colors.primary300} />
           <Text style={detailsText}>
@@ -158,44 +256,8 @@ const ProfileDetailsSection: FC<Props> = ({
             {profileDetails?.education || "Not provided"}
           </Text>
         </View>
-      </View>
-      <View style={detailRowWrapper}>
-        <View style={detailRowInnerWrapperLeft}>
-          <IconMC
-            name="palette-swatch-outline"
-            size={20}
-            color={Colors.primary300}
-          />
-          {relationshipStatus ? (
-            <Text style={detailsText}>Looking for a {relationshipStatus}</Text>
-          ) : (
-            <Text style={detailsText}>No info about partner's marital</Text>
-          )}
-        </View>
-        <View style={detailRowInnerWrapperRight}>
-          <IconMC
-            name="palette-swatch-outline"
-            size={20}
-            color={Colors.primary300}
-          />
-          {Workout ? (
-            <Text style={detailsText}>
-              Workout,{" "}
-              {Workout === "No, Never"
-                ? "never"
-                : Workout === "Yes, often"
-                  ? "often"
-                  : Workout === "Yes, sometimes"
-                    ? "sometimes"
-                    : Workout === "Rarely"
-                      ? "rarely"
-                      : Workout}
-            </Text>
-          ) : (
-            <Text style={detailsText}>No info about workout</Text>
-          )}
-        </View>
-      </View>
+      </View> */}
+
       {!isClickedSeeMore && !isInProfileDetailsPage ? (
         <View style={seeMoreWrapper}>
           <Text
@@ -208,63 +270,100 @@ const ProfileDetailsSection: FC<Props> = ({
           </Text>
         </View>
       ) : (
-        <View>
-          <View style={detailRowWrapper}>
-            <View style={detailRowInnerWrapperLeft}>
-              <IconMC
-                name="palette-swatch-outline"
-                size={20}
-                color={Colors.primary300}
-              />
-              {bodyShape ? (
-                <Text style={detailsText}>{bodyShape} body shape</Text>
-              ) : (
-                <Text style={detailsText}>No info about body shape</Text>
-              )}
-            </View>
-            <View style={detailRowInnerWrapperRight}>
-              <IconMC
-                name="palette-swatch-outline"
-                size={20}
-                color={Colors.primary300}
-              />
-              {drink ? (
-                <Text style={detailsText}>
-                  {drink === "Socially"
-                    ? "Drink Socially"
-                    : "No Drinking habit"}
-                </Text>
-              ) : (
-                <Text style={detailsText}>No info about drink</Text>
-              )}
-            </View>
+        <View
+          style={{
+            gap: 10,
+          }}
+        >
+          <View style={detailRowInnerWrapperLeft}>
+            <IconMC
+              name="palette-swatch-outline"
+              size={20}
+              color={Colors.primary300}
+            />
+            {relationshipStatus ? (
+              <Text style={detailsText}>
+                Looking for a {relationshipStatus}
+              </Text>
+            ) : (
+              <Text style={detailsText}>No info about partner's marital</Text>
+            )}
           </View>
-          <View style={detailRowWrapper}>
-            <View style={detailRowInnerWrapperLeft}>
-              <IconMC
-                name="palette-swatch-outline"
-                size={20}
-                color={Colors.primary300}
-              />
-              {smoke ? (
-                <Text style={detailsText}>Smoke, {smoke}</Text>
-              ) : (
-                <Text style={detailsText}>No info about smoke</Text>
-              )}
-            </View>
-            <View style={detailRowInnerWrapperRight}>
-              <IconMC
-                name="palette-swatch-outline"
-                size={20}
-                color={Colors.primary300}
-              />
-              {casual ? (
-                <Text style={detailsText}>Looking for {casual}</Text>
-              ) : (
-                <Text style={detailsText}>No info about relationship</Text>
-              )}
-            </View>
+          <View style={detailRowInnerWrapperLeft}>
+            <IconMC
+              name="palette-swatch-outline"
+              size={20}
+              color={Colors.primary300}
+            />
+            {Workout ? (
+              <Text style={detailsText}>
+                Workout,{" "}
+                {Workout === "No, Never"
+                  ? "never"
+                  : Workout === "Yes, often"
+                    ? "often"
+                    : Workout === "Yes, sometimes"
+                      ? "sometimes"
+                      : Workout === "Rarely"
+                        ? "rarely"
+                        : Workout}
+              </Text>
+            ) : (
+              <Text style={detailsText}>No info about workout</Text>
+            )}
           </View>
+          <View style={detailRowInnerWrapperLeft}>
+            <IconMC
+              name="palette-swatch-outline"
+              size={20}
+              color={Colors.primary300}
+            />
+            {bodyShape ? (
+              <Text style={detailsText}>{bodyShape} body shape</Text>
+            ) : (
+              <Text style={detailsText}>No info about body shape</Text>
+            )}
+          </View>
+          <View style={detailRowInnerWrapperLeft}>
+            <IconMC
+              name="palette-swatch-outline"
+              size={20}
+              color={Colors.primary300}
+            />
+            {drink ? (
+              <Text style={detailsText}>
+                {drink === "Socially" ? "Drink Socially" : "No Drinking habit"}
+              </Text>
+            ) : (
+              <Text style={detailsText}>No info about drink</Text>
+            )}
+          </View>
+
+          <View style={detailRowInnerWrapperLeft}>
+            <IconMC
+              name="palette-swatch-outline"
+              size={20}
+              color={Colors.primary300}
+            />
+            {smoke ? (
+              <Text style={detailsText}>Smoke, {smoke}</Text>
+            ) : (
+              <Text style={detailsText}>No info about smoke</Text>
+            )}
+          </View>
+          <View style={detailRowInnerWrapperLeft}>
+            <IconMC
+              name="palette-swatch-outline"
+              size={20}
+              color={Colors.primary300}
+            />
+            {casual ? (
+              <Text style={detailsText}>Looking for {casual}</Text>
+            ) : (
+              <Text style={detailsText}>No info about relationship</Text>
+            )}
+          </View>
+
           {/* <View style={detailRowWrapper}>
             <View style={{ flexDirection: "row" }}>
              

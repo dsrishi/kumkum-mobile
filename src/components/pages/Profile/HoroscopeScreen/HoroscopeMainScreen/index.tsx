@@ -13,6 +13,7 @@ import { RadioButton } from "react-native-paper";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 import { profilePercentage } from "../../../../../utils/profilePercentage";
+import { updateHoroscopePref } from "../../../../../services/ProfileServices/ProfileService";
 
 const HoroscopeMainScreen: FC = () => {
   const navigation =
@@ -29,8 +30,13 @@ const HoroscopeMainScreen: FC = () => {
   };
 
   const onPressNext = async () => {
-    if (checked === "dontBelieve") {
-      navigateToHeightScreen();
+    if (checked === "IDontBelieveInHoroscopes") {
+      const { data, error } = await updateHoroscopePref(checked);
+      if (error) {
+        console.log("Error creating horoscope preference", error);
+      } else {
+        navigateToHeightScreen();
+      }
     } else {
       navigateToDetailsScreen();
     }
@@ -91,9 +97,11 @@ const HoroscopeMainScreen: FC = () => {
         <View style={radioButtonWrapper}>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="dontBelieve"
-              status={checked === "dontBelieve" ? "checked" : "unchecked"}
-              onPress={() => setChecked("dontBelieve")}
+              value="IDontBelieveInHoroscopes"
+              status={
+                checked === "IDontBelieveInHoroscopes" ? "checked" : "unchecked"
+              }
+              onPress={() => setChecked("IDontBelieveInHoroscopes")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -101,9 +109,13 @@ const HoroscopeMainScreen: FC = () => {
           </View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="stronglyBelieve"
-              status={checked === "stronglyBelieve" ? "checked" : "unchecked"}
-              onPress={() => setChecked("stronglyBelieve")}
+              value="IStronglyBelieveInHoroscopes"
+              status={
+                checked === "IStronglyBelieveInHoroscopes"
+                  ? "checked"
+                  : "unchecked"
+              }
+              onPress={() => setChecked("IStronglyBelieveInHoroscopes")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />
@@ -113,9 +125,11 @@ const HoroscopeMainScreen: FC = () => {
           </View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
-              value="notSure"
-              status={checked === "notSure" ? "checked" : "unchecked"}
-              onPress={() => setChecked("notSure")}
+              value="IAmNotSureLetsGiveItATry"
+              status={
+                checked === "IAmNotSureLetsGiveItATry" ? "checked" : "unchecked"
+              }
+              onPress={() => setChecked("IAmNotSureLetsGiveItATry")}
               color={Colors.primary300}
               uncheckedColor={Colors.primary600}
             />

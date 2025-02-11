@@ -5,10 +5,12 @@ import {
 import { Text, View } from "react-native";
 
 import DButton from "../../ui/atoms/DButton";
-import { FC } from "react";
+import { FC, useCallback } from "react";
 import ImageCarousel from "../../ui/molecules/ImageCarosel";
 import styles from "./styles";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { updateSignUp } from "../../../services/ProfileServices/ProfileService";
+import { Screens } from "../../../dataTypes";
 
 const SummaryScreen: FC = () => {
   const navigation =
@@ -21,6 +23,15 @@ const SummaryScreen: FC = () => {
   };
   const { container, footerView, skipText, carouselContainer, innerContainer } =
     styles();
+
+  const updateSummeryScreen = async () => {
+    await updateSignUp(Screens.SelectRoleScreen);
+  };
+  useFocusEffect(
+    useCallback(() => {
+      updateSummeryScreen();
+    }, [])
+  );
   return (
     <View style={container}>
       <View style={innerContainer}>

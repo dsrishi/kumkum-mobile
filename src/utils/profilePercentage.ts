@@ -111,18 +111,17 @@ export const profilePercentage = async () => {
     console.log("Religion added: +4%, Current total:", percentage);
   }
 
-  if (profile?.horoscopePref && profile?.birthPlace) {
-    percentage = addPercentage(percentage, 8);
+  if (profile?.horoscopePref) {
+    percentage = addPercentage(percentage, 4);
     console.log(
       "Horoscope and birth place added: +8%, Current total:",
       percentage
     );
-  } else {
-    percentage = addPercentage(percentage, 8);
-    console.log(
-      "Default horoscope value added: +8%, Current total:",
-      percentage
-    );
+  }
+
+  if (profile?.birthPlace) {
+    percentage = addPercentage(percentage, 4);
+    console.log("Birth place added: +4%, Current total:", percentage);
   }
 
   // Quick Picks (Maximum 30% from the map)
