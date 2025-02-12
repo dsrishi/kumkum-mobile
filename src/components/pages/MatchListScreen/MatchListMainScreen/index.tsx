@@ -113,13 +113,23 @@ const MatchMainScreen: FC = () => {
                 style={{ width: 48, height: 48 }}
               />
             </View>
-            <Text style={subHeading}>
+            {/* <Text style={subHeading}>
               You've either started chatting with your matches or don't have any
               mutual matches from the{" "}
               <Text style={{ fontWeight: "bold" }}>past 24 hours.</Text>
             </Text>
             <Text style={subHeading}>
               Keep engaging with Suggestions to find your perfect match. 💪
+            </Text> */}
+
+            <Text style={subHeading}>
+              No new mutual matches from the past{" "}
+              <Text style={{ fontWeight: "bold" }}>24 hours</Text> , or you've
+              already started chatting.
+            </Text>
+            <Text style={subHeading}>
+              Keep engaging with suggestions to discover your perfect match!"
+              💬✨
             </Text>
             <View
               style={{

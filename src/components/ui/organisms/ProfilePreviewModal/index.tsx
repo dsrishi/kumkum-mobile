@@ -258,7 +258,7 @@ const ProfilePreviewModal: FC<Props> = ({
             </View>
           </View>
           <View style={{ alignSelf: "center" }}>
-            <View style={detailRowWrapper}>
+            {/* <View style={detailRowWrapper}>
               <View
                 style={{
                   flexDirection: "row",
@@ -278,7 +278,7 @@ const ProfilePreviewModal: FC<Props> = ({
                     : "Not provided"}
                 </Text>
               </View>
-            </View>
+            </View> */}
 
             {/* <View style={detailRowWrapper}>
               <View style={detailRowInnerWrapperLeft}>
