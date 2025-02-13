@@ -8,22 +8,69 @@ import {
 
 import styles from "./styles";
 import { ScreenNames } from "../../../../navigationTypes";
+import { useToast } from "react-native-toast-notifications";
 
 interface Props {
+  isSignUp: boolean;
   navigationFunction: (
     screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
   ) => void;
 }
 
-const SocialLoginSection: FC<Props> = ({ navigationFunction }) => {
+export enum SocialAuthTypes {
+  Google = "google",
+  Facebook = "facebook",
+  Apple = "apple",
+}
+
+const SocialLoginSection: FC<Props> = ({  isSignUp , navigationFunction}) => {
   const { buttonOuterView, iconWrapper, iconText } = styles();
+  const toast = useToast();
+
+  const handleGoogle = async (
+    type: SocialAuthTypes,
+    // navigationFunction: (
+    //   screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
+    // ) => void
+  ) => {
+    try {
+      const res =
+        type === SocialAuthTypes.Google
+          ? await signInWithGoogle(isSignUp)
+          : type === SocialAuthTypes.Apple
+            ? await signInWithApple(isSignUp)
+            : await signInWithFacebook(isSignUp);
+
+            console.log('res', res);
+      if (isSignUp && res && res?.error?.message === "User already registered") {
+        toast.show("User already registered", {
+          type: "danger",
+        });
+        return;
+      }
+      if (res?.screen === ScreenNames.SummaryScreen || res?.screen === ScreenNames.SuggestionsScreen) {
+        navigationFunction(res.screen);
+      }
+
+    } catch (error) {
+      if (isSignUp && error instanceof Error ) {
+        const _error = error?.message === "User already registered";
+        if (_error) {
+          toast.show("User already registered", {
+            type: "danger",
+          });
+          return;
+        }
+      }
+    }
+  };
   return (
     <View>
       <View>
         <TouchableOpacity
           style={buttonOuterView}
           onPress={() => {
-            signInWithGoogle(navigationFunction);
+            handleGoogle(SocialAuthTypes.Google);
           }}
         >
           <Image
@@ -36,7 +83,7 @@ const SocialLoginSection: FC<Props> = ({ navigationFunction }) => {
         {/* <TouchableOpacity
           style={buttonOuterView}
           onPress={() => {
-            signInWithFacebook(navigationFunction);
+          handleGoogle(SocialAuthTypes.Facebook);
           }}
           disabled={false}
         >
@@ -51,7 +98,7 @@ const SocialLoginSection: FC<Props> = ({ navigationFunction }) => {
           <TouchableOpacity
             style={buttonOuterView}
             onPress={() => {
-              signInWithApple(navigationFunction);
+              handleGoogle(SocialAuthTypes.Apple);
             }}
           >
             <Image

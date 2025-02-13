@@ -30,6 +30,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { Screens } from "../../../../dataTypes";
 import { profilePercentage } from "../../../../utils/profilePercentage";
+import { useToast } from "react-native-toast-notifications";
 
 const SelectHeightScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
@@ -38,13 +39,15 @@ const SelectHeightScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.SelectHeightScreen>["navigation"]
     >();
 
+  const toast = useToast();
+
   const [value, setValue] = useState<string>("");
   const [height, setHeight] = useState<number>(0);
   const [heightInFeet, setHeightInFeet] = useState<number>(0);
   const [isFocus, setIsFocus] = useState<boolean>(false);
   const [buttonLoading, setButtonLoading] = useState<boolean>(false);
 
-  const religions = [
+  const heightOptions = [
     { label: "cm", value: "cm" },
     { label: "Inches", value: "inches" },
     { label: "Feet & Inches", value: "feetInches" },
@@ -56,8 +59,50 @@ const SelectHeightScreen: FC = () => {
   };
 
   const onPressNext = async () => {
-    setButtonLoading(true);
     try {
+      if (!height) {
+        toast.show("Height is empty", {
+          type: "danger",
+        });
+        return;
+      }
+
+      if ((!value || value === "cm") && (height < 50 || height > 250)) {
+        toast.show("Height should be between 50cm and 250cm", {
+          type: "danger",
+        });
+        return;
+      }
+
+      if (value === "inches" && (height < 24 || height > 98)) {
+        toast.show("Height should be between 24 inch and 98 inches", {
+          type: "danger",
+        });
+        return;
+      }
+
+      if (value === "feetInches" && (height < 2 || height >= 8)) {
+        if (heightInFeet >= 12) {
+          toast.show("Height inches should be below 12 inches", {
+            type: "danger",
+          });
+          return;
+        } else {
+          toast.show("Height should be between 2 feet and 8 feet", {
+            type: "danger",
+          });
+          return;
+        }
+      }
+
+      if (value === "feetInches" && heightInFeet >= 12) {
+        toast.show("Height inches should be below 12 inches", {
+          type: "danger",
+        });
+        return;
+      }
+
+      setButtonLoading(true);
       if (value === "feetInches") {
         let heightInCm = height * 30.48 + heightInFeet * 2.54;
         if (heightInCm) {
@@ -97,6 +142,8 @@ const SelectHeightScreen: FC = () => {
           }
         }
       }
+    } catch (error) {
+      console.log("Height Error", error);
     } finally {
       setButtonLoading(false);
     }
@@ -183,6 +230,7 @@ const SelectHeightScreen: FC = () => {
             <DTextInput
               placeholder={value === "feetInches" ? "Feet" : "00"}
               placeholderTextColor={Colors.primary600}
+              value={height?.toString()}
               onChangeText={(text) => {
                 setHeight(Number(text));
               }}
@@ -193,6 +241,7 @@ const SelectHeightScreen: FC = () => {
               <DTextInput
                 placeholder={value === "feetInches" ? "Inches" : "00"}
                 placeholderTextColor={Colors.primary600}
+                value={heightInFeet?.toString()}
                 onChangeText={(text) => {
                   setHeightInFeet(Number(text));
                 }}
@@ -211,7 +260,7 @@ const SelectHeightScreen: FC = () => {
               itemTextStyle={dropDownText}
               iconStyle={iconStyle}
               activeColor={Colors.primary600}
-              data={religions}
+              data={heightOptions}
               maxHeight={300}
               labelField="label"
               valueField="value"

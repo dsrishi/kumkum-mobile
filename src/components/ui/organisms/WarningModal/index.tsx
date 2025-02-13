@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../atoms/DButton";
-import { FC } from "react";
+import React, { FC } from "react";
 import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
 
@@ -20,6 +20,7 @@ interface Props {
   skipTextValue?: string;
   onPressSkip?: () => void;
   isCloseIconVisible?: boolean;
+  extra?: React.ReactNode;
 }
 
 const WarningModal: FC<Props> = ({
@@ -35,6 +36,7 @@ const WarningModal: FC<Props> = ({
   skipTextEnabled,
   onPressSkip,
   isCloseIconVisible = true,
+  extra,
 }) => {
   const _buttonSize = buttonSize === "small" ? "small" : "large";
   const { modalContainer, closeIcon, headingText, description, skipText } =
@@ -67,6 +69,9 @@ const WarningModal: FC<Props> = ({
             </Text>
           ) : null}
         </View>
+
+        {extra && <View>{extra}</View>}
+
         <View style={{ paddingHorizontal: 50, paddingBottom: 50 }}>
           <DButton
             title={buttonTitle}
