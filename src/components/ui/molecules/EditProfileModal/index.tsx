@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Pressable,
   Keyboard,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import DButton from "../../atoms/DButton";
 import React, { FC, useEffect, useMemo, useState } from "react";
@@ -67,6 +69,7 @@ import {
   updateUserPhone,
 } from "../../../../services/supabase/SupabaseAuth";
 import { updateProfilePercentageOnEdit } from "../../../../helpers/Utils/Utils";
+import { useKeyboard } from "@react-native-community/hooks";
 
 interface Props {
   title?: string;
@@ -888,6 +891,8 @@ const EditProfileModal: FC<Props> = ({
     setIsInfoVisible(false);
   };
 
+  const isKeyboardVisible = useKeyboard();
+
   return (
     <Portal>
       <Modal
@@ -896,8 +901,14 @@ const EditProfileModal: FC<Props> = ({
           resetFields();
           hideModal();
         }}
+        style={{
+          justifyContent : isKeyboardVisible ? "flex-start" : "center",
+        }}
         contentContainerStyle={modalContainer}
       >
+        <KeyboardAvoidingView 
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
         <View
           style={{
             flexDirection: "row",
@@ -1018,7 +1029,7 @@ const EditProfileModal: FC<Props> = ({
             <Text style={headingText}>Edit {title}</Text>
           )}
         </View>
-        <View style={{ paddingTop: 10 }}>{setComponent()}</View>
+        <View style={{ paddingTop: isKeyboardVisible ? 0 : 10 }}>{setComponent()}</View>
         <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
           <DButton
             title={
@@ -1044,6 +1055,7 @@ const EditProfileModal: FC<Props> = ({
             Discard changes & Go back
           </Text>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
     </Portal>
   );

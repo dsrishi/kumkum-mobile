@@ -6,6 +6,7 @@ import DButton from "../../atoms/DButton";
 import React, { FC } from "react";
 import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
+import { useKeyboard } from "@react-native-community/hooks";
 
 interface Props {
   visible: boolean;
@@ -41,12 +42,14 @@ const WarningModal: FC<Props> = ({
   const _buttonSize = buttonSize === "small" ? "small" : "large";
   const { modalContainer, closeIcon, headingText, description, skipText } =
     styles();
+    const isKeyboardVisible = useKeyboard();
   return (
     <Portal>
       <Modal
         visible={visible}
         onDismiss={hideModal}
         contentContainerStyle={modalContainer}
+        style={{ justifyContent: isKeyboardVisible ? 'flex-start' : 'center' }}
       >
         {isCloseIconVisible ? (
           <View>

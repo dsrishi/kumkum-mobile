@@ -5,7 +5,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { Dimensions, Image, TouchableOpacity, View } from "react-native";
+import { Dimensions, Image, Platform, TouchableOpacity, View } from "react-native";
 import { FC, useEffect, useState } from "react";
 import {
   Gesture,
@@ -471,7 +471,7 @@ const MainProfilePreviewCard: FC<Props> = ({
                   <TouchableOpacity
                     style={{
                       position: "absolute",
-                      top: -15,
+                      top: 10,
                       right: 10,
                       zIndex: 2,
                       backgroundColor: Colors.primary000,
