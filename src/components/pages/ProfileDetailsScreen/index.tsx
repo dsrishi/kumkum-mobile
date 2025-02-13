@@ -54,13 +54,13 @@ const ProfileDetailsScreen: FC = () => {
 
   const navigateToProfileHoroscopeScreen = () => {
     try {
-    navigation.navigate(ScreenNames.ProfileHoroscopeScreen, {
-      boyDetails: boyDetails,
-      girlDetails: girlDetails,
-    });
-  } catch (error) {
-    console.warn('Navigation failed:', error);
-  }
+      navigation.navigate(ScreenNames.ProfileHoroscopeScreen, {
+        boyDetails: boyDetails,
+        girlDetails: girlDetails,
+      });
+    } catch (error) {
+      console.warn("Navigation failed:", error);
+    }
   };
 
   useEffect(() => {
@@ -77,9 +77,10 @@ const ProfileDetailsScreen: FC = () => {
     fetchUploadPictures();
   }, []);
 
-  const memoizedCarousel = useMemo(() => (
-    <ProfileImageCarousel profileImages={uploadPictures} />
-  ), [uploadPictures]);
+  const memoizedCarousel = useMemo(
+    () => <ProfileImageCarousel profileImages={uploadPictures} />,
+    [uploadPictures]
+  );
 
   const {
     container,
@@ -127,9 +128,7 @@ const ProfileDetailsScreen: FC = () => {
             showsVerticalScrollIndicator={false}
             style={{ maxHeight: "90%" }}
           >
-            <View style={carouselContainer}>
-             {memoizedCarousel}
-            </View>
+            <View style={carouselContainer}>{memoizedCarousel}</View>
             <View style={imageContentContainer}>
               <View style={{ flexDirection: "column" }}>
                 <Text style={contentTitleText}>
@@ -147,7 +146,9 @@ const ProfileDetailsScreen: FC = () => {
               </View>
               <View>
                 <View style={percentageWrapper}>
-                  <Text style={percentageText}>{profileData?.percentage ?? 0}%</Text>
+                  <Text style={percentageText}>
+                    {profileData?.profile?.profilePercentage ?? 0}%
+                  </Text>
                 </View>
               </View>
             </View>

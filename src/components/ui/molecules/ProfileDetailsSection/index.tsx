@@ -160,7 +160,7 @@ const ProfileDetailsSection: FC<Props> = ({
       <View key={index} style={detailRowWrapper}>
         <View key={leftItem.text} style={detailRowInnerWrapperLeft}>
           {leftDetails[index].icon}
-          <Text style={detailsText}>{leftItem.text || "Not provided"}</Text>
+          <Text style={detailsText}>{leftItem.text}</Text>
         </View>
         {rightDetails[index] && (
           <View
@@ -168,9 +168,7 @@ const ProfileDetailsSection: FC<Props> = ({
             style={detailRowInnerWrapperRight}
           >
             {rightDetails[index].icon}
-            <Text style={detailsText}>
-              {rightDetails[index].text || "Not provided"}
-            </Text>
+            <Text style={detailsText}>{rightDetails[index].text}</Text>
           </View>
         )}
       </View>
