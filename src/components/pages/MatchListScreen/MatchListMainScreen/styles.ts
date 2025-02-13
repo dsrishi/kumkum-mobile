@@ -22,6 +22,8 @@ export default (): Styles =>
     container: {
       backgroundColor: Colors.primary900,
       flex: 1,
+      paddingTop: Platform.OS === "ios" ? "10%" : "8%",
+      paddingBottom: "5%",
     },
     gradientView: {
       justifyContent: "center",
@@ -33,17 +35,16 @@ export default (): Styles =>
     },
     topGradientView: {
       flex: 1,
-      position: "absolute",
-      top: Platform.OS === "ios" ? 90 : 50,
+      // position: "absolute",
+      // top: Platform.OS === "ios" ? 90 : 50,
       width: "100%",
-      bottom: 50,
+      // bottom: 50,
       paddingHorizontal: 20,
     },
     headingWrapper: {
       flex: 1,
       marginHorizontal: 5,
       marginTop: 10,
-     
     },
     heading: {
       fontFamily: FontFamily.interRegular,
@@ -60,6 +61,5 @@ export default (): Styles =>
       color: Colors.primary300,
       marginRight: 10,
       marginTop: 10,
-      
     },
   });

@@ -15,6 +15,7 @@ import {
   TouchableOpacity,
   View,
   ActivityIndicator,
+  ImageBackground,
 } from "react-native";
 import React, { FC, useCallback, useEffect, useState } from "react";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -198,29 +199,32 @@ const ChatMainScreen: FC = () => {
     heading,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={headingWrapper}>
-          <Text style={heading}>Messages</Text>
-        </View>
-        {isLoading ? (
-          <ActivityIndicator
-            style={{ alignSelf: "center", justifyContent: "center", flex: 30 }}
-            size="large"
-            color={Colors.primary1000}
-          />
-        ) : chatList?.length > 0 ? (
-          <View style={{ flex: 9, marginTop: 80 }}>
+    <>
+      <ImageBackground
+        source={require("../../../../assets/splash_gradient.png")}
+        style={container}
+      >
+        <View style={[topGradientView]}>
+          <View style={{ paddingBottom: "5%" }}>
+            <Text style={heading}>Messages</Text>
+          </View>
+          {isLoading ? (
+            <ActivityIndicator
+              style={{
+                alignSelf: "center",
+                justifyContent: "center",
+                flex: 30,
+              }}
+              size="large"
+              color={Colors.primary1000}
+            />
+          ) : chatList?.length > 0 ? (
             <ScrollView
               showsVerticalScrollIndicator={false}
-              style={{ bottom: 80 }}
+              contentContainerStyle={{ flexGrow: 1 }}
+              style={{
+                backgroundColor: "red",
+              }}
             >
               <ChatMainItemList
                 chatList={chatList}
@@ -229,57 +233,55 @@ const ChatMainScreen: FC = () => {
                 navigateToChat={navigateToChat}
               />
             </ScrollView>
-          </View>
-        ) : (
-          <View
-            style={{
-              alignItems: "center",
-              justifyContent: "flex-start",
-              flex: 14,
-              flexDirection: "column",
-              paddingTop: "20%",
-              gap: 60,
-            }}
-          >
-            <View style={{ alignItems: "center", justifyContent: "center" }}>
-              <Image
-                source={require("../../../../assets/chatIcon.png")}
-                style={{ width: 48, height: 48 }}
-              />
-              <Text
+          ) : (
+            <View
+              style={{
+                alignItems: "center",
+                justifyContent: "flex-start",
+                flex: 14,
+                flexDirection: "column",
+                paddingTop: "20%",
+                gap: 60,
+              }}
+            >
+              <View
                 style={{
-                  fontFamily: FontFamily.interRegular,
-                  fontWeight: "400",
-                  fontSize: FontSize.sizeSmall,
-                  lineHeight: 20,
-                  color: Colors.primary300,
-                  marginRight: 10,
-                  marginTop: 0,
-                  textAlign: "center",
-                  paddingTop: 10,
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  width: "100%",
                 }}
               >
-                You haven't started a conversation with anyone yet.
-              </Text>
+                <Image
+                  source={require("../../../../assets/chatIcon.png")}
+                  style={{ width: 48, height: 48 }}
+                />
+                <Text
+                  style={{
+                    fontFamily: FontFamily.interRegular,
+                    fontWeight: "400",
+                    fontSize: FontSize.sizeSmall,
+                    lineHeight: 20,
+                    color: Colors.primary300,
+                    marginRight: 10,
+                    marginTop: 0,
+                    textAlign: "center",
+                    paddingTop: "5%",
+                    paddingBottom: "10%",
+                  }}
+                >
+                  You haven't started a conversation with anyone yet.
+                </Text>
+                <View style={{ width: "90%" }}>
+                  <DButton title="Let's Start" onPress={onPress} isPrimary />
+                </View>
+              </View>
             </View>
+          )}
 
-            <View style={{ marginTop: 20, width: "90%" }}>
-              <DButton title="Let's Start" onPress={onPress} isPrimary />
-            </View>
-          </View>
-        )}
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
           <BottomNavigationBar screenName={BottomNavigationScreens.MESSAGES} />
         </View>
-      </View>
-    </View>
+      </ImageBackground>
+    </>
   );
 };
 

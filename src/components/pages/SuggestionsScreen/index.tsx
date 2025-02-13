@@ -3,6 +3,7 @@ import {
   BackHandler,
   FlatList,
   Image,
+  ImageBackground,
   ListRenderItem,
   Text,
   TouchableOpacity,
@@ -449,59 +450,57 @@ const SuggestionsScreen: FC = () => {
     filterIconWrapper,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        {!MatchProfileResponseType?.matchProfile?.data ? (
-          <>
-            <TouchableOpacity
-              style={filterIconWrapper}
-              onPress={onClickFilters}
-            >
-              <IconF
-                style={{ padding: 10 }}
-                name={"sliders"}
-                size={20}
-                color={Colors.primary900}
-              />
-            </TouchableOpacity>
-            {isLoading && (
-              <ActivityIndicator
-                style={{
-                  alignSelf: "center",
-                  justifyContent: "center",
-                  flex: 8,
-                }}
-                size="large"
-                color={Colors.primary1000}
-              />
-            )}
-          </>
-        ) : (
-          <>
-            <TouchableOpacity
-              style={filterIconWrapper}
-              onPress={onClickFilters}
-            >
-              <IconF
-                style={{ padding: 10 }}
-                name={"sliders"}
-                size={20}
-                color={Colors.primary900}
-              />
-            </TouchableOpacity>
-            {MatchProfileResponseType?.matchProfile?.data.length !==
-              swipeCount &&
-            MatchProfileResponseType?.matchProfile?.data.length !== 0 ? (
-              <View style={{ flex: 1, maxHeight: "90%", marginTop: -15 }}>
+    <>
+      <ImageBackground
+        source={require("../../../assets/splash_gradient.png")}
+        style={container}
+      >
+        <View style={topGradientView}>
+          {!MatchProfileResponseType?.matchProfile?.data ? (
+            <>
+              <TouchableOpacity
+                style={filterIconWrapper}
+                onPress={onClickFilters}
+              >
+                <IconF
+                  style={{ padding: 10 }}
+                  name={"sliders"}
+                  size={20}
+                  color={Colors.primary900}
+                />
+              </TouchableOpacity>
+              {isLoading && (
+                <ActivityIndicator
+                  style={{
+                    alignSelf: "center",
+                    justifyContent: "center",
+                    flex: 8,
+                  }}
+                  size="large"
+                  color={Colors.primary1000}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              <TouchableOpacity
+                style={filterIconWrapper}
+                onPress={onClickFilters}
+              >
+                <IconF
+                  style={{ padding: 10 }}
+                  name={"sliders"}
+                  size={20}
+                  color={Colors.primary900}
+                />
+              </TouchableOpacity>
+              {MatchProfileResponseType?.matchProfile?.data.length !==
+                swipeCount &&
+              MatchProfileResponseType?.matchProfile?.data.length !== 0 ? (
                 <FlatList
-                  style={{ flex: 1 }}
+                  style={{
+                    flexGrow: 1,
+                  }}
                   ref={flatListRef}
                   data={MatchProfileResponseType?.matchProfile?.data || []}
                   renderItem={renderCard}
@@ -511,57 +510,50 @@ const SuggestionsScreen: FC = () => {
                   maxToRenderPerBatch={1}
                   windowSize={1}
                 />
-              </View>
-            ) : (
-              <View>
-                <NoFoundModal
-                  visible={noFoundModalVisible}
-                  title={"We are Sorry!"}
-                  descriptionText={
-                    profileData[0]?.profilePercentage > 70
-                      ? `No profiles match your current filters.Try expanding your search criteria.`
-                      : `No profiles match your current filters. Update your percentage for better suggestions`
-                  }
-                  buttonTitle={"Got it"}
-                  hideModal={() => {}}
-                  onPressButton={
-                    profileData[0]?.profilePercentage > 70
-                      ? onClickFilters
-                      : onClickMainProfile
-                  }
-                />
-              </View>
-            )}
-          </>
-        )}
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
+              ) : (
+                <View>
+                  <NoFoundModal
+                    visible={noFoundModalVisible}
+                    title={"We are Sorry!"}
+                    descriptionText={
+                      profileData[0]?.profilePercentage > 70
+                        ? `No profiles match your current filters.Try expanding your search criteria.`
+                        : `No profiles match your current filters. Update your percentage for better suggestions`
+                    }
+                    buttonTitle={"Got it"}
+                    hideModal={() => {}}
+                    onPressButton={
+                      profileData[0]?.profilePercentage > 70
+                        ? onClickFilters
+                        : onClickMainProfile
+                    }
+                  />
+                </View>
+              )}
+            </>
+          )}
+
           <BottomNavigationBar
             screenName={BottomNavigationScreens.SUGGESTIONS}
           />
+
+          <WarningModal
+            visible={freeSwipeLimitModalVisible}
+            hideModal={hideFreeSwipeLimitModal}
+            onPressButton={navigateToPremiumScreen}
+            title={"You've reached your Profile view limit for today."}
+            descriptionValue={
+              "Check back tomorrow, or upgrade to Premium for more profiles."
+            }
+            buttonTitle={"Upgrade to Premium"}
+            skipTextEnabled={true}
+            skipTextValue={"I’ll be back Tomorrow"}
+            onPressSkip={navigateToProfileScreen}
+            isCloseIconVisible={false}
+          />
         </View>
-        <WarningModal
-          visible={freeSwipeLimitModalVisible}
-          hideModal={hideFreeSwipeLimitModal}
-          onPressButton={navigateToPremiumScreen}
-          title={"You've reached your Profile view limit for today."}
-          descriptionValue={
-            "Check back tomorrow, or upgrade to Premium for more profiles."
-          }
-          buttonTitle={"Upgrade to Premium"}
-          skipTextEnabled={true}
-          skipTextValue={"I’ll be back Tomorrow"}
-          onPressSkip={navigateToProfileScreen}
-          isCloseIconVisible={false}
-        />
-      </View>
-    </View>
+      </ImageBackground>
+    </>
   );
 };
 

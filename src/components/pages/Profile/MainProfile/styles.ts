@@ -24,7 +24,8 @@ export default (): Styles =>
     container: {
       backgroundColor: Colors.primary900,
       flex: 1,
-      paddingVertical: "5%",
+      paddingTop: Platform.OS === "ios" ? "10%" : "8%",
+      paddingBottom: "5%",
     },
     gradientView: {
       paddingBottom: "3%",

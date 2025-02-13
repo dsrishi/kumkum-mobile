@@ -5,6 +5,7 @@ import {
 import {
   Dimensions,
   Image,
+  ImageBackground,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -100,81 +101,72 @@ const ProfileDetailsScreen: FC = () => {
     descriptionText,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={() => navigation.goBack()}
-          >
-            <IconF
-              style={iconView}
-              name={"chevron-left"}
-              size={20}
-              color={Colors.primary600}
-            />
-            <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={{ flex: 8, top: -20 }}>
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            style={{ maxHeight: "90%" }}
-          >
-            <View style={carouselContainer}>{memoizedCarousel}</View>
-            <View style={imageContentContainer}>
-              <View style={{ flexDirection: "column" }}>
-                <Text style={contentTitleText}>
-                  {profileData?.profile?.displayName || ""}
-                </Text>
-                <View style={{ flexDirection: "row" }}>
-                  {/* <IconO
+    <>
+      <ImageBackground
+        // source={{ uri: '"../../../../assets/splash_gradient.png"' }}
+        source={require("../../../assets/splash_gradient.png")}
+        style={container}
+      >
+        <TouchableOpacity
+          style={navigationWrapper}
+          onPress={() => navigation.goBack()}
+        >
+          <IconF
+            style={iconView}
+            name={"chevron-left"}
+            size={20}
+            color={Colors.primary600}
+          />
+          <Text style={navigationText}>Back</Text>
+        </TouchableOpacity>
+
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingVertical: "5%",
+          }}
+        >
+          <View style={carouselContainer}>{memoizedCarousel}</View>
+          <View style={imageContentContainer}>
+            <View style={{ flexDirection: "column" }}>
+              <Text style={contentTitleText}>
+                {profileData?.profile?.displayName || ""}
+              </Text>
+              <View style={{ flexDirection: "row" }}>
+                {/* <IconO
                     name="dot-fill"
                     size={20}
                     color={Colors.secondary000}
                   />
 
                   <Text style={subContentText}>Last seen Today</Text> */}
-                </View>
-              </View>
-              <View>
-                <View style={percentageWrapper}>
-                  <Text style={percentageText}>
-                    {profileData?.profile?.profilePercentage ?? 0}%
-                  </Text>
-                </View>
               </View>
             </View>
-            <View style={{ flex: 3 }}>
-              <View style={descriptionWrapper}>
-                <View style={{ flexDirection: "row" }}>
-                  <Text>👋</Text>
-                  <Text style={descriptionText}>
-                    {profileData?.profile?.bio}
-                  </Text>
-                </View>
+            <View>
+              <View style={percentageWrapper}>
+                <Text style={percentageText}>
+                  {profileData?.profile?.profilePercentage ?? 0}%
+                </Text>
               </View>
-              <ProfileDetailsSection
-                profileDetails={profileData.profile}
-                isInProfileDetailsPage
-                onPressHoroscope={navigateToProfileHoroscopeScreen}
-              />
             </View>
-          </ScrollView>
-        </View>
+          </View>
+          <View style={{ flex: 3 }}>
+            <View style={descriptionWrapper}>
+              <View style={{ flexDirection: "row" }}>
+                <Text>👋</Text>
+                <Text style={descriptionText}>{profileData?.profile?.bio}</Text>
+              </View>
+            </View>
+            <ProfileDetailsSection
+              profileDetails={profileData.profile}
+              isInProfileDetailsPage
+              onPressHoroscope={navigateToProfileHoroscopeScreen}
+            />
+          </View>
+        </ScrollView>
         <View
           style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
             paddingHorizontal: 20,
           }}
         >
@@ -182,8 +174,8 @@ const ProfileDetailsScreen: FC = () => {
             screenName={BottomNavigationScreens.SUGGESTIONS}
           />
         </View>
-      </View>
-    </View>
+      </ImageBackground>
+    </>
   );
 };
 

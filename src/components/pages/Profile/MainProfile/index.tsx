@@ -225,7 +225,7 @@ const MainProfileScreen: FC = () => {
   return (
     <>
       <ImageBackground
-        source={{ uri: '"../../../../assets/splash_gradient.png"' }}
+        source={require("../../../../assets/splash_gradient.png")}
         style={container}
       >
         <View style={[topGradientView]}>

@@ -1,7 +1,9 @@
 import {
   Alert,
   Image,
+  ImageBackground,
   Platform,
+  ScrollView,
   Text,
   TouchableOpacity,
   View,
@@ -19,9 +21,9 @@ import { updatePremium } from "../../../services/ProfileServices/ProfileService"
 const PremiumScreen: FC = () => {
   const skus = Platform.select({
     android: ["20250107"],
-    ios: ["20250107"]
+    ios: ["20250107"],
   });
-  
+
   const [loading, setLoading] = useState(false);
   const [subscriptions, setSubscriptions] = useState<RNIap.Subscription[]>([]);
   const [products, setProducts] = useState<RNIap.Product[]>([]);
@@ -44,21 +46,21 @@ const PremiumScreen: FC = () => {
                 await handlePurchaseCompletion(purchase);
               }
             } catch (error) {
-              console.error('Purchase completion error:', error);
-              Alert.alert('Error', 'Failed to process purchase.');
+              console.error("Purchase completion error:", error);
+              Alert.alert("Error", "Failed to process purchase.");
             }
           }
         );
 
         purchaseErrorSubscription = RNIap.purchaseErrorListener(
           (error: RNIap.PurchaseError) => {
-            console.error('Purchase error:', error);
-            Alert.alert('Error', 'Purchase failed. Please try again.');
+            console.error("Purchase error:", error);
+            Alert.alert("Error", "Purchase failed. Please try again.");
           }
         );
       } catch (error) {
-        console.error('IAP initialization error:', error);
-        Alert.alert('Error', 'Failed to initialize payments.');
+        console.error("IAP initialization error:", error);
+        Alert.alert("Error", "Failed to initialize payments.");
       }
     };
 
@@ -78,8 +80,8 @@ const PremiumScreen: FC = () => {
   const getProducts = async () => {
     try {
       if (!skus) return;
-      
-      if (Platform.OS === 'ios') {
+
+      if (Platform.OS === "ios") {
         const products = await RNIap.getProducts({ skus });
         setProducts(products);
       } else {
@@ -87,7 +89,7 @@ const PremiumScreen: FC = () => {
         setSubscriptions(subs);
       }
     } catch (error) {
-      console.error('Failed to get products:', error);
+      console.error("Failed to get products:", error);
     }
   };
 
@@ -101,28 +103,28 @@ const PremiumScreen: FC = () => {
 
       await RNIap.finishTransaction({ purchase, isConsumable: false });
       await updatePremium(true);
-      Alert.alert('Success', 'Premium subscription activated!');
+      Alert.alert("Success", "Premium subscription activated!");
     } catch (error) {
-      console.error('Purchase completion error:', error);
-      Alert.alert('Error', 'Failed to verify purchase.');
+      console.error("Purchase completion error:", error);
+      Alert.alert("Error", "Failed to verify purchase.");
     }
   };
 
   const handlePurchase = async () => {
     if (loading) return;
-    
+
     try {
       setLoading(true);
-      if (!skus?.[0]) throw new Error('No product ID available');
+      if (!skus?.[0]) throw new Error("No product ID available");
 
-      if (Platform.OS === 'ios') {
+      if (Platform.OS === "ios") {
         await RNIap.requestPurchase({ sku: skus[0] });
       } else {
         await RNIap.requestSubscription({ sku: skus[0] });
       }
     } catch (error) {
-      console.error('Purchase error:', error);
-      Alert.alert('Error', 'Failed to initiate purchase.');
+      console.error("Purchase error:", error);
+      Alert.alert("Error", "Failed to initiate purchase.");
     } finally {
       setLoading(false);
     }
@@ -134,9 +136,9 @@ const PremiumScreen: FC = () => {
     try {
       setLoading(true);
       const purchases = await RNIap.getAvailablePurchases();
-      
+
       if (purchases.length === 0) {
-        Alert.alert('Info', 'No purchases to restore.');
+        Alert.alert("Info", "No purchases to restore.");
         return;
       }
 
@@ -144,8 +146,8 @@ const PremiumScreen: FC = () => {
       const latestPurchase = purchases[purchases.length - 1];
       await handlePurchaseCompletion(latestPurchase);
     } catch (error) {
-      console.error('Restore error:', error);
-      Alert.alert('Error', 'Failed to restore purchases.');
+      console.error("Restore error:", error);
+      Alert.alert("Error", "Failed to restore purchases.");
     } finally {
       setLoading(false);
     }
@@ -176,162 +178,197 @@ const PremiumScreen: FC = () => {
     buttonText,
   } = styles(selectedTab);
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={headingWrapper}>
-          <Text style={heading}>
-            💘 Over 1000 matches ready to connect with you!
-          </Text>
-        </View>
-        <View style={innerContainer}>
-          {/* Tabs */}
-          <View style={tabContainer}>
-            <TouchableOpacity
-              onPress={() => setSelectedTab("Free")}
-              style={[tab, selectedTab === "Free" && activeTab]}
-            >
-              <Text style={selectedTab === "Free" ? activeText : inactiveText}>
-                FREE 🆓
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setSelectedTab("Premium")}
-              style={[tab, selectedTab === "Premium" && activeTab]}
-            >
-              <Text
-                style={selectedTab === "Premium" ? activeText : inactiveText}
-              >
-                PREMIUM 🌟
-              </Text>
-            </TouchableOpacity>
+    <>
+      <ImageBackground
+        source={require("../../../assets/splash_gradient.png")}
+        style={container}
+      >
+        <View style={topGradientView}>
+          <View style={headingWrapper}>
+            <Text style={heading}>
+              💘 Over 1000 matches ready to connect with you!
+            </Text>
           </View>
-        </View>
-        <View style={tabContentContainer}>
-          <View style={contentContainerView}>
-            {selectedTab === "Premium" ? (
-              <View>
-                <View style={{ paddingTop: 20 }} />
-                <View style={contentTextItemWrapper}>
-                  <IconF name={"check"} size={18} color={Colors.secondary000} />
-                  <Text style={contentText}>Unlimited Horoscope Matches</Text>
-                </View>
-                <View style={contentTextItemWrapper}>
-                  <IconF name={"check"} size={18} color={Colors.secondary000} />
-                  <Text style={contentText}>
-                    5 Daily Super Likes & 5 Daily Super Dislikes
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ flexGrow: 1 }}
+          >
+            <View style={innerContainer}>
+              {/* Tabs */}
+              <View style={tabContainer}>
+                <TouchableOpacity
+                  onPress={() => setSelectedTab("Free")}
+                  style={[tab, selectedTab === "Free" && activeTab]}
+                >
+                  <Text
+                    style={selectedTab === "Free" ? activeText : inactiveText}
+                  >
+                    FREE 🆓
                   </Text>
-                </View>
-                <View style={contentTextItemWrapper}>
-                  <IconF name={"check"} size={18} color={Colors.secondary000} />
-                  <Text style={contentText}>AI Bio Assistance</Text>
-                </View>
-                <View style={contentTextItemWrapper}>
-                  <IconF name={"check"} size={18} color={Colors.secondary000} />
-                  <Text style={contentText}>
-                    Unlimited Chats with Mutual Matches
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setSelectedTab("Premium")}
+                  style={[tab, selectedTab === "Premium" && activeTab]}
+                >
+                  <Text
+                    style={
+                      selectedTab === "Premium" ? activeText : inactiveText
+                    }
+                  >
+                    PREMIUM 🌟
                   </Text>
-                </View>
-                {/* <View style={contentTextItemWrapper}>
+                </TouchableOpacity>
+              </View>
+            </View>
+            <View style={tabContentContainer}>
+              <View style={contentContainerView}>
+                {selectedTab === "Premium" ? (
+                  <View>
+                    <View style={{ paddingTop: 20 }} />
+                    <View style={contentTextItemWrapper}>
+                      <IconF
+                        name={"check"}
+                        size={18}
+                        color={Colors.secondary000}
+                      />
+                      <Text style={contentText}>
+                        Unlimited Horoscope Matches
+                      </Text>
+                    </View>
+                    <View style={contentTextItemWrapper}>
+                      <IconF
+                        name={"check"}
+                        size={18}
+                        color={Colors.secondary000}
+                      />
+                      <Text style={contentText}>
+                        5 Daily Super Likes & 5 Daily Super Dislikes
+                      </Text>
+                    </View>
+                    <View style={contentTextItemWrapper}>
+                      <IconF
+                        name={"check"}
+                        size={18}
+                        color={Colors.secondary000}
+                      />
+                      <Text style={contentText}>AI Bio Assistance</Text>
+                    </View>
+                    <View style={contentTextItemWrapper}>
+                      <IconF
+                        name={"check"}
+                        size={18}
+                        color={Colors.secondary000}
+                      />
+                      <Text style={contentText}>
+                        Unlimited Chats with Mutual Matches
+                      </Text>
+                    </View>
+                    {/* <View style={contentTextItemWrapper}>
                   <IconF name={"check"} size={18} color={Colors.secondary000} />
                   <Text style={contentText}>Undo Last Swipe if accidental</Text>
                 </View> */}
-                <View style={subscribeContentWrapper}>
-                  <View
-                    style={{
-                      alignSelf: "center",
-                      justifyContent: "center",
-                      paddingLeft: 10,
-                    }}
-                  >
-                    <Text style={iconText}>🌟</Text>
-                    <Text style={priceText}>Rs. 6999</Text>
-                    <Text style={periodText}>Per Month</Text>
+                    <View style={subscribeContentWrapper}>
+                      <View
+                        style={{
+                          alignSelf: "center",
+                          justifyContent: "center",
+                          paddingLeft: 10,
+                        }}
+                      >
+                        <Text style={iconText}>🌟</Text>
+                        <Text style={priceText}>Rs. 6999</Text>
+                        <Text style={periodText}>Per Month</Text>
+                      </View>
+                      <View
+                        style={{
+                          alignItems: "center",
+                          paddingTop: 15,
+                          paddingRight: 10,
+                        }}
+                      >
+                        <TouchableOpacity
+                          onPress={handlePurchase}
+                          disabled={loading}
+                          style={[premiumButton, loading && { opacity: 0.7 }]}
+                        >
+                          <Text style={buttonText}>
+                            {loading ? "Processing..." : "Subscribe"}
+                          </Text>
+                        </TouchableOpacity>
+                        {Platform.OS === "ios" && (
+                          <TouchableOpacity
+                            onPress={restorePurchases}
+                            disabled={loading}
+                            style={{ marginTop: 10 }}
+                          >
+                            <Text style={{ color: Colors.secondary000 }}>
+                              Restore Purchases
+                            </Text>
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    </View>
                   </View>
-                  <View
-                    style={{
-                      alignItems: "center",
-                      paddingTop: 15,
-                      paddingRight: 10,
-                    }}
-                  >
-                    <TouchableOpacity
-                      onPress={handlePurchase}
-                      disabled={loading}
-                      style={[premiumButton, loading && { opacity: 0.7 }]}
-                    >
-                      <Text style={buttonText}>
-                        {loading ? 'Processing...' : 'Subscribe'}
+                ) : (
+                  <View>
+                    <View style={{ paddingTop: 20 }} />
+                    <View style={contentTextItemWrapper}>
+                      <IconF
+                        name={"check"}
+                        size={18}
+                        color={Colors.secondary000}
+                      />
+                      <Text style={contentText}>2 Free Horoscope Matches</Text>
+                    </View>
+                    <View style={contentTextItemWrapper}>
+                      <IconF
+                        name={"check"}
+                        size={18}
+                        color={Colors.secondary000}
+                      />
+                      <Text style={contentText}>
+                        2 Daily Super Likes & 2 Daily Super Dislikes
                       </Text>
-                    </TouchableOpacity>
-                  {Platform.OS === 'ios'  && <TouchableOpacity
-                      onPress={restorePurchases}
-                      disabled={loading}
-                      style={{ marginTop: 10 }}
-                    >
-                      <Text style={{ color: Colors.secondary000 }}>
-                        Restore Purchases
+                    </View>
+                    <View style={contentTextItemWrapper}>
+                      <IconF
+                        name={"check"}
+                        size={18}
+                        color={Colors.secondary000}
+                      />
+                      <Text style={contentText}>AI Bio Assistance</Text>
+                    </View>
+                    <View style={contentTextItemWrapper}>
+                      <IconF
+                        name={"check"}
+                        size={18}
+                        color={Colors.secondary000}
+                      />
+                      <Text style={contentText}>
+                        Unlimited Chats with Mutual Matches
                       </Text>
-                    </TouchableOpacity>}
-                  </View>
-                </View>
-              </View>
-            ) : (
-              <View>
-                <View style={{ paddingTop: 20 }} />
-                <View style={contentTextItemWrapper}>
-                  <IconF name={"check"} size={18} color={Colors.secondary000} />
-                  <Text style={contentText}>2 Free Horoscope Matches</Text>
-                </View>
-                <View style={contentTextItemWrapper}>
-                  <IconF name={"check"} size={18} color={Colors.secondary000} />
-                  <Text style={contentText}>
-                    2 Daily Super Likes & 2 Daily Super Dislikes
-                  </Text>
-                </View>
-                <View style={contentTextItemWrapper}>
-                  <IconF name={"check"} size={18} color={Colors.secondary000} />
-                  <Text style={contentText}>AI Bio Assistance</Text>
-                </View>
-                <View style={contentTextItemWrapper}>
-                  <IconF name={"check"} size={18} color={Colors.secondary000} />
-                  <Text style={contentText}>
-                    Unlimited Chats with Mutual Matches
-                  </Text>
-                </View>
-                {/* <View style={contentTextItemWrapper}>
+                    </View>
+                    {/* <View style={contentTextItemWrapper}>
                   <IconF name={"check"} size={18} color={Colors.secondary000} />
                   <Text style={contentText}>Undo Last Swipe if accidental</Text>
                 </View> */}
-                <View
-                  style={{
-                    alignItems: "center",
-                    paddingTop: 20,
-                    paddingBottom: 20,
-                  }}
-                ></View>
+                    <View
+                      style={{
+                        alignItems: "center",
+                        paddingTop: 20,
+                        paddingBottom: 20,
+                      }}
+                    ></View>
+                  </View>
+                )}
               </View>
-            )}
-          </View>
-        </View>
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
+            </View>
+          </ScrollView>
+
           <BottomNavigationBar screenName={BottomNavigationScreens.PREMIUM} />
         </View>
-      </View>
-    </View>
+      </ImageBackground>
+    </>
   );
 };
 

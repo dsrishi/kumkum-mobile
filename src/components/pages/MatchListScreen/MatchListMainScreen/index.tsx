@@ -2,7 +2,7 @@ import {
   BottomNavigationScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { Image, ScrollView, Text, View } from "react-native";
+import { Image, ImageBackground, ScrollView, Text, View } from "react-native";
 import React, { FC, useCallback, useEffect, useState } from "react";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
@@ -87,33 +87,30 @@ const MatchMainScreen: FC = () => {
     subHeading,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        {!matchedProfiles?.matches?.data?.length ? (
-          <View
-            style={[
-              headingWrapper,
-              {
-                gap: 30,
-              },
-            ]}
-          >
-            <Text style={heading}>No active matches!</Text>
+    <>
+      <ImageBackground
+        source={require("../../../../assets/splash_gradient.png")}
+        style={container}
+      >
+        <View style={topGradientView}>
+          {!matchedProfiles?.matches?.data?.length ? (
+            <View
+              style={[
+                headingWrapper,
+                {
+                  gap: 30,
+                },
+              ]}
+            >
+              <Text style={heading}>No active matches!</Text>
 
-            <View style={{ alignSelf: "center", paddingTop: "25%" }}>
-              <Image
-                source={require("../../../../assets/eyesIcon.png")}
-                style={{ width: 48, height: 48 }}
-              />
-            </View>
-            {/* <Text style={subHeading}>
+              <View style={{ alignSelf: "center", paddingTop: "25%" }}>
+                <Image
+                  source={require("../../../../assets/eyesIcon.png")}
+                  style={{ width: 48, height: 48 }}
+                />
+              </View>
+              {/* <Text style={subHeading}>
               You've either started chatting with your matches or don't have any
               mutual matches from the{" "}
               <Text style={{ fontWeight: "bold" }}>past 24 hours.</Text>
@@ -122,67 +119,68 @@ const MatchMainScreen: FC = () => {
               Keep engaging with Suggestions to find your perfect match. 💪
             </Text> */}
 
-            <Text style={subHeading}>
-              No new mutual matches from the past{" "}
-              <Text style={{ fontWeight: "bold" }}>24 hours</Text> , or you've
-              already started chatting.
-            </Text>
-            <Text style={subHeading}>
-              Keep engaging with suggestions to discover your perfect match!"
-              💬✨
-            </Text>
-            <View
-              style={{
-                width: "100%",
-                alignSelf: "center",
-                paddingTop: "10%",
-                zIndex: 1,
-              }}
-            >
-              <DButton title="View Suggestions" onPress={onPress} isPrimary />
+              <Text style={subHeading}>
+                No new mutual matches from the past{" "}
+                <Text style={{ fontWeight: "bold" }}>24 hours</Text> , or you've
+                already started chatting.
+              </Text>
+              <Text style={subHeading}>
+                Keep engaging with suggestions to discover your perfect match!"
+                💬✨
+              </Text>
+              <View
+                style={{
+                  width: "100%",
+                  alignSelf: "center",
+                  paddingTop: "10%",
+                  zIndex: 1,
+                }}
+              >
+                <DButton title="View Suggestions" onPress={onPress} isPrimary />
+              </View>
             </View>
+          ) : (
+            <View style={headingWrapper}>
+              <Text style={heading}>These are your matches!</Text>
+              <Text style={subHeading}>
+                You both liked each other within the past 24 hours. Start
+                chatting now before the connection fades away.
+              </Text>
+            </View>
+          )}
+          <View style={{ flex: 6 }}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              style={{ maxHeight: "85%" }}
+            >
+              {matchedProfiles &&
+                matchedProfiles?.matches?.data.map((profile: any) => (
+                  <MatchCard
+                    key={profile.id}
+                    id={profile.id}
+                    displayName={profile.displayName}
+                    dateOfBirth={profile.dateOfBirth}
+                    bio={profile.bio}
+                    percentage={profile.score}
+                    onPressChat={createMessageRoom}
+                  />
+                ))}
+            </ScrollView>
           </View>
-        ) : (
-          <View style={headingWrapper}>
-            <Text style={heading}>These are your matches!</Text>
-            <Text style={subHeading}>
-              You both liked each other within the past 24 hours. Start chatting
-              now before the connection fades away.
-            </Text>
-          </View>
-        )}
-        <View style={{ flex: 6 }}>
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            style={{ maxHeight: "85%" }}
-          >
-            {matchedProfiles &&
-              matchedProfiles?.matches?.data.map((profile: any) => (
-                <MatchCard
-                  key={profile.id}
-                  id={profile.id}
-                  displayName={profile.displayName}
-                  dateOfBirth={profile.dateOfBirth}
-                  bio={profile.bio}
-                  percentage={profile.score}
-                  onPressChat={createMessageRoom}
-                />
-              ))}
-          </ScrollView>
-        </View>
 
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
-          <BottomNavigationBar screenName={BottomNavigationScreens.MATCHES} />
+          <View
+            style={{
+              bottom: 0,
+              position: "absolute",
+              width: "100%",
+              alignSelf: "center",
+            }}
+          >
+            <BottomNavigationBar screenName={BottomNavigationScreens.MATCHES} />
+          </View>
         </View>
-      </View>
-    </View>
+      </ImageBackground>
+    </>
   );
 };
 

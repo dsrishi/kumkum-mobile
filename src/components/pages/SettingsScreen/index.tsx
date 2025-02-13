@@ -5,6 +5,7 @@ import {
 import {
   Dimensions,
   Image,
+  ImageBackground,
   Pressable,
   ScrollView,
   Switch,
@@ -206,16 +207,12 @@ const SettingsScreen: FC = () => {
     toggleView,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
+    <>
+      <ImageBackground
+        source={require("../../../assets/splash_gradient.png")}
+        style={container}
+      >
+        <View style={topGradientView}>
           <TouchableOpacity
             style={navigationWrapper}
             onPress={() => navigation.goBack()}
@@ -228,248 +225,200 @@ const SettingsScreen: FC = () => {
             />
             <Text style={navigationText}>Back</Text>
           </TouchableOpacity>
-        </View>
-        <View style={headingWrapper}>
-          <Text style={heading}>Settings</Text>
-        </View>
-        <View style={{ flex: 6, marginTop: 10 }}>
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            style={{ maxHeight: Dimensions.get("window").height - 250 }}
-          >
-            <View style={{ flex: 1, marginLeft: 8 }}>
-              <Text style={subHeading}>Notifications Settings</Text>
-              <View>
+
+          <View style={headingWrapper}>
+            <Text style={heading}>Settings</Text>
+          </View>
+          <View style={{ flex: 6, marginTop: 10 }}>
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              style={{ flexGrow: 1 }}
+            >
+              <View style={{ flex: 1, marginLeft: 8 }}>
+                <Text style={subHeading}>Notifications Settings</Text>
+                <View>
+                  <View style={accountItemWrapper}>
+                    <View style={accountItemTitleWrapper}>
+                      <Text style={logOutText}>New Message</Text>
+                      <Text style={itemDescription}>
+                        Notify me when I receive a new message from any match.
+                      </Text>
+                    </View>
+                    <View style={accountItemIconWrapper}>
+                      <Switch
+                        value={newMessage}
+                        onValueChange={(value) => {
+                          setNewMessage(value),
+                            handleNotificationSettings("newMessage", value);
+                        }}
+                        thumbColor={"#575757"}
+                        trackColor={{
+                          false: Colors.primary600,
+                          true: Colors.primary1100,
+                        }}
+                        style={[toggleView, { marginLeft: 10 }]}
+                      />
+                    </View>
+                  </View>
+                  <View style={accountItemWrapper}>
+                    <View style={accountItemTitleWrapper}>
+                      <Text style={logOutText}>Match is Online</Text>
+                      <Text style={itemDescription}>
+                        Notify me when any match who hasn’t started chatting
+                        comes online.
+                      </Text>
+                    </View>
+                    <View style={accountItemIconWrapper}>
+                      <Switch
+                        value={matchOnline}
+                        onValueChange={(value) => {
+                          setMatchOnline(value),
+                            handleNotificationSettings("matchOnline", value);
+                        }}
+                        thumbColor={"#575757"}
+                        trackColor={{
+                          false: Colors.primary600,
+                          true: Colors.primary1100,
+                        }}
+                        style={[toggleView, { marginLeft: 10 }]}
+                      />
+                    </View>
+                  </View>
+                  <View style={accountItemWrapper}>
+                    <View style={accountItemTitleWrapper}>
+                      <Text style={logOutText}>New Profile Views</Text>
+                      <Text style={itemDescription}>
+                        Notify me instantly when someone views my profile.
+                      </Text>
+                    </View>
+                    <View style={accountItemIconWrapper}>
+                      <Switch
+                        value={newProfileView}
+                        onValueChange={(value) => {
+                          setNewProfileView(value),
+                            handleNotificationSettings("newProfileView", value);
+                        }}
+                        thumbColor={"#575757"}
+                        trackColor={{
+                          false: Colors.primary600,
+                          true: Colors.primary1100,
+                        }}
+                        style={[toggleView, { marginLeft: 10 }]}
+                      />
+                    </View>
+                  </View>
+                  <View style={accountItemWrapper}>
+                    <View style={accountItemTitleWrapper}>
+                      <Text style={logOutText}>New Matches</Text>
+                      <Text style={itemDescription}>
+                        Notify me when I've matched with someone.
+                      </Text>
+                    </View>
+                    <View style={accountItemIconWrapper}>
+                      <Switch
+                        value={newMatch}
+                        onValueChange={(value) => {
+                          setNewMatch(value),
+                            handleNotificationSettings("newMatch", value);
+                        }}
+                        thumbColor={"#575757"}
+                        trackColor={{
+                          false: Colors.primary600,
+                          true: Colors.primary1100,
+                        }}
+                        style={[toggleView, { marginLeft: 10 }]}
+                      />
+                    </View>
+                  </View>
+                  <View style={accountItemWrapper}>
+                    <View style={accountItemTitleWrapper}>
+                      <Text style={logOutText}>Daily Suggestion Updates</Text>
+                      <Text style={itemDescription}>
+                        Notify me when my Daily suggestions list is updated.
+                      </Text>
+                    </View>
+                    <View style={accountItemIconWrapper}>
+                      <Switch
+                        value={dailySuggestionUpdate}
+                        onValueChange={(value) => {
+                          setDailySuggestionUpdate(value),
+                            handleNotificationSettings(
+                              "dailySuggestionUpdate",
+                              value
+                            );
+                        }}
+                        thumbColor={"#575757"}
+                        trackColor={{
+                          false: Colors.primary600,
+                          true: Colors.primary1100,
+                        }}
+                        style={[toggleView, { marginLeft: 10 }]}
+                      />
+                    </View>
+                  </View>
+                  <View style={accountItemWrapper}>
+                    <View style={accountItemTitleWrapper}>
+                      <Text style={logOutText}>Membership Offers</Text>
+                      <Text style={itemDescription}>
+                        Notify me about available packages and discounts.
+                      </Text>
+                    </View>
+                    <View style={accountItemIconWrapper}>
+                      <Switch
+                        value={membershipOffer}
+                        onValueChange={(value) => {
+                          setMembershipOffer(value),
+                            handleNotificationSettings(
+                              "membershipOffer",
+                              value
+                            );
+                        }}
+                        thumbColor={"#575757"}
+                        trackColor={{
+                          false: Colors.primary600,
+                          true: Colors.primary1100,
+                        }}
+                        style={[toggleView, { marginLeft: 10 }]}
+                      />
+                    </View>
+                  </View>
+                </View>
+                <View style={whiteBorder} />
+                <Text style={subHeading}>Privacy Settings</Text>
                 <View style={accountItemWrapper}>
                   <View style={accountItemTitleWrapper}>
-                    <Text style={logOutText}>New Message</Text>
+                    <Text style={logOutText}>Photos</Text>
                     <Text style={itemDescription}>
-                      Notify me when I receive a new message from any match.
+                      Blur my photos for public view; unblur when matched.
                     </Text>
                   </View>
-                  <View style={accountItemIconWrapper}>
-                    <Switch
-                      value={newMessage}
-                      onValueChange={(value) => {
-                        setNewMessage(value),
-                          handleNotificationSettings("newMessage", value);
-                      }}
-                      thumbColor={"#575757"}
-                      trackColor={{
-                        false: Colors.primary600,
-                        true: Colors.primary1100,
-                      }}
-                      style={[toggleView, { marginLeft: 10 }]}
-                    />
-                  </View>
-                </View>
-                <View style={accountItemWrapper}>
-                  <View style={accountItemTitleWrapper}>
-                    <Text style={logOutText}>Match is Online</Text>
-                    <Text style={itemDescription}>
-                      Notify me when any match who hasn’t started chatting comes
-                      online.
-                    </Text>
-                  </View>
-                  <View style={accountItemIconWrapper}>
-                    <Switch
-                      value={matchOnline}
-                      onValueChange={(value) => {
-                        setMatchOnline(value),
-                          handleNotificationSettings("matchOnline", value);
-                      }}
-                      thumbColor={"#575757"}
-                      trackColor={{
-                        false: Colors.primary600,
-                        true: Colors.primary1100,
-                      }}
-                      style={[toggleView, { marginLeft: 10 }]}
-                    />
-                  </View>
-                </View>
-                <View style={accountItemWrapper}>
-                  <View style={accountItemTitleWrapper}>
-                    <Text style={logOutText}>New Profile Views</Text>
-                    <Text style={itemDescription}>
-                      Notify me instantly when someone views my profile.
-                    </Text>
-                  </View>
-                  <View style={accountItemIconWrapper}>
-                    <Switch
-                      value={newProfileView}
-                      onValueChange={(value) => {
-                        setNewProfileView(value),
-                          handleNotificationSettings("newProfileView", value);
-                      }}
-                      thumbColor={"#575757"}
-                      trackColor={{
-                        false: Colors.primary600,
-                        true: Colors.primary1100,
-                      }}
-                      style={[toggleView, { marginLeft: 10 }]}
-                    />
-                  </View>
-                </View>
-                <View style={accountItemWrapper}>
-                  <View style={accountItemTitleWrapper}>
-                    <Text style={logOutText}>New Matches</Text>
-                    <Text style={itemDescription}>
-                      Notify me when I've matched with someone.
-                    </Text>
-                  </View>
-                  <View style={accountItemIconWrapper}>
-                    <Switch
-                      value={newMatch}
-                      onValueChange={(value) => {
-                        setNewMatch(value),
-                          handleNotificationSettings("newMatch", value);
-                      }}
-                      thumbColor={"#575757"}
-                      trackColor={{
-                        false: Colors.primary600,
-                        true: Colors.primary1100,
-                      }}
-                      style={[toggleView, { marginLeft: 10 }]}
-                    />
-                  </View>
-                </View>
-                <View style={accountItemWrapper}>
-                  <View style={accountItemTitleWrapper}>
-                    <Text style={logOutText}>Daily Suggestion Updates</Text>
-                    <Text style={itemDescription}>
-                      Notify me when my Daily suggestions list is updated.
-                    </Text>
-                  </View>
-                  <View style={accountItemIconWrapper}>
-                    <Switch
-                      value={dailySuggestionUpdate}
-                      onValueChange={(value) => {
-                        setDailySuggestionUpdate(value),
-                          handleNotificationSettings(
-                            "dailySuggestionUpdate",
-                            value
-                          );
-                      }}
-                      thumbColor={"#575757"}
-                      trackColor={{
-                        false: Colors.primary600,
-                        true: Colors.primary1100,
-                      }}
-                      style={[toggleView, { marginLeft: 10 }]}
-                    />
-                  </View>
-                </View>
-                <View style={accountItemWrapper}>
-                  <View style={accountItemTitleWrapper}>
-                    <Text style={logOutText}>Membership Offers</Text>
-                    <Text style={itemDescription}>
-                      Notify me about available packages and discounts.
-                    </Text>
-                  </View>
-                  <View style={accountItemIconWrapper}>
-                    <Switch
-                      value={membershipOffer}
-                      onValueChange={(value) => {
-                        setMembershipOffer(value),
-                          handleNotificationSettings("membershipOffer", value);
-                      }}
-                      thumbColor={"#575757"}
-                      trackColor={{
-                        false: Colors.primary600,
-                        true: Colors.primary1100,
-                      }}
-                      style={[toggleView, { marginLeft: 10 }]}
-                    />
-                  </View>
-                </View>
-              </View>
-              <View style={whiteBorder} />
-              <Text style={subHeading}>Privacy Settings</Text>
-              <View style={accountItemWrapper}>
-                <View style={accountItemTitleWrapper}>
-                  <Text style={logOutText}>Photos</Text>
-                  <Text style={itemDescription}>
-                    Blur my photos for public view; unblur when matched.
-                  </Text>
-                </View>
-                <Pressable
-                  style={accountItemIconWrapper}
-                  onPress={() => setOpenPremiumModal(!isPremium)}
-                >
-                  <Switch
-                    disabled={!isPremium}
-                    value={isImageBlur}
-                    onValueChange={(value) => handleBlurImage(value)}
-                    thumbColor={"#575757"}
-                    trackColor={{
-                      false: Colors.primary600,
-                      true: Colors.primary1100,
-                    }}
-                    style={[toggleView, { marginLeft: 10 }]}
-                  />
-                </Pressable>
-              </View>
-              <View style={whiteBorder} />
-              <Text style={subHeading}>Account Settings</Text>
-              <View style={accountItemWrapper}>
-                <View style={accountItemTitleWrapper}>
-                  <Text style={logOutText}>Unmatched Users</Text>
-                </View>
-                <View style={accountItemIconWrapper}>
-                  <TouchableOpacity
-                    style={primaryIconWrapper}
-                    onPress={openAccountSettings(true)}
+                  <Pressable
+                    style={accountItemIconWrapper}
+                    onPress={() => setOpenPremiumModal(!isPremium)}
                   >
-                    <IconF
-                      style={{
-                        padding: 11,
-                        alignSelf: "center",
+                    <Switch
+                      disabled={!isPremium}
+                      value={isImageBlur}
+                      onValueChange={(value) => handleBlurImage(value)}
+                      thumbColor={"#575757"}
+                      trackColor={{
+                        false: Colors.primary600,
+                        true: Colors.primary1100,
                       }}
-                      name={"arrow-up-right"}
-                      size={23}
-                      color={Colors.primary000}
+                      style={[toggleView, { marginLeft: 10 }]}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
-              </View>
-              <View style={accountItemWrapper}>
-                <View style={accountItemTitleWrapper}>
-                  <Text style={logOutText}>
-                    Profiles I didn’t want to see again
-                  </Text>
-                </View>
-                <View style={accountItemIconWrapper}>
-                  <TouchableOpacity
-                    style={primaryIconWrapper}
-                    onPress={
-                      isPremium
-                        ? openAccountSettings(false)
-                        : () => setOpenPremiumModal(!isPremium)
-                    }
-                  >
-                    <IconF
-                      style={{
-                        padding: 11,
-                        alignSelf: "center",
-                      }}
-                      name={"arrow-up-right"}
-                      size={23}
-                      color={Colors.primary000}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
-              <View style={whiteBorder} />
-              {(provider.current === "email" ||
-                provider.current === "phone") && (
+                <View style={whiteBorder} />
+                <Text style={subHeading}>Account Settings</Text>
                 <View style={accountItemWrapper}>
                   <View style={accountItemTitleWrapper}>
-                    <Text style={logOutText}>Change Password</Text>
+                    <Text style={logOutText}>Unmatched Users</Text>
                   </View>
                   <View style={accountItemIconWrapper}>
                     <TouchableOpacity
                       style={primaryIconWrapper}
-                      onPress={navigateChangePassword}
+                      onPress={openAccountSettings(true)}
                     >
                       <IconF
                         style={{
@@ -483,82 +432,134 @@ const SettingsScreen: FC = () => {
                     </TouchableOpacity>
                   </View>
                 </View>
-              )}
-              <View style={accountItemWrapper}>
-                <View style={accountItemTitleWrapper}>
-                  <Text style={logOutText}>Log Out</Text>
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>
+                      Profiles I didn’t want to see again
+                    </Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <TouchableOpacity
+                      style={primaryIconWrapper}
+                      onPress={
+                        isPremium
+                          ? openAccountSettings(false)
+                          : () => setOpenPremiumModal(!isPremium)
+                      }
+                    >
+                      <IconF
+                        style={{
+                          padding: 11,
+                          alignSelf: "center",
+                        }}
+                        name={"arrow-up-right"}
+                        size={23}
+                        color={Colors.primary000}
+                      />
+                    </TouchableOpacity>
+                  </View>
                 </View>
-                <View style={accountItemIconWrapper}>
-                  <TouchableOpacity
-                    style={primaryIconWrapper}
-                    onPress={signOut}
-                  >
-                    <IconM
-                      style={{
-                        padding: 11,
-                        alignSelf: "center",
+                <View style={whiteBorder} />
+                {(provider.current === "email" ||
+                  provider.current === "phone") && (
+                  <View style={accountItemWrapper}>
+                    <View style={accountItemTitleWrapper}>
+                      <Text style={logOutText}>Change Password</Text>
+                    </View>
+                    <View style={accountItemIconWrapper}>
+                      <TouchableOpacity
+                        style={primaryIconWrapper}
+                        onPress={navigateChangePassword}
+                      >
+                        <IconF
+                          style={{
+                            padding: 11,
+                            alignSelf: "center",
+                          }}
+                          name={"arrow-up-right"}
+                          size={23}
+                          color={Colors.primary000}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>Log Out</Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <TouchableOpacity
+                      style={primaryIconWrapper}
+                      onPress={signOut}
+                    >
+                      <IconM
+                        style={{
+                          padding: 11,
+                          alignSelf: "center",
+                        }}
+                        name={"logout"}
+                        size={20}
+                        color={Colors.primary000}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>Delete Account</Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <TouchableOpacity
+                      style={primaryIconWrapper}
+                      onPress={() => {
+                        setIsDeleteAccountModalVisible(true);
                       }}
-                      name={"logout"}
-                      size={20}
-                      color={Colors.primary000}
-                    />
-                  </TouchableOpacity>
+                    >
+                      <IconA
+                        style={{
+                          padding: 11,
+                          alignSelf: "center",
+                        }}
+                        name={"delete"}
+                        size={20}
+                        color={Colors.primary000}
+                      />
+                    </TouchableOpacity>
+                  </View>
                 </View>
               </View>
-              <View style={accountItemWrapper}>
-                <View style={accountItemTitleWrapper}>
-                  <Text style={logOutText}>Delete Account</Text>
-                </View>
-                <View style={accountItemIconWrapper}>
-                  <TouchableOpacity
-                    style={primaryIconWrapper}
-                    onPress={() => {
-                      setIsDeleteAccountModalVisible(true);
-                    }}
-                  >
-                    <IconA
-                      style={{
-                        padding: 11,
-                        alignSelf: "center",
-                      }}
-                      name={"delete"}
-                      size={20}
-                      color={Colors.primary000}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-          </ScrollView>
+            </ScrollView>
+          </View>
+          <WarningModal
+            visible={isDeleteAccountModalVisible}
+            hideModal={hideDeleteAccountModal}
+            onPressButton={deleteUserAccount}
+            title={"Are you sure you want to delete this account?"}
+            descriptionValue={
+              "All your profile data and connections will be lost permanently"
+            }
+            buttonTitle={"Delete Account"}
+            skipTextEnabled={true}
+            skipTextValue={"Cancel & Go Back"}
+            onPressSkip={hideDeleteAccountModal}
+            isCloseIconVisible={false}
+          />
+          <WarningModal
+            visible={openPremiumModal}
+            hideModal={() => setOpenPremiumModal(false)}
+            onPressButton={() => setOpenPremiumModal(false)}
+            title={"Ops!"}
+            descriptionValue={"This feature is exclusive to Premium users."}
+            buttonTitle={"Upgrade to Premium"}
+            buttonSize={"small"}
+            skipTextEnabled={true}
+            skipTextValue={"Cancel & Go back"}
+            isCloseIconVisible={false}
+          />
         </View>
-        <WarningModal
-          visible={isDeleteAccountModalVisible}
-          hideModal={hideDeleteAccountModal}
-          onPressButton={deleteUserAccount}
-          title={"Are you sure you want to delete this account?"}
-          descriptionValue={
-            "All your profile data and connections will be lost permanently"
-          }
-          buttonTitle={"Delete Account"}
-          skipTextEnabled={true}
-          skipTextValue={"Cancel & Go Back"}
-          onPressSkip={hideDeleteAccountModal}
-          isCloseIconVisible={false}
-        />
-        <WarningModal
-          visible={openPremiumModal}
-          hideModal={() => setOpenPremiumModal(false)}
-          onPressButton={() => setOpenPremiumModal(false)}
-          title={"Ops!"}
-          descriptionValue={"This feature is exclusive to Premium users."}
-          buttonTitle={"Upgrade to Premium"}
-          buttonSize={"small"}
-          skipTextEnabled={true}
-          skipTextValue={"Cancel & Go back"}
-          isCloseIconVisible={false}
-        />
-      </View>
-    </View>
+      </ImageBackground>
+    </>
   );
 };
 

@@ -452,6 +452,7 @@ const MainProfilePreviewCard: FC<Props> = ({
                 <View>
                   <Image
                     style={imageContainer}
+                    resizeMode="cover"
                     source={{
                       uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
                     }}
@@ -479,14 +480,14 @@ const MainProfilePreviewCard: FC<Props> = ({
                       />
                     </View>
                   )}
-                  <View style={imageContentContainer}>
+                  <View style={[imageContentContainer]}>
                     <View style={{ flexDirection: "column" }}>
                       <Text style={contentTitleText}>
                         {item.profile.displayName}
                       </Text>
                       <View>
                         <Text style={subContentText}>
-                          Matching Percentage - {item.percentage}%
+                          Profile Completion - {item.profile.profilePercentage}%
                         </Text>
                       </View>
                     </View>
@@ -592,9 +593,10 @@ const MainProfilePreviewCard: FC<Props> = ({
       </GestureHandlerRootView>
       <View
         style={{
-          marginTop: -10,
+          marginTop: 5,
           marginBottom: 10,
           alignSelf: "center",
+          // backgroundColor: "blue",
         }}
       >
         <View style={actionWrapper}>

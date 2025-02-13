@@ -1,5 +1,11 @@
 import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
-import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+import {
+  ImageStyle,
+  Platform,
+  StyleSheet,
+  TextStyle,
+  ViewStyle,
+} from "react-native";
 
 interface Styles {
   container: ViewStyle;
@@ -24,6 +30,8 @@ export default (): Styles =>
     container: {
       backgroundColor: Colors.primary900,
       flex: 1,
+      paddingTop: Platform.OS === "ios" ? "8%" : "5%",
+      paddingBottom: "5%",
     },
     gradientView: {
       justifyContent: "center",
@@ -34,16 +42,17 @@ export default (): Styles =>
       height: "100%",
     },
     topGradientView: {
-      flex: 1,
-      position: "absolute",
-      top: 45,
+      // flexGrow: 1,
+      // position: "absolute",
+      // top: 45,
       width: "100%",
-      bottom: 50,
+      // bottom: 50,
     },
     navigationWrapper: {
       flexDirection: "row",
-      flex: 1,
+      // flex: 1,
       paddingHorizontal: 20,
+      paddingBottom: 10,
     },
     navigationText: {
       fontFamily: FontFamily.interRegular,
@@ -76,7 +85,6 @@ export default (): Styles =>
       fontSize: FontSize.sizeMediumLarge,
       textAlign: "center",
       fontWeight: "700",
-      
     },
     subContentText: {
       color: Colors.primary100,
