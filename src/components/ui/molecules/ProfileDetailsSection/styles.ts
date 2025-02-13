@@ -46,7 +46,7 @@ export default (): Styles =>
     },
     seeMoreWrapper: {
       flexDirection: "row",
-      paddingTop: 10,
+      paddingVertical: 5,
       alignSelf: "center",
     },
     seeMoreText: {

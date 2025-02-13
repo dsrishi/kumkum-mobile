@@ -1,3 +1,5 @@
+import { Dimensions } from "react-native";
+
 /* Colors */
 export const Colors = {
   primary000: "#FE0000",
@@ -22,12 +24,13 @@ export const Colors = {
 
 /* fonts */
 export const FontFamily = {
-  interRegular: "Sora-ExtraLight",//Figtree
+  interRegular: "Sora-ExtraLight", //Figtree
   SoraBold: "Sora-Bold",
 };
 
 /* font sizes */
 export const FontSize = {
+  sizeXXXS: 8,
   sizeXXS: 10,
   sizeXS: 12,
   sizeSmall: 14,
@@ -37,3 +40,5 @@ export const FontSize = {
   size50XL: 62,
   size64XL: 64,
 };
+
+export const windowWidth = Dimensions.get("window").width;

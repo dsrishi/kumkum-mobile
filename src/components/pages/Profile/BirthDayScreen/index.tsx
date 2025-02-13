@@ -237,6 +237,7 @@ const BirthDayScreen: FC = () => {
             theme={"dark"}
             date={date}
             onDateChange={setDate}
+            maximumDate={new Date()}
           />
           <View style={{ flexDirection: "row" }}>
             <Checkbox.Android

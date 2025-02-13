@@ -24,10 +24,10 @@ export default (): Styles =>
     container: {
       backgroundColor: Colors.primary900,
       flex: 1,
+      paddingVertical: "5%",
     },
     gradientView: {
-      justifyContent: "center",
-      alignItems: "center",
+      paddingBottom: "3%",
     },
     innerGradientView: {
       width: "100%",
@@ -35,16 +35,13 @@ export default (): Styles =>
     },
     topGradientView: {
       flex: 1,
-      position: "absolute",
-      top: Platform.OS === "ios" ? 90 : 50,
+      // position: "absolute",
+      // top: Platform.OS === "ios" ? 90 : 50,
       width: "100%",
-      bottom: 50,
+      // bottom: 50,
       paddingHorizontal: 20,
     },
-    profileImageSection: {
-      flex: 1,
-      top: -20,
-    },
+    profileImageSection: {},
     profileNameText: {
       color: Colors.primary100,
       fontFamily: FontFamily.interRegular,

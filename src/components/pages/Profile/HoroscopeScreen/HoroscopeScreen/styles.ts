@@ -73,6 +73,7 @@ export default (): Styles =>
       borderColor: Colors.primary100,
       borderRadius: 12,
       paddingHorizontal: 20,
+      paddingVertical: 20,
     },
     subHeading: {
       fontFamily: FontFamily.interRegular,

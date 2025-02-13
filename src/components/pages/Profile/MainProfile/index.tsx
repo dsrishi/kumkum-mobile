@@ -2,7 +2,14 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { BackHandler, Image, ScrollView, Text, View } from "react-native";
+import {
+  BackHandler,
+  Image,
+  ImageBackground,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import {
   LocationType,
   MainProfileType,
@@ -214,58 +221,58 @@ const MainProfileScreen: FC = () => {
     warningTextView,
     warningText,
   } = styles();
+
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View
-          style={{
-            top: 0,
-            position: "absolute",
-            width: "100%",
-            flexDirection: "row",
-            justifyContent: "flex-end",
-          }}
-        >
-          <NotificationIcon
-            newNotifications={!isNotification}
-            navigate={() => {
-              navigation.navigate(ScreenNames.NotificationScreen);
-            }}
-          />
-        </View>
-        <View style={profileImageSection}>
-          <View style={{ alignSelf: "center" }}>
-            <CircularProgressBar
-              progress={profileData[0]?.profilePercentage || 0}
-              size={100}
-              imageSource={{
-                uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+    <>
+      <ImageBackground
+        source={{ uri: '"../../../../assets/splash_gradient.png"' }}
+        style={container}
+      >
+        <View style={[topGradientView]}>
+          <View style={gradientView}>
+            <View
+              style={{
+                top: 0,
+                position: "absolute",
+                width: "100%",
+                flexDirection: "row",
+                justifyContent: "flex-end",
               }}
-              loading={isLoading}
-            />
+            >
+              <NotificationIcon
+                newNotifications={!isNotification}
+                navigate={() => {
+                  navigation.navigate(ScreenNames.NotificationScreen);
+                }}
+              />
+            </View>
+            <View style={profileImageSection}>
+              <View style={{ alignSelf: "center" }}>
+                <CircularProgressBar
+                  progress={profileData[0]?.profilePercentage || 0}
+                  size={100}
+                  imageSource={{
+                    uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+                  }}
+                  loading={isLoading}
+                />
+              </View>
+              <Text style={profileNameText}>
+                {profileData[0]?.displayName || ""}
+              </Text>
+              <ProfileOptions
+                onPressPreview={showProfilePreviewModal}
+                onPressEditProfile={navigateToEditProfile}
+                onPressSettings={navigateToSettings}
+              />
+            </View>
           </View>
-          <Text style={profileNameText}>
-            {profileData[0]?.displayName || ""}
-          </Text>
-          <ProfileOptions
-            onPressPreview={showProfilePreviewModal}
-            onPressEditProfile={navigateToEditProfile}
-            onPressSettings={navigateToSettings}
-          />
-        </View>
-        <View style={{ flex: 3, marginTop: 140 }}>
+
           <ScrollView
             showsVerticalScrollIndicator={false}
-            style={{ bottom: 80 }}
+            contentContainerStyle={{ flexGrow: 1 }}
           >
-            <View style={profileDetailsSection}>
+            <View>
               <ProfileDetailsSection
                 profileDetails={profileData[0]}
                 phone={phone}
@@ -275,7 +282,7 @@ const MainProfileScreen: FC = () => {
               />
             </View>
             {profileData[0]?.profilePercentage !== 100 && (
-              <View style={{ flex: 1, marginTop: 10 }}>
+              <View style={{ paddingVertical: 10 }}>
                 <View style={warningTextView}>
                   <IconI
                     name="warning-outline"
@@ -291,7 +298,7 @@ const MainProfileScreen: FC = () => {
               </View>
             )}
 
-            <View style={{ flex: 1, marginTop: 10 }}>
+            <View style={{ paddingVertical: 5 }}>
               <ProfileTaskSection
                 profileData={profileData}
                 uploadPictures={uploadPictures}
@@ -299,25 +306,17 @@ const MainProfileScreen: FC = () => {
               />
             </View>
           </ScrollView>
-        </View>
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
+
           <BottomNavigationBar screenName={BottomNavigationScreens.PROFILE} />
         </View>
-        <ProfilePreviewModal
-          visible={profilePreviewVisible}
-          hideModal={hideProfilePreviewModal}
-          profileData={profileData}
-          uploadPictures={uploadPictures}
-        />
-      </View>
-    </View>
+      </ImageBackground>
+      <ProfilePreviewModal
+        visible={profilePreviewVisible}
+        hideModal={hideProfilePreviewModal}
+        profileData={profileData}
+        uploadPictures={uploadPictures}
+      />
+    </>
   );
 };
 

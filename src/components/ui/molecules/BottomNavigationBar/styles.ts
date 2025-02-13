@@ -1,5 +1,11 @@
 import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
-import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
+import {
+  Dimensions,
+  ImageStyle,
+  StyleSheet,
+  TextStyle,
+  ViewStyle,
+} from "react-native";
 
 interface Styles {
   container: ViewStyle;
@@ -16,20 +22,24 @@ export default (): Styles =>
       borderColor: Colors.primary600,
       borderWidth: 0.6,
       borderRadius: 16,
-      paddingHorizontal: 10,
-      flex: 1,
+      // paddingHorizontal: 10,
+      width: "100%",
     },
     innerContainer: {
-      flex: 1,
+      display: "flex",
       flexDirection: "row",
-      justifyContent: "space-between",
-      paddingVertical: 10,
+      justifyContent: "space-around",
+      paddingVertical: "3%",
     },
     menuItemWrapper: {
+      display: "flex",
       flexDirection: "column",
       alignItems: "center",
-      paddingHorizontal: 12,
-      paddingVertical: 8,
+      gap: 10,
+      // paddingHorizontal: 12,
+      // paddingVertical: 8,
+      paddingHorizontal: "2%",
+      paddingVertical: "2%",
     },
     menuText: {
       color: Colors.primary100,
@@ -37,14 +47,20 @@ export default (): Styles =>
       fontSize: FontSize.sizeXXS,
       fontWeight: "400",
       lineHeight: 12.6,
-      paddingTop: 5,
+      // paddingTop: 5,
+      width: "100%",
+      textAlign: "center",
     },
     selectedMenuItemWrapper: {
+      display: "flex",
       flexDirection: "column",
       alignItems: "center",
-      paddingHorizontal: 10,
-      paddingVertical: 8,
+      // paddingHorizontal: 12,
+      // paddingVertical: 8,
+      paddingHorizontal: "2%",
+      paddingVertical: "2%",
       backgroundColor: Colors.primary000,
       borderRadius: 10,
+      gap: 10,
     },
   });

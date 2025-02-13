@@ -52,7 +52,7 @@ export default (): Styles =>
       fontWeight: "800",
     },
     Description: {
-      fontSize: FontSize.sizeMedium,
+      fontSize: FontSize.sizeSmall,
       color: Colors.primary100,
       lineHeight: 20,
       fontFamily: FontFamily.interRegular,

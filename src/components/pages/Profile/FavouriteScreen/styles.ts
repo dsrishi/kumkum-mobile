@@ -46,7 +46,7 @@ export default (): Styles =>
     headingWrapper: {
       flex: 2,
       marginHorizontal: 10,
-      paddingBottom: 20,
+      // paddingBottom: 20,
     },
     heading: {
       fontFamily: FontFamily.interRegular,
