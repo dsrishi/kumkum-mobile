@@ -21,14 +21,22 @@ import {
 import { useNavigation, useRoute } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
-import { BottomNavigationScreens } from "../../../constants";
+import { BottomNavigationScreens, InteractionType } from "../../../constants";
 import { Colors } from "../../../../globalStyles";
 import IconF from "react-native-vector-icons/Feather";
 import IconO from "react-native-vector-icons/Octicons";
 import ProfileDetailsSection from "../../ui/molecules/ProfileDetailsSection";
 import ProfileImageCarousel from "../../ui/molecules/ProfileImageCarosel";
-import { getProfilePictureById } from "../../../services/ProfileServices/ProfileService";
+import {
+  getProfilePictureById,
+  updateBlockReasonByUserId,
+} from "../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
+import WarningModal from "../../ui/organisms/WarningModal";
+import useGqlMutation from "../../../graphQl/useGqlMutations";
+import { CREATE_INTERACTION } from "../../../graphQl/MatchQueries/createInteraction";
+import { useToast } from "react-native-toast-notifications";
+import DTextInput from "../../ui/atoms/DTextInput";
 
 const ProfileDetailsScreen: FC = () => {
   const navigation =
@@ -40,6 +48,7 @@ const ProfileDetailsScreen: FC = () => {
     useRoute<
       BottomNavigationScreenProps<ScreenNames.ProfileDetailsScreen>["route"]
     >();
+  const toast = useToast();
 
   const { profileData, boyDetails, girlDetails } = route.params as {
     profileData: MatchProfileDataType;
@@ -50,6 +59,63 @@ const ProfileDetailsScreen: FC = () => {
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []
   );
+  const [blockModalVisible, setBlockModalVisible] = useState(false);
+  const [reason, setReason] = useState("");
+
+  const reasonInputText = (
+    <View style={{ paddingTop: 0, paddingBottom: 25, paddingHorizontal: 40 }}>
+      <DTextInput
+        placeholder="Reason"
+        value={reason}
+        onChangeText={(text) => setReason(text)}
+        placeholderTextColor={Colors.primary600}
+      />
+    </View>
+  );
+
+  const [
+    interaction,
+    { loading, data: interactionData, error: interactionError, reset },
+  ] = useGqlMutation(CREATE_INTERACTION);
+
+  const handleBlockUser = async () => {
+    try {
+      if (!loading && !interactionError) {
+        const variables = {
+          createInteractionInput: {
+            partnerId: profileData?.profile?.id,
+            interactionType: InteractionType.SUPER_DISLIKE,
+            matchedPercentage: 0,
+          },
+        };
+        await interaction({
+          variables,
+        }).then(async (res) => {
+          if (res.data && res?.data?.createInteraction?.success) {
+            const { error } = await updateBlockReasonByUserId(
+              profileData?.profile?.id,
+              reason
+            );
+            if (error) {
+              console.log("Error in updating block reason", error);
+            } else {
+              toast.show("User Blocked Successfully", {
+                type: "success",
+              });
+              setReason("");
+              navigation.goBack();
+            }
+          } else {
+            toast.show("Something went wrong!, try again later", {
+              type: "danger",
+            });
+          }
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const width = Dimensions.get("window").width;
 
@@ -107,18 +173,44 @@ const ProfileDetailsScreen: FC = () => {
         source={require("../../../assets/splash_gradient.png")}
         style={container}
       >
-        <TouchableOpacity
-          style={navigationWrapper}
-          onPress={() => navigation.goBack()}
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            width: "100%",
+            paddingHorizontal: 20,
+            paddingTop: 10,
+          }}
         >
-          <IconF
-            style={iconView}
-            name={"chevron-left"}
-            size={20}
-            color={Colors.primary600}
-          />
-          <Text style={navigationText}>Back</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={navigationWrapper}
+            onPress={() => navigation.goBack()}
+          >
+            <IconF
+              style={iconView}
+              name={"chevron-left"}
+              size={24}
+              color={Colors.primary100}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setBlockModalVisible(true)}
+            style={{
+              backgroundColor: Colors.primary000,
+              borderRadius: 20,
+              padding: 8,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
+            }}
+          >
+            <IconF name={"alert-circle"} size={20} color={Colors.primary300} />
+            <Text style={{ color: Colors.primary300, fontSize: 14 }}>
+              Block
+            </Text>
+          </TouchableOpacity>
+        </View>
 
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -133,15 +225,6 @@ const ProfileDetailsScreen: FC = () => {
               <Text style={contentTitleText}>
                 {profileData?.profile?.displayName || ""}
               </Text>
-              <View style={{ flexDirection: "row" }}>
-                {/* <IconO
-                    name="dot-fill"
-                    size={20}
-                    color={Colors.secondary000}
-                  />
-
-                  <Text style={subContentText}>Last seen Today</Text> */}
-              </View>
             </View>
             <View>
               <View style={percentageWrapper}>
@@ -175,6 +258,23 @@ const ProfileDetailsScreen: FC = () => {
           />
         </View>
       </ImageBackground>
+
+      <WarningModal
+        visible={blockModalVisible}
+        hideModal={() => {
+          setBlockModalVisible(false);
+          setReason("");
+        }}
+        onPressButton={handleBlockUser}
+        title="Block/Report User"
+        descriptionValue="Are you sure you want to block and report this user? This action cannot be undone."
+        buttonTitle="Block & Report"
+        buttonSize="small"
+        skipTextEnabled={true}
+        skipTextValue="Cancel"
+        onPressSkip={() => setBlockModalVisible(false)}
+        extra={reasonInputText}
+      />
     </>
   );
 };

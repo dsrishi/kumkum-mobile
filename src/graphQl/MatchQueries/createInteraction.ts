@@ -6,6 +6,7 @@ export const CREATE_INTERACTION = gql`
   ) {
     createInteraction(createInteractionInput: $createInteractionInput) {
       message
+      success
       data {
         message
         userInteractionType

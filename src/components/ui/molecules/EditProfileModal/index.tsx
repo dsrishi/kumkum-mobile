@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Pressable,
   Keyboard,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import DButton from "../../atoms/DButton";
 import React, { FC, useEffect, useMemo, useState } from "react";
@@ -67,6 +69,7 @@ import {
   updateUserPhone,
 } from "../../../../services/supabase/SupabaseAuth";
 import { updateProfilePercentageOnEdit } from "../../../../helpers/Utils/Utils";
+import { useKeyboard } from "@react-native-community/hooks";
 
 interface Props {
   title?: string;
@@ -888,6 +891,8 @@ const EditProfileModal: FC<Props> = ({
     setIsInfoVisible(false);
   };
 
+  const isKeyboardVisible = useKeyboard();
+
   return (
     <Portal>
       <Modal
@@ -896,34 +901,42 @@ const EditProfileModal: FC<Props> = ({
           resetFields();
           hideModal();
         }}
+        style={{
+          justifyContent: isKeyboardVisible?.keyboardShown
+            ? "flex-start"
+            : "center",
+        }}
         contentContainerStyle={modalContainer}
       >
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-          }}
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
-          {title && title === "Bio" ? (
-            <View
-              style={{
-                flexDirection: "column",
-                justifyContent: "flex-end",
-                width: "100%",
-                alignItems: "flex-end",
-              }}
-            >
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+            }}
+          >
+            {title && title === "Bio" ? (
               <View
                 style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
+                  flexDirection: "column",
+                  justifyContent: "flex-end",
                   width: "100%",
-                  alignItems: "center",
+                  alignItems: "flex-end",
                 }}
               >
-                <Text style={headingBioText}>Edit {title}</Text>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    width: "100%",
+                    alignItems: "center",
+                  }}
+                >
+                  <Text style={headingBioText}>Edit {title}</Text>
 
-                {/* <TouchableOpacity
+                  {/* <TouchableOpacity
   onPress={openAlTool}
   style={{
     width: 36,
@@ -940,110 +953,113 @@ const EditProfileModal: FC<Props> = ({
     style={{ width: 19, height: 19, alignSelf: "center" }}
   />
 </TouchableOpacity> */}
-                <View style={{ position: "relative" }}>
-                  <TouchableOpacity
-                    style={{
-                      backgroundColor: Colors.primary400,
-                      borderRadius: 12,
-                    }}
-                    onPress={() => {
-                      openAlTool();
-                      Keyboard.dismiss();
-                    }}
-                  >
-                    <IconI
-                      style={{ padding: 10 }}
-                      name="sparkles-outline"
-                      size={15}
-                      color={Colors.primary300}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
-              {isInfoVisible ? (
-                <TouchableOpacity
-                  onPress={onPressAiGenerate}
-                  style={{
-                    marginTop: 10,
-                    flexDirection: "row",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    backgroundColor: Colors.primary400,
-                    padding: 5,
-                    borderRadius: 12,
-
-                    gap: 5,
-                  }}
-                >
-                  <View style={{ alignSelf: "center" }}>
-                    <Text
+                  <View style={{ position: "relative" }}>
+                    <TouchableOpacity
                       style={{
-                        fontFamily: FontFamily.interRegular,
-                        fontSize: FontSize.sizeSmall,
-                        color: Colors.primary600,
-                        fontWeight: "400",
-                        lineHeight: 20,
+                        backgroundColor: Colors.primary400,
+                        borderRadius: 12,
+                      }}
+                      onPress={() => {
+                        openAlTool();
+                        Keyboard.dismiss();
                       }}
                     >
-                      Generate with AI
-                    </Text>
+                      <IconI
+                        style={{ padding: 10 }}
+                        name="sparkles-outline"
+                        size={15}
+                        color={Colors.primary300}
+                      />
+                    </TouchableOpacity>
                   </View>
-                  <View
+                </View>
+                {isInfoVisible ? (
+                  <TouchableOpacity
+                    onPress={onPressAiGenerate}
                     style={{
-                      borderRadius: 999,
-                      backgroundColor: Colors.secondary100,
-                      marginLeft: 5,
+                      marginTop: 10,
+                      flexDirection: "row",
                       justifyContent: "center",
-                      alignSelf: "center",
+                      alignItems: "center",
+                      backgroundColor: Colors.primary400,
+                      padding: 5,
+                      borderRadius: 12,
+
+                      gap: 5,
                     }}
                   >
-                    <IconI
-                      style={{ padding: 5 }}
-                      name="information"
-                      size={15}
-                      color={Colors.secondary300}
-                    />
-                  </View>
-                </TouchableOpacity>
-              ) : (
-                <View
-                  style={{
-                    padding: 5,
-                    height: 46,
-                  }}
-                ></View>
-              )}
-            </View>
-          ) : (
-            <Text style={headingText}>Edit {title}</Text>
-          )}
-        </View>
-        <View style={{ paddingTop: 10 }}>{setComponent()}</View>
-        <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
-          <DButton
-            title={
-              title === "Email Address" || title === "Phone Number"
-                ? "Next"
-                : "Save & Go back"
-            }
-            onPress={() => {
-              title === "Email Address" || title === "Phone Number"
-                ? navigateVerifyScreen()
-                : handleUpdate();
-            }}
-            isLoading={isLoading}
-            isPrimary
-          />
-          <Text
-            style={cancel}
-            onPress={() => {
-              resetFields();
-              hideModal();
-            }}
-          >
-            Discard changes & Go back
-          </Text>
-        </View>
+                    <View style={{ alignSelf: "center" }}>
+                      <Text
+                        style={{
+                          fontFamily: FontFamily.interRegular,
+                          fontSize: FontSize.sizeSmall,
+                          color: Colors.primary600,
+                          fontWeight: "400",
+                          lineHeight: 20,
+                        }}
+                      >
+                        Generate with AI
+                      </Text>
+                    </View>
+                    <View
+                      style={{
+                        borderRadius: 999,
+                        backgroundColor: Colors.secondary100,
+                        marginLeft: 5,
+                        justifyContent: "center",
+                        alignSelf: "center",
+                      }}
+                    >
+                      <IconI
+                        style={{ padding: 5 }}
+                        name="information"
+                        size={15}
+                        color={Colors.secondary300}
+                      />
+                    </View>
+                  </TouchableOpacity>
+                ) : (
+                  <View
+                    style={{
+                      padding: 5,
+                      height: 46,
+                    }}
+                  ></View>
+                )}
+              </View>
+            ) : (
+              <Text style={headingText}>Edit {title}</Text>
+            )}
+          </View>
+          <View style={{ paddingTop: isKeyboardVisible ? 0 : 10 }}>
+            {setComponent()}
+          </View>
+          <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
+            <DButton
+              title={
+                title === "Email Address" || title === "Phone Number"
+                  ? "Next"
+                  : "Save & Go back"
+              }
+              onPress={() => {
+                title === "Email Address" || title === "Phone Number"
+                  ? navigateVerifyScreen()
+                  : handleUpdate();
+              }}
+              isLoading={isLoading}
+              isPrimary
+            />
+            <Text
+              style={cancel}
+              onPress={() => {
+                resetFields();
+                hideModal();
+              }}
+            >
+              Discard changes & Go back
+            </Text>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
     </Portal>
   );

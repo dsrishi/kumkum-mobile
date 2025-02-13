@@ -630,6 +630,16 @@ export const findEmailIsExistOrNot = async (value: string) => {
   }
 };
 
+export const updateBlockReasonByUserId = async (userId:string,value: string) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ block_reason: value })
+    .eq("id", userId)
+    .select();
+
+  return { data, error };
+};
+
 export const updateDisplayNameWithValidate = async (value: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const findData = await findDisplayName(value);

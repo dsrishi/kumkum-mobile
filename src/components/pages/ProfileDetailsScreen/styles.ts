@@ -66,7 +66,6 @@ export default (): Styles =>
     },
     iconView: {
       alignSelf: "center",
-      paddingTop: 20,
     },
     carouselContainer: {
       flex: 1,

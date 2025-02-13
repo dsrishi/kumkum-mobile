@@ -28,6 +28,7 @@ import {
   getCurrentScreen,
   getFilteredValues,
   getProfileData,
+  updateBlockReasonByUserId,
   updateFcmToken,
 } from "../../../services/ProfileServices/ProfileService";
 import {
@@ -37,7 +38,7 @@ import {
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
-import { BottomNavigationScreens } from "../../../constants";
+import { BottomNavigationScreens, InteractionType } from "../../../constants";
 import { Colors } from "../../../../globalStyles";
 import { GET_MATCH_PROFILES } from "../../../graphQl/HoroscopeQueries/matchProfiles";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -48,12 +49,17 @@ import WarningModal from "../../ui/organisms/WarningModal";
 import styles from "./styles";
 import useGqlQuery from "../../../graphQl/useGqlQuery";
 import { useGlobalContext } from "../../../context/globalStore";
+import useGqlMutation from "../../../graphQl/useGqlMutations";
+import { CREATE_INTERACTION } from "../../../graphQl/MatchQueries/createInteraction";
+import { useToast } from "react-native-toast-notifications";
 
 const SuggestionsScreen: FC = () => {
   const navigation =
     useNavigation<
       BottomNavigationScreenProps<ScreenNames.SuggestionsScreen>["navigation"]
     >();
+
+  const toast = useToast();
 
   useEffect(() => {
     const backAction = () => {
@@ -320,6 +326,51 @@ const SuggestionsScreen: FC = () => {
     }
   };
 
+  const [
+    interaction,
+    { loading, data: interactionData, error: interactionError, reset },
+  ] = useGqlMutation(CREATE_INTERACTION);
+
+  const handleBlockUser = async (
+    userId: string,
+    matchedPercentage: number,
+    reason: string
+  ) => {
+    try {
+      if (!loading && !interactionError) {
+        const variables = {
+          createInteractionInput: {
+            partnerId: userId,
+            interactionType: InteractionType.SUPER_DISLIKE,
+            matchedPercentage: matchedPercentage,
+          },
+        };
+        await interaction({
+          variables,
+        }).then(async (res) => {
+          console.log('res', res);
+          if (res?.data && res?.data?.createInteraction?.success) {
+            const { error } = await updateBlockReasonByUserId(userId, reason);
+            if (error) {
+              console.log("Error in updating block reason", error);
+            } else {
+              toast.show("User Blocked Successfully", {
+                type: "success",
+              });
+              handleSwipe(currentIndex.current);
+            }
+          } else {
+            toast.show("Something went wrong!, try again later", {
+              type: "danger",
+            });
+          }
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const renderCard: ListRenderItem<MatchProfileDataType> = ({
     item,
     index,
@@ -329,6 +380,14 @@ const SuggestionsScreen: FC = () => {
       return null;
     }
 
+    if(loading){
+      return (
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+          <ActivityIndicator size="large" color={Colors.primary1000} />
+        </View>
+      );
+    }
+
     return (
       <MainProfilePreviewCard
         item={item}
@@ -336,6 +395,7 @@ const SuggestionsScreen: FC = () => {
         onPressHoroscope={navigateToProfileHoroscopeScreen}
         onPressViewMore={navigateToProfileDetails}
         navigateToMatchScreen={navigateToMatchScreen}
+        onBlockUser={handleBlockUser}
       />
     );
   };

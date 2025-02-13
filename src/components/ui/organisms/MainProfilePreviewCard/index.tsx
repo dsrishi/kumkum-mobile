@@ -5,7 +5,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { Dimensions, Image, TouchableOpacity, View } from "react-native";
+import { Dimensions, Image, Platform, TouchableOpacity, View } from "react-native";
 import { FC, useEffect, useState } from "react";
 import {
   Gesture,
@@ -40,6 +40,9 @@ import {
   fetchLocation,
   getAddressFromCoordinates,
 } from "../../../../helpers/LocationHelper/LocationHelper";
+import WarningModal from "../WarningModal";
+import IconF from "react-native-vector-icons/Feather";
+import DTextInput from "../../atoms/DTextInput";
 
 interface Props {
   item: MatchProfileDataType;
@@ -47,6 +50,7 @@ interface Props {
   onPressHoroscope: () => void;
   onPressViewMore: () => void;
   navigateToMatchScreen: (partnerId: string, percentage: number) => void;
+  onBlockUser?: (userId: string, matchedPercentage: number, reason: string) => void;
 }
 
 const MainProfilePreviewCard: FC<Props> = ({
@@ -55,10 +59,12 @@ const MainProfilePreviewCard: FC<Props> = ({
   onPressHoroscope,
   onPressViewMore,
   navigateToMatchScreen,
+  onBlockUser,
 }) => {
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []
   );
+  const [blockModalVisible, setBlockModalVisible] = useState(false);
   useEffect(() => {
     const fetchUploadPictures = async () => {
       await getProfilePictureById(item.profile.id).then((res) => {
@@ -295,6 +301,7 @@ const MainProfilePreviewCard: FC<Props> = ({
 
   const [location, setLocation] = useState<string>("");
   const [maritalStatus, setMaritalStatus] = useState<string>("");
+  const [reason, setReason] = useState("");
 
   type DetailItem = {
     icon: JSX.Element;
@@ -432,6 +439,17 @@ const MainProfilePreviewCard: FC<Props> = ({
       </View>
     ));
   };
+
+  const reasonInputText = (
+    <View style={{ paddingTop:0,paddingBottom: 25, paddingHorizontal: 40 }}>
+      <DTextInput
+        placeholder="Reason"
+        value={reason}
+        onChangeText={(text) => setReason(text)}
+        placeholderTextColor={Colors.primary600}
+      />
+    </View>
+  );
   return (
     <>
       <GestureHandlerRootView>
@@ -450,6 +468,25 @@ const MainProfilePreviewCard: FC<Props> = ({
                   <Text style={likeActionText}>Dislike</Text>
                 </Animated.View>
                 <View>
+                  <TouchableOpacity
+                    style={{
+                      position: "absolute",
+                      top: 10,
+                      right: 10,
+                      zIndex: 2,
+                      backgroundColor: Colors.primary000,
+                      borderRadius: 20,
+                      padding: 8,
+                    }}
+                    onPress={() => setBlockModalVisible(true)}
+                  >
+                    <IconF
+                      name="alert-circle"
+                      size={20}
+                      color={Colors.primary300}
+                    />
+                  </TouchableOpacity>
+
                   <Image
                     style={imageContainer}
                     resizeMode="cover"
@@ -622,6 +659,23 @@ const MainProfilePreviewCard: FC<Props> = ({
           </TouchableOpacity>
         </View>
       </View>
+      <WarningModal
+        visible={blockModalVisible}
+        hideModal={() => {setBlockModalVisible(false); setReason("")}}
+        onPressButton={() => {
+          if (onBlockUser) {
+            onBlockUser(item?.profile?.id, item?.percentage,reason);
+          }
+        }}
+        title="Block/Report User"
+        descriptionValue="Are you sure you want to block and report this user? This action cannot be undone."
+        buttonTitle="Block & Report"
+        buttonSize="small"
+        skipTextEnabled={true}
+        skipTextValue="Cancel"
+        extra={reasonInputText}
+        onPressSkip={() => setBlockModalVisible(false)}
+      />
     </>
   );
 };

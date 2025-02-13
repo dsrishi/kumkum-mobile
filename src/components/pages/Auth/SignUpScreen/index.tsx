@@ -124,10 +124,11 @@ const SignUpScreen: FC = () => {
     });
   };
 
-  const navigateToSignUp = (
-    screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
-  ) => {
-    navigation.navigate(screen);
+
+  const navigateToSignUp = (screen : ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen) => {
+    if (screen === ScreenNames.SummaryScreen || screen ===  ScreenNames.SuggestionsScreen) {
+      navigation.navigate(screen);
+    }
   };
 
   const onPressSignUp = () => {
@@ -281,7 +282,10 @@ const SignUpScreen: FC = () => {
             <Text style={heading}>Sign Up to KumKum</Text>
             <KeyboardHiddenContent>
               <View style={socialLoginSection}>
-                <SocialLoginSection navigationFunction={navigateToSignUp} />
+                <SocialLoginSection
+                  isSignUp={true}
+                  navigationFunction={navigateToSignUp}
+                />
               </View>
               <View style={dividerWrapper}>
                 <View style={filterDivider} />
