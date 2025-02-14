@@ -32,13 +32,12 @@ export const signUpWithEmail = async (email: string, password: string) => {
   const { data: profileData, error: profileError } = await supabase
     .from("profiles")
     .select("id")
-    .eq("email", email?.trim()?.toLowerCase())
-    .single();
+    .eq("email", email?.trim()?.toLowerCase());
 
   if (profileError) {
     return { user: null, error: profileError };
   } else {
-    if (profileData?.id) {
+    if (profileData && profileData.length > 0 && profileData[0]?.id) {
       return { user: null, error: { message: "User already registered" } };
     } else {
       const {
@@ -229,13 +228,12 @@ export const signInWithGoogle = async (
         const { data: profileData, error: profileError } = await supabase
           .from("profiles")
           .select("id")
-          .eq("email", userInfo?.user?.email?.trim()?.toLowerCase())
-          .single();
+          .eq("email", userInfo?.user?.email?.trim()?.toLowerCase());
 
         if (profileError) {
           return { screen: null, error: profileError };
         } else {
-          if (profileData?.id) {
+          if (profileData && profileData.length > 0 && profileData[0]?.id) {
             return {
               screen: null,
               error: { message: "User already registered" },
@@ -378,13 +376,12 @@ export const signInWithApple = async (isSignUp: boolean) =>
         const { data: profileData, error: profileError } = await supabase
           .from("profiles")
           .select("id")
-          .eq("email", email?.trim()?.toLowerCase())
-          .single();
+          .eq("email", email?.trim()?.toLowerCase());
 
         if (profileError) {
           return { screen: null, error: profileError };
         } else {
-          if (profileData?.id) {
+          if (profileData && profileData?.length > 0 && profileData[0]?.id) {
             return {
               screen: null,
               error: { message: "User already registered" },
@@ -547,13 +544,12 @@ export const signInWithFacebook = async (isSignUp: boolean) =>
         const { data: profileData, error: profileError } = await supabase
           .from("profiles")
           .select("id")
-          .eq("email", email?.trim()?.toLowerCase())
-          .single();
+          .eq("email", email?.trim()?.toLowerCase());
 
         if (profileError) {
           return { screen: null, error: profileError };
         } else {
-          if (profileData?.id) {
+          if (profileData && profileData.length > 0 && profileData[0]?.id) {
             return {
               screen: null,
               error: { message: "User already registered" },

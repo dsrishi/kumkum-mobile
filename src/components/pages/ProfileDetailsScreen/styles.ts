@@ -51,7 +51,7 @@ export default (): Styles =>
     navigationWrapper: {
       flexDirection: "row",
       // flex: 1,
-      paddingHorizontal: 20,
+      // paddingHorizontal: 20,
       paddingBottom: 10,
     },
     navigationText: {

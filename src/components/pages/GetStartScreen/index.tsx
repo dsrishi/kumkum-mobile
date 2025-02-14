@@ -1,13 +1,23 @@
 import { AuthStackScreenProps, ScreenNames } from "../../../navigationTypes";
-import { Alert, BackHandler, Image, Platform, Text, TouchableOpacity, View } from "react-native";
+import {
+  Alert,
+  BackHandler,
+  Dimensions,
+  Image,
+  Platform,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { FC, useEffect } from "react";
 import LinearGradient from "react-native-linear-gradient";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
-import ExitApp from 'react-native-exit-app';
+import ExitApp from "react-native-exit-app";
 
 const GetStartScreen: FC = () => {
+  const { width, height } = Dimensions.get("screen");
   const {
     container,
     innerContainer,
@@ -23,45 +33,41 @@ const GetStartScreen: FC = () => {
     disabledButton,
     disabledButtonText,
     gradientView,
-  } = styles();
+  } = styles(height);
 
   const navigation =
     useNavigation<
       AuthStackScreenProps<ScreenNames.GetStartScreen>["navigation"]
     >();
 
-    const exitApp = () => {
-      if (Platform.OS === 'android') {
-        BackHandler.exitApp();
-      } else if (Platform.OS === 'ios') {
-        ExitApp.exitApp();
-      }
+  const exitApp = () => {
+    if (Platform.OS === "android") {
+      BackHandler.exitApp();
+    } else if (Platform.OS === "ios") {
+      ExitApp.exitApp();
+    }
+  };
+
+  useEffect(() => {
+    const backAction = () => {
+      Alert.alert("Exit App", "Are you sure you want to exit the app?", [
+        { text: "No", style: "cancel", onPress: () => {} },
+        {
+          text: "Yes",
+          style: "destructive",
+          onPress: () => exitApp(),
+        },
+      ]);
+      return true;
     };
 
-    useEffect(() => {
-      const backAction = () => {
-        Alert.alert(
-          'Exit App',
-          'Are you sure you want to exit the app?',
-          [
-            { text: 'No', style: 'cancel', onPress: () => {} },
-            {
-              text: 'Yes',
-              style: 'destructive',
-              onPress: () => exitApp(),
-            },
-          ]
-        );
-        return true;
-      };
-  
-      const backHandler = BackHandler.addEventListener(
-        'hardwareBackPress',
-        backAction,
-      );
-  
-      return () => backHandler.remove();
-    }, [])
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, []);
 
   const onPressLogIn = () => {
     navigation.navigate(ScreenNames.LogInScreen);
@@ -83,7 +89,7 @@ const GetStartScreen: FC = () => {
         <View style={collageImageView}>
           <Image
             style={collageImage}
-            resizeMode="cover"
+            resizeMode={height > 800 ? "cover" : "contain"}
             source={require("../../../assets/newBrand/get_start_collage.png")}
           />
         </View>

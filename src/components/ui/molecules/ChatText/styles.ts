@@ -21,7 +21,7 @@ interface Styles {
 export default (): Styles =>
   StyleSheet.create({
     container: {
-      marginTop: 10,
+      marginTop: 3,
     },
     chatWrapper: {
       flexDirection: "row",

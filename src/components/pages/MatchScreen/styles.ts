@@ -139,8 +139,8 @@ export default (): Styles =>
       alignSelf: "center",
     },
     cardImage: {
-      width: 183,
-      height: 249,
+      width: "100%",
+      height: "100%",
       borderRadius: 16,
     },
     cardNameText: {

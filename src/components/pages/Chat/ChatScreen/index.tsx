@@ -298,12 +298,12 @@ const ChatScreen: FC = () => {
                 ([date, dateMessages]) => (
                   <View key={date}>
                     <DateSeparator date={date} />
-                    {dateMessages.map((message, index) => (
+                    {dateMessages?.map((message, index) => (
                       <View key={index}>
                         <ChatText
-                          message={message.message}
-                          isUser={message.profileId === userId}
-                          isRead={message.isRead}
+                          message={message?.message}
+                          isUser={message?.profileId === userId}
+                          isRead={message?.isRead}
                           isReadShow={chatEnableRead}
                           type={message.type}
                           partnerImage={String(

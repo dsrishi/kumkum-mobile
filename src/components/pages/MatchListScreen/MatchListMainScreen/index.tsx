@@ -151,7 +151,7 @@ const MatchMainScreen: FC = () => {
           <View style={{ flex: 6 }}>
             <ScrollView
               showsVerticalScrollIndicator={false}
-              style={{ maxHeight: "85%" }}
+              style={{ flexGrow: 1 }}
             >
               {matchedProfiles &&
                 matchedProfiles?.matches?.data.map((profile: any) => (
@@ -161,23 +161,20 @@ const MatchMainScreen: FC = () => {
                     displayName={profile.displayName}
                     dateOfBirth={profile.dateOfBirth}
                     bio={profile.bio}
-                    percentage={profile.score}
+                    percentage={
+                      profile?.score
+                        ? profile.score > 100
+                          ? 100
+                          : profile.score
+                        : 0
+                    }
                     onPressChat={createMessageRoom}
                   />
                 ))}
             </ScrollView>
           </View>
 
-          <View
-            style={{
-              bottom: 0,
-              position: "absolute",
-              width: "100%",
-              alignSelf: "center",
-            }}
-          >
-            <BottomNavigationBar screenName={BottomNavigationScreens.MATCHES} />
-          </View>
+          <BottomNavigationBar screenName={BottomNavigationScreens.MATCHES} />
         </View>
       </ImageBackground>
     </>

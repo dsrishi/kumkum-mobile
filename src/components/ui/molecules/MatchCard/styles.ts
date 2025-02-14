@@ -20,7 +20,7 @@ interface Styles {
   detailsText: TextStyle;
 }
 
-export default (): Styles =>
+export default (width: number, height: number): Styles =>
   StyleSheet.create({
     cardContainer: {
       backgroundColor: Colors.primary400,
@@ -41,7 +41,7 @@ export default (): Styles =>
     },
     cardImage: {
       width: "100%",
-      height: 263,
+      height: "100%",
       borderRadius: 16,
       overflow: "hidden",
     },
@@ -75,9 +75,9 @@ export default (): Styles =>
     },
     matchPercentageText: {
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeSmall,
+      fontSize: FontSize.sizeXXS,
       color: Colors.primary300,
-      fontWeight: "600",
+      fontWeight: "bold",
       lineHeight: 20,
     },
     detailRowWrapper: {

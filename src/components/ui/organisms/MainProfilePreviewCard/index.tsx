@@ -470,7 +470,10 @@ const MainProfilePreviewCard: FC<Props> = ({
         <RadioButton.Android
           value="child_safety_concerns"
           status={checked === "child_safety_concerns" ? "checked" : "unchecked"}
-          onPress={() => {setChecked("child_safety_concerns"); setReason("Child safety concerns")}}
+          onPress={() => {
+            setChecked("child_safety_concerns");
+            setReason("Child safety concerns");
+          }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -501,7 +504,10 @@ const MainProfilePreviewCard: FC<Props> = ({
               ? "checked"
               : "unchecked"
           }
-          onPress={() => {setChecked("harassment_or_inappropriate_behavior"); setReason("Harassment or Inappropriate behavior")}}
+          onPress={() => {
+            setChecked("harassment_or_inappropriate_behavior");
+            setReason("Harassment or Inappropriate behavior");
+          }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -532,7 +538,10 @@ const MainProfilePreviewCard: FC<Props> = ({
               ? "checked"
               : "unchecked"
           }
-          onPress={() => {setChecked("fake_profiles_or_misrepresentation"); setReason("Fake profiles or misrepresentation")}}
+          onPress={() => {
+            setChecked("fake_profiles_or_misrepresentation");
+            setReason("Fake profiles or misrepresentation");
+          }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -559,7 +568,10 @@ const MainProfilePreviewCard: FC<Props> = ({
         <RadioButton.Android
           value="others"
           status={checked === "others" ? "checked" : "unchecked"}
-          onPress={() => {setChecked("others"); setReason("")}}
+          onPress={() => {
+            setChecked("others");
+            setReason("");
+          }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -680,7 +692,13 @@ const MainProfilePreviewCard: FC<Props> = ({
               <View style={descriptionWrapper}>
                 <View style={{ flexDirection: "row" }}>
                   <Text>👋</Text>
-                  <Text style={descriptionText}>{item.profile.bio}</Text>
+                  <Text
+                    numberOfLines={2}
+                    ellipsizeMode="tail"
+                    style={descriptionText}
+                  >
+                    {item.profile.bio}
+                  </Text>
                 </View>
               </View>
               <View style={{ alignSelf: "center" }}>

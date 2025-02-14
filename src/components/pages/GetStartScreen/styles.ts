@@ -18,11 +18,13 @@ interface Styles {
   gradientView: ViewStyle;
 }
 
-export default (): Styles =>
+export default (height: number): Styles =>
   StyleSheet.create({
     container: {
       backgroundColor: Colors.primary900,
       flex: 1,
+      flexDirection: "column",
+      justifyContent: "space-around",
     },
     innerContainer: {
       paddingHorizontal: 40,
@@ -44,9 +46,9 @@ export default (): Styles =>
     },
     heading: {
       paddingTop: 10,
-      fontSize: FontSize.size64XL,
+      fontSize: height > 800 ? FontSize.size64XL : 50,
       color: Colors.kPrimary000,
-      lineHeight: 56,
+      lineHeight: height > 800 ? 56 : 44,
       fontFamily: FontFamily.interRegular,
       textAlign: "center",
       fontWeight: "800",

@@ -1,4 +1,4 @@
-import { ImageBackground, Text, View } from "react-native";
+import { Dimensions, ImageBackground, Text, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 
 import { Colors } from "../../../../../globalStyles";
@@ -26,6 +26,7 @@ const MatchCard: FC<Props> = ({
   percentage,
   onPressChat,
 }) => {
+  const { width, height } = Dimensions.get("screen");
   const {
     cardContainer,
     matchCardInner,
@@ -37,7 +38,7 @@ const MatchCard: FC<Props> = ({
     percentageTextWrapper,
     detailRowWrapper,
     detailsText,
-  } = styles();
+  } = styles(width, height);
 
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []

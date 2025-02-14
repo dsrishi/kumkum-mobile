@@ -362,6 +362,7 @@ const ProfileDetailsSection: FC<Props> = ({
              
             </View>
           </View> */}
+
           {isInProfileDetailsPage ? (
             <View style={detailRowWrapper}>
               <View

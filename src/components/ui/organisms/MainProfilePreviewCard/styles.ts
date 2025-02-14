@@ -46,7 +46,7 @@ export default (width: number, height: number): Styles =>
       padding: "2%",
     },
     imageContainer: {
-      height: height * (430 / 1000), //560
+      height: height * (height > 800 ? 430 / 1000 : 350 / 1000), //560
       width: "100%",
       borderTopLeftRadius: 16,
       borderTopRightRadius: 16,
