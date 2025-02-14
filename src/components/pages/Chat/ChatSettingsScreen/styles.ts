@@ -85,9 +85,7 @@ export default (): Styles =>
     },
     navigationWrapper: {
       flexDirection: "row",
-      flex: 1,
-      paddingTop: 10,
-      marginBottom: 20,
+      marginBottom: 10,
     },
     profileTaskWrapper: {
       flexDirection: "row",

@@ -6,6 +6,7 @@ import {
   Dimensions,
   Image,
   ImageBackground,
+  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -152,6 +153,8 @@ const EditProfileScreen: FC = () => {
     redDivider,
     whiteDivider,
   } = styles(progressBarWidth, progressPadding);
+
+  const { width, height } = Dimensions.get("screen");
   return (
     <>
       <ImageBackground
@@ -166,7 +169,9 @@ const EditProfileScreen: FC = () => {
             color={Colors.primary000}
           />
         ) : (
-          <View style={topGradientView}>
+          <View style={[topGradientView,{
+            paddingTop : height > 800 ? Platform.OS === 'ios' ? '8%' : '5%' : 0
+          }]}>
             <View style={headingContainer}>
               <TouchableOpacity
                 style={navigationWrapper}

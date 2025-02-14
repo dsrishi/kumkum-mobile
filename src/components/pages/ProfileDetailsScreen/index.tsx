@@ -6,6 +6,7 @@ import {
   Dimensions,
   Image,
   ImageBackground,
+  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -295,6 +296,7 @@ const ProfileDetailsScreen: FC = () => {
     descriptionWrapper,
     descriptionText,
   } = styles();
+  const {height } = Dimensions.get("screen");
   return (
     <>
       <ImageBackground
@@ -309,7 +311,7 @@ const ProfileDetailsScreen: FC = () => {
             alignItems: "center",
             width: "100%",
             paddingHorizontal: 20,
-            paddingTop: 10,
+            paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
           }}
         >
           <TouchableOpacity

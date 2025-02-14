@@ -78,8 +78,7 @@ export default (): Styles =>
     },
     navigationWrapper: {
       flexDirection: "row",
-      flex: 1,
-      paddingTop: 10,
+      paddingBottom: 10,
     },
     readSubHeading: {
       fontFamily: FontFamily.interRegular,

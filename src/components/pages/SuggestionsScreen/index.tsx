@@ -1,10 +1,12 @@
 import {
   ActivityIndicator,
   BackHandler,
+  Dimensions,
   FlatList,
   Image,
   ImageBackground,
   ListRenderItem,
+  Platform,
   Text,
   TouchableOpacity,
   View,
@@ -511,13 +513,22 @@ const SuggestionsScreen: FC = () => {
     topGradientView,
     filterIconWrapper,
   } = styles();
+
+  const { width, height } = Dimensions.get("screen");
   return (
     <>
       <ImageBackground
         source={require("../../../assets/splash_gradient.png")}
         style={container}
       >
-        <View style={topGradientView}>
+        <View
+          style={[
+            topGradientView,
+            {
+              paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
+            },
+          ]}
+        >
           {!MatchProfileResponseType?.matchProfile?.data ? (
             <>
               <TouchableOpacity

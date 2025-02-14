@@ -294,7 +294,7 @@ const ChatScreen: FC = () => {
               matchedDate={new Date(messages[0]?.timestamp)}
             />
             <View>
-              {Object.entries(groupMessagesByDate(messages)).map(
+              {Object?.entries(groupMessagesByDate(messages)).map(
                 ([date, dateMessages]) => (
                   <View key={date}>
                     <DateSeparator date={date} />
@@ -305,12 +305,12 @@ const ChatScreen: FC = () => {
                           isUser={message?.profileId === userId}
                           isRead={message?.isRead}
                           isReadShow={chatEnableRead}
-                          type={message.type}
+                          type={message?.type}
                           partnerImage={String(
-                            chatRoomDetails.partner.profile_pictures[
-                              chatRoomDetails.partner.profile_pictures.length -
+                            chatRoomDetails?.partner?.profile_pictures[
+                              chatRoomDetails?.partner?.profile_pictures.length -
                                 1
-                            ].blobUrl
+                            ]?.blobUrl
                           )}
                         />
                       </View>

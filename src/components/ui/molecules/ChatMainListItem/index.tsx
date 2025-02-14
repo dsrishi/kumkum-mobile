@@ -97,14 +97,14 @@ const ChatMainListItem: FC<Props> = ({
           </Text>
         </View>
         <View style={timeAndCountWrapper}>
-          {lastMessage?.lastMessageTime ||
-            (defaultLastMessageTime && (
+          {(lastMessage?.lastMessageTime || defaultLastMessageTime) &&
+             (
               <Text style={timeText}>
                 {convertDateToMinutes(
                   lastMessage?.lastMessageTime || defaultLastMessageTime || ""
                 )}
               </Text>
-            ))}
+            )}
           {unreadCount > 0 && (
             <View style={countTextView}>
               <Text style={countText}>{unreadCount || 0}</Text>

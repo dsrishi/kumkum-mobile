@@ -4,8 +4,10 @@ import {
 } from "../../../../navigationTypes";
 import {
   BackHandler,
+  Dimensions,
   Image,
   ImageBackground,
+  Platform,
   ScrollView,
   Text,
   View,
@@ -222,13 +224,22 @@ const MainProfileScreen: FC = () => {
     warningText,
   } = styles();
 
+  const { width, height } = Dimensions.get("screen");
+
   return (
     <>
       <ImageBackground
         source={require("../../../../assets/splash_gradient.png")}
         style={container}
       >
-        <View style={[topGradientView]}>
+        <View
+          style={[
+            topGradientView,
+            {
+              paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
+            },
+          ]}
+        >
           <View style={gradientView}>
             <View
               style={{

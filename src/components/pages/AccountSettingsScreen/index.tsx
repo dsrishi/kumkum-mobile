@@ -2,7 +2,16 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import {
+  Dimensions,
+  Image,
+  ImageBackground,
+  Platform,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import React, { FC, useCallback, useState } from "react";
 import {
   useFocusEffect,
@@ -131,108 +140,108 @@ const AccountSettingsScreen: FC = () => {
     iconView,
     navigationText,
   } = styles();
+
+  const { width, height } = Dimensions.get("screen");
   return (
-    <View style={container}>
-     
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-      <View>
-            <TouchableOpacity
-              style={navigationWrapper}
-              onPress={() => navigation.goBack()}
-            >
-              <IconF
-                style={iconView}
-                name={"chevron-left"}
-                size={20}
-                color={Colors.primary600}
-              />
-              <Text style={navigationText}>Back</Text>
-            </TouchableOpacity>
-          </View>
-        {!(_response && _response?.data?.length) ? (
-          <View style={headingWrapper}>
-            <Text style={heading}>
-              {isUnmatched
-                ? "No Unmatched Users"
-                : "No Profiles I didn’t want to see again"}{" "}
-              👀
-            </Text>
-            <Text style={subHeading}>
-              {isUnmatched
-                ? `You don't have any unmatched users.`
-                : `You don't have any profiles you didn't want to see again.`}
-            </Text>
-          </View>
-        ) : (
-          <View style={headingWrapper}>
-            <Text style={heading}>
-              {isUnmatched
-                ? `Unmatched Users`
-                : `Profiles I didn’t want to see again`}
-            </Text>
-            <Text style={subHeading}>
-              {isUnmatched
-                ? `You've unmatched these Users during your chats.`
-                : `You've Super Disliked these Users during browsing your profile suggestions.`}
-            </Text>
-          </View>
-        )}
-        <View style={{ flex: 6 }}>
-          {isLoading ? (
-            _response && (
-              <ActivityIndicator
-                style={{
-                  alignSelf: "center",
-                  justifyContent: "center",
-                  flex: 8,
-                }}
-                size="large"
-                animating={true}
-                color={Colors.primary000}
-              />
-            )
+    <>
+      <ImageBackground
+        source={require("../../../assets/splash_gradient.png")}
+        style={container}
+      >
+        <View style={[topGradientView, {
+              paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
+            },]}>
+          <TouchableOpacity
+            style={navigationWrapper}
+            onPress={() => navigation.goBack()}
+          >
+            <IconF
+              style={iconView}
+              name={"chevron-left"}
+              size={20}
+              color={Colors.primary600}
+            />
+            <Text style={navigationText}>Back</Text>
+          </TouchableOpacity>
+
+          {!(_response && _response?.data?.length) ? (
+            <View style={headingWrapper}>
+              <Text style={heading}>
+                {isUnmatched
+                  ? "No Unmatched Users"
+                  : "No Profiles I didn’t want to see again"}{" "}
+                👀
+              </Text>
+              <Text style={subHeading}>
+                {isUnmatched
+                  ? `You don't have any unmatched users.`
+                  : `You don't have any profiles you didn't want to see again.`}
+              </Text>
+            </View>
           ) : (
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              style={{ maxHeight: "85%", marginTop: isUnmatched ? 0 : 15 }}
-            >
-              {_response &&
-                _response?.data?.length > 0 &&
-                _response?.data?.map((profile: any) => (
-                  <AccountSettingCard
-                    key={profile.id}
-                    id={profile.id}
-                    chatId={profile?.chatId}
-                    isUnmatched={isUnmatched}
-                    displayName={profile.displayName}
-                    dateOfBirth={profile.dateOfBirth}
-                    bio={profile.bio}
-                    percentage={profile.score}
-                    btnTitle={
-                      isUnmatched ? "Revive Unmatch" : "Undo Super Dislike"
-                    }
-                    onPress={onPress}
-                    onViewMore={onViewMore}
-                  />
-                ))}
-            </ScrollView>
+            <View style={headingWrapper}>
+              <Text style={heading}>
+                {isUnmatched
+                  ? `Unmatched Users`
+                  : `Profiles I didn’t want to see again`}
+              </Text>
+              <Text style={subHeading}>
+                {isUnmatched
+                  ? `You've unmatched these Users during your chats.`
+                  : `You've Super Disliked these Users during browsing your profile suggestions.`}
+              </Text>
+            </View>
           )}
+          <View style={{ flex: 6 }}>
+            {isLoading ? (
+              _response && (
+                <ActivityIndicator
+                  style={{
+                    alignSelf: "center",
+                    justifyContent: "center",
+                    flex: 8,
+                  }}
+                  size="large"
+                  animating={true}
+                  color={Colors.primary000}
+                />
+              )
+            ) : (
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                style={{ flexGrow: 1  }}
+              >
+                {_response &&
+                  _response?.data?.length > 0 &&
+                  _response?.data?.map((profile: any) => (
+                    <AccountSettingCard
+                      key={profile.id}
+                      id={profile.id}
+                      chatId={profile?.chatId}
+                      isUnmatched={isUnmatched}
+                      displayName={profile.displayName}
+                      dateOfBirth={profile.dateOfBirth}
+                      bio={profile.bio}
+                      percentage={profile.score}
+                      btnTitle={
+                        isUnmatched ? "Revive Unmatch" : "Undo Super Dislike"
+                      }
+                      onPress={onPress}
+                      onViewMore={onViewMore}
+                    />
+                  ))}
+              </ScrollView>
+            )}
+          </View>
         </View>
-      </View>
-      <ProfilePreviewModal
-        visible={userPreviewVisible}
-        hideModal={hideProfilePreviewModal}
-        profileData={userData}
-        uploadPictures={uploadPictures}
-      />
-    </View>
+        <ProfilePreviewModal
+          visible={userPreviewVisible}
+          hideModal={hideProfilePreviewModal}
+          profileData={userData}
+          uploadPictures={uploadPictures}
+        />
+      </ImageBackground>
+    </>
   );
 };
 

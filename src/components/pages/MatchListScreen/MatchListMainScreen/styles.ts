@@ -44,7 +44,6 @@ export default (): Styles =>
       justifyContent: "space-between",
     },
     headingWrapper: {
-      flex: 1,
       marginHorizontal: 5,
       marginTop: 10,
     },

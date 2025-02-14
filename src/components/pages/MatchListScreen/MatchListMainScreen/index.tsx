@@ -2,7 +2,15 @@ import {
   BottomNavigationScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { Image, ImageBackground, ScrollView, Text, View } from "react-native";
+import {
+  Dimensions,
+  Image,
+  ImageBackground,
+  Platform,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import React, { FC, useCallback, useEffect, useState } from "react";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
@@ -86,13 +94,22 @@ const MatchMainScreen: FC = () => {
     heading,
     subHeading,
   } = styles();
+
+  const { width, height } = Dimensions.get("screen");
   return (
     <>
       <ImageBackground
         source={require("../../../../assets/splash_gradient.png")}
         style={container}
       >
-        <View style={topGradientView}>
+        <View
+          style={[
+            topGradientView,
+            {
+              paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
+            },
+          ]}
+        >
           {!matchedProfiles?.matches?.data?.length ? (
             <View
               style={[

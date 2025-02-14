@@ -16,6 +16,8 @@ import {
   View,
   ActivityIndicator,
   ImageBackground,
+  Dimensions,
+  Platform,
 } from "react-native";
 import React, { FC, useCallback, useEffect, useState } from "react";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -198,13 +200,22 @@ const ChatMainScreen: FC = () => {
     headingWrapper,
     heading,
   } = styles();
+
+  const { width, height } = Dimensions.get("screen");
   return (
     <>
       <ImageBackground
         source={require("../../../../assets/splash_gradient.png")}
         style={container}
       >
-        <View style={[topGradientView]}>
+        <View
+          style={[
+            topGradientView,
+            {
+              paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
+            },
+          ]}
+        >
           <View style={{ paddingBottom: "5%" }}>
             <Text style={heading}>Messages</Text>
           </View>

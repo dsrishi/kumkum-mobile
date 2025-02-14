@@ -6,6 +6,7 @@ import {
   Dimensions,
   Image,
   ImageBackground,
+  Platform,
   Pressable,
   ScrollView,
   Switch,
@@ -206,13 +207,17 @@ const SettingsScreen: FC = () => {
     itemDescription,
     toggleView,
   } = styles();
+
+  const { width, height } = Dimensions.get("screen");
   return (
     <>
       <ImageBackground
         source={require("../../../assets/splash_gradient.png")}
         style={container}
       >
-        <View style={topGradientView}>
+        <View style={[topGradientView, {
+             paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
+            }]}>
           <TouchableOpacity
             style={navigationWrapper}
             onPress={() => navigation.goBack()}
