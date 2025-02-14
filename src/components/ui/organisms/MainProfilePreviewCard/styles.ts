@@ -30,23 +30,24 @@ interface Styles {
 export default (width: number, height: number): Styles =>
   StyleSheet.create({
     modalContainer: {
-      backgroundColor: Colors.secondary100,
+      // backgroundColor: Colors.secondary100,
       borderRadius: 10,
       borderWidth: 0.2,
       borderColor: Colors.primary300,
-      padding: 20,
-      marginTop: 20,
-      marginBottom: 20,
+      // padding: 20,
+      // marginTop: 20,
+      // marginBottom: 20,
       minHeight: height - 400, //330
+      padding: "1%",
     },
     modalWrapper: {
       alignSelf: "center",
       justifyContent: "center",
-      flex: 1,
+      padding: "2%",
     },
     imageContainer: {
-      height: height - 650, //560
-      width: width - 70,
+      height: height * (430 / 1000), //560
+      width: "100%",
       borderTopLeftRadius: 16,
       borderTopRightRadius: 16,
     },
@@ -72,7 +73,7 @@ export default (width: number, height: number): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       textAlign: "center",
-      lineHeight: 20,
+      // lineHeight: 20,
       fontWeight: "300",
     },
     percentageWrapper: {

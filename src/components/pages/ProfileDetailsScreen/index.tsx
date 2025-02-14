@@ -203,6 +203,7 @@ const ProfileDetailsScreen: FC = () => {
               flexDirection: "row",
               alignItems: "center",
               gap: 4,
+              marginBottom: 10,
             }}
           >
             <IconF name={"alert-circle"} size={20} color={Colors.primary300} />
@@ -226,12 +227,11 @@ const ProfileDetailsScreen: FC = () => {
                 {profileData?.profile?.displayName || ""}
               </Text>
             </View>
-            <View>
-              <View style={percentageWrapper}>
-                <Text style={percentageText}>
-                  {profileData?.profile?.profilePercentage ?? 0}%
-                </Text>
-              </View>
+
+            <View style={percentageWrapper}>
+              <Text style={percentageText}>
+                {profileData?.profile?.profilePercentage ?? 0}%
+              </Text>
             </View>
           </View>
           <View style={{ flex: 3 }}>

@@ -73,7 +73,7 @@ export default (): Styles =>
     imageContentContainer: {
       flex: 2,
       flexDirection: "row",
-      bottom: 10,
+      bottom: 12,
       justifyContent: "space-between",
       width: "100%",
       paddingHorizontal: 20,

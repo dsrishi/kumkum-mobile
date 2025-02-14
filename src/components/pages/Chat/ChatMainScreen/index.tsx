@@ -222,9 +222,6 @@ const ChatMainScreen: FC = () => {
             <ScrollView
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ flexGrow: 1 }}
-              style={{
-                backgroundColor: "red",
-              }}
             >
               <ChatMainItemList
                 chatList={chatList}

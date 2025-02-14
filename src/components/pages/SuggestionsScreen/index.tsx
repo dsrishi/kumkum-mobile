@@ -348,7 +348,7 @@ const SuggestionsScreen: FC = () => {
         await interaction({
           variables,
         }).then(async (res) => {
-          console.log('res', res);
+          console.log("res", res);
           if (res?.data && res?.data?.createInteraction?.success) {
             const { error } = await updateBlockReasonByUserId(userId, reason);
             if (error) {
@@ -380,9 +380,11 @@ const SuggestionsScreen: FC = () => {
       return null;
     }
 
-    if(loading){
+    if (loading) {
       return (
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <View
+          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+        >
           <ActivityIndicator size="large" color={Colors.primary1000} />
         </View>
       );
@@ -548,7 +550,7 @@ const SuggestionsScreen: FC = () => {
                 onPress={onClickFilters}
               >
                 <IconF
-                  style={{ padding: 10 }}
+                  style={{ padding: "3%" }}
                   name={"sliders"}
                   size={20}
                   color={Colors.primary900}
@@ -571,7 +573,11 @@ const SuggestionsScreen: FC = () => {
                   windowSize={1}
                 />
               ) : (
-                <View>
+                <View
+                  style={{
+                    flexGrow: 1,
+                  }}
+                >
                   <NoFoundModal
                     visible={noFoundModalVisible}
                     title={"We are Sorry!"}

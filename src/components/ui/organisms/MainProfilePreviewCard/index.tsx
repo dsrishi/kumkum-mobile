@@ -5,7 +5,13 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { Dimensions, Image, Platform, TouchableOpacity, View } from "react-native";
+import {
+  Dimensions,
+  Image,
+  Platform,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { FC, useEffect, useState } from "react";
 import {
   Gesture,
@@ -50,7 +56,11 @@ interface Props {
   onPressHoroscope: () => void;
   onPressViewMore: () => void;
   navigateToMatchScreen: (partnerId: string, percentage: number) => void;
-  onBlockUser?: (userId: string, matchedPercentage: number, reason: string) => void;
+  onBlockUser?: (
+    userId: string,
+    matchedPercentage: number,
+    reason: string
+  ) => void;
 }
 
 const MainProfilePreviewCard: FC<Props> = ({
@@ -441,7 +451,7 @@ const MainProfilePreviewCard: FC<Props> = ({
   };
 
   const reasonInputText = (
-    <View style={{ paddingTop:0,paddingBottom: 25, paddingHorizontal: 40 }}>
+    <View style={{ paddingTop: 0, paddingBottom: 25, paddingHorizontal: 40 }}>
       <DTextInput
         placeholder="Reason"
         value={reason}
@@ -630,8 +640,7 @@ const MainProfilePreviewCard: FC<Props> = ({
       </GestureHandlerRootView>
       <View
         style={{
-          marginTop: 5,
-          marginBottom: 10,
+          marginTop: "5%",
           alignSelf: "center",
           // backgroundColor: "blue",
         }}
@@ -661,10 +670,13 @@ const MainProfilePreviewCard: FC<Props> = ({
       </View>
       <WarningModal
         visible={blockModalVisible}
-        hideModal={() => {setBlockModalVisible(false); setReason("")}}
+        hideModal={() => {
+          setBlockModalVisible(false);
+          setReason("");
+        }}
         onPressButton={() => {
           if (onBlockUser) {
-            onBlockUser(item?.profile?.id, item?.percentage,reason);
+            onBlockUser(item?.profile?.id, item?.percentage, reason);
           }
         }}
         title="Block/Report User"
