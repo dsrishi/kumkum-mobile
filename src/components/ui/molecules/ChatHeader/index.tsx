@@ -20,7 +20,7 @@ const ChatHeader: FC<Props> = ({
   goToSettings,
   chatDetails,
   isOnline,
-  isShowActiveStatus
+  isShowActiveStatus,
 }) => {
   const {
     image,
@@ -62,23 +62,28 @@ const ChatHeader: FC<Props> = ({
           />
         </View>
         <View style={nameWrapper}>
-          <Text style={nameText}>{chatDetails.partner.displayName}</Text>
-         {isShowActiveStatus && <Text
-            style={{
-              paddingTop: 5,
-              color: isOnline ? "green" : "gray",
-              fontSize: 12,
-            }}
-          >
-            <View style={{
-              width: 10,
-              height: 10,
-              borderRadius: 5,
-              backgroundColor: isOnline ? "#00FF19" : "#AEAEAE",
-              marginRight: 5,
-              marginTop: 5,
-            }}></View> {isOnline ? "Online" : "Offline"}
-          </Text>}
+          <Text style={[nameText, { marginBottom: 5 }]}>
+            {chatDetails.partner.displayName}
+          </Text>
+          {isShowActiveStatus && (
+            <Text
+              style={{
+                color: isOnline ? "green" : "gray",
+                fontSize: 12,
+              }}
+            >
+              <View
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: 5,
+                  backgroundColor: isOnline ? "#00FF19" : "#AEAEAE",
+                  marginRight: 5,
+                }}
+              ></View>{" "}
+              {isOnline ? "Online" : "Offline"}
+            </Text>
+          )}
         </View>
         <TouchableOpacity style={moreIconWrapper} onPress={goToSettings}>
           <View style={moreIconInnerWrapper}>

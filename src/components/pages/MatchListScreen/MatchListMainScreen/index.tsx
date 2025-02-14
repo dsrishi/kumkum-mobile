@@ -74,7 +74,7 @@ const MatchMainScreen: FC = () => {
   };
 
   const onPress = () => {
-    navigation.navigate(ScreenNames.SuggestionsScreen);
+    navigation.push(ScreenNames.SuggestionsScreen);
   };
 
   const {
@@ -132,7 +132,7 @@ const MatchMainScreen: FC = () => {
                 style={{
                   width: "100%",
                   alignSelf: "center",
-                  paddingTop: "10%",
+                  paddingTop: "5%",
                   zIndex: 1,
                 }}
               >

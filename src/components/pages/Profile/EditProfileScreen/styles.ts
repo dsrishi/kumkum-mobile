@@ -129,7 +129,7 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
       alignItems: "center",
     },
     redDivider: {
-      paddingTop: 40,
+      paddingTop: Platform.OS === "ios" ? 20 : 40,
       borderBottomWidth: 1,
       borderBottomColor: Colors.primary000,
     },
