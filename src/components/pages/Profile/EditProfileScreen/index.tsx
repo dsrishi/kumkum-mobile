@@ -5,6 +5,7 @@ import {
 import {
   Dimensions,
   Image,
+  ImageBackground,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -152,15 +153,11 @@ const EditProfileScreen: FC = () => {
     whiteDivider,
   } = styles(progressBarWidth, progressPadding);
   return (
-    <View style={container}>
-      <View>
-        <View style={gradientView}>
-          <Image
-            style={innerGradientView}
-            resizeMode="cover"
-            source={require("../../../../assets/splash_gradient.png")}
-          />
-        </View>
+    <>
+      <ImageBackground
+        source={require("../../../../assets/splash_gradient.png")}
+        style={container}
+      >
         {loading ? (
           <ActivityIndicator
             style={topGradientView}
@@ -171,20 +168,19 @@ const EditProfileScreen: FC = () => {
         ) : (
           <View style={topGradientView}>
             <View style={headingContainer}>
-              <View>
-                <TouchableOpacity
-                  style={navigationWrapper}
-                  onPress={() => navigation.goBack()}
-                >
-                  <IconF
-                    style={iconView}
-                    name={"chevron-left"}
-                    size={20}
-                    color={Colors.primary600}
-                  />
-                  <Text style={navigationText}>Back</Text>
-                </TouchableOpacity>
-              </View>
+              <TouchableOpacity
+                style={navigationWrapper}
+                onPress={() => navigation.goBack()}
+              >
+                <IconF
+                  style={iconView}
+                  name={"chevron-left"}
+                  size={20}
+                  color={Colors.primary600}
+                />
+                <Text style={navigationText}>Back</Text>
+              </TouchableOpacity>
+
               <View>
                 <TouchableOpacity
                   style={optionItemWrapper}
@@ -234,8 +230,8 @@ const EditProfileScreen: FC = () => {
             <ComingSoonModal visible={false} onPressButton={goBack} />
           </View>
         )}
-      </View>
-    </View>
+      </ImageBackground>
+    </>
   );
 };
 

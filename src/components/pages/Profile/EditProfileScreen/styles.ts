@@ -33,6 +33,8 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
     container: {
       backgroundColor: Colors.primary900,
       flex: 1,
+      paddingTop: Platform.OS === "ios" ? "8%" : "5%",
+      paddingBottom: "5%",
     },
     gradientView: {
       justifyContent: "center",
@@ -44,15 +46,14 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
     },
     topGradientView: {
       flex: 1,
-      position: "absolute",
-      top: Platform.OS === "ios" ? 90 : 50,
+      // position: "absolute",
+      // top: Platform.OS === "ios" ? 90 : 50,
       width: "100%",
-      bottom: 50,
+      // bottom: 50,
       paddingHorizontal: 20,
     },
     headingWrapper: {
       flex: 2,
-      marginHorizontal: 5,
     },
     heading: {
       fontFamily: FontFamily.interRegular,
@@ -75,13 +76,13 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
       color: Colors.primary600,
       fontWeight: "300",
       lineHeight: 20,
-      paddingTop: 20,
+      // paddingTop: 20,
       textDecorationLine: "underline",
       alignSelf: "center",
     },
     iconView: {
       alignSelf: "center",
-      paddingTop: 20,
+      // paddingTop: 20,
     },
     navigationWrapper: {
       flexDirection: "row",
@@ -102,9 +103,10 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
       lineHeight: 20,
     },
     headingContainer: {
-      flex: 1,
       flexDirection: "row",
       justifyContent: "space-between",
+      alignItems: "center",
+      paddingBottom: "5%",
     },
     progressText: {
       color: Colors.primary300,

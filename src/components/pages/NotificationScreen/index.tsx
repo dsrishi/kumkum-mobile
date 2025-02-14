@@ -2,7 +2,14 @@ import {
   CreateProfileScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ImageBackground,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { FC, useCallback, useState } from "react";
 
 import { Colors } from "../../../../globalStyles";
@@ -86,96 +93,99 @@ const NotificationScreen: FC = () => {
   );
 
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={async () => {
-              await readNotification();
-              navigation.goBack();
-            }}
-          >
-            <IconF
-              style={iconView}
-              name={"chevron-left"}
-              size={20}
-              color={Colors.primary600}
-            />
-            <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={headingWrapper}>
-          <Text style={heading}>Notification</Text>
-        </View>
-        {notification.length > 0 ? (
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            showsHorizontalScrollIndicator={false}
-            onScroll={({ nativeEvent }) => {
-              const { layoutMeasurement, contentOffset, contentSize } =
-                nativeEvent;
-              const isEndReached =
-                layoutMeasurement.height + contentOffset.y >=
-                contentSize.height - 20;
-              if (isEndReached) {
-                handleLoadMore();
-              }
-            }}
-            scrollEventThrottle={400}
-          >
-            {notification.map((item) => (
-              <View
-                style={{
-                  display: "flex",
-                  flexDirection: "row",
-                  gap: 10,
-                  alignItems: "center",
-                }}
-                key={item.id}
-              >
+    <>
+      <ImageBackground
+        source={require("../../../assets/splash_gradient.png")}
+        style={container}
+      >
+        <View style={topGradientView}>
+          <View style={{ flex: 1 }}>
+            <TouchableOpacity
+              style={navigationWrapper}
+              onPress={async () => {
+                await readNotification();
+                navigation.goBack();
+              }}
+            >
+              <IconF
+                style={iconView}
+                name={"chevron-left"}
+                size={20}
+                color={Colors.primary600}
+              />
+              <Text style={navigationText}>Back</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={headingWrapper}>
+            <Text style={heading}>Notification</Text>
+          </View>
+          {notification.length > 0 ? (
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              showsHorizontalScrollIndicator={false}
+              onScroll={({ nativeEvent }) => {
+                const { layoutMeasurement, contentOffset, contentSize } =
+                  nativeEvent;
+                const isEndReached =
+                  layoutMeasurement.height + contentOffset.y >=
+                  contentSize.height - 20;
+                if (isEndReached) {
+                  handleLoadMore();
+                }
+              }}
+              style={{ flexGrow: 1, backgroundColor: "blue" }}
+              scrollEventThrottle={400}
+            >
+              {notification.map((item) => (
                 <View
                   style={{
-                    width: 10,
-                    height: 10,
-                    backgroundColor: !item.read ? "green" : "gray",
-                    borderRadius: 5,
                     display: "flex",
+                    flexDirection: "row",
+                    gap: 10,
                     alignItems: "center",
-                    padding: 5,
-                    justifyContent: "center",
                   }}
-                />
-                <Text
                   key={item.id}
-                  style={!item.read ? subHeading : readSubHeading}
                 >
-                  {item.body}
-                </Text>
-              </View>
-            ))}
-            {isLoading && (
-              <View style={{ padding: 20, alignItems: "center" }}>
-                <Text style={subHeading}>Loading...</Text>
-              </View>
-            )}
-          </ScrollView>
-        ) : (
-          <View
-            style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
-          >
-            <Text style={subHeading}>No notifications yet</Text>
-          </View>
-        )}
-      </View>
-    </View>
+                  <View
+                    style={{
+                      width: 10,
+                      height: 10,
+                      backgroundColor: !item.read ? "green" : "gray",
+                      borderRadius: 5,
+                      display: "flex",
+                      alignItems: "center",
+                      padding: 5,
+                      justifyContent: "center",
+                    }}
+                  />
+                  <Text
+                    key={item.id}
+                    style={!item.read ? subHeading : readSubHeading}
+                  >
+                    {item.body}
+                  </Text>
+                </View>
+              ))}
+              {isLoading && (
+                <View style={{ padding: 20, alignItems: "center" }}>
+                  <Text style={subHeading}>Loading...</Text>
+                </View>
+              )}
+            </ScrollView>
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <Text style={subHeading}>No notifications yet</Text>
+            </View>
+          )}
+        </View>
+      </ImageBackground>
+    </>
   );
 };
 

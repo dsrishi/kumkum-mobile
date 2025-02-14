@@ -189,6 +189,7 @@ const PremiumScreen: FC = () => {
               💘 Over 1000 matches ready to connect with you!
             </Text>
           </View>
+
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ flexGrow: 1 }}

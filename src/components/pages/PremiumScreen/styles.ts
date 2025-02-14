@@ -55,6 +55,8 @@ export default (selectedTab: string): Styles =>
       width: "100%",
       // bottom: 50,
       paddingHorizontal: 20,
+      flexDirection: "column",
+      justifyContent: "space-between",
     },
     headingWrapper: {
       marginHorizontal: 10,

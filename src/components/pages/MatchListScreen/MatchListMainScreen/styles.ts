@@ -40,6 +40,8 @@ export default (): Styles =>
       width: "100%",
       // bottom: 50,
       paddingHorizontal: 20,
+      flexDirection: "column",
+      justifyContent: "space-between",
     },
     headingWrapper: {
       flex: 1,

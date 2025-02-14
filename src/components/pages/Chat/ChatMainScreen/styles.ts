@@ -36,6 +36,8 @@ export default (): Styles =>
       flex: 1,
       // position: "absolute",
       // top: Platform.OS === "ios" ? 80 : 50,
+      flexDirection: "column",
+      justifyContent: "space-between",
       width: "100%",
       // bottom: 50,
       paddingHorizontal: 20,
