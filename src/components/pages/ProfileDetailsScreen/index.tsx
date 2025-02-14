@@ -22,7 +22,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens, InteractionType } from "../../../constants";
-import { Colors } from "../../../../globalStyles";
+import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
 import IconF from "react-native-vector-icons/Feather";
 import IconO from "react-native-vector-icons/Octicons";
 import ProfileDetailsSection from "../../ui/molecules/ProfileDetailsSection";
@@ -37,6 +37,7 @@ import useGqlMutation from "../../../graphQl/useGqlMutations";
 import { CREATE_INTERACTION } from "../../../graphQl/MatchQueries/createInteraction";
 import { useToast } from "react-native-toast-notifications";
 import DTextInput from "../../ui/atoms/DTextInput";
+import { RadioButton } from "react-native-paper";
 
 const ProfileDetailsScreen: FC = () => {
   const navigation =
@@ -62,14 +63,142 @@ const ProfileDetailsScreen: FC = () => {
   const [blockModalVisible, setBlockModalVisible] = useState(false);
   const [reason, setReason] = useState("");
 
+  const [checked, setChecked] = useState("");
+
   const reasonInputText = (
-    <View style={{ paddingTop: 0, paddingBottom: 25, paddingHorizontal: 40 }}>
-      <DTextInput
-        placeholder="Reason"
-        value={reason}
-        onChangeText={(text) => setReason(text)}
-        placeholderTextColor={Colors.primary600}
-      />
+    <View
+      style={{
+        paddingTop: 0,
+        paddingBottom: 25,
+        paddingHorizontal: 40,
+        flexDirection: "column",
+      }}
+    >
+      <View
+        style={{
+          flexDirection: "row",
+          marginBottom: 10,
+        }}
+      >
+        <RadioButton.Android
+          value="child_safety_concerns"
+          status={checked === "child_safety_concerns" ? "checked" : "unchecked"}
+          onPress={() => {setChecked("child_safety_concerns"); setReason("Child safety concerns")}}
+          color={Colors.primary300}
+          uncheckedColor={Colors.primary600}
+        />
+        <Text
+          style={{
+            color: Colors.primary300,
+            fontSize: FontSize.sizeSmall,
+            fontFamily: FontFamily.interRegular,
+            fontWeight: "400",
+            paddingLeft: 10,
+            alignSelf: "center",
+          }}
+        >
+          Child safety concerns
+        </Text>
+      </View>
+
+      <View
+        style={{
+          flexDirection: "row",
+          marginBottom: 10,
+        }}
+      >
+        <RadioButton.Android
+          value="harassment_or_inappropriate_behavior"
+          status={
+            checked === "harassment_or_inappropriate_behavior"
+              ? "checked"
+              : "unchecked"
+          }
+          onPress={() => {setChecked("harassment_or_inappropriate_behavior"); setReason("Harassment or Inappropriate behavior")}}
+          color={Colors.primary300}
+          uncheckedColor={Colors.primary600}
+        />
+        <Text
+          style={{
+            color: Colors.primary300,
+            fontSize: FontSize.sizeSmall,
+            fontFamily: FontFamily.interRegular,
+            fontWeight: "400",
+            paddingLeft: 10,
+            alignSelf: "center",
+          }}
+        >
+          Harassment or Inappropriate behavior
+        </Text>
+      </View>
+
+      <View
+        style={{
+          flexDirection: "row",
+          marginBottom: 10,
+        }}
+      >
+        <RadioButton.Android
+          value="fake_profiles_or_misrepresentation"
+          status={
+            checked === "fake_profiles_or_misrepresentation"
+              ? "checked"
+              : "unchecked"
+          }
+          onPress={() => {setChecked("fake_profiles_or_misrepresentation"); setReason("Fake profiles or misrepresentation")}}
+          color={Colors.primary300}
+          uncheckedColor={Colors.primary600}
+        />
+        <Text
+          style={{
+            color: Colors.primary300,
+            fontSize: FontSize.sizeSmall,
+            fontFamily: FontFamily.interRegular,
+            fontWeight: "400",
+            paddingLeft: 10,
+            alignSelf: "center",
+          }}
+        >
+          Fake profiles or misrepresentation
+        </Text>
+      </View>
+
+      <View
+        style={{
+          flexDirection: "row",
+          marginBottom: 10,
+        }}
+      >
+        <RadioButton.Android
+          value="others"
+          status={checked === "others" ? "checked" : "unchecked"}
+          onPress={() => {setChecked("others"); setReason("")}}
+          color={Colors.primary300}
+          uncheckedColor={Colors.primary600}
+        />
+
+        <Text
+          style={{
+            color: Colors.primary300,
+            fontSize: FontSize.sizeSmall,
+            fontFamily: FontFamily.interRegular,
+            fontWeight: "400",
+            paddingLeft: 10,
+            alignSelf: "center",
+          }}
+        >
+          Others
+        </Text>
+      </View>
+
+      {checked === "others" && (
+        <DTextInput
+          placeholder="Reason"
+          value={reason}
+          onChangeText={(text) => setReason(text)}
+          placeholderTextColor={Colors.primary600}
+        />
+      )}
     </View>
   );
 
