@@ -12,14 +12,14 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { FC, useEffect, useMemo, useState } from "react";
+import { FC, useCallback, useEffect, useMemo, useState } from "react";
 import {
   HoroscopePersonDetailsType,
   MainProfileType,
   MatchProfileDataType,
   ProfilePictureType,
 } from "../../../dataTypes";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens, InteractionType } from "../../../constants";
@@ -52,19 +52,36 @@ const ProfileDetailsScreen: FC = () => {
     >();
   const toast = useToast();
 
-  const { profileData, boyDetails, girlDetails } = route.params as {
+  const { profileImages,profileData, boyDetails, girlDetails } = route.params as {
+    profileImages: ProfilePictureType[];
     profileData: MatchProfileDataType;
     boyDetails: HoroscopePersonDetailsType;
     girlDetails: HoroscopePersonDetailsType;
   };
 
-  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
-    []
-  );
+  // const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+  //   []
+  // );
   const [blockModalVisible, setBlockModalVisible] = useState(false);
   const [reason, setReason] = useState("");
 
   const [checked, setChecked] = useState("");
+
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     const fetchUploadPictures = async () => {
+  //       await getProfilePictureById(profileData.profile.id).then((res) => {
+  //         if (res.error) {
+  //           console.log("Error", res.error);
+  //         } else {
+  //           setUploadPictures(res?.data || []);
+  //         }
+  //       });
+  //     };
+  
+  //     fetchUploadPictures();
+  //   }, [])
+  // );
 
   const reasonInputText = (
     <View
@@ -245,7 +262,7 @@ const ProfileDetailsScreen: FC = () => {
                 type: "success",
               });
               setReason("");
-              navigation.goBack();
+              navigation.navigate(ScreenNames.SuggestionsScreen);
             }
           } else {
             toast.show("Something went wrong!, try again later", {
@@ -272,24 +289,7 @@ const ProfileDetailsScreen: FC = () => {
     }
   };
 
-  useEffect(() => {
-    const fetchUploadPictures = async () => {
-      await getProfilePictureById(profileData.profile.id).then((res) => {
-        if (res.error) {
-          console.log("Error", res.error);
-        } else {
-          setUploadPictures(res?.data || []);
-        }
-      });
-    };
-
-    fetchUploadPictures();
-  }, []);
-
-  const memoizedCarousel = useMemo(
-    () => <ProfileImageCarousel profileImages={uploadPictures} />,
-    [uploadPictures]
-  );
+ 
 
   const {
     container,
@@ -328,7 +328,7 @@ const ProfileDetailsScreen: FC = () => {
         >
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={() => navigation.push(ScreenNames.SuggestionsScreen)}
           >
             <IconF
               style={iconView}
@@ -363,7 +363,7 @@ const ProfileDetailsScreen: FC = () => {
             paddingVertical: "5%",
           }}
         >
-          <View style={carouselContainer}>{memoizedCarousel}</View>
+          <View style={carouselContainer}><ProfileImageCarousel profileImages={profileImages} /></View>
           <View style={imageContentContainer}>
             <View style={{ flexDirection: "column" }}>
               <Text style={contentTitleText}>

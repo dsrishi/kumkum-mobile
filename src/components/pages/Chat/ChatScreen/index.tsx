@@ -42,6 +42,7 @@ import {
   uploadAndGetImageUrls,
 } from "../../../../services/ProfileServices/ProfileService";
 import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import { convertDateToLastSeen } from "../../../../utils/lastSeenText";
 
 
 const ChatScreen: FC = () => {
@@ -290,6 +291,7 @@ const ChatScreen: FC = () => {
             hideSettings={chatRoomDetails?.partner?.deleted || false}
             chatDetails={chatRoomDetails}
             isOnline={chatRoomDetails?.partner?.onlineStatus} //isPartnerOnline
+            lastSeen={convertDateToLastSeen(chatRoomDetails?.partner?.lastSeen)}
             isShowActiveStatus={chatRoomDetails?.partner?.deleted ? chatRoomDetails?.partner?.deleted : chatActiveStatus}
           />
         </View>

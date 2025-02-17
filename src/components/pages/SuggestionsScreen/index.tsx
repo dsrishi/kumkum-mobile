@@ -22,6 +22,7 @@ import {
   MainProfileType,
   MatchProfileDataType,
   MatchProfileResponseType,
+  ProfilePictureType,
   Screens,
 } from "../../../dataTypes";
 import React, { FC, useCallback, useEffect, useRef, useState } from "react";
@@ -62,6 +63,7 @@ const SuggestionsScreen: FC = () => {
     >();
 
   const toast = useToast();
+  const { clear } = useGlobalContext();
 
   useEffect(() => {
     const backAction = () => {
@@ -79,28 +81,18 @@ const SuggestionsScreen: FC = () => {
   const flatListRef = useRef<FlatList<MatchProfileDataType>>(null);
   const currentIndex = useRef(0);
 
-  useEffect(() => {
-    refetch();
-  });
-
-  useEffect(() => {
-    if (flatListRef.current) {
-      flatListRef.current.scrollToIndex({
-        index: currentIndex.current,
-        animated: false,
-      });
-    }
-  }, [currentIndex.current]);
-
   // const subscribe = () => {
+  //   setIsCardLoading(true);
+  //   currentIndex.current = 0;
   //   const unsubscribe = navigation.addListener("focus", () => {
-  //     currentIndex.current = 0;
-  //     flatListRef.current?.scrollToIndex({
-  //       index: 0,
-  //       animated: true,
+
+  //     flatListRef.current?.scrollToItem({
+  //       animated: false,
+  //       item: MatchProfileResponseType?.matchProfile?.data[0],
   //     });
   //   });
 
+  //   setIsCardLoading(false);
   //   return unsubscribe;
   // };
 
@@ -135,8 +127,6 @@ const SuggestionsScreen: FC = () => {
     filterEducation: null,
     filterCareer: null,
   });
-  const { clear } = useGlobalContext();
-  const nextItemIndex = useRef<number>(0);
 
   const navigateToMatchScreen = (partnerId: string, percentage: number) => {
     navigation.navigate(ScreenNames.MatchScreen, {
@@ -179,11 +169,6 @@ const SuggestionsScreen: FC = () => {
       }
     });
   };
-
-  useEffect(() => {
-    currentIndex.current = 0;
-    updateFcmToken();
-  }, []);
 
   const signUpContinue = async () => {
     const response = await getCurrentScreen();
@@ -260,6 +245,9 @@ const SuggestionsScreen: FC = () => {
 
   useFocusEffect(
     useCallback(() => {
+      //subscribe();
+      currentIndex.current = 0;
+      updateFcmToken();
       signUpContinue();
       fetchCurrentLocation();
       fetchFilteredValues();
@@ -292,6 +280,23 @@ const SuggestionsScreen: FC = () => {
     },
   });
 
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     if (
+  //       MatchProfileResponseType?.matchProfile?.data?.length > 0 &&
+  //       flatListRef.current
+  //     ) {
+  //       setIsCardLoading(true);
+  //       flatListRef.current?.scrollToIndex({
+  //         index: 0,
+  //         animated: false,
+  //         viewPosition: 0,
+  //       });
+  //       setIsCardLoading(false);
+  //     }
+  //   }, [JSON.stringify(MatchProfileResponseType?.matchProfile?.data)])
+  // );
+
   // console.log(
   //   "MatchProfileResponseType",
   //   MatchProfileResponseType?.matchProfile?.data,
@@ -299,17 +304,13 @@ const SuggestionsScreen: FC = () => {
   //   MatchProfileResponseType?.matchProfile?.data.length
   // );
 
-  // Call refetch whenever you need to refresh the data
-  const refreshData = () => {
-    refetch();
-  };
 
   useFocusEffect(
     useCallback(() => {
       // if (error && !MatchProfileResponseType) {
       //   navigation.navigate(ScreenNames.LogInScreen);
       // }
-      if (freeSwipeLimitModalVisible || swipeCount > 5) {
+      if (freeSwipeLimitModalVisible || swipeCount > MatchProfileResponseType?.matchProfile?.data.length) {
         setFreeSwipeLimitModalVisible(true);
       }
       if (
@@ -342,21 +343,21 @@ const SuggestionsScreen: FC = () => {
   useEffect(() => {
     fetchProfileData();
     //profile percentage issue check
-    if (MatchProfileResponseType) {
-      setCurrentProfileDetails(MatchProfileResponseType?.matchProfile?.data[0]);
+    if (MatchProfileResponseType?.matchProfile?.data) {
+      setCurrentProfileDetails(MatchProfileResponseType?.matchProfile?.data[currentIndex.current]);
     }
-  }, [MatchProfileResponseType]);
+  }, [JSON.stringify(MatchProfileResponseType?.matchProfile?.data)]);
 
   const handleSwipe = async (index: number) => {
     setSwipeCount(swipeCount + 1);
-    if (swipeCount >= MatchProfileResponseType?.matchProfile?.data?.length) {
+    if (swipeCount > MatchProfileResponseType?.matchProfile?.data?.length) {
       setFreeSwipeLimitModalVisible(true);
       return;
     }
 
     const nextIndex = index + 1;
     if (
-      swipeCount <= 5 &&
+      swipeCount <= MatchProfileResponseType?.matchProfile?.data?.length &&
       flatListRef.current &&
       nextIndex < (MatchProfileResponseType?.matchProfile?.data?.length || 0)
     ) {
@@ -367,7 +368,7 @@ const SuggestionsScreen: FC = () => {
 
       // Update current profile details
       setCurrentProfileDetails(
-        MatchProfileResponseType?.matchProfile?.data[index + 1]
+        MatchProfileResponseType?.matchProfile?.data[nextIndex]
       );
 
       // Scroll to next index with animation
@@ -515,6 +516,7 @@ const SuggestionsScreen: FC = () => {
               navigateToMatchScreen={navigateToMatchScreen}
               onBlockUser={handleBlockUser}
               hideEmoji={true}
+              isLoading={false}
               // disabled={true}
             />
           </View>
@@ -527,6 +529,7 @@ const SuggestionsScreen: FC = () => {
           onPressViewMore={navigateToProfileDetails}
           navigateToMatchScreen={navigateToMatchScreen}
           onBlockUser={handleBlockUser}
+          isLoading={isCardLoading}
         />
       </View>
     );
@@ -601,11 +604,12 @@ const SuggestionsScreen: FC = () => {
     });
   };
 
-  const navigateToProfileDetails = () => {
+  const navigateToProfileDetails = (profileImages:ProfilePictureType[]) => {
     const { boyDetails, girlDetails } = fetchGirlAndBoyDetails();
     if (boyDetails && girlDetails && currentProfileDetails?.profile?.id) {
-      console.log("currentProfileDetails", currentProfileDetails);
+     
       navigation.navigate(ScreenNames.ProfileDetailsScreen, {
+        profileImages: profileImages,
         profileData: currentProfileDetails,
         boyDetails: boyDetails,
         girlDetails: girlDetails,
@@ -729,8 +733,9 @@ const SuggestionsScreen: FC = () => {
                     wait.then(() => {
                       if (flatListRef.current) {
                         flatListRef.current.scrollToIndex({
-                          index: info.index,
+                          index: currentIndex.current,
                           animated: true,
+                          viewPosition: 0,
                         });
                       }
                     });

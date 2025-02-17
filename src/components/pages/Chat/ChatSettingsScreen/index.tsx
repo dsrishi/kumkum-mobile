@@ -209,7 +209,7 @@ const ChatSettingsScreen: FC = () => {
             style={{ bottom: 80 }}
           >
             <View style={profileDetailsSection}>
-              <ProfileDetailsSection profileDetails={profileData[0]} />
+              <ProfileDetailsSection isHideUserAuth={true} profileDetails={profileData[0]} />
             </View>
             <View style={{ flex: 1 }}>
               <View style={profileTaskWrapper}>

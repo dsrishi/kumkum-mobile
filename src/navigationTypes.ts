@@ -246,6 +246,7 @@ export type BottomNavigationStackParamList = {
   [ScreenNames.SuggestionsScreen]: undefined;
   [ScreenNames.ProfileDetailsScreen]:
     | {
+        profileImages: ProfilePictureType[] | undefined;
         profileData: MatchProfileDataType | undefined;
         boyDetails: HoroscopePersonDetailsType | undefined;
         girlDetails: HoroscopePersonDetailsType | undefined;

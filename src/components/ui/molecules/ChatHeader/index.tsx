@@ -12,6 +12,7 @@ interface Props {
   goToSettings: () => void;
   chatDetails: ChatRoom;
   isOnline: boolean;
+  lastSeen: string;
   isShowActiveStatus?: boolean;
   hideSettings?: boolean;
 }
@@ -21,6 +22,7 @@ const ChatHeader: FC<Props> = ({
   goToSettings,
   chatDetails,
   isOnline,
+  lastSeen,
   isShowActiveStatus,
   hideSettings,
 }) => {
@@ -83,7 +85,7 @@ const ChatHeader: FC<Props> = ({
                   marginRight: 5,
                 }}
               ></View>{" "}
-              {isOnline ? "Online" : "Offline"}
+              {isOnline ? "Online" : lastSeen ? lastSeen : "Offline"}
             </Text>
           )}
         </View>
