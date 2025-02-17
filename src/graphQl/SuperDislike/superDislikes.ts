@@ -10,6 +10,7 @@ export const SUPER_DISLIKES = gql(`
               	dateOfBirth
               	bio
                 score
+                profilePercentage
             }
         }
     }        

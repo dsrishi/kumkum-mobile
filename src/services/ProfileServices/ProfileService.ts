@@ -1051,6 +1051,33 @@ export const getProfileSettings = async () => {
   return { data, error };
 };
 
+export const getChatUserSettings = async (chatId: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("chat_users")
+    .select()
+    .eq("chatId", chatId)
+    .eq("profileId", getUserToken);
+
+  return { data, error };
+};
+
+export const createOrUpdateUserChatSettings = async (
+  chatId: string,
+  field: string,
+  value: boolean
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+
+  const { data, error } = await supabase
+    .from("chat_users")
+    .update({ [field]: value })
+    .eq("chatId", chatId)
+    .eq("profileId", getUserToken)
+    .select();
+  return { data, error };
+};
+
 export const checkAllNotificationsRead = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
 

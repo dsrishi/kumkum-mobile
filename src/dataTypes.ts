@@ -324,6 +324,9 @@ export type PartnerType = {
   id: String;
   lastName: String;
   profile_pictures: ChatProfilePictureType[];
+  deleted: boolean;
+  onlineStatus: boolean;
+  lastSeen: Date
 };
 
 export type ChatRoom = {

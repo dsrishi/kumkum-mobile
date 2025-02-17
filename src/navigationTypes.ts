@@ -273,6 +273,7 @@ export type BottomNavigationStackParamList = {
   [ScreenNames.ChatSettingsScreen]:
     | {
         chatDetails: ChatRoom | undefined;
+        unmatched: boolean | undefined;
       }
     | undefined;
   [ScreenNames.MatchMainScreen]: undefined;

@@ -11,6 +11,7 @@ export const UNMATCHED = gql(`
       dateOfBirth
       bio
       score
+      profilePercentage
     }
   }
 }

@@ -10,6 +10,7 @@ export const GET_MATCHED_PROFILES = gql(`
               	dateOfBirth
               	bio
                 score
+                profilePercentage
             }
         }
     }        
