@@ -90,7 +90,11 @@ const App: FC = () => {
             >
               <NavigationContainer>
                 <Stack.Navigator
-                  screenOptions={{ headerShown: false }}
+                  screenOptions={{
+                    headerShown: false,
+                    animation: "fade",
+                    animationDuration: 200,
+                  }}
                   initialRouteName="SplashScreen"
                 >
                   <Stack.Screen

@@ -11,6 +11,7 @@ interface Props {
   isRead?: boolean;
   type?: string;
   isReadShow?: boolean;
+  deleted?: boolean;
 }
 
 const ChatText: FC<Props> = ({
@@ -20,6 +21,7 @@ const ChatText: FC<Props> = ({
   isRead,
   type = "TEXT",
   isReadShow,
+  deleted = false,
 }) => {
   const {
     container,
@@ -37,11 +39,15 @@ const ChatText: FC<Props> = ({
         <View style={chatWrapper}>
           <Image
             style={image}
-            source={[
-              {
-                uri: partnerImage || "",
-              },
-            ]}
+            source={
+              deleted
+                ? require("../../../../assets/blankUser.png")
+                : [
+                    {
+                      uri: partnerImage || "",
+                    },
+                  ]
+            }
           />
           <View style={chatTextWrapper}>
             {type === "IMAGE" ? (

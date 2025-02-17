@@ -32,7 +32,7 @@ import IconMC from "react-native-vector-icons/MaterialCommunityIcons";
 import IconO from "react-native-vector-icons/Octicons";
 import { InteractionType } from "../../../../constants";
 import React from "react";
-import { RadioButton, Text } from "react-native-paper";
+import { ActivityIndicator, RadioButton, Text } from "react-native-paper";
 import { calculateAge } from "../../../../helpers/Utils/Utils";
 import {
   getMarital,
@@ -54,13 +54,15 @@ interface Props {
   item: MatchProfileDataType;
   onSwipe: () => void;
   onPressHoroscope: () => void;
-  onPressViewMore: () => void;
+  onPressViewMore: (profileImages:ProfilePictureType[]) => void;
   navigateToMatchScreen: (partnerId: string, percentage: number) => void;
   onBlockUser?: (
     userId: string,
     matchedPercentage: number,
     reason: string
   ) => void;
+  hideEmoji?: boolean;
+  isLoading: boolean;
 }
 
 const MainProfilePreviewCard: FC<Props> = ({
@@ -70,6 +72,8 @@ const MainProfilePreviewCard: FC<Props> = ({
   onPressViewMore,
   navigateToMatchScreen,
   onBlockUser,
+  hideEmoji = false,
+  isLoading,
 }) => {
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []
@@ -605,104 +609,118 @@ const MainProfilePreviewCard: FC<Props> = ({
       <GestureHandlerRootView>
         <GestureDetector gesture={pan}>
           <Animated.View style={[animatedStyles, modalContainer]}>
-            <View style={modalWrapper}>
-              <View>
-                <Animated.View style={[likeActionWrapper, likeAnimatedStyles]}>
-                  <Text style={likeActionEmoji}>🤩</Text>
-                  <Text style={likeActionText}>Like</Text>
-                </Animated.View>
-                <Animated.View
-                  style={[dislikeActionWrapper, dislikeAnimatedStyles]}
-                >
-                  <Text style={likeActionEmoji}>🙃</Text>
-                  <Text style={likeActionText}>Dislike</Text>
-                </Animated.View>
+            {isLoading ? (
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <ActivityIndicator size="large" color={Colors.primary1000} />
+              </View>
+            ) : (
+              <View style={modalWrapper}>
                 <View>
-                  <TouchableOpacity
-                    style={{
-                      position: "absolute",
-                      top: 10,
-                      right: 10,
-                      zIndex: 2,
-                      backgroundColor: Colors.primary000,
-                      borderRadius: 20,
-                      padding: 8,
-                    }}
-                    onPress={() => setBlockModalVisible(true)}
+                  <Animated.View
+                    style={[likeActionWrapper, likeAnimatedStyles]}
                   >
-                    <IconF
-                      name="alert-circle"
-                      size={20}
-                      color={Colors.primary300}
-                    />
-                  </TouchableOpacity>
-
-                  <Image
-                    style={imageContainer}
-                    resizeMode="cover"
-                    source={{
-                      uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
-                    }}
-                  />
-
-                  {item?.profile?.isImageBlur && (
-                    <View
+                    <Text style={likeActionEmoji}>🤩</Text>
+                    <Text style={likeActionText}>Like</Text>
+                  </Animated.View>
+                  <Animated.View
+                    style={[dislikeActionWrapper, dislikeAnimatedStyles]}
+                  >
+                    <Text style={likeActionEmoji}>🙃</Text>
+                    <Text style={likeActionText}>Dislike</Text>
+                  </Animated.View>
+                  <View>
+                    <TouchableOpacity
                       style={{
-                        ...imageContainer,
                         position: "absolute",
-                        top: 0,
-                        left: 0,
-                        bottom: 0,
-                        right: 0,
-                        overflow: "hidden",
-                        zIndex: 1,
-                        elevation: 1,
+                        top: 10,
+                        right: 10,
+                        zIndex: 2,
+                        backgroundColor: Colors.primary000,
+                        borderRadius: 20,
+                        padding: 8,
                       }}
+                      onPress={() => setBlockModalVisible(true)}
                     >
-                      <BlurView
-                        style={{ flex: 1 }}
-                        overlayColor="rgba(0, 0, 0, 0)"
-                        //blurType="light" // Options: 'light', 'dark', 'xlight'
-                        blurAmount={18} // Adjust the amount of blur
+                      <IconF
+                        name="alert-circle"
+                        size={20}
+                        color={Colors.primary300}
                       />
-                    </View>
-                  )}
-                  <View style={[imageContentContainer]}>
-                    <View style={{ flexDirection: "column" }}>
-                      <Text style={contentTitleText}>
-                        {item.profile.displayName}
-                      </Text>
-                      <View>
-                        <Text style={subContentText}>
-                          Profile Completion - {item.profile.profilePercentage}%
-                        </Text>
-                      </View>
-                    </View>
-                    <View>
-                      <TouchableOpacity
-                        style={percentageWrapper}
-                        onPress={onPressViewMore}
+                    </TouchableOpacity>
+
+                    <Image
+                      style={imageContainer}
+                      resizeMode="cover"
+                      source={{
+                        uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+                      }}
+                    />
+
+                    {item?.profile?.isImageBlur && (
+                      <View
+                        style={{
+                          ...imageContainer,
+                          position: "absolute",
+                          top: 0,
+                          left: 0,
+                          bottom: 0,
+                          right: 0,
+                          overflow: "hidden",
+                          zIndex: 1,
+                          elevation: 1,
+                        }}
                       >
-                        <Text style={percentageText}>View More</Text>
-                      </TouchableOpacity>
+                        <BlurView
+                          style={{ flex: 1 }}
+                          overlayColor="rgba(0, 0, 0, 0)"
+                          //blurType="light" // Options: 'light', 'dark', 'xlight'
+                          blurAmount={18} // Adjust the amount of blur
+                        />
+                      </View>
+                    )}
+                    <View style={[imageContentContainer]}>
+                      <View style={{ flexDirection: "column" }}>
+                        <Text style={contentTitleText}>
+                          {item.profile.displayName}
+                        </Text>
+                        <View>
+                          <Text style={subContentText}>
+                            Profile Completion -{" "}
+                            {item.profile.profilePercentage}%
+                          </Text>
+                        </View>
+                      </View>
+                      <View>
+                        <TouchableOpacity
+                          style={percentageWrapper}
+                          onPress={()=>onPressViewMore(uploadPictures)}
+                        >
+                          <Text style={percentageText}>View More</Text>
+                        </TouchableOpacity>
+                      </View>
                     </View>
                   </View>
                 </View>
-              </View>
-              <View style={descriptionWrapper}>
-                <View style={{ flexDirection: "row" }}>
-                  <Text>👋</Text>
-                  <Text
-                    numberOfLines={2}
-                    ellipsizeMode="tail"
-                    style={descriptionText}
-                  >
-                    {item.profile.bio}
-                  </Text>
+                <View style={descriptionWrapper}>
+                  <View style={{ flexDirection: "row" }}>
+                    <Text>👋</Text>
+                    <Text
+                      numberOfLines={2}
+                      ellipsizeMode="tail"
+                      style={descriptionText}
+                    >
+                      {item.profile.bio}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-              <View style={{ alignSelf: "center" }}>
-                {/* <View style={detailRowWrapper}>
+                <View style={{ alignSelf: "center" }}>
+                  {/* <View style={detailRowWrapper}>
                   <View style={detailRowInnerWrapperLeft}>
                     <IconI
                       name="shield-checkmark-outline"
@@ -778,42 +796,46 @@ const MainProfilePreviewCard: FC<Props> = ({
                     </TouchableOpacity>
                   </View>
                 </View> */}
-                <ProfileDetailRow />
+                  <ProfileDetailRow />
+                </View>
               </View>
-            </View>
+            )}
           </Animated.View>
         </GestureDetector>
       </GestureHandlerRootView>
-      <View
-        style={{
-          marginTop: "5%",
-          alignSelf: "center",
-          // backgroundColor: "blue",
-        }}
-      >
-        <View style={actionWrapper}>
-          <TouchableOpacity
-            style={actionContainer}
-            onPress={() => {
-              runOnJS(createInteraction)(InteractionType.SUPER_DISLIKE);
-              runOnJS(onSwipe)();
-            }}
-          >
-            <Text style={emojiText}>🥴</Text>
-            <Text style={actionText}>Super Dislike</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => {
-              runOnJS(createInteraction)(InteractionType.SUPER_LIKE);
-              runOnJS(onSwipe)();
-            }}
-            style={[actionContainer, { paddingLeft: 30 }]}
-          >
-            <Text style={emojiText}>😍</Text>
-            <Text style={actionText}>Super Like</Text>
-          </TouchableOpacity>
+
+      {!hideEmoji && (
+        <View
+          style={{
+            marginTop: "5%",
+            alignSelf: "center",
+            // backgroundColor: "blue",
+          }}
+        >
+          <View style={actionWrapper}>
+            <TouchableOpacity
+              style={actionContainer}
+              onPress={() => {
+                runOnJS(createInteraction)(InteractionType.SUPER_DISLIKE);
+                runOnJS(onSwipe)();
+              }}
+            >
+              <Text style={emojiText}>🥴</Text>
+              <Text style={actionText}>Super Dislike</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                runOnJS(createInteraction)(InteractionType.SUPER_LIKE);
+                runOnJS(onSwipe)();
+              }}
+              style={[actionContainer, { paddingLeft: 30 }]}
+            >
+              <Text style={emojiText}>😍</Text>
+              <Text style={actionText}>Super Like</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
+      )}
       <WarningModal
         visible={blockModalVisible}
         hideModal={() => {

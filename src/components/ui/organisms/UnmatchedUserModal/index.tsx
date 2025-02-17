@@ -13,6 +13,7 @@ interface Props {
   onPressButton: () => void;
   onPressSkip?: () => void;
   patnerName: string;
+  unmatched: boolean;
 }
 
 const UnmatchedUserModal: FC<Props> = ({
@@ -20,7 +21,8 @@ const UnmatchedUserModal: FC<Props> = ({
   hideModal,
   onPressButton,
   onPressSkip,
-  patnerName
+  patnerName,
+  unmatched
 }) => {
   const { modalContainer, closeIcon, headingText, description, skipText } =
     styles();
@@ -44,9 +46,9 @@ const UnmatchedUserModal: FC<Props> = ({
 
         <View style={{ paddingBottom: 10 }}>
           <Text style={headingText}>
-            Are You Sure You Want to Unmatch this Person ?
+            Are You Sure You Want to {!unmatched ? 'Unmatch' : 'Revive Unmatch'} this Person ?
           </Text>
-          <Text style={description}>By unmatching this person,</Text>
+          <Text style={description}>By {!unmatched ? 'unmatching' : 'reviving Unmatch'} this person,</Text>
 
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: 15, paddingBottom:10}}>
               <IconF
@@ -65,7 +67,9 @@ const UnmatchedUserModal: FC<Props> = ({
                       paddingLeft: 10
                       
               }
-             }>You won't be able to message or share things each other anymore.</Text>
+             }>{
+                !unmatched ? "You won't be able to message or share things each other anymore" : "You will be connected with this person."
+             }</Text>
           </View>
 
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: 15, paddingBottom:10}}>
@@ -85,7 +89,7 @@ const UnmatchedUserModal: FC<Props> = ({
                       paddingLeft: 10
                       
               }
-             }>Y{`You and ${patnerName} will no longer be connected.`}</Text>
+             }>{`You and ${patnerName} will ${!unmatched ? 'no longer' : ''} be connected.`}</Text>
           </View>
 
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: 15, paddingBottom:10}}>
@@ -105,7 +109,7 @@ const UnmatchedUserModal: FC<Props> = ({
                       paddingLeft: 10
                       
               }
-             }>They will be informed that you have unmatched them.</Text>
+             }>{!unmatched ? "They will be informed that you have unmatched them." : "They will be informed that you have revive unmatched them."}</Text>
           </View>
 
       

@@ -102,7 +102,7 @@ export const createChatMessage = async (
   reqUser: string,
   chatId: string,
   message: string,
-  type: 'TEXT' | 'IMAGE'
+  type: "TEXT" | "IMAGE"
 ) => {
   try {
     console.log("chatId", chatId);
@@ -132,7 +132,7 @@ export const createChatMessage = async (
 export const updateLastMessage = async (
   chatId: string,
   userId: string,
-  message: string,
+  message: string
 ) => {
   try {
     const { data: updateData, error: updateError } = await supabase
@@ -238,7 +238,7 @@ export const getChatRooms = async (userId: string) => {
           chatId,
           profileId,
           chat:chats(id, lastMessage),
-          partner:profiles!inner(id, firstName, lastName, displayName, profile_pictures(blobUrl))
+          partner:profiles!inner(id, firstName, lastName, displayName, profile_pictures(blobUrl),deleted,onlineStatus,lastSeen)
         `
       )
       .in("chatId", chatIds)
@@ -296,19 +296,22 @@ export const setAllMessagesAsRead = async (userId: string, chatId: string) => {
   };
 };
 
-export const setUnreadMessagesAsRead = async (userId: string, chatId: string) => {
+export const setUnreadMessagesAsRead = async (
+  userId: string,
+  chatId: string
+) => {
   try {
     const { error } = await supabase
-      .from('chat_messages')
+      .from("chat_messages")
       .update({ isRead: true })
-      .eq('chatId', chatId)
-      .eq('profileId', userId)
-      .eq('isRead', false);
+      .eq("chatId", chatId)
+      .eq("profileId", userId)
+      .eq("isRead", false);
 
     if (error) throw error;
     return { success: true };
   } catch (error) {
-    console.error('Error updating unread messages:', error);
+    console.error("Error updating unread messages:", error);
     return { success: false, message: error };
   }
 };
@@ -335,6 +338,28 @@ export const getUnreadMessagesCount = async () => {
   };
 };
 
+export const getChatUnmatchedByChatId = async (chatId: string) => {
+  const { data, error } = await supabase
+    .from("chats")
+    .select("unMatched")
+    .eq("id", chatId);
+
+  if (error) {
+    console.error("Error fetching last message time:", error);
+    return {
+      success: false,
+      message: "Failed to fetch unmatched status",
+      data: null,
+    };
+  }
+
+  return {
+    success: true,
+    message: "Unmatched statuse fetched successfully",
+    data,
+  };
+};
+
 export const getChatLastMessageTimeByChatId = async (chatId: string) => {
   const { data, error } = await supabase
     .from("chats")
@@ -357,28 +382,60 @@ export const getChatLastMessageTimeByChatId = async (chatId: string) => {
   };
 };
 
-//delete chat 
+//delete chat
 export const deleteChat = async (chatId: string) => {
+  console.log("chatId", chatId);
   try {
-    const { data, error } = await supabase
-      .from("chats")
+    // First delete all messages in the chat
+    const { error: messagesError } = await supabase
+      .from("chat_messages")
       .delete()
-      .eq("id", chatId);
+      .eq("chatId", chatId);
 
-    if (error) {
-      console.error("Error deleting chat:", error);
+    if (messagesError) {
+      console.error("Error deleting chat messages:", messagesError);
       return {
         success: false,
-        message: "Failed to delete chat",
+        message: "Failed to delete chat messages",
         data: null,
       };
-    }
+    } else {
+      // Then delete chat users
+      const { error: usersError } = await supabase
+        .from("chat_users")
+        .delete()
+        .eq("chatId", chatId);
 
-    return {
-      success: true,
-      message: "Chat deleted successfully",
-      data,
-    };
+      if (usersError) {
+        console.error("Error deleting chat users:", usersError);
+        return {
+          success: false,
+          message: "Failed to delete chat users",
+          data: null,
+        };
+      } else {
+        // Finally delete the chat itself
+        const { data, error } = await supabase
+          .from("chats")
+          .delete()
+          .eq("id", chatId);
+
+        if (error) {
+          console.error("Error deleting chat:", error);
+          return {
+            success: false,
+            message: "Failed to delete chat",
+            data: null,
+          };
+        } else {
+          return {
+            success: true,
+            message: "Chat and related data deleted successfully",
+            data,
+          };
+        }
+      }
+    }
   } catch (error) {
     console.error("Error deleting chat:", error);
     return {
@@ -395,7 +452,7 @@ export const updateChatUnMatched = async (chatId: string, value: boolean) => {
     const { data, error } = await supabase
       .from("chats")
       .update({
-        isUnMatched: value,
+        unMatched: value,
       })
       .eq("id", chatId);
 

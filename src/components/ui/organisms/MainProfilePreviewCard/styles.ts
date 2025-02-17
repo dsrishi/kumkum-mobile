@@ -30,7 +30,7 @@ interface Styles {
 export default (width: number, height: number): Styles =>
   StyleSheet.create({
     modalContainer: {
-      // backgroundColor: Colors.secondary100,
+      backgroundColor: Colors.secondary100,
       borderRadius: 10,
       borderWidth: 0.2,
       borderColor: Colors.primary300,

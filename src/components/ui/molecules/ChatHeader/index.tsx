@@ -12,7 +12,9 @@ interface Props {
   goToSettings: () => void;
   chatDetails: ChatRoom;
   isOnline: boolean;
+  lastSeen: string;
   isShowActiveStatus?: boolean;
+  hideSettings?: boolean;
 }
 
 const ChatHeader: FC<Props> = ({
@@ -20,7 +22,9 @@ const ChatHeader: FC<Props> = ({
   goToSettings,
   chatDetails,
   isOnline,
+  lastSeen,
   isShowActiveStatus,
+  hideSettings,
 }) => {
   const {
     image,
@@ -49,7 +53,7 @@ const ChatHeader: FC<Props> = ({
         <View style={imageWrapper}>
           <Image
             style={image}
-            source={[
+            source={chatDetails?.partner?.deleted ? require("../../../../assets/blankUser.png") : [
               {
                 uri:
                   String(
@@ -63,7 +67,7 @@ const ChatHeader: FC<Props> = ({
         </View>
         <View style={nameWrapper}>
           <Text style={[nameText, { marginBottom: 5 }]}>
-            {chatDetails.partner.displayName}
+            {chatDetails?.partner?.deleted ? "User Deleted" : chatDetails.partner.displayName}
           </Text>
           {isShowActiveStatus && (
             <Text
@@ -81,11 +85,11 @@ const ChatHeader: FC<Props> = ({
                   marginRight: 5,
                 }}
               ></View>{" "}
-              {isOnline ? "Online" : "Offline"}
+              {isOnline ? "Online" : lastSeen ? lastSeen : "Offline"}
             </Text>
           )}
         </View>
-        <TouchableOpacity style={moreIconWrapper} onPress={goToSettings}>
+       {!hideSettings && <TouchableOpacity style={moreIconWrapper} onPress={goToSettings}>
           <View style={moreIconInnerWrapper}>
             <IconI
               style={moreIconView}
@@ -94,7 +98,7 @@ const ChatHeader: FC<Props> = ({
               color={Colors.primary300}
             />
           </View>
-        </TouchableOpacity>
+        </TouchableOpacity>}
       </View>
       <View style={redLine} />
     </View>

@@ -19,6 +19,7 @@ const ChatMainListItem: FC<Props> = ({
   lastMessage,
   navigateToChatScreen,
 }) => {
+  
   const [defaultLastMessageTime, setDefaultLastMessageTime] =
     useState<string>();
   const fetchLastMessageSentTime = async () => {
@@ -78,7 +79,7 @@ const ChatMainListItem: FC<Props> = ({
         <View style={imageWrapper}>
           <Image
             style={image}
-            source={[
+            source={chatItem?.partner?.deleted ? require("../../../../assets/blankUser.png") : [
               {
                 uri:
                   String(
@@ -91,20 +92,19 @@ const ChatMainListItem: FC<Props> = ({
           />
         </View>
         <View style={textWrapper}>
-          <Text style={nameText}>{chatItem?.partner?.displayName}</Text>
+          <Text style={nameText}>{chatItem?.partner?.deleted ? "User Deleted" : chatItem?.partner?.displayName}</Text>
           <Text style={messageText}>
             {lastMessage?.lastMessage || chatItem?.chat?.lastMessage}
           </Text>
         </View>
         <View style={timeAndCountWrapper}>
-          {(lastMessage?.lastMessageTime || defaultLastMessageTime) &&
-             (
-              <Text style={timeText}>
-                {convertDateToMinutes(
-                  lastMessage?.lastMessageTime || defaultLastMessageTime || ""
-                )}
-              </Text>
-            )}
+          {(lastMessage?.lastMessageTime || defaultLastMessageTime) && (
+            <Text style={timeText}>
+              {convertDateToMinutes(
+                lastMessage?.lastMessageTime || defaultLastMessageTime || ""
+              )}
+            </Text>
+          )}
           {unreadCount > 0 && (
             <View style={countTextView}>
               <Text style={countText}>{unreadCount || 0}</Text>

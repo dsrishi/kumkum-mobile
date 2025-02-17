@@ -7,6 +7,8 @@ import React, {
 } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ScreenNames } from "../navigationTypes";
+import { supabase } from "../api/Supabase";
+import { AppState } from "react-native";
 
 interface GlobalContextType {
   skipStep: boolean;
@@ -14,6 +16,7 @@ interface GlobalContextType {
   clear: () => void;
   profileLoading: boolean;
   setProfileLoading: (val: boolean) => void;
+  isUnreadNotifications: boolean;
 }
 
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
@@ -25,6 +28,8 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
   const PROFILE_LOADING_KEY = "PROFILE_LOADING_KEY";
   const [skipStep, setSkipStep] = useState<boolean>(false);
   const [profileLoading, setIsProfileLoading] = useState<boolean>(false);
+  const [isUnreadNotifications, setIsUnreadNotifications] =
+    useState<boolean>(false);
 
   const getStoredSkipStep = async () => {
     const val = await AsyncStorage.getItem(STORED_SKIP_STEP);
@@ -50,6 +55,106 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
     await AsyncStorage.clear();
     setSkipStep(false);
   };
+  useEffect(() => {
+    const setupOnlineStatus = async () => {
+      const getUserToken = await AsyncStorage.getItem("user_token");
+      if (!getUserToken) return;
+
+      const updateOnlineStatus = async (isOnline: boolean) => {
+        try {
+          console.log("Updating online status:", new Date(), isOnline);
+          const { error } = await supabase
+            .from("profiles")
+            .update({
+              onlineStatus: isOnline,
+              lastSeen: new Date().toLocaleString(),
+            })
+            .eq("id", getUserToken);
+
+          if (error) {
+            console.error("Error updating online status:", error);
+          }
+        } catch (error) {
+          console.error("Failed to update online status:", error);
+        }
+      };
+
+      const handleAppStateChange = (nextAppState: string) => {
+        console.log("App State Changed:", nextAppState);
+        if (nextAppState === "active") {
+          updateOnlineStatus(true);
+        } else {
+          updateOnlineStatus(false);
+        }
+      };
+
+      // Set initial online status
+      await updateOnlineStatus(true);
+
+      // Subscribe to app state changes
+      const subscription = AppState.addEventListener(
+        "change",
+        handleAppStateChange
+      );
+
+      // Cleanup function
+      return () => {
+        updateOnlineStatus(false);
+        subscription.remove();
+      };
+    };
+
+    setupOnlineStatus();
+  }, []);
+
+  useEffect(() => {
+    const getUserToken = async () => await AsyncStorage.getItem("user_token");
+
+    const fetchUnreadNotifications = async (token: string) => {
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("*")
+        .eq("user_id", token)
+        .eq("read", false);
+
+      if (error) {
+        console.error("Error fetching notifications:", error);
+        return;
+      }
+
+      setIsUnreadNotifications(data && data.length > 0);
+    };
+
+    const setupNotificationListener = async () => {
+      const token = await getUserToken();
+      if (!token) return;
+
+      // Initial fetch
+      await fetchUnreadNotifications(token);
+
+      // Setup realtime subscription
+      const subscription = supabase
+        .channel("notifications")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "notifications" },
+          async () => await fetchUnreadNotifications(token)
+        )
+        .subscribe();
+
+      return () => subscription.unsubscribe();
+    };
+
+    const cleanup = setupNotificationListener();
+    return () => {
+      cleanup.then((unsubscribe) => unsubscribe?.());
+    };
+  }, []);
+
+  useEffect(() => {
+    getStoredSkipStep();
+    getProfileLoading();
+  }, []);
 
   return (
     <GlobalContext.Provider
@@ -59,6 +164,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
         clear,
         profileLoading,
         setProfileLoading,
+        isUnreadNotifications,
       }}
     >
       {children}

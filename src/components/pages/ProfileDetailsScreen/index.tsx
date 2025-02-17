@@ -12,14 +12,14 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { FC, useEffect, useMemo, useState } from "react";
+import { FC, useCallback, useEffect, useMemo, useState } from "react";
 import {
   HoroscopePersonDetailsType,
   MainProfileType,
   MatchProfileDataType,
   ProfilePictureType,
 } from "../../../dataTypes";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens, InteractionType } from "../../../constants";
@@ -52,19 +52,36 @@ const ProfileDetailsScreen: FC = () => {
     >();
   const toast = useToast();
 
-  const { profileData, boyDetails, girlDetails } = route.params as {
+  const { profileImages,profileData, boyDetails, girlDetails } = route.params as {
+    profileImages: ProfilePictureType[];
     profileData: MatchProfileDataType;
     boyDetails: HoroscopePersonDetailsType;
     girlDetails: HoroscopePersonDetailsType;
   };
 
-  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
-    []
-  );
+  // const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+  //   []
+  // );
   const [blockModalVisible, setBlockModalVisible] = useState(false);
   const [reason, setReason] = useState("");
 
   const [checked, setChecked] = useState("");
+
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     const fetchUploadPictures = async () => {
+  //       await getProfilePictureById(profileData.profile.id).then((res) => {
+  //         if (res.error) {
+  //           console.log("Error", res.error);
+  //         } else {
+  //           setUploadPictures(res?.data || []);
+  //         }
+  //       });
+  //     };
+  
+  //     fetchUploadPictures();
+  //   }, [])
+  // );
 
   const reasonInputText = (
     <View
@@ -84,7 +101,10 @@ const ProfileDetailsScreen: FC = () => {
         <RadioButton.Android
           value="child_safety_concerns"
           status={checked === "child_safety_concerns" ? "checked" : "unchecked"}
-          onPress={() => {setChecked("child_safety_concerns"); setReason("Child safety concerns")}}
+          onPress={() => {
+            setChecked("child_safety_concerns");
+            setReason("Child safety concerns");
+          }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -115,7 +135,10 @@ const ProfileDetailsScreen: FC = () => {
               ? "checked"
               : "unchecked"
           }
-          onPress={() => {setChecked("harassment_or_inappropriate_behavior"); setReason("Harassment or Inappropriate behavior")}}
+          onPress={() => {
+            setChecked("harassment_or_inappropriate_behavior");
+            setReason("Harassment or Inappropriate behavior");
+          }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -146,7 +169,10 @@ const ProfileDetailsScreen: FC = () => {
               ? "checked"
               : "unchecked"
           }
-          onPress={() => {setChecked("fake_profiles_or_misrepresentation"); setReason("Fake profiles or misrepresentation")}}
+          onPress={() => {
+            setChecked("fake_profiles_or_misrepresentation");
+            setReason("Fake profiles or misrepresentation");
+          }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -173,7 +199,10 @@ const ProfileDetailsScreen: FC = () => {
         <RadioButton.Android
           value="others"
           status={checked === "others" ? "checked" : "unchecked"}
-          onPress={() => {setChecked("others"); setReason("")}}
+          onPress={() => {
+            setChecked("others");
+            setReason("");
+          }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -233,7 +262,7 @@ const ProfileDetailsScreen: FC = () => {
                 type: "success",
               });
               setReason("");
-              navigation.goBack();
+              navigation.navigate(ScreenNames.SuggestionsScreen);
             }
           } else {
             toast.show("Something went wrong!, try again later", {
@@ -260,24 +289,7 @@ const ProfileDetailsScreen: FC = () => {
     }
   };
 
-  useEffect(() => {
-    const fetchUploadPictures = async () => {
-      await getProfilePictureById(profileData.profile.id).then((res) => {
-        if (res.error) {
-          console.log("Error", res.error);
-        } else {
-          setUploadPictures(res?.data || []);
-        }
-      });
-    };
-
-    fetchUploadPictures();
-  }, []);
-
-  const memoizedCarousel = useMemo(
-    () => <ProfileImageCarousel profileImages={uploadPictures} />,
-    [uploadPictures]
-  );
+ 
 
   const {
     container,
@@ -296,7 +308,7 @@ const ProfileDetailsScreen: FC = () => {
     descriptionWrapper,
     descriptionText,
   } = styles();
-  const {height } = Dimensions.get("screen");
+  const { height } = Dimensions.get("screen");
   return (
     <>
       <ImageBackground
@@ -311,12 +323,12 @@ const ProfileDetailsScreen: FC = () => {
             alignItems: "center",
             width: "100%",
             paddingHorizontal: 20,
-            paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
+            paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
           }}
         >
           <TouchableOpacity
             style={navigationWrapper}
-            onPress={() => navigation.goBack()}
+            onPress={() => navigation.push(ScreenNames.SuggestionsScreen)}
           >
             <IconF
               style={iconView}
@@ -351,7 +363,7 @@ const ProfileDetailsScreen: FC = () => {
             paddingVertical: "5%",
           }}
         >
-          <View style={carouselContainer}>{memoizedCarousel}</View>
+          <View style={carouselContainer}><ProfileImageCarousel profileImages={profileImages} /></View>
           <View style={imageContentContainer}>
             <View style={{ flexDirection: "column" }}>
               <Text style={contentTitleText}>

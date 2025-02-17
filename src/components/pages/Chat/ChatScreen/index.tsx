@@ -16,6 +16,7 @@ import React, { FC, useEffect, useRef, useState } from "react";
 import {
   createChatMessage,
   getAllChatMessages,
+  getChatUnmatchedByChatId,
   setAllMessagesAsRead,
   setUnreadMessagesAsRead,
   updateLastMessage,
@@ -36,9 +37,13 @@ import { supabase } from "../../../../api/Supabase";
 import { groupMessagesByDate } from "../../../../utils/dateUtils";
 import DateSeparator from "../../../ui/molecules/DateSeparator";
 import {
+  getChatUserSettings,
   getProfileSettings,
   uploadAndGetImageUrls,
 } from "../../../../services/ProfileServices/ProfileService";
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import { convertDateToLastSeen } from "../../../../utils/lastSeenText";
+
 
 const ChatScreen: FC = () => {
   const scrollViewRef = useRef<ScrollView>(null);
@@ -63,16 +68,27 @@ const ChatScreen: FC = () => {
   const [chatEnableRead, setChatEnableRead] = useState<boolean>(true);
   const [chatEnableNotification, setChatEnableNotification] =
     useState<boolean>(true);
+  const [chatUnmatched, setChatUnmatched] = useState<boolean>(false);
 
   const fetchProfileSetting = async () => {
-    const { data, error } = await getProfileSettings();
-    if (error) {
-      console.log("fetch profile settings", error);
-    } else {
-      if (data.id) {
-        setChatActiveStatus(data.chatActiveStatus);
-        setChatEnableRead(data.chatEnableRead);
-        setChatEnableNotification(data.chatEnableNotification);
+    const { data: unmatchData, success } = await getChatUnmatchedByChatId(
+      chatRoomDetails?.chatId?.toString()
+    );
+    if (success) {
+      if (unmatchData && unmatchData[0]?.unMatched) {
+        setChatUnmatched(unmatchData[0]?.unMatched);
+        const { data, error } = await getChatUserSettings(
+          chatRoomDetails?.chatId?.toString()
+        );
+        if (error) {
+          console.log("fetch profile settings", error);
+        } else {
+          if (data && data[0].id) {
+            setChatActiveStatus(data[0]?.chatActiveStatus);
+            setChatEnableRead(data[0]?.chatEnableRead);
+            setChatEnableNotification(data[0]?.chatEnableNotification);
+          }
+        }
       }
     }
   };
@@ -245,6 +261,7 @@ const ChatScreen: FC = () => {
   const navigateToChatSettings = () => {
     navigation.navigate(ScreenNames.ChatSettingsScreen, {
       chatDetails: chatRoomDetails,
+      unmatched: chatUnmatched,
     });
   };
 
@@ -271,9 +288,11 @@ const ChatScreen: FC = () => {
           <ChatHeader
             goBack={goBackToChat}
             goToSettings={navigateToChatSettings}
+            hideSettings={chatRoomDetails?.partner?.deleted || false}
             chatDetails={chatRoomDetails}
-            isOnline={isPartnerOnline}
-            isShowActiveStatus={chatActiveStatus}
+            isOnline={chatRoomDetails?.partner?.onlineStatus} //isPartnerOnline
+            lastSeen={convertDateToLastSeen(chatRoomDetails?.partner?.lastSeen)}
+            isShowActiveStatus={chatRoomDetails?.partner?.deleted ? chatRoomDetails?.partner?.deleted : chatActiveStatus}
           />
         </View>
         <KeyboardAvoidingView
@@ -306,10 +325,11 @@ const ChatScreen: FC = () => {
                           isRead={message?.isRead}
                           isReadShow={chatEnableRead}
                           type={message?.type}
+                          deleted={chatRoomDetails?.partner?.deleted}
                           partnerImage={String(
                             chatRoomDetails?.partner?.profile_pictures[
-                              chatRoomDetails?.partner?.profile_pictures.length -
-                                1
+                              chatRoomDetails?.partner?.profile_pictures
+                                .length - 1
                             ]?.blobUrl
                           )}
                         />
@@ -320,11 +340,28 @@ const ChatScreen: FC = () => {
               )}
             </View>
           </ScrollView>
-          <BottomChatFieldBar
-            onSendMessage={sendChatMessage}
-            setLastMessage={setLastMessage}
-            onSendImage={onSendImage}
-          />
+          {(chatUnmatched || chatRoomDetails?.partner?.deleted) ? (
+            <View style={dateTimeView}>
+              <Text
+                style={{
+                  fontFamily: FontFamily.interRegular,
+                  fontSize: FontSize.sizeMedium,
+                  color: Colors.primary300,
+                  fontWeight: "400",
+                  lineHeight: 28,
+                  textAlign: "center",
+                }}
+              >
+                {chatRoomDetails?.partner?.deleted ? "User has been deleted" : "User has been unmatched"}
+              </Text>
+            </View>
+          ) : (
+            <BottomChatFieldBar
+              onSendMessage={sendChatMessage}
+              setLastMessage={setLastMessage}
+              onSendImage={onSendImage}
+            />
+          )}
         </KeyboardAvoidingView>
       </View>
     </View>

@@ -630,10 +630,13 @@ export const findEmailIsExistOrNot = async (value: string) => {
   }
 };
 
-export const updateBlockReasonByUserId = async (userId:string,value: string) => {
+export const updateBlockReasonByUserId = async (
+  userId: string,
+  value: string
+) => {
   const { data, error } = await supabase
     .from("profiles")
-    .update({ block_reason: value })
+    .update({ blockReason: value })
     .eq("id", userId)
     .select();
 
@@ -1045,6 +1048,33 @@ export const getProfileSettings = async () => {
     .eq("profileId", getUserToken)
     .single();
 
+  return { data, error };
+};
+
+export const getChatUserSettings = async (chatId: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("chat_users")
+    .select()
+    .eq("chatId", chatId)
+    .eq("profileId", getUserToken);
+
+  return { data, error };
+};
+
+export const createOrUpdateUserChatSettings = async (
+  chatId: string,
+  field: string,
+  value: boolean
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+
+  const { data, error } = await supabase
+    .from("chat_users")
+    .update({ [field]: value })
+    .eq("chatId", chatId)
+    .eq("profileId", getUserToken)
+    .select();
   return { data, error };
 };
 

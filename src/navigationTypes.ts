@@ -246,6 +246,7 @@ export type BottomNavigationStackParamList = {
   [ScreenNames.SuggestionsScreen]: undefined;
   [ScreenNames.ProfileDetailsScreen]:
     | {
+        profileImages: ProfilePictureType[] | undefined;
         profileData: MatchProfileDataType | undefined;
         boyDetails: HoroscopePersonDetailsType | undefined;
         girlDetails: HoroscopePersonDetailsType | undefined;
@@ -273,6 +274,7 @@ export type BottomNavigationStackParamList = {
   [ScreenNames.ChatSettingsScreen]:
     | {
         chatDetails: ChatRoom | undefined;
+        unmatched: boolean | undefined;
       }
     | undefined;
   [ScreenNames.MatchMainScreen]: undefined;

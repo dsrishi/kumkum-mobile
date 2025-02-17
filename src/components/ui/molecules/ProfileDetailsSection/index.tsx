@@ -19,6 +19,7 @@ interface Props {
   isInProfileDetailsPage?: boolean;
   onPressHoroscope?: () => void;
   loading?: boolean;
+  isHideUserAuth?: boolean;
 }
 
 const ProfileDetailsSection: FC<Props> = ({
@@ -29,6 +30,7 @@ const ProfileDetailsSection: FC<Props> = ({
   maritalStatus,
   location,
   loading,
+  isHideUserAuth = false,
 }) => {
   const {
     container,
@@ -189,7 +191,7 @@ const ProfileDetailsSection: FC<Props> = ({
     />
   ) : (
     <View style={container}>
-      {!isInProfileDetailsPage ? (
+      {!isInProfileDetailsPage ? !isHideUserAuth && (
         <View style={detailRowWrapper}>
           <View style={{ flexDirection: "row" }}>
             <IconI

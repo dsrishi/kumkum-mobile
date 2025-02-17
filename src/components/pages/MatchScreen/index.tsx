@@ -226,7 +226,7 @@ const MatchScreen: FC = () => {
             <Text
               style={skipText}
               onPress={() => {
-                navigation.goBack();
+                navigation.push(ScreenNames.SuggestionsScreen);
               }}
             >
               May be Later
