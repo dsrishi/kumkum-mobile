@@ -4,17 +4,26 @@ import EditProfileCard from "../../molecules/EditProfileCard";
 import EditProfileMultipleCard from "../../molecules/EditProfileMultipleCard";
 import { FC, useCallback, useEffect, useState } from "react";
 import ImageSectionList from "../ImageSectionList";
-import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
+import {
+  LocationType,
+  MainProfileType,
+  ProfilePictureType,
+} from "../../../../dataTypes";
 import styles from "./styles";
 import dayjs from "dayjs";
 import EditProfileModal from "../../molecules/EditProfileModal";
 import {
   getProfileData,
   getProfileImagesData,
+  updateLatitude,
+  updateLongitude,
 } from "../../../../services/ProfileServices/ProfileService";
 import { useFocusEffect } from "@react-navigation/native";
 import { checkAuthMethod } from "../../../../services/supabase/SupabaseAuth";
 import EditProfileDOBCard from "../../molecules/EditProfileDOBCard";
+import requestLocationPermission from "../../../../helpers/Utils/LocationPermission";
+import { fetchLocation } from "../../../../helpers/LocationHelper/LocationHelper";
+import { useToast } from "react-native-toast-notifications";
 
 interface Props {
   //images: ProfilePictureType[];
@@ -26,6 +35,8 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
   const [profileImages, setProfileImages] = useState<ProfilePictureType[]>([]);
   const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
   const [provider, setProvider] = useState<string>("");
+
+  const toast = useToast();
 
   async function fetchCheckAuthMethod() {
     const method = await checkAuthMethod();
@@ -93,6 +104,68 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
     setModalVisible(true);
   };
 
+  const updateLocation = async (isOn: boolean) => {
+    if (!isOn) {
+      updateLatitude(0).then((res) => {
+        if (res.data) {
+          updateLongitude(0).then(async (result) => {
+            if (result.data) {
+              toast.show("Location shared is off successfully", {
+                type: "success",
+              });
+              setUpdateCompleted(true);
+            } else {
+              toast.show("Error in updating longitude", {
+                type: "danger",
+              });
+              console.log("Error in updating longitude", result.error);
+            }
+          });
+        } else {
+          toast.show("Error in updating latitude", {
+            type: "danger",
+          });
+          console.log("Error in updating latitude", res.error);
+        }
+      });
+    } else {
+      const access = await requestLocationPermission();
+
+      if (access) {
+        const location: LocationType = (await fetchLocation()) as LocationType;
+        if (location) {
+          updateLatitude(location.coords.latitude).then((res) => {
+            if (res.data) {
+              updateLongitude(location.coords.longitude).then(
+                async (result) => {
+                  if (result.data) {
+                    toast.show("Location shared successfully", {
+                      type: "success",
+                    });
+                    setUpdateCompleted(true);
+                  } else {
+                    toast.show("Error in updating longitude", {
+                      type: "danger",
+                    });
+                    console.log("Error in updating longitude", result.error);
+                  }
+                }
+              );
+            } else {
+              toast.show("Error in updating latitude", {
+                type: "danger",
+              });
+              console.log("Error in updating latitude", res.error);
+            }
+          });
+        }
+      } else {
+        toast.show("Location permission denied", {
+          type: "danger",
+        });
+      }
+    }
+  };
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1, marginTop: 10 }}>
@@ -158,9 +231,18 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Share your location to find nearby matches!"
-        option="Shared / Precise (Off)"
-        // enableEdit
+        option={
+          profileData?.latitude && profileData?.longitude
+            ? "Shared"
+            : "Precise (Off)"
+        }
+        enableEdit
         isQuestion
+        handleEdit={() =>
+          updateLocation(
+            profileData?.latitude && profileData?.longitude ? false : true
+          )
+        }
       />
       <View style={whiteDivider}></View>
       <EditProfileCard

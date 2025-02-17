@@ -222,7 +222,7 @@ const AccountSettingsScreen: FC = () => {
                       displayName={profile.displayName}
                       dateOfBirth={profile.dateOfBirth}
                       bio={profile.bio}
-                      percentage={profile.score}
+                      percentage={profile.profilePercentage}
                       btnTitle={
                         isUnmatched ? "Revive Unmatch" : "Undo Super Dislike"
                       }

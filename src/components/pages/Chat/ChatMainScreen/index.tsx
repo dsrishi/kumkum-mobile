@@ -88,6 +88,30 @@ const ChatMainScreen: FC = () => {
         if (res.data && res.data.length > 0) {
           const result = await getChatRooms(res.data[0].id);
           setChatList(result?.data || []);
+
+          // Subscribe to real-time changes on chat_users table
+          const channel = supabase
+            .channel('chat_users_changes')
+            .on(
+              'postgres_changes',
+              {
+                event: '*', // Listen to all events (INSERT, UPDATE, DELETE)
+                schema: 'public',
+                table: 'chat_users',
+                filter: `profileId=eq.${res.data[0].id}` // Filter for current user's chats
+              },
+              async () => {
+                // Fetch updated chat rooms when changes occur
+                const updatedResult = await getChatRooms(res.data[0].id);
+                setChatList(updatedResult?.data || []);
+              }
+            )
+            .subscribe();
+
+          // Clean up subscription when component unmounts
+          return () => {
+            supabase.removeChannel(channel);
+          };
         }
       }
     } catch (error) {

@@ -23,6 +23,8 @@ import IconMI from "react-native-vector-icons/MaterialIcons";
 import ProfileDetailsSection from "../../../ui/molecules/ProfileDetailsSection";
 import {
   createOrUpdateSettings,
+  createOrUpdateUserChatSettings,
+  getChatUserSettings,
   getProfileDataById,
   getProfileSettings,
 } from "../../../../services/ProfileServices/ProfileService";
@@ -49,7 +51,7 @@ const ChatSettingsScreen: FC = () => {
 
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
 
-  const { chatDetails } = route.params as { chatDetails: ChatRoom };
+  const { chatDetails, unmatched } = route.params as { chatDetails: ChatRoom, unmatched: boolean };
 
   const [chatActiveStatus, setChatActiveStatus] = useState<boolean>(true);
   const [chatEnableRead, setChatEnableRead] = useState<boolean>(true);
@@ -63,21 +65,21 @@ const ChatSettingsScreen: FC = () => {
     useState(false);
 
   const handleNotificationSettings = async (type: string, value: boolean) => {
-    const { data, error } = await createOrUpdateSettings(type, value);
+    const { data, error } = await createOrUpdateUserChatSettings(chatDetails?.chatId?.toString(),type, value);
     if (error) {
       console.log("Error", error);
     }
   };
 
-  const fetchProfileSetting = async () => {
-    const { data, error } = await getProfileSettings();
+  const fetchUserChatSetting = async () => {
+    const { data, error } = await getChatUserSettings(chatDetails?.chatId?.toString());
     if (error) {
       console.log("fetch profile settings", error);
     } else {
-      if (data.id) {
-        setChatActiveStatus(data.chatActiveStatus);
-        setChatEnableRead(data.chatEnableRead);
-        setChatEnableNotification(data.chatEnableNotification);
+      if (data && data[0].id) {
+        setChatActiveStatus(data[0]?.chatActiveStatus);
+        setChatEnableRead(data[0]?.chatEnableRead);
+        setChatEnableNotification(data[0]?.chatEnableNotification);
       }
     }
   };
@@ -95,12 +97,13 @@ const ChatSettingsScreen: FC = () => {
   const onUpdateChatUnMatched = async () => {
     const { success, message } = await updateChatUnMatched(
       chatDetails?.chatId?.toString(),
-      true
+      !unmatched
     );
     if (success) {
       toast.show(message, {
         type: "success",
       });
+      navigation.navigate(ScreenNames.ChatMainScreen);
     } else {
       toast.show(message, {
         type: "danger",
@@ -110,7 +113,7 @@ const ChatSettingsScreen: FC = () => {
 
   useEffect(() => {
     fetchProfileData();
-    fetchProfileSetting();
+    fetchUserChatSetting();
   }, []);
 
   const deleteUserChat = async () => {
@@ -118,6 +121,9 @@ const ChatSettingsScreen: FC = () => {
       chatDetails?.chatId?.toString()
     );
     if (success) {
+      toast.show(message, {
+        type: "success",
+      });
       navigation.navigate(ScreenNames.ChatMainScreen);
     } else {
       toast.show(message, {
@@ -318,11 +324,11 @@ const ChatSettingsScreen: FC = () => {
                 >
                   <IconM
                     style={actionIconView}
-                    name={"heart-broken"}
+                    name={!unmatched  ? "heart-broken" : "heart"}
                     size={20}
                     color={Colors.secondary300}
                   />
-                  <Text style={actionText}>Unmatch Person</Text>
+                  <Text style={actionText}>{!unmatched ? 'Unmatch Person' : 'Match Person'}</Text>
                 </TouchableOpacity>
                 <View style={whiteBorder} />
                 {/* <TouchableOpacity style={chatActionWrapper}>
@@ -359,6 +365,7 @@ const ChatSettingsScreen: FC = () => {
       hideModal={closeUnmatchModal}
       onPressButton={onUpdateChatUnMatched}
       onPressSkip={closeUnmatchModal}
+      unmatched={unmatched}
       patnerName={chatDetails?.partner?.displayName.toString()}
       />
     </View>

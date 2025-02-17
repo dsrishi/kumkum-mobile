@@ -11,36 +11,47 @@ interface Props {
 const EditEmail: FC<Props> = ({ value, setValue }) => {
   const [isInitiallyNoEmail, setIsInitiallyNoEmail] = useState<boolean>(true);
   const [isValueFieldEmpty, setIsValueFieldEmpty] = useState<boolean>(false);
+  const [localValue, setLocalValue] = useState(value);
 
   useEffect(() => {
-    if(value === null){
+      setLocalValue(value);
+    }, [value]);
+
+  useEffect(() => {
+    if (localValue === null) {
       setIsInitiallyNoEmail(true);
       setIsValueFieldEmpty(false);
-    }
-    else if (typeof value === 'string' && value.length === 0) {
+    } else if (typeof localValue === "string" && localValue.length === 0) {
       setIsValueFieldEmpty(true);
       setIsInitiallyNoEmail(false);
     } else {
       const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
-      if (!emailRegex.test(value)) {
+      if (!emailRegex.test(localValue)) {
         setIsValueFieldEmpty(true);
-      } else{
+      } else {
         setIsValueFieldEmpty(false);
       }
       setIsInitiallyNoEmail(false);
     }
-  }, [value]);
+  }, [localValue]);
+
+  const handleChangeText = (text: string) => {
+    setLocalValue(text);
+    setValue(text);
+  };
 
   return (
     <View>
       <DTextInput
         placeholder="Email Address"
-        value={value}
+        value={localValue}
         placeholderTextColor={Colors.primary600}
-        onChangeText={setValue}
+        onChangeText={handleChangeText}
         textContentType="emailAddress"
         isFieldEmpty={isValueFieldEmpty}
-        emptyFieldText={isInitiallyNoEmail ? "Please enter your email address" : ""}
+        emptyFieldText={
+          isInitiallyNoEmail ? "Please enter your email address" : ""
+        }
       />
       <Text
         style={{
@@ -58,4 +69,5 @@ const EditEmail: FC<Props> = ({ value, setValue }) => {
   );
 };
 
-export default EditEmail;
+export default React.memo(EditEmail);
+
