@@ -61,6 +61,7 @@ interface Props {
     matchedPercentage: number,
     reason: string
   ) => void;
+  hideEmoji?: boolean;
 }
 
 const MainProfilePreviewCard: FC<Props> = ({
@@ -70,6 +71,7 @@ const MainProfilePreviewCard: FC<Props> = ({
   onPressViewMore,
   navigateToMatchScreen,
   onBlockUser,
+  hideEmoji = false,
 }) => {
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []
@@ -784,36 +786,39 @@ const MainProfilePreviewCard: FC<Props> = ({
           </Animated.View>
         </GestureDetector>
       </GestureHandlerRootView>
-      <View
-        style={{
-          marginTop: "5%",
-          alignSelf: "center",
-          // backgroundColor: "blue",
-        }}
-      >
-        <View style={actionWrapper}>
-          <TouchableOpacity
-            style={actionContainer}
-            onPress={() => {
-              runOnJS(createInteraction)(InteractionType.SUPER_DISLIKE);
-              runOnJS(onSwipe)();
-            }}
-          >
-            <Text style={emojiText}>🥴</Text>
-            <Text style={actionText}>Super Dislike</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => {
-              runOnJS(createInteraction)(InteractionType.SUPER_LIKE);
-              runOnJS(onSwipe)();
-            }}
-            style={[actionContainer, { paddingLeft: 30 }]}
-          >
-            <Text style={emojiText}>😍</Text>
-            <Text style={actionText}>Super Like</Text>
-          </TouchableOpacity>
+
+      {!hideEmoji && (
+        <View
+          style={{
+            marginTop: "5%",
+            alignSelf: "center",
+            // backgroundColor: "blue",
+          }}
+        >
+          <View style={actionWrapper}>
+            <TouchableOpacity
+              style={actionContainer}
+              onPress={() => {
+                runOnJS(createInteraction)(InteractionType.SUPER_DISLIKE);
+                runOnJS(onSwipe)();
+              }}
+            >
+              <Text style={emojiText}>🥴</Text>
+              <Text style={actionText}>Super Dislike</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => {
+                runOnJS(createInteraction)(InteractionType.SUPER_LIKE);
+                runOnJS(onSwipe)();
+              }}
+              style={[actionContainer, { paddingLeft: 30 }]}
+            >
+              <Text style={emojiText}>😍</Text>
+              <Text style={actionText}>Super Like</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
+      )}
       <WarningModal
         visible={blockModalVisible}
         hideModal={() => {

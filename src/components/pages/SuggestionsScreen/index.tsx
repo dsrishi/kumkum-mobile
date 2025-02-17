@@ -79,6 +79,43 @@ const SuggestionsScreen: FC = () => {
   const flatListRef = useRef<FlatList<MatchProfileDataType>>(null);
   const currentIndex = useRef(0);
 
+  useEffect(() => {
+    refetch();
+  });
+
+  useEffect(() => {
+    if (flatListRef.current) {
+      flatListRef.current.scrollToIndex({
+        index: currentIndex.current,
+        animated: false,
+      });
+    }
+  }, [currentIndex.current]);
+
+  // const subscribe = () => {
+  //   const unsubscribe = navigation.addListener("focus", () => {
+  //     currentIndex.current = 0;
+  //     flatListRef.current?.scrollToIndex({
+  //       index: 0,
+  //       animated: true,
+  //     });
+  //   });
+
+  //   return unsubscribe;
+  // };
+
+  // const fun = () => {
+  //   subscribe();
+  //   setIsCardLoading(true);
+  //   setTimeout(() => {
+  //     setIsCardLoading(false);
+  //   }, 500);
+  // };
+
+  // useEffect(() => {
+  //   fun();
+  // }, [navigation]);
+
   const [currentProfileDetails, setCurrentProfileDetails] =
     React.useState<MatchProfileDataType>();
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
@@ -86,6 +123,7 @@ const SuggestionsScreen: FC = () => {
   const [swipeCount, setSwipeCount] = useState<number>(0);
   const [freeSwipeLimitModalVisible, setFreeSwipeLimitModalVisible] =
     useState<boolean>(false);
+  const [isCardLoading, setIsCardLoading] = useState<boolean>(false);
   const [noFoundModalVisible, setNoFoundModalVisible] = useState<boolean>(true);
   const [filteredValues, setFilteredValues] = useState<FilteredValues>({
     filterDistance: null,
@@ -98,6 +136,7 @@ const SuggestionsScreen: FC = () => {
     filterCareer: null,
   });
   const { clear } = useGlobalContext();
+  const nextItemIndex = useRef<number>(0);
 
   const navigateToMatchScreen = (partnerId: string, percentage: number) => {
     navigation.navigate(ScreenNames.MatchScreen, {
@@ -142,6 +181,7 @@ const SuggestionsScreen: FC = () => {
   };
 
   useEffect(() => {
+    currentIndex.current = 0;
     updateFcmToken();
   }, []);
 
@@ -252,6 +292,13 @@ const SuggestionsScreen: FC = () => {
     },
   });
 
+  // console.log(
+  //   "MatchProfileResponseType",
+  //   MatchProfileResponseType?.matchProfile?.data,
+  //   "Data length",
+  //   MatchProfileResponseType?.matchProfile?.data.length
+  // );
+
   // Call refetch whenever you need to refresh the data
   const refreshData = () => {
     refetch();
@@ -300,30 +347,37 @@ const SuggestionsScreen: FC = () => {
     }
   }, [MatchProfileResponseType]);
 
-  const handleSwipe = (index: number) => {
+  const handleSwipe = async (index: number) => {
     setSwipeCount(swipeCount + 1);
-    if (swipeCount === 5) {
+    if (swipeCount >= MatchProfileResponseType?.matchProfile?.data?.length) {
       setFreeSwipeLimitModalVisible(true);
       return;
     }
+
+    const nextIndex = index + 1;
     if (
       swipeCount <= 5 &&
       flatListRef.current &&
-      currentIndex.current <
-        (MatchProfileResponseType?.matchProfile?.data?.length || 0) - 1
+      nextIndex < (MatchProfileResponseType?.matchProfile?.data?.length || 0)
     ) {
       // Increment current index
-      currentIndex.current = index + 1;
+      currentIndex.current = nextIndex;
+
+      // nextItemIndex.current = index + 1;
 
       // Update current profile details
       setCurrentProfileDetails(
-        MatchProfileResponseType?.matchProfile?.data[currentIndex.current]
+        MatchProfileResponseType?.matchProfile?.data[index + 1]
       );
 
-      // Scroll to next index
-      flatListRef.current.scrollToIndex({
-        index: currentIndex.current,
-        animated: true,
+      // Scroll to next index with animation
+      await new Promise((resolve) => {
+        flatListRef.current?.scrollToIndex({
+          index: nextIndex,
+          animated: true,
+          viewPosition: 0,
+        });
+        setTimeout(resolve, 300); // Match animation duration
       });
     }
   };
@@ -373,15 +427,46 @@ const SuggestionsScreen: FC = () => {
     }
   };
 
+  // const renderCard: ListRenderItem<MatchProfileDataType> = ({
+  //   item,
+  //   index,
+  // }) => {
+  //   // Only render the card if it's the current index
+  //   // if (!item || index !== currentIndex.current) {
+  //   //   return null;
+  //   // }
+
+  //   if (loading) {
+  //     return (
+  //       <View
+  //         style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+  //       >
+  //         <ActivityIndicator size="large" color={Colors.primary1000} />
+  //       </View>
+  //     );
+  //   }
+
+  //   return (
+  //     <MainProfilePreviewCard
+  //       item={item}
+  //       onSwipe={() => handleSwipe(index)}
+  //       onPressHoroscope={navigateToProfileHoroscopeScreen}
+  //       onPressViewMore={navigateToProfileDetails}
+  //       navigateToMatchScreen={navigateToMatchScreen}
+  //       onBlockUser={handleBlockUser}
+  //     />
+  //   );
+  // };
+
+  // useFocusEffect(useCallback(() => {
+  //   if(flatListRef.current){
+  //     renderCard({item: MatchProfileResponseType?.matchProfile?.data[nextItemIndex.current], index: nextItemIndex.current});
+  //   }
+  // }, [nextItemIndex.current]));
   const renderCard: ListRenderItem<MatchProfileDataType> = ({
     item,
     index,
   }) => {
-    // Only render the card if it's the current index
-    if (!item || index !== currentIndex.current) {
-      return null;
-    }
-
     if (loading) {
       return (
         <View
@@ -392,18 +477,60 @@ const SuggestionsScreen: FC = () => {
       );
     }
 
+    // Get next item for stacked view
+    const nextItem = MatchProfileResponseType?.matchProfile?.data[index + 1];
+    const isCurrentCard = index === currentIndex.current;
+
+    if (!isCurrentCard) {
+      return null; // Don't render non-current cards
+    }
+
     return (
-      <MainProfilePreviewCard
-        item={item}
-        onSwipe={() => handleSwipe(index)}
-        onPressHoroscope={navigateToProfileHoroscopeScreen}
-        onPressViewMore={navigateToProfileDetails}
-        navigateToMatchScreen={navigateToMatchScreen}
-        onBlockUser={handleBlockUser}
-      />
+      <View
+        style={{
+          position: "relative",
+
+          width: "100%",
+          height: "100%",
+          opacity: isCurrentCard ? 1 : 0,
+        }}
+      >
+        {/* Render next card in background if it exists */}
+        {isCurrentCard && nextItem && (
+          <View
+            style={{
+              position: "absolute",
+              zIndex: -100,
+              width: "100%",
+              height: "100%",
+              transform: [{ scale: 0.95 }],
+              opacity: 0.8,
+            }}
+          >
+            <MainProfilePreviewCard
+              item={nextItem}
+              onSwipe={() => {}}
+              onPressHoroscope={navigateToProfileHoroscopeScreen}
+              onPressViewMore={navigateToProfileDetails}
+              navigateToMatchScreen={navigateToMatchScreen}
+              onBlockUser={handleBlockUser}
+              hideEmoji={true}
+              // disabled={true}
+            />
+          </View>
+        )}
+        {/* Current card */}
+        <MainProfilePreviewCard
+          item={item}
+          onSwipe={() => handleSwipe(index)}
+          onPressHoroscope={navigateToProfileHoroscopeScreen}
+          onPressViewMore={navigateToProfileDetails}
+          navigateToMatchScreen={navigateToMatchScreen}
+          onBlockUser={handleBlockUser}
+        />
+      </View>
     );
   };
-
   const hideFreeSwipeLimitModal = () => {
     setFreeSwipeLimitModalVisible(false);
   };
@@ -477,6 +604,7 @@ const SuggestionsScreen: FC = () => {
   const navigateToProfileDetails = () => {
     const { boyDetails, girlDetails } = fetchGirlAndBoyDetails();
     if (boyDetails && girlDetails && currentProfileDetails?.profile?.id) {
+      console.log("currentProfileDetails", currentProfileDetails);
       navigation.navigate(ScreenNames.ProfileDetailsScreen, {
         profileData: currentProfileDetails,
         boyDetails: boyDetails,
@@ -525,7 +653,7 @@ const SuggestionsScreen: FC = () => {
           style={[
             topGradientView,
             {
-              paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
+              paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
             },
           ]}
         >
@@ -567,21 +695,46 @@ const SuggestionsScreen: FC = () => {
                   color={Colors.primary900}
                 />
               </TouchableOpacity>
-              {MatchProfileResponseType?.matchProfile?.data.length !==
-                swipeCount &&
-              MatchProfileResponseType?.matchProfile?.data.length !== 0 ? (
+              {isCardLoading ? (
+                <ActivityIndicator
+                  style={{
+                    alignSelf: "center",
+                    justifyContent: "center",
+                    flex: 8,
+                  }}
+                  size="large"
+                  color={Colors.primary1000}
+                />
+              ) : MatchProfileResponseType?.matchProfile?.data.length !==
+                  swipeCount &&
+                MatchProfileResponseType?.matchProfile?.data.length !== 0 ? (
                 <FlatList
                   style={{
                     flexGrow: 1,
                   }}
+                  initialScrollIndex={currentIndex.current}
                   ref={flatListRef}
                   data={MatchProfileResponseType?.matchProfile?.data || []}
                   renderItem={renderCard}
                   scrollEnabled={false}
-                  removeClippedSubviews={true}
-                  initialNumToRender={1}
-                  maxToRenderPerBatch={1}
-                  windowSize={1}
+                  removeClippedSubviews={false}
+                  initialNumToRender={2}
+                  maxToRenderPerBatch={2}
+                  windowSize={2}
+                  keyExtractor={(item) => item.profile.id}
+                  onScrollToIndexFailed={(info) => {
+                    const wait = new Promise((resolve) =>
+                      setTimeout(resolve, 500)
+                    );
+                    wait.then(() => {
+                      if (flatListRef.current) {
+                        flatListRef.current.scrollToIndex({
+                          index: info.index,
+                          animated: true,
+                        });
+                      }
+                    });
+                  }}
                 />
               ) : (
                 <View

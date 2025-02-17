@@ -244,6 +244,8 @@ export type MainProfileType = {
   profilePercentage: number;
   percentage?: number;
   isImageBlur?: boolean;
+  onlineStatus?: boolean;
+  lastSeen?: Date;
 };
 
 export type ProfilePictureType = {

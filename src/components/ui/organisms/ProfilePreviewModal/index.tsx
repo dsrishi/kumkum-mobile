@@ -20,6 +20,7 @@ import {
   fetchLocation,
   getAddressFromCoordinates,
 } from "../../../../helpers/LocationHelper/LocationHelper";
+import { convertDateToLastSeen } from "../../../../utils/lastSeenText";
 
 interface Props {
   profileData: MainProfileType[];
@@ -63,6 +64,8 @@ const ProfilePreviewModal: FC<Props> = ({
     hideModal();
     navigation.navigate("ProfileModelHoroscopeScreen" as never);
   };
+
+  console.log("profileData", profileData);
 
   async function fetchCheckAuthMethod() {
     const method = await checkAuthMethod();
@@ -232,12 +235,26 @@ const ProfilePreviewModal: FC<Props> = ({
                   {profileData[0]?.displayName}
                 </Text>
                 <View style={{ flexDirection: "row" }}>
-                  {/* <IconO
-                    name="dot-fill"
-                    size={20}
-                    color={Colors.secondary000}
-                  />
-                  <Text style={subContentText}>Last seen Today</Text> */}
+                  {profileData[0]?.onlineStatus ? (
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 5,
+                      }}
+                    >
+                      <IconO
+                        name="dot-fill"
+                        size={20}
+                        color={Colors.secondary000}
+                      />
+                      <Text style={subContentText}>Online</Text>
+                    </View>
+                  ) : (
+                    <Text style={subContentText}>
+                      {convertDateToLastSeen(profileData[0]?.lastSeen)}
+                    </Text>
+                  )}
                 </View>
               </View>
               <View>

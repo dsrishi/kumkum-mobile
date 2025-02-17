@@ -84,7 +84,10 @@ const ProfileDetailsScreen: FC = () => {
         <RadioButton.Android
           value="child_safety_concerns"
           status={checked === "child_safety_concerns" ? "checked" : "unchecked"}
-          onPress={() => {setChecked("child_safety_concerns"); setReason("Child safety concerns")}}
+          onPress={() => {
+            setChecked("child_safety_concerns");
+            setReason("Child safety concerns");
+          }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -115,7 +118,10 @@ const ProfileDetailsScreen: FC = () => {
               ? "checked"
               : "unchecked"
           }
-          onPress={() => {setChecked("harassment_or_inappropriate_behavior"); setReason("Harassment or Inappropriate behavior")}}
+          onPress={() => {
+            setChecked("harassment_or_inappropriate_behavior");
+            setReason("Harassment or Inappropriate behavior");
+          }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -146,7 +152,10 @@ const ProfileDetailsScreen: FC = () => {
               ? "checked"
               : "unchecked"
           }
-          onPress={() => {setChecked("fake_profiles_or_misrepresentation"); setReason("Fake profiles or misrepresentation")}}
+          onPress={() => {
+            setChecked("fake_profiles_or_misrepresentation");
+            setReason("Fake profiles or misrepresentation");
+          }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -173,7 +182,10 @@ const ProfileDetailsScreen: FC = () => {
         <RadioButton.Android
           value="others"
           status={checked === "others" ? "checked" : "unchecked"}
-          onPress={() => {setChecked("others"); setReason("")}}
+          onPress={() => {
+            setChecked("others");
+            setReason("");
+          }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -296,7 +308,7 @@ const ProfileDetailsScreen: FC = () => {
     descriptionWrapper,
     descriptionText,
   } = styles();
-  const {height } = Dimensions.get("screen");
+  const { height } = Dimensions.get("screen");
   return (
     <>
       <ImageBackground
@@ -311,7 +323,7 @@ const ProfileDetailsScreen: FC = () => {
             alignItems: "center",
             width: "100%",
             paddingHorizontal: 20,
-            paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
+            paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
           }}
         >
           <TouchableOpacity

@@ -84,8 +84,9 @@ const MainProfileScreen: FC = () => {
   const [maritalStatus, setMaritalStatus] = useState("");
   const [location, setLocation] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { profileLoading, setProfileLoading } = useGlobalContext();
-  const [isNotification, setIsNotification] = useState<boolean>(false);
+  const { profileLoading, setProfileLoading, isUnreadNotifications } =
+    useGlobalContext();
+  // const [isNotification, setIsNotification] = useState<boolean>(false);
 
   async function fetchCheckAuthMethod() {
     const method = await checkAuthMethod();
@@ -146,13 +147,13 @@ const MainProfileScreen: FC = () => {
     });
   };
 
-  const fetchNotificationRead = async () => {
-    await checkAllNotificationsRead().then((res) => {
-      if (res) {
-        setIsNotification(true);
-      }
-    });
-  };
+  // const fetchNotificationRead = async () => {
+  //   await checkAllNotificationsRead().then((res) => {
+  //     if (res) {
+  //       setIsNotification(true);
+  //     }
+  //   });
+  // };
 
   const fetchUploadPictures = async () => {
     await getUploadedPictures().then((res) => {
@@ -202,7 +203,7 @@ const MainProfileScreen: FC = () => {
   useFocusEffect(
     useCallback(() => {
       if (isActive) {
-        fetchNotificationRead();
+        // fetchNotificationRead();
         handleLoad();
       }
 
@@ -236,7 +237,7 @@ const MainProfileScreen: FC = () => {
           style={[
             topGradientView,
             {
-              paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
+              paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
             },
           ]}
         >
@@ -251,7 +252,7 @@ const MainProfileScreen: FC = () => {
               }}
             >
               <NotificationIcon
-                newNotifications={!isNotification}
+                newNotifications={isUnreadNotifications}
                 navigate={() => {
                   navigation.navigate(ScreenNames.NotificationScreen);
                 }}
