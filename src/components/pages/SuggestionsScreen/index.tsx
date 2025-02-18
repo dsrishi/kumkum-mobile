@@ -304,13 +304,15 @@ const SuggestionsScreen: FC = () => {
   //   MatchProfileResponseType?.matchProfile?.data.length
   // );
 
-
   useFocusEffect(
     useCallback(() => {
       // if (error && !MatchProfileResponseType) {
       //   navigation.navigate(ScreenNames.LogInScreen);
       // }
-      if (freeSwipeLimitModalVisible || swipeCount > MatchProfileResponseType?.matchProfile?.data.length) {
+      if (
+        freeSwipeLimitModalVisible ||
+        swipeCount > MatchProfileResponseType?.matchProfile?.data.length
+      ) {
         setFreeSwipeLimitModalVisible(true);
       }
       if (
@@ -344,7 +346,9 @@ const SuggestionsScreen: FC = () => {
     fetchProfileData();
     //profile percentage issue check
     if (MatchProfileResponseType?.matchProfile?.data) {
-      setCurrentProfileDetails(MatchProfileResponseType?.matchProfile?.data[currentIndex.current]);
+      setCurrentProfileDetails(
+        MatchProfileResponseType?.matchProfile?.data[currentIndex.current]
+      );
     }
   }, [JSON.stringify(MatchProfileResponseType?.matchProfile?.data)]);
 
@@ -405,7 +409,6 @@ const SuggestionsScreen: FC = () => {
         await interaction({
           variables,
         }).then(async (res) => {
-          console.log("res", res);
           if (res?.data && res?.data?.createInteraction?.success) {
             const { error } = await updateBlockReasonByUserId(userId, reason);
             if (error) {
@@ -604,10 +607,9 @@ const SuggestionsScreen: FC = () => {
     });
   };
 
-  const navigateToProfileDetails = (profileImages:ProfilePictureType[]) => {
+  const navigateToProfileDetails = (profileImages: ProfilePictureType[]) => {
     const { boyDetails, girlDetails } = fetchGirlAndBoyDetails();
     if (boyDetails && girlDetails && currentProfileDetails?.profile?.id) {
-     
       navigation.navigate(ScreenNames.ProfileDetailsScreen, {
         profileImages: profileImages,
         profileData: currentProfileDetails,

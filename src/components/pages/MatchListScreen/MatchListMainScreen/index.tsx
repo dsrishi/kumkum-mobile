@@ -30,13 +30,6 @@ const MatchMainScreen: FC = () => {
     useNavigation<
       BottomNavigationScreenProps<ScreenNames.MatchMainScreen>["navigation"]
     >();
-  useEffect(() => {
-    const unsubscribe = navigation.addListener("state", (e) => {
-      console.log("Navigation state changed:", e);
-    });
-
-    return unsubscribe;
-  }, [navigation]);
 
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
 
@@ -106,7 +99,7 @@ const MatchMainScreen: FC = () => {
           style={[
             topGradientView,
             {
-              paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
+              paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
             },
           ]}
         >
@@ -178,13 +171,7 @@ const MatchMainScreen: FC = () => {
                     displayName={profile.displayName}
                     dateOfBirth={profile.dateOfBirth}
                     bio={profile.bio}
-                    percentage={
-                      profile?.score
-                        ? profile.score > 100
-                          ? 100
-                          : profile.score
-                        : 0
-                    }
+                    percentage={profile?.matchPercentage}
                     onPressChat={createMessageRoom}
                   />
                 ))}

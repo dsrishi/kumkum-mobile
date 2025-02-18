@@ -827,7 +827,6 @@ export const deleteAccount = async () => {
     throw new Error("User ID is null");
   }
   const { data, error } = await supabase.auth.admin.deleteUser(getUserId, true);
-  console.log("data", data);
   if (error) {
     throw new Error(`Failed to soft delete user in Supabase: ${error.message}`);
   }

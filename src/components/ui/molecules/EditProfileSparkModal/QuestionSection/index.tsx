@@ -1,15 +1,15 @@
 import { FC, useEffect, useMemo, useState } from "react";
 import { FlatList, Switch, Text, TouchableOpacity, View } from "react-native";
-import { OptionType, QuestionType } from "../../../../../dataTypes"; 
+import { OptionType, QuestionType } from "../../../../../dataTypes";
 import { Colors } from "../../../../../../globalStyles";
 import styles from "./styles";
 import { ActivityIndicator } from "react-native-paper";
 
 interface Props {
   data: QuestionType[];
-  defaultValue?: string[],
-  defaultPreferNotToSay?: boolean,
-  quickPickId?: string,
+  defaultValue?: string[];
+  defaultPreferNotToSay?: boolean;
+  quickPickId?: string;
   setSelection: (options: {
     [key: number]: {
       questionId: string;
@@ -20,7 +20,14 @@ interface Props {
   multiSelectLimit?: number;
 }
 
-const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickId,multiSelectLimit,defaultPreferNotToSay }) => {
+const QuestionSection: FC<Props> = ({
+  data,
+  setSelection,
+  defaultValue,
+  quickPickId,
+  multiSelectLimit,
+  defaultPreferNotToSay,
+}) => {
   const {
     container,
     questionText,
@@ -42,7 +49,7 @@ const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickI
     };
   }>({});
 
-  const _multiSelectLimit = multiSelectLimit ? multiSelectLimit : 2
+  const _multiSelectLimit = multiSelectLimit ? multiSelectLimit : 2;
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
@@ -50,7 +57,6 @@ const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickI
     setTimeout(() => {
       setIsLoading(false);
     }, 1000);
-
   }, []);
 
   const handleOptionSelection = (
@@ -61,17 +67,19 @@ const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickI
     setSelectedOptions((prevSelectedOptions) => {
       const options = prevSelectedOptions[questionIndex]?.selectedOptions || [];
       if (data[questionIndex].multipleSelection) {
-        if(options?.length > (_multiSelectLimit - 1)){
+        if (options?.length > _multiSelectLimit - 1) {
           return {
             ...prevSelectedOptions,
             [questionIndex]: {
               questionId: questionId,
-              selectedOptions: [...options?.filter((_,idx)=> idx !== 0), option],
+              selectedOptions: [
+                ...options?.filter((_, idx) => idx !== 0),
+                option,
+              ],
               preferNotToSay: false,
             },
           };
-        }
-        else{
+        } else {
           if (options.includes(option)) {
             return {
               ...prevSelectedOptions,
@@ -92,7 +100,6 @@ const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickI
             };
           }
         }
-        
       } else {
         return {
           ...prevSelectedOptions,
@@ -105,19 +112,26 @@ const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickI
       }
     });
   };
- 
+
   useEffect(() => {
-    if(data && (defaultValue || defaultPreferNotToSay) && quickPickId){
+    if (data && (defaultValue || defaultPreferNotToSay) && quickPickId) {
       setSelectedOptions((prevSelectedOptions) => ({
         ...prevSelectedOptions,
         [0]: {
           questionId: quickPickId,
-          selectedOptions: (defaultValue && defaultValue?.length > 0) ? [...defaultValue] : [],
+          selectedOptions:
+            defaultValue && defaultValue?.length > 0 ? [...defaultValue] : [],
           preferNotToSay: defaultPreferNotToSay || false,
         },
-      }))
+      }));
     }
   }, []);
+
+  useEffect(() => {
+    if (selectedOptions[0]?.selectedOptions?.length === 0) {
+      handleSwitchChange(selectedOptions[0]?.questionId, 0, true);
+    }
+  }, [JSON.stringify(selectedOptions)]);
 
   const handleSwitchChange = (
     questionId: string,
@@ -177,47 +191,51 @@ const QuestionSection: FC<Props> = ({ data, setSelection,defaultValue,quickPickI
 
   return (
     <View style={container}>
-      {
-        isLoading ?  <View style={{ alignItems: "center", marginVertical: 40 }}>
-        <ActivityIndicator
-          animating={true}
-          size={"large"}
-          color={Colors.primary000}
-        />
-      </View>
-       : 
-       data?.map((questionItem, index) => (
-        <View key={index} style={questionContainer}>
-          <FlatList
-            data={chunkArray(questionItem.options, 2)}
-            scrollEnabled={false}
-            renderItem={(item) =>
-              renderOptionRow(item, index, questionItem.question.id)
-            }
-            keyExtractor={(item, index) => `${index}-${index}`}
+      {isLoading ? (
+        <View style={{ alignItems: "center", marginVertical: 40 }}>
+          <ActivityIndicator
+            animating={true}
+            size={"large"}
+            color={Colors.primary000}
           />
-          {questionItem.isEnablePreferNotToSay && (
-            <View style={toggleWrapper}>
-              <Text style={toggleText}>Prefer not to say</Text>
-              <Switch
-                value={selectedOptions[index]?.preferNotToSay || false}
-                onValueChange={(value) =>
-                  handleSwitchChange(questionItem.question.id, index, value)
-                }
-                thumbColor={"#575757"}
-                trackColor={
-                  selectedOptions[index]?.preferNotToSay
-                    ? { false: Colors.primary600, true: Colors.primary300 }
-                    : { false: Colors.primary600, true: Colors.primary300 }
-                }
-                style={toggleView}
-              />
-            </View>
-          )}
         </View>
-      ))
-      }
-   
+      ) : (
+        data?.map((questionItem, index) => (
+          <View key={index} style={questionContainer}>
+            <FlatList
+              data={chunkArray(questionItem.options, 2)}
+              scrollEnabled={false}
+              renderItem={(item) =>
+                renderOptionRow(item, index, questionItem.question.id)
+              }
+              keyExtractor={(item, index) => `${index}-${index}`}
+            />
+            {questionItem.isEnablePreferNotToSay && (
+              <View style={toggleWrapper}>
+                <Text style={toggleText}>Prefer not to say</Text>
+                <Switch
+                  value={selectedOptions[index]?.preferNotToSay || false}
+                  disabled={
+                    selectedOptions[index]?.selectedOptions?.length > 0
+                      ? false
+                      : true
+                  }
+                  onValueChange={(value) =>
+                    handleSwitchChange(questionItem.question.id, index, value)
+                  }
+                  thumbColor={"#575757"}
+                  trackColor={
+                    selectedOptions[index]?.preferNotToSay
+                      ? { false: Colors.primary600, true: Colors.primary300 }
+                      : { false: Colors.primary600, true: Colors.primary300 }
+                  }
+                  style={toggleView}
+                />
+              </View>
+            )}
+          </View>
+        ))
+      )}
     </View>
   );
 };

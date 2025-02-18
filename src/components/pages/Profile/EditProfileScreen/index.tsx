@@ -35,6 +35,7 @@ import {
   getUploadedPictures,
 } from "../../../../services/ProfileServices/ProfileService";
 import { useGlobalContext } from "../../../../context/globalStore";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const EditProfileScreen: FC = () => {
   const navigation =
@@ -47,46 +48,65 @@ const EditProfileScreen: FC = () => {
       CreateProfileScreenProps<ScreenNames.EditProfileScreen>["route"]
     >();
 
-  const [profileData, setProfileData] = useState<MainProfileType[]>([]);
-  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
-    []
-  );
-  const [profilePercentage, setProfilePercentage] = useState<number>(0);
+  // const [profileData, setProfileData] = useState<MainProfileType[]>([]);
+  // const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+  //   []
+  // );
+  // const [profilePercentage, setProfilePercentage] = useState<number>(0);
   const [isProfileUpdated, setIsProfileUpdated] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const { setProfileLoading } = useGlobalContext();
+  const [profilePreviewVisible, setProfilePreviewVisible] =
+    useState<boolean>(false);
+  const {
+    setProfileLoading,
+    setProfileData,
+    profileData,
+    uploadPictures,
+    setUploadPictures,
+    handleFetchUserData,
+  } = useGlobalContext();
 
   useFocusEffect(
     useCallback(() => {
-      fetchProfilePercentage();
       fetchUploadPictures();
     }, [])
   );
 
+  const fetchProfilePercentage = async () => {
+    const percentage = await profilePercentage();
+    setProfileData([
+      { ...profileData[0], profilePercentage: percentage ? percentage : 0 },
+    ]);
+  };
+
   useFocusEffect(
     useCallback(() => {
-      fetchProfilePercentage();
-      fetchUploadPictures();
-      setProfileLoading(true);
+      // fetchProfilePercentage();
+      if (isProfileUpdated) {
+        fetchProfilePercentage();
+        fetchUploadPictures();
+        setProfileLoading(true);
+        handleFetchUserData();
+      }
     }, [isProfileUpdated])
   );
 
-  const fetchProfilePercentage = async () => {
-    setLoading(true);
-    await getProfilePercentage()
-      .then((res) => {
-        if (res.error) {
-          console.log("Error", res.error);
-        } else {
-          setProfilePercentage(
-            res?.data ? res.data[0].profilePercentage || 0 : 0
-          );
-        }
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  };
+  // const fetchProfilePercentage = async () => {
+  //   setLoading(true);
+  //   await getProfilePercentage()
+  //     .then((res) => {
+  //       if (res.error) {
+  //         console.log("Error", res.error);
+  //       } else {
+  //         setProfilePercentage(
+  //           res?.data ? res.data[0].profilePercentage || 0 : 0
+  //         );
+  //       }
+  //     })
+  //     .finally(() => {
+  //       setLoading(false);
+  //     });
+  // };
 
   const fetchUploadPictures = async () => {
     setLoading(true);
@@ -114,9 +134,6 @@ const EditProfileScreen: FC = () => {
     });
   };
 
-  const [profilePreviewVisible, setProfilePreviewVisible] =
-    useState<boolean>(false);
-
   const hideProfilePreviewModal = () => {
     setProfilePreviewVisible(false);
   };
@@ -129,7 +146,7 @@ const EditProfileScreen: FC = () => {
     navigation.goBack();
   };
 
-  const progress: number = profilePercentage;
+  const progress: number = profileData[0]?.profilePercentage || 0;
   const progressBarWidth: number = Dimensions.get("window").width - 50;
   const progressPadding: number =
     (progressBarWidth / 100) * progress - (progress < 10 ? 0 : 35);
@@ -169,9 +186,15 @@ const EditProfileScreen: FC = () => {
             color={Colors.primary000}
           />
         ) : (
-          <View style={[topGradientView,{
-            paddingTop : height > 800 ? Platform.OS === 'ios' ? '8%' : '5%' : 0
-          }]}>
+          <View
+            style={[
+              topGradientView,
+              {
+                paddingTop:
+                  height > 800 ? (Platform.OS === "ios" ? "8%" : "5%") : 0,
+              },
+            ]}
+          >
             <View style={headingContainer}>
               <TouchableOpacity
                 style={navigationWrapper}

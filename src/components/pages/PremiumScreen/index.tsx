@@ -18,17 +18,65 @@ import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
 import * as RNIap from "react-native-iap";
 import { updatePremium } from "../../../services/ProfileServices/ProfileService";
+import { useGlobalContext } from "../../../context/globalStore";
 
 const PremiumScreen: FC = () => {
   const skus = Platform.select({
     android: ["20250107"],
-    ios: ["20250107"],
+    ios: ["S20251002"],
   });
-
+  const { currency } = useGlobalContext();
   const [loading, setLoading] = useState(false);
   const [subscriptions, setSubscriptions] = useState<RNIap.Subscription[]>([]);
-  const [products, setProducts] = useState<RNIap.Product[]>([]);
   const [selectedTab, setSelectedTab] = useState("Premium");
+
+  // useEffect(() => {
+  //   let purchaseUpdateSubscription: any;
+  //   let purchaseErrorSubscription: any;
+
+  //   const initializeIAP = async () => {
+  //     try {
+  //       await RNIap.initConnection();
+  //       await getProducts();
+
+  //       purchaseUpdateSubscription = RNIap.purchaseUpdatedListener(
+  //         async (purchase: RNIap.Purchase) => {
+  //           try {
+  //             const receipt = purchase.transactionReceipt;
+  //             if (receipt) {
+  //               await handlePurchaseCompletion(purchase);
+  //             }
+  //           } catch (error) {
+  //             console.error("Purchase completion error:", error);
+  //             Alert.alert("Error", "Failed to process purchase.");
+  //           }
+  //         }
+  //       );
+
+  //       purchaseErrorSubscription = RNIap.purchaseErrorListener(
+  //         (error: RNIap.PurchaseError) => {
+  //           console.error("Purchase error:", error);
+  //           Alert.alert("Error", "Purchase failed. Please try again.");
+  //         }
+  //       );
+  //     } catch (error) {
+  //       console.error("IAP initialization error:", error);
+  //       Alert.alert("Error", "Failed to initialize payments.");
+  //     }
+  //   };
+
+  //   initializeIAP();
+
+  //   return () => {
+  //     if (purchaseUpdateSubscription) {
+  //       purchaseUpdateSubscription.remove();
+  //     }
+  //     if (purchaseErrorSubscription) {
+  //       purchaseErrorSubscription.remove();
+  //     }
+  //     RNIap.endConnection();
+  //   };
+  // }, []);
 
   useEffect(() => {
     let purchaseUpdateSubscription: any;
@@ -36,23 +84,57 @@ const PremiumScreen: FC = () => {
 
     const initializeIAP = async () => {
       try {
+        // Initialize connection
         await RNIap.initConnection();
-        await getProducts();
 
+        // Request products
+        if (Platform.OS === "ios") {
+          // For iOS, we need to validate the receipt with Apple's server
+          await RNIap.clearTransactionIOS();
+          const iosSubscription = await RNIap.getSubscriptions({
+            skus: skus as string[],
+          });
+          console.log("iOS Subscriptions:", iosSubscription);
+          setSubscriptions(iosSubscription);
+        } else {
+          const androidSubscription = await RNIap.getSubscriptions({
+            skus: skus as string[],
+          });
+          console.log("Android Subscriptions:", androidSubscription);
+          setSubscriptions(androidSubscription);
+        }
+
+        // Setup purchase listener
         purchaseUpdateSubscription = RNIap.purchaseUpdatedListener(
           async (purchase: RNIap.Purchase) => {
-            try {
-              const receipt = purchase.transactionReceipt;
-              if (receipt) {
-                await handlePurchaseCompletion(purchase);
+            const receipt = purchase.transactionReceipt;
+            if (receipt) {
+              try {
+                // For iOS, validate receipt with Apple's server
+                if (Platform.OS === "ios") {
+                  const validateReceipt = await RNIap.validateReceiptIos({
+                    receiptBody: {
+                      "receipt-data": receipt,
+                      password: "YOUR_SHARED_SECRET", // Add your shared secret from App Store Connect
+                      "exclude-old-transactions": true,
+                    },
+                  });
+
+                  if (validateReceipt.status === 0) {
+                    await handlePurchaseCompletion(purchase);
+                  }
+                } else {
+                  await handlePurchaseCompletion(purchase);
+                }
+              } catch (error) {
+                console.error("Receipt validation error:", error);
+                Alert.alert("Error", "Failed to validate purchase.");
               }
-            } catch (error) {
-              console.error("Purchase completion error:", error);
-              Alert.alert("Error", "Failed to process purchase.");
             }
           }
         );
 
+        // Setup error listener
         purchaseErrorSubscription = RNIap.purchaseErrorListener(
           (error: RNIap.PurchaseError) => {
             console.error("Purchase error:", error);
@@ -77,22 +159,6 @@ const PremiumScreen: FC = () => {
       RNIap.endConnection();
     };
   }, []);
-
-  const getProducts = async () => {
-    try {
-      if (!skus) return;
-
-      if (Platform.OS === "ios") {
-        const products = await RNIap.getProducts({ skus });
-        setProducts(products);
-      } else {
-        const subs = await RNIap.getSubscriptions({ skus });
-        setSubscriptions(subs);
-      }
-    } catch (error) {
-      console.error("Failed to get products:", error);
-    }
-  };
 
   const handlePurchaseCompletion = async (purchase: RNIap.Purchase) => {
     try {
@@ -119,7 +185,11 @@ const PremiumScreen: FC = () => {
       if (!skus?.[0]) throw new Error("No product ID available");
 
       if (Platform.OS === "ios") {
-        await RNIap.requestPurchase({ sku: skus[0] });
+        // For iOS, use requestSubscription instead of requestPurchase
+        await RNIap.requestSubscription({
+          sku: skus[0],
+          andDangerouslyFinishTransactionAutomaticallyIOS: false, // Important for receipt validation
+        });
       } else {
         await RNIap.requestSubscription({ sku: skus[0] });
       }
@@ -130,6 +200,26 @@ const PremiumScreen: FC = () => {
       setLoading(false);
     }
   };
+
+  // const handlePurchase = async () => {
+  //   if (loading) return;
+
+  //   try {
+  //     setLoading(true);
+  //     if (!skus?.[0]) throw new Error("No product ID available");
+
+  //     if (Platform.OS === "ios") {
+  //       await RNIap.requestPurchase({ sku: skus[0] });
+  //     } else {
+  //       await RNIap.requestSubscription({ sku: skus[0] });
+  //     }
+  //   } catch (error) {
+  //     console.error("Purchase error:", error);
+  //     Alert.alert("Error", "Failed to initiate purchase.");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   const restorePurchases = async () => {
     if (loading) return;
@@ -186,9 +276,14 @@ const PremiumScreen: FC = () => {
         source={require("../../../assets/splash_gradient.png")}
         style={container}
       >
-        <View style={[topGradientView, {
-              paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
-            },]}>
+        <View
+          style={[
+            topGradientView,
+            {
+              paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
+            },
+          ]}
+        >
           <View style={headingWrapper}>
             <Text style={heading}>
               💘 Over 1000 matches ready to connect with you!
@@ -282,7 +377,7 @@ const PremiumScreen: FC = () => {
                         }}
                       >
                         <Text style={iconText}>🌟</Text>
-                        <Text style={priceText}>Rs. 6999</Text>
+                        <Text style={priceText}>{currency}</Text>
                         <Text style={periodText}>Per Month</Text>
                       </View>
                       <View

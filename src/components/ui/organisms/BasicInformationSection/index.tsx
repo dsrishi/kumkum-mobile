@@ -24,6 +24,7 @@ import EditProfileDOBCard from "../../molecules/EditProfileDOBCard";
 import requestLocationPermission from "../../../../helpers/Utils/LocationPermission";
 import { fetchLocation } from "../../../../helpers/LocationHelper/LocationHelper";
 import { useToast } from "react-native-toast-notifications";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 interface Props {
   //images: ProfilePictureType[];
@@ -35,6 +36,7 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
   const [profileImages, setProfileImages] = useState<ProfilePictureType[]>([]);
   const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
   const [provider, setProvider] = useState<string>("");
+  const { setProfileData: setContextProfileData } = useGlobalContext();
 
   const toast = useToast();
 

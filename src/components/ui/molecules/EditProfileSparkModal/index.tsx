@@ -1,7 +1,7 @@
 import { ActivityIndicator, Modal, Portal } from "react-native-paper";
 import { Text, View } from "react-native";
 import DButton from "../../atoms/DButton";
-import React, { FC, useMemo, useState } from "react";
+import React, { FC, useEffect, useMemo, useState } from "react";
 import styles from "./styles";
 import { ProfileQuickPickType } from "../../../../dataTypes";
 import { useToast } from "react-native-toast-notifications";
@@ -10,9 +10,11 @@ import {
   addOrUpdateQuickPicksAndFavorites,
   addOrUpdateQuickPicksAndFavoritesMultiple,
   alreadyAddedQuickPicks,
+  updateProfilePercentageValue,
 } from "../../../../services/ProfileServices/ProfileService";
 import { Colors } from "../../../../../globalStyles";
 import { updateProfilePercentageOnEdit } from "../../../../helpers/Utils/Utils";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 interface Props {
   title: string;
@@ -46,6 +48,7 @@ const EditProfileSparkModal: FC<Props> = ({
     : false;
   const { modalContainer, headingText, cancel } = styles();
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const { handleFetchUserData } = useGlobalContext();
 
   const toast = useToast();
   // useMemo(() => {
@@ -124,6 +127,7 @@ const EditProfileSparkModal: FC<Props> = ({
               toast.show("Changes have been done successfully!", {
                 type: "success",
               });
+
               hideModal();
               setUpdateCompleted(true);
               const value = await updateProfilePercentageByQuestion(
@@ -131,13 +135,13 @@ const EditProfileSparkModal: FC<Props> = ({
                   ? profileData[0].quickPickId
                   : questionId
               );
-              const result = await updateProfilePercentageOnEdit(
-                true,
-                false,
+              console.log("value:", value);
+              const res = await updateProfilePercentageValue(
+                selectedValue?.preferred ? false : true,
                 value
               );
-              console.log("result Tag:", result);
-              if (result) {
+              console.log("result Tag:", res?.data);
+              if (!res?.error) {
                 setIsProfileUpdated(true);
               } else {
                 setIsProfileUpdated(false);
@@ -179,12 +183,13 @@ const EditProfileSparkModal: FC<Props> = ({
                   ? profileData[0].quickPickId
                   : questionId
               );
-              const result = await updateProfilePercentageOnEdit(
-                true,
-                false,
+              const res = await updateProfilePercentageValue(
+                selectedValue?.preferred ? false : true,
                 value
               );
-              if (result) {
+
+              console.log("result Tag:", res?.data);
+              if (!res?.error) {
                 setIsProfileUpdated(true);
               } else {
                 setIsProfileUpdated(false);

@@ -43,7 +43,7 @@ import {
 } from "../../../../services/ProfileServices/ProfileService";
 import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
 import { convertDateToLastSeen } from "../../../../utils/lastSeenText";
-
+import { encryptMessage } from "../../../../utils/encryptDecrypt";
 
 const ChatScreen: FC = () => {
   const scrollViewRef = useRef<ScrollView>(null);
@@ -179,8 +179,6 @@ const ChatScreen: FC = () => {
         console.log(presenceTrackStatus);
       });
 
-    console.log("channelsMessage", channelsMessage);
-
     return channelsMessage;
   };
 
@@ -220,6 +218,7 @@ const ChatScreen: FC = () => {
 
   const sendChatMessage = async (message: string, type: "TEXT" | "IMAGE") => {
     // Send chat message
+    //add encryption and decryption
     await createChatMessage(
       userId,
       String(chatRoomDetails?.chatId),
@@ -292,7 +291,11 @@ const ChatScreen: FC = () => {
             chatDetails={chatRoomDetails}
             isOnline={chatRoomDetails?.partner?.onlineStatus} //isPartnerOnline
             lastSeen={convertDateToLastSeen(chatRoomDetails?.partner?.lastSeen)}
-            isShowActiveStatus={chatRoomDetails?.partner?.deleted ? chatRoomDetails?.partner?.deleted : chatActiveStatus}
+            isShowActiveStatus={
+              chatRoomDetails?.partner?.deleted
+                ? chatRoomDetails?.partner?.deleted
+                : chatActiveStatus
+            }
           />
         </View>
         <KeyboardAvoidingView
@@ -340,7 +343,7 @@ const ChatScreen: FC = () => {
               )}
             </View>
           </ScrollView>
-          {(chatUnmatched || chatRoomDetails?.partner?.deleted) ? (
+          {chatUnmatched || chatRoomDetails?.partner?.deleted ? (
             <View style={dateTimeView}>
               <Text
                 style={{
@@ -352,7 +355,9 @@ const ChatScreen: FC = () => {
                   textAlign: "center",
                 }}
               >
-                {chatRoomDetails?.partner?.deleted ? "User has been deleted" : "User has been unmatched"}
+                {chatRoomDetails?.partner?.deleted
+                  ? "User has been deleted"
+                  : "User has been unmatched"}
               </Text>
             </View>
           ) : (

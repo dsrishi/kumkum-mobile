@@ -12,6 +12,7 @@ export const UNMATCHED = gql(`
       bio
       score
       profilePercentage
+      matchPercentage
     }
   }
 }

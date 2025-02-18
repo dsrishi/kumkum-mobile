@@ -11,6 +11,7 @@ export const GET_MATCHED_PROFILES = gql(`
               	bio
                 score
                 profilePercentage
+                matchPercentage
             }
         }
     }        

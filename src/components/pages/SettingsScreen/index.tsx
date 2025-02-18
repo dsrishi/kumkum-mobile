@@ -215,9 +215,14 @@ const SettingsScreen: FC = () => {
         source={require("../../../assets/splash_gradient.png")}
         style={container}
       >
-        <View style={[topGradientView, {
-             paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
-            }]}>
+        <View
+          style={[
+            topGradientView,
+            {
+              paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
+            },
+          ]}
+        >
           <TouchableOpacity
             style={navigationWrapper}
             onPress={() => navigation.goBack()}

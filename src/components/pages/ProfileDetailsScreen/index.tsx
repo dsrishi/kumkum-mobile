@@ -19,7 +19,11 @@ import {
   MatchProfileDataType,
   ProfilePictureType,
 } from "../../../dataTypes";
-import { useFocusEffect, useNavigation, useRoute } from "@react-navigation/native";
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from "@react-navigation/native";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens, InteractionType } from "../../../constants";
@@ -39,6 +43,7 @@ import { CREATE_INTERACTION } from "../../../graphQl/MatchQueries/createInteract
 import { useToast } from "react-native-toast-notifications";
 import DTextInput from "../../ui/atoms/DTextInput";
 import { RadioButton } from "react-native-paper";
+import { convertDateToLastSeen } from "../../../utils/lastSeenText";
 
 const ProfileDetailsScreen: FC = () => {
   const navigation =
@@ -52,12 +57,13 @@ const ProfileDetailsScreen: FC = () => {
     >();
   const toast = useToast();
 
-  const { profileImages,profileData, boyDetails, girlDetails } = route.params as {
-    profileImages: ProfilePictureType[];
-    profileData: MatchProfileDataType;
-    boyDetails: HoroscopePersonDetailsType;
-    girlDetails: HoroscopePersonDetailsType;
-  };
+  const { profileImages, profileData, boyDetails, girlDetails } =
+    route.params as {
+      profileImages: ProfilePictureType[];
+      profileData: MatchProfileDataType;
+      boyDetails: HoroscopePersonDetailsType;
+      girlDetails: HoroscopePersonDetailsType;
+    };
 
   // const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
   //   []
@@ -78,7 +84,7 @@ const ProfileDetailsScreen: FC = () => {
   //         }
   //       });
   //     };
-  
+
   //     fetchUploadPictures();
   //   }, [])
   // );
@@ -289,8 +295,6 @@ const ProfileDetailsScreen: FC = () => {
     }
   };
 
- 
-
   const {
     container,
     gradientView,
@@ -363,12 +367,34 @@ const ProfileDetailsScreen: FC = () => {
             paddingVertical: "5%",
           }}
         >
-          <View style={carouselContainer}><ProfileImageCarousel profileImages={profileImages} /></View>
+          <View style={carouselContainer}>
+            <ProfileImageCarousel profileImages={profileImages} />
+          </View>
           <View style={imageContentContainer}>
             <View style={{ flexDirection: "column" }}>
               <Text style={contentTitleText}>
                 {profileData?.profile?.displayName || ""}
               </Text>
+              <View style={{ flexDirection: "row" }}>
+                {profileData?.onlineStatus ? (
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 5,
+                    }}
+                  >
+                    <IconO
+                      name="dot-fill"
+                      size={20}
+                      color={Colors.secondary000}
+                    />
+                    <Text>Online</Text>
+                  </View>
+                ) : (
+                  <Text>{convertDateToLastSeen(profileData?.lastSeen)}</Text>
+                )}
+              </View>
             </View>
 
             <View style={percentageWrapper}>

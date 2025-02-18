@@ -37,6 +37,7 @@ import ProfileSuccessModal from "../../../../ui/organisms/ProfileSuccessModal";
 import { profilePercentage } from "../../../../../utils/profilePercentage";
 import { KeyboardHiddenContent } from "../../../../../helpers/Utils/KeyboardHiddenWrapper";
 import { useKeyboard } from "@react-native-community/hooks";
+import { useGlobalContext } from "../../../../../context/globalStore";
 LogBox.ignoreLogs(["Sending `onAnimatedValueUpdate`"]);
 const ConfirmBioScreen: FC = () => {
   const navigation =
@@ -88,6 +89,7 @@ const ConfirmBioScreen: FC = () => {
     []
   );
   const [buttonLoading, setButtonLoading] = useState<boolean>(false);
+  const { handleFetchUserData } = useGlobalContext();
   // const navigateToShareDetailsScreen = () => {
   //   navigation.navigate(ScreenNames.BioShareDetailsScreen);
   // };
@@ -114,8 +116,11 @@ const ConfirmBioScreen: FC = () => {
   //   }, [])
   // );
 
-  const { data: AiGeneratedBio, loading: boolean } =
-    useGqlQuery(GET_AI_GENERATED_BIO);
+  const { data: AiGeneratedBio, loading } = useGqlQuery(GET_AI_GENERATED_BIO, {
+    variables: {
+      bio: generatedBio ? generatedBio : "",
+    },
+  });
 
   const onPressAiGenerate = () => {
     if (AiGeneratedBio?.generateBio?.data) {
@@ -146,6 +151,7 @@ const ConfirmBioScreen: FC = () => {
         console.log("Error", error);
       } else {
         if (!bioExists) {
+          handleFetchUserData();
           await updateSignUp(Screens.MainProfileScreen);
           const data = await profilePercentage();
           setProfilePer(data!);

@@ -9,6 +9,22 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ScreenNames } from "../navigationTypes";
 import { supabase } from "../api/Supabase";
 import { AppState } from "react-native";
+import {
+  LocationType,
+  MainProfileType,
+  ProfilePictureType,
+} from "../dataTypes";
+import { checkAuthMethod } from "../services/supabase/SupabaseAuth";
+import {
+  getMarital,
+  getProfileData,
+  getUploadedPictures,
+} from "../services/ProfileServices/ProfileService";
+import {
+  fetchLocation,
+  getAddressFromCoordinates,
+} from "../helpers/LocationHelper/LocationHelper";
+import { getFormattedPrice } from "../utils/currency";
 
 interface GlobalContextType {
   skipStep: boolean;
@@ -17,6 +33,20 @@ interface GlobalContextType {
   profileLoading: boolean;
   setProfileLoading: (val: boolean) => void;
   isUnreadNotifications: boolean;
+  profileData: MainProfileType[];
+  setProfileData: React.Dispatch<React.SetStateAction<MainProfileType[]>>;
+  uploadPictures: ProfilePictureType[];
+  setUploadPictures: React.Dispatch<React.SetStateAction<ProfilePictureType[]>>;
+  phone: string;
+  setPhone: React.Dispatch<React.SetStateAction<string>>;
+  maritalStatus: string;
+  setMaritalStatus: React.Dispatch<React.SetStateAction<string>>;
+  location: string;
+  setLocation: React.Dispatch<React.SetStateAction<string>>;
+  isLoading: boolean;
+  setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  handleFetchUserData: () => void;
+  currency: string;
 }
 
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
@@ -30,6 +60,91 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
   const [profileLoading, setIsProfileLoading] = useState<boolean>(false);
   const [isUnreadNotifications, setIsUnreadNotifications] =
     useState<boolean>(false);
+
+  const [profileData, setProfileData] = useState<MainProfileType[]>([]);
+  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+    []
+  );
+  const [phone, setPhone] = useState("");
+  const [maritalStatus, setMaritalStatus] = useState("");
+  const [location, setLocation] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [currency, setCurrency] = useState("$24.99");
+
+  async function fetchCheckAuthMethod() {
+    const method = await checkAuthMethod();
+    if (method) {
+      setPhone(method?.phone ? method?.phone : "");
+    }
+  }
+
+  async function getMaritalStatus() {
+    const data = await getMarital();
+    if (data?.error) {
+      console.log("getMaritalStatus error", data?.error);
+    } else {
+      setMaritalStatus(data?.data?.answer);
+    }
+  }
+
+  const fetchCurrentLocation = async () => {
+    const location: LocationType = (await fetchLocation()) as LocationType;
+    await getAddressFromCoordinates(
+      location.coords.latitude,
+      location.coords.longitude
+    ).then((res) => {
+      if (res) {
+        setLocation(res);
+      } else {
+        console.log("Error in fetching address from coordinates");
+      }
+    });
+  };
+
+  const fetchProfileData = async () => {
+    await getProfileData().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setProfileData(res.data || []);
+      }
+    });
+  };
+
+  const fetchUploadPictures = async () => {
+    await getUploadedPictures().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setUploadPictures(res.data || []);
+      }
+    });
+  };
+
+  const handleFetchUserData = async () => {
+    setIsLoading(true);
+    try {
+      const results = await Promise.allSettled([
+        await fetchProfileData(),
+        await fetchUploadPictures(),
+        await fetchCheckAuthMethod(),
+        await getMaritalStatus(),
+        await fetchCurrentLocation(),
+      ]);
+
+      // Process results
+      results.forEach((result, index) => {
+        if (result.status === "fulfilled") {
+        } else {
+          console.log(`Method ${index + 1} failed with:`, result.reason);
+        }
+      });
+    } catch (err) {
+      console.error("Unexpected error:", err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const getStoredSkipStep = async () => {
     const val = await AsyncStorage.getItem(STORED_SKIP_STEP);
@@ -151,9 +266,16 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
     };
   }, []);
 
+  const handleCurrency = async () => {
+    const currency = await getFormattedPrice(24.99);
+    setCurrency(currency);
+  };
+
   useEffect(() => {
     getStoredSkipStep();
     getProfileLoading();
+    handleCurrency();
+    handleFetchUserData();
   }, []);
 
   return (
@@ -165,6 +287,20 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
         profileLoading,
         setProfileLoading,
         isUnreadNotifications,
+        profileData,
+        setProfileData,
+        uploadPictures,
+        setUploadPictures,
+        phone,
+        setPhone,
+        maritalStatus,
+        setMaritalStatus,
+        location,
+        setLocation,
+        isLoading,
+        setIsLoading,
+        handleFetchUserData,
+        currency,
       }}
     >
       {children}

@@ -10,6 +10,7 @@ import { calculateAge } from "../../../../helpers/Utils/Utils";
 import styles from "./styles";
 import { getQuestionAnswer } from "../../../../services/ProfileServices/ProfileService";
 import { ActivityIndicator } from "react-native-paper";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 interface Props {
   profileDetails: MainProfileType;
@@ -42,7 +43,7 @@ const ProfileDetailsSection: FC<Props> = ({
     seeMoreWrapper,
     textButton,
   } = styles();
-
+  const { profileData } = useGlobalContext();
   const [isClickedSeeMore, setIsClickedSeeMore] = useState<boolean>(false);
   const [relationshipStatus, setRelationshipStatus] = useState<string>("");
   const [Workout, setWorkout] = useState<string>("");
@@ -84,7 +85,7 @@ const ProfileDetailsSection: FC<Props> = ({
     fetchQuetionAnswer("cc6d19e8-a936-41f4-a93e-041aabc563f7");
     fetchQuetionAnswer("aea93db5-9c63-4f43-b5ae-7a11425edb68");
     fetchQuetionAnswer("3d2bff22-e5f3-4129-9c53-c21070811a22");
-  }, []);
+  }, [JSON.stringify(profileData)]);
 
   type DetailItem = {
     icon: JSX.Element;
@@ -191,22 +192,24 @@ const ProfileDetailsSection: FC<Props> = ({
     />
   ) : (
     <View style={container}>
-      {!isInProfileDetailsPage ? !isHideUserAuth && (
-        <View style={detailRowWrapper}>
-          <View style={{ flexDirection: "row" }}>
-            <IconI
-              name="shield-checkmark-outline"
-              size={20}
-              color={Colors.primary300}
-            />
-            <Text style={detailsText}>
-              {(phone ? phone + ", " : "") + profileDetails?.email
-                ? profileDetails?.email
-                : "Not provided"}
-            </Text>
-          </View>
-        </View>
-      ) : null}
+      {!isInProfileDetailsPage
+        ? !isHideUserAuth && (
+            <View style={detailRowWrapper}>
+              <View style={{ flexDirection: "row" }}>
+                <IconI
+                  name="shield-checkmark-outline"
+                  size={20}
+                  color={Colors.primary300}
+                />
+                <Text style={detailsText}>
+                  {(phone ? phone + ", " : "") + profileDetails?.email
+                    ? profileDetails?.email
+                    : "Not provided"}
+                </Text>
+              </View>
+            </View>
+          )
+        : null}
       <View
         style={{
           paddingBottom: 10,
@@ -365,7 +368,8 @@ const ProfileDetailsSection: FC<Props> = ({
             </View>
           </View> */}
 
-          {isInProfileDetailsPage ? (
+          {isInProfileDetailsPage &&
+          profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes" ? (
             <View style={detailRowWrapper}>
               <View
                 style={{

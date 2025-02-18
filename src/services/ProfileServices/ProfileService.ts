@@ -514,7 +514,7 @@ export const getProfilePercentage = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
     .from("profiles")
-    .select("profilePercentage")
+    .select("*")
     .eq("id", getUserToken);
 
   return { data, error };

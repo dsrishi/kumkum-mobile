@@ -70,6 +70,7 @@ import {
 } from "../../../../services/supabase/SupabaseAuth";
 import { updateProfilePercentageOnEdit } from "../../../../helpers/Utils/Utils";
 import { useKeyboard } from "@react-native-community/hooks";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 interface Props {
   title?: string;
@@ -98,7 +99,7 @@ const EditProfileModal: FC<Props> = ({
     >();
 
   const [generatedBio, setGeneratedBio] = useState<string>("");
-
+  const { setProfileData: setContextProfileData } = useGlobalContext();
   const [bio, setBio] = useState<string>("");
   const [firstName, setFirstName] = useState<string>("");
   const [lastName, setLastName] = useState<string | undefined>("");
@@ -124,7 +125,6 @@ const EditProfileModal: FC<Props> = ({
   const [removedImages, setRemovedImages] = useState<string[]>([]);
   const [isAlreadyTaken, setIsAlreadyTaken] = useState<boolean>(false);
   const toast = useToast();
-
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(false);
   const [verifiedPhone, setVerifiedPhone] = useState<string>("");
 
@@ -208,17 +208,18 @@ const EditProfileModal: FC<Props> = ({
               firstName ? true : false,
               2
             );
-            firstName_result
-              ? setIsProfileUpdated(true)
-              : setIsProfileUpdated(false);
+            // firstName_result
+            //   ? setIsProfileUpdated(true)
+            //   : setIsProfileUpdated(false);
             const lastName_result = await updateProfilePercentageOnEdit(
               profileData?.lastName ? true : false,
               lastName ? true : false,
               2
             );
-            lastName_result
-              ? setIsProfileUpdated(true)
-              : setIsProfileUpdated(false);
+            // lastName_result
+            //   ? setIsProfileUpdated(true)
+            //   : setIsProfileUpdated(false);
+            setContextProfileData(res.data[0]);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -251,7 +252,8 @@ const EditProfileModal: FC<Props> = ({
               displayName ? true : false,
               2
             );
-            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
+            // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
+            setContextProfileData(res.data[0]);
           } else {
             const errorMessage = res.error
               ? typeof res.error === "string"
@@ -284,6 +286,7 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data[0]);
             hideModal();
             setUpdateCompleted(true);
           } else {
@@ -310,6 +313,7 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data[0]);
             hideModal();
             setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
@@ -342,6 +346,7 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data[0]);
             hideModal();
             setUpdateCompleted(true);
           } else {
@@ -368,6 +373,7 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data[0]);
             hideModal();
             setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
@@ -400,6 +406,7 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data[0]);
             hideModal();
             setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
@@ -437,6 +444,7 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data[0]);
             hideModal();
             setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
@@ -468,6 +476,7 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data[0]);
             hideModal();
             setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
@@ -528,6 +537,7 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data[0]);
             hideModal();
             setUpdateCompleted(true);
           } else {
@@ -555,6 +565,7 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data[0]);
             hideModal();
             setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
@@ -587,6 +598,7 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data[0]);
             hideModal();
             setUpdateCompleted(true);
           } else {
@@ -613,6 +625,7 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data[0]);
             hideModal();
             setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
@@ -881,8 +894,11 @@ const EditProfileModal: FC<Props> = ({
     setIsInfoVisible(!isInfoVisible);
   };
 
-  const { data: AiGeneratedBio, loading: boolean } =
-    useGqlQuery(GET_AI_GENERATED_BIO);
+  const { data: AiGeneratedBio, loading } = useGqlQuery(GET_AI_GENERATED_BIO, {
+    variables: {
+      bio: generatedBio ? generatedBio : "",
+    },
+  });
 
   const onPressAiGenerate = () => {
     if (AiGeneratedBio) {

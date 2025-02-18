@@ -47,6 +47,9 @@ export type MatchProfileDataType = {
   score: number;
   percentage: number;
   profile: MainProfileType;
+  matchPercentage: number;
+  lastSeen: Date;
+  onlineStatus: boolean;
 };
 
 export type CoordinateType = {
@@ -245,7 +248,13 @@ export type MainProfileType = {
   percentage?: number;
   isImageBlur?: boolean;
   onlineStatus?: boolean;
+  blockReason?: string;
+  currentScreen?: string;
   lastSeen?: Date;
+  fcm_token?: string;
+  premium?: boolean;
+  swipeLimit?: number;
+  deleted?: boolean;
 };
 
 export type ProfilePictureType = {
@@ -326,7 +335,7 @@ export type PartnerType = {
   profile_pictures: ChatProfilePictureType[];
   deleted: boolean;
   onlineStatus: boolean;
-  lastSeen: Date
+  lastSeen: Date;
 };
 
 export type ChatRoom = {

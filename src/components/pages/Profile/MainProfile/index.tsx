@@ -48,6 +48,7 @@ import {
 import { ActivityIndicator } from "react-native-paper";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { profilePercentage } from "../../../../utils/profilePercentage";
+import MainProfileSkeleton from "../../../ui/molecules/MainProfileSkeleton";
 
 const MainProfileScreen: FC = () => {
   const navigation =
@@ -76,17 +77,51 @@ const MainProfileScreen: FC = () => {
   //   return unsubscribe;
   // }, [navigation]);
 
-  const [profileData, setProfileData] = useState<MainProfileType[]>([]);
-  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
-    []
-  );
-  const [phone, setPhone] = useState("");
-  const [maritalStatus, setMaritalStatus] = useState("");
-  const [location, setLocation] = useState<string>("");
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { profileLoading, setProfileLoading, isUnreadNotifications } =
-    useGlobalContext();
+  // const [profileData, setProfileData] = useState<MainProfileType[]>([]);
+  // const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
+  //   []
+  // );
+  // const [phone, setPhone] = useState("");
+  // const [maritalStatus, setMaritalStatus] = useState("");
+  // const [location, setLocation] = useState<string>("");
+  // const [isLoading, setIsLoading] = useState<boolean>(false);
+  const {
+    profileLoading,
+    setProfileLoading,
+    isUnreadNotifications,
+    profileData,
+    setProfileData,
+    uploadPictures,
+    setUploadPictures,
+    phone,
+    setPhone,
+    maritalStatus,
+    setMaritalStatus,
+    location,
+    setLocation,
+    isLoading,
+    setIsLoading,
+    handleFetchUserData,
+  } = useGlobalContext();
+  const [profilePreviewVisible, setProfilePreviewVisible] =
+    useState<boolean>(false);
   // const [isNotification, setIsNotification] = useState<boolean>(false);
+
+  const navigateToEditProfile = () => {
+    navigation.push(ScreenNames.EditProfileScreen);
+  };
+
+  const navigateToSettings = () => {
+    navigation.push(ScreenNames.SettingsScreen);
+  };
+
+  const hideProfilePreviewModal = () => {
+    setProfilePreviewVisible(false);
+  };
+
+  const showProfilePreviewModal = () => {
+    setProfilePreviewVisible(true);
+  };
 
   async function fetchCheckAuthMethod() {
     const method = await checkAuthMethod();
@@ -118,31 +153,22 @@ const MainProfileScreen: FC = () => {
     });
   };
 
-  const [profilePreviewVisible, setProfilePreviewVisible] =
-    useState<boolean>(false);
-
-  const hideProfilePreviewModal = () => {
-    setProfilePreviewVisible(false);
-  };
-
-  const showProfilePreviewModal = () => {
-    setProfilePreviewVisible(true);
-  };
-
-  const navigateToEditProfile = () => {
-    navigation.push(ScreenNames.EditProfileScreen);
-  };
-
-  const navigateToSettings = () => {
-    navigation.push(ScreenNames.SettingsScreen);
-  };
-
   const fetchProfileData = async () => {
     await getProfileData().then((res) => {
       if (res.error) {
         console.log("Error", res.error);
       } else {
         setProfileData(res.data || []);
+      }
+    });
+  };
+
+  const fetchUploadPictures = async () => {
+    await getUploadedPictures().then((res) => {
+      if (res.error) {
+        console.log("Error", res.error);
+      } else {
+        setUploadPictures(res.data || []);
       }
     });
   };
@@ -155,63 +181,53 @@ const MainProfileScreen: FC = () => {
   //   });
   // };
 
-  const fetchUploadPictures = async () => {
-    await getUploadedPictures().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        setUploadPictures(res.data || []);
-      }
-    });
-  };
+  // const handleLoad = async () => {
+  //   setIsLoading(true);
+  //   try {
+  //     const results = await Promise.allSettled([
+  //       await fetchProfileData(),
+  //       await fetchUploadPictures(),
+  //       await fetchCheckAuthMethod(),
+  //       await getMaritalStatus(),
+  //       await fetchCurrentLocation(),
+  //     ]);
 
-  const handleLoad = async () => {
-    setIsLoading(true);
-    try {
-      const results = await Promise.allSettled([
-        await fetchProfileData(),
-        await fetchUploadPictures(),
-        await fetchCheckAuthMethod(),
-        await getMaritalStatus(),
-        await fetchCurrentLocation(),
-      ]);
-
-      // Process results
-      results.forEach((result, index) => {
-        if (result.status === "fulfilled") {
-        } else {
-          console.log(`Method ${index + 1} failed with:`, result.reason);
-        }
-      });
-    } catch (err) {
-      console.error("Unexpected error:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  //     // Process results
+  //     results.forEach((result, index) => {
+  //       if (result.status === "fulfilled") {
+  //       } else {
+  //         console.log(`Method ${index + 1} failed with:`, result.reason);
+  //       }
+  //     });
+  //   } catch (err) {
+  //     console.error("Unexpected error:", err);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // };
 
   useFocusEffect(
     useCallback(() => {
-      if (profileLoading) {
-        handleLoad();
+      if (!profileData.length) {
+        handleFetchUserData();
         setProfileLoading(false);
       }
-    }, [profileLoading])
+    }, [profileData, uploadPictures])
   );
 
-  let isActive = true;
-  useFocusEffect(
-    useCallback(() => {
-      if (isActive) {
-        // fetchNotificationRead();
-        handleLoad();
-      }
+  // let isActive = true;
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     if (isActive) {
+  //       // fetchNotificationRead();
+  //       handleLoad();
+  //     }
 
-      return () => {
-        isActive = false;
-      };
-    }, [])
-  );
+  //     return () => {
+  //       isActive = false;
+  //     };
+  //   }, [])
+  // );
 
   const {
     container,
@@ -241,83 +257,90 @@ const MainProfileScreen: FC = () => {
             },
           ]}
         >
-          <View style={gradientView}>
-            <View
-              style={{
-                top: 0,
-                position: "absolute",
-                width: "100%",
-                flexDirection: "row",
-                justifyContent: "flex-end",
-              }}
-            >
-              <NotificationIcon
-                newNotifications={isUnreadNotifications}
-                navigate={() => {
-                  navigation.navigate(ScreenNames.NotificationScreen);
-                }}
-              />
-            </View>
-            <View style={profileImageSection}>
-              <View style={{ alignSelf: "center" }}>
-                <CircularProgressBar
-                  progress={profileData[0]?.profilePercentage || 0}
-                  size={100}
-                  imageSource={{
-                    uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+          {isLoading ? (
+            <MainProfileSkeleton />
+          ) : (
+            <>
+              <View style={gradientView}>
+                <View
+                  style={{
+                    top: 0,
+                    position: "absolute",
+                    width: "100%",
+                    flexDirection: "row",
+                    justifyContent: "flex-end",
                   }}
-                  loading={isLoading}
-                />
-              </View>
-              <Text style={profileNameText}>
-                {profileData[0]?.displayName || ""}
-              </Text>
-              <ProfileOptions
-                onPressPreview={showProfilePreviewModal}
-                onPressEditProfile={navigateToEditProfile}
-                onPressSettings={navigateToSettings}
-              />
-            </View>
-          </View>
-
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ flexGrow: 1 }}
-          >
-            <View>
-              <ProfileDetailsSection
-                profileDetails={profileData[0]}
-                phone={phone}
-                location={location}
-                maritalStatus={maritalStatus}
-                loading={isLoading}
-              />
-            </View>
-            {profileData[0]?.profilePercentage !== 100 && (
-              <View style={{ paddingVertical: 10 }}>
-                <View style={warningTextView}>
-                  <IconI
-                    name="warning-outline"
-                    size={15}
-                    color={Colors.primary000}
+                >
+                  <NotificationIcon
+                    newNotifications={isUnreadNotifications}
+                    navigate={() => {
+                      navigation.navigate(ScreenNames.NotificationScreen);
+                    }}
                   />
+                </View>
 
-                  <Text style={warningText}>
-                    Most users with completed profiles get more connections.
-                    Let's make yours shine by adding some details!
+                <View style={profileImageSection}>
+                  <View style={{ alignSelf: "center" }}>
+                    <CircularProgressBar
+                      progress={profileData[0]?.profilePercentage || 0}
+                      size={100}
+                      imageSource={{
+                        uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+                      }}
+                      loading={false}
+                    />
+                  </View>
+                  <Text style={profileNameText}>
+                    {profileData[0]?.displayName || ""}
                   </Text>
+                  <ProfileOptions
+                    onPressPreview={showProfilePreviewModal}
+                    onPressEditProfile={navigateToEditProfile}
+                    onPressSettings={navigateToSettings}
+                  />
                 </View>
               </View>
-            )}
 
-            <View style={{ paddingVertical: 5 }}>
-              <ProfileTaskSection
-                profileData={profileData}
-                uploadPictures={uploadPictures}
-                profileCompletion={profileData[0]?.profilePercentage}
-              />
-            </View>
-          </ScrollView>
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ flexGrow: 1 }}
+              >
+                <View>
+                  <ProfileDetailsSection
+                    profileDetails={profileData[0]}
+                    phone={phone}
+                    location={location}
+                    maritalStatus={maritalStatus}
+                    loading={false}
+                  />
+                </View>
+                {profileData[0]?.profilePercentage !== 100 && (
+                  <View style={{ paddingVertical: 10 }}>
+                    <View style={warningTextView}>
+                      <IconI
+                        name="warning-outline"
+                        size={15}
+                        color={Colors.primary000}
+                      />
+
+                      <Text style={warningText}>
+                        Most users with completed profiles get more connections.
+                        Let's make yours shine by adding some details!
+                      </Text>
+                    </View>
+                  </View>
+                )}
+
+                <View style={{ paddingVertical: 5 }}>
+                  <ProfileTaskSection
+                    profileData={profileData}
+                    uploadPictures={uploadPictures}
+                    profileCompletion={profileData[0]?.profilePercentage}
+                  />
+                </View>
+              </ScrollView>
+            </>
+          )}
 
           <BottomNavigationBar screenName={BottomNavigationScreens.PROFILE} />
         </View>

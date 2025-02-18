@@ -49,12 +49,13 @@ import {
 import WarningModal from "../WarningModal";
 import IconF from "react-native-vector-icons/Feather";
 import DTextInput from "../../atoms/DTextInput";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 interface Props {
   item: MatchProfileDataType;
   onSwipe: () => void;
   onPressHoroscope: () => void;
-  onPressViewMore: (profileImages:ProfilePictureType[]) => void;
+  onPressViewMore: (profileImages: ProfilePictureType[]) => void;
   navigateToMatchScreen: (partnerId: string, percentage: number) => void;
   onBlockUser?: (
     userId: string,
@@ -75,6 +76,7 @@ const MainProfilePreviewCard: FC<Props> = ({
   hideEmoji = false,
   isLoading,
 }) => {
+  const { profileData } = useGlobalContext();
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []
   );
@@ -425,7 +427,8 @@ const MainProfilePreviewCard: FC<Props> = ({
         <View key={leftItem.text} style={detailRowInnerWrapperLeft}>
           {leftDetails[index].icon}
 
-          {leftItem.text === "View Horoscope" ? (
+          {leftItem.text === "View Horoscope" &&
+          profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes" ? (
             <TouchableOpacity style={textButton} onPress={onPressHoroscope}>
               <Text style={detailsText}>Check Horoscope Match</Text>
             </TouchableOpacity>
@@ -438,11 +441,15 @@ const MainProfilePreviewCard: FC<Props> = ({
             key={rightDetails[index].text}
             style={detailRowInnerWrapperRight}
           >
-            {rightDetails[index].icon}
+            {profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes"
+              ? rightDetails[index].icon
+              : null}
             {rightDetails[index].text === "View Horoscope" ? (
-              <TouchableOpacity style={textButton} onPress={onPressHoroscope}>
-                <Text style={detailsText}>Check Horoscope Match</Text>
-              </TouchableOpacity>
+              profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes" ? (
+                <TouchableOpacity style={textButton} onPress={onPressHoroscope}>
+                  <Text style={detailsText}>Check Horoscope Match</Text>
+                </TouchableOpacity>
+              ) : null
             ) : (
               <Text style={detailsText}>
                 {rightDetails[index].text || "Not provided"}
@@ -699,7 +706,7 @@ const MainProfilePreviewCard: FC<Props> = ({
                       <View>
                         <TouchableOpacity
                           style={percentageWrapper}
-                          onPress={()=>onPressViewMore(uploadPictures)}
+                          onPress={() => onPressViewMore(uploadPictures)}
                         >
                           <Text style={percentageText}>View More</Text>
                         </TouchableOpacity>

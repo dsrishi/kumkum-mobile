@@ -11,6 +11,7 @@ export const SUPER_DISLIKES = gql(`
               	bio
                 score
                 profilePercentage
+                matchPercentage
             }
         }
     }        

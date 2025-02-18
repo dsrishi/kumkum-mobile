@@ -32,6 +32,7 @@ import {
 } from "../../../services/ProfileServices/ProfileService";
 import { useGlobalContext } from "../../../context/globalStore";
 import { NotificationDataType, NotificationType } from "../../../dataTypes";
+import { ActivityIndicator } from "react-native-paper";
 
 const NotificationScreen: FC = () => {
   const { clear } = useGlobalContext();
@@ -110,7 +111,13 @@ const NotificationScreen: FC = () => {
             },
           ]}
         >
-          <View style={{ flex: 1 }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              marginBottom: "5%",
+            }}
+          >
             <TouchableOpacity
               style={navigationWrapper}
               onPress={async () => {
@@ -124,12 +131,13 @@ const NotificationScreen: FC = () => {
                 size={20}
                 color={Colors.primary600}
               />
-              <Text style={navigationText}>Back</Text>
+              <Text style={[navigationText]}>Back</Text>
             </TouchableOpacity>
           </View>
           <View style={headingWrapper}>
             <Text style={heading}>Notification</Text>
           </View>
+
           {notification.length > 0 ? (
             <ScrollView
               showsVerticalScrollIndicator={false}
@@ -179,7 +187,19 @@ const NotificationScreen: FC = () => {
               ))}
               {isLoading && (
                 <View style={{ padding: 20, alignItems: "center" }}>
-                  <Text style={subHeading}>Loading...</Text>
+                  <Text style={subHeading}>
+                    {" "}
+                    <ActivityIndicator
+                      style={{
+                        alignSelf: "center",
+                        justifyContent: "center",
+                        flex: 8,
+                      }}
+                      size="small"
+                      animating={true}
+                      color={Colors.primary000}
+                    />
+                  </Text>
                 </View>
               )}
             </ScrollView>
@@ -191,7 +211,19 @@ const NotificationScreen: FC = () => {
                 alignItems: "center",
               }}
             >
-              <Text style={subHeading}>No notifications yet</Text>
+              <Text>
+                {" "}
+                <ActivityIndicator
+                  style={{
+                    alignSelf: "center",
+                    justifyContent: "center",
+                    flex: 8,
+                  }}
+                  size="large"
+                  animating={true}
+                  color={Colors.primary000}
+                />
+              </Text>
             </View>
           )}
         </View>

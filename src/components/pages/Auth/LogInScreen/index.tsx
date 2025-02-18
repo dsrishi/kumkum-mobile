@@ -18,6 +18,7 @@ import { useToast } from "react-native-toast-notifications";
 import { getCurrentScreen } from "../../../../services/ProfileServices/ProfileService";
 import { Screens } from "../../../../dataTypes";
 import { KeyboardHiddenContent } from "../../../../helpers/Utils/KeyboardHiddenWrapper";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 const LogInScreen: FC = () => {
   const navigation =
@@ -33,6 +34,7 @@ const LogInScreen: FC = () => {
   const [isPasswordFieldEmpty, setIsPasswordFieldEmpty] =
     useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const { handleFetchUserData } = useGlobalContext();
 
   const onPressVisibleIcon = () => {
     setPasswordVisibility(!passwordVisibility);
@@ -66,13 +68,15 @@ const LogInScreen: FC = () => {
     });
   };
 
-
-  const navigateToLogin = async (screen : ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen) => {
+  const navigateToLogin = async (
+    screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
+  ) => {
     if (
       screen === ScreenNames.SummaryScreen ||
       screen === ScreenNames.SuggestionsScreen
     ) {
       if (screen === ScreenNames.SummaryScreen) {
+        handleFetchUserData();
         await signUpContinue();
       } else {
         navigation.navigate(screen);
@@ -186,6 +190,7 @@ const LogInScreen: FC = () => {
             );
             AsyncStorage.setItem("user_token", res.data.user?.id as string);
             //navigation.navigate(ScreenNames.SuggestionsScreen);
+            await handleFetchUserData();
             await signUpContinue();
             setPassword("");
             setEmail("");
@@ -211,7 +216,9 @@ const LogInScreen: FC = () => {
             );
             AsyncStorage.setItem("user_token", res.data.user?.id as string);
             //navigation.navigate(ScreenNames.SuggestionsScreen);
+
             await signUpContinue();
+            await handleFetchUserData();
             setPassword("");
             setEmail("");
             setIsLoading(false);

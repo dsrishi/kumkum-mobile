@@ -25,7 +25,14 @@ interface Props {
   questionId: string;
 }
 
-const EditQA: FC<Props> = ({ data, selectedValue,isEnablePreferNotToSay,isMultipleSelection,multiSelectLimit,questionId }) => {
+const EditQA: FC<Props> = ({
+  data,
+  selectedValue,
+  isEnablePreferNotToSay,
+  isMultipleSelection,
+  multiSelectLimit,
+  questionId,
+}) => {
   const _multiSelectLimit = multiSelectLimit ? multiSelectLimit : 7;
   const [selectedOptions, setSelectedOptions] = useState<{
     [key: string]: {
@@ -37,7 +44,9 @@ const EditQA: FC<Props> = ({ data, selectedValue,isEnablePreferNotToSay,isMultip
   const [quickPicksQuestions, setQuickPicksQuestions] = useState<any[]>([]);
   const [quickPicksAnswers, setQuickPicksAnswers] = useState<any[]>([]);
   const fetchQuickPicksQuestions = async () => {
-    await getQuickPicsQuestionById(data[0]?.quickPickId ? data[0]?.quickPickId : questionId).then((res) => {
+    await getQuickPicsQuestionById(
+      data[0]?.quickPickId ? data[0]?.quickPickId : questionId
+    ).then((res) => {
       if (res && res.error) {
         console.log("Error", res.error);
       } else {
@@ -87,7 +96,6 @@ const EditQA: FC<Props> = ({ data, selectedValue,isEnablePreferNotToSay,isMultip
     });
     return questionsAndAnswersWithQuestionType;
   };
-  
 
   return (
     <ScrollView showsVerticalScrollIndicator={false} style={{ marginTop: 10 }}>
@@ -95,7 +103,11 @@ const EditQA: FC<Props> = ({ data, selectedValue,isEnablePreferNotToSay,isMultip
         data={getQuickPickQuestionsAndAnswersWithQuestionType()}
         setSelection={setSelectedOptions}
         quickPickId={data[0]?.quickPickId ? data[0]?.quickPickId : questionId}
-        defaultValue={isMultipleSelection ? data?.map((ans)=> ans?.quickPickAnswerId) : [data[0]?.quickPickAnswerId]}
+        defaultValue={
+          isMultipleSelection
+            ? data?.map((ans) => ans?.quickPickAnswerId)
+            : [data[0]?.quickPickAnswerId]
+        }
         defaultPreferNotToSay={data[0]?.preferred ? data[0]?.preferred : false}
         multiSelectLimit={_multiSelectLimit}
       />

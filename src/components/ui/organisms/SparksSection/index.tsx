@@ -13,6 +13,7 @@ import {
   getQuestionById,
 } from "../../../../services/ProfileServices/ProfileService";
 import EditProfileSparkModal from "../../molecules/EditProfileSparkModal";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 interface Props {
   setIsProfileUpdated: (isUpdated: boolean) => void;

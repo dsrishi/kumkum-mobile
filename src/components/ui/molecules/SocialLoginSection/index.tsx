@@ -9,6 +9,7 @@ import {
 import styles from "./styles";
 import { ScreenNames } from "../../../../navigationTypes";
 import { useToast } from "react-native-toast-notifications";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 interface Props {
   isSignUp: boolean;
@@ -23,12 +24,13 @@ export enum SocialAuthTypes {
   Apple = "apple",
 }
 
-const SocialLoginSection: FC<Props> = ({  isSignUp , navigationFunction}) => {
+const SocialLoginSection: FC<Props> = ({ isSignUp, navigationFunction }) => {
   const { buttonOuterView, iconWrapper, iconText } = styles();
   const toast = useToast();
+  const { handleFetchUserData } = useGlobalContext();
 
   const handleGoogle = async (
-    type: SocialAuthTypes,
+    type: SocialAuthTypes
     // navigationFunction: (
     //   screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
     // ) => void
@@ -41,19 +43,26 @@ const SocialLoginSection: FC<Props> = ({  isSignUp , navigationFunction}) => {
             ? await signInWithApple(isSignUp)
             : await signInWithFacebook(isSignUp);
 
-            console.log('res', res);
-      if (isSignUp && res && res?.error?.message === "User already registered") {
+      console.log("res", res);
+      if (
+        isSignUp &&
+        res &&
+        res?.error?.message === "User already registered"
+      ) {
         toast.show("User already registered", {
           type: "danger",
         });
         return;
       }
-      if (res?.screen === ScreenNames.SummaryScreen || res?.screen === ScreenNames.SuggestionsScreen) {
+      if (
+        res?.screen === ScreenNames.SummaryScreen ||
+        res?.screen === ScreenNames.SuggestionsScreen
+      ) {
+        await handleFetchUserData();
         navigationFunction(res.screen);
       }
-
     } catch (error) {
-      if (isSignUp && error instanceof Error ) {
+      if (isSignUp && error instanceof Error) {
         const _error = error?.message === "User already registered";
         if (_error) {
           toast.show("User already registered", {

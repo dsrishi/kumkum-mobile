@@ -42,7 +42,6 @@ export const createChatRoom = async (
         ])
         .select();
 
-      console.log("chatUsers", chatUsers);
       console.log("error", error);
     } else {
       console.error("No chat data found");
@@ -70,7 +69,6 @@ export const getChatRoom = async (channelId: string) => {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "chat_users" },
         async (payload) => {
-          console.log("Chat room created!", payload);
           if (payload.new && payload.new.profileId === channelId) {
             const chatId = payload.new.chatId;
             const { error: chatError, data: chatData } = await supabase
@@ -105,7 +103,6 @@ export const createChatMessage = async (
   type: "TEXT" | "IMAGE"
 ) => {
   try {
-    console.log("chatId", chatId);
     const { data, error } = await supabase
       .from("chat_messages")
       .insert([

@@ -91,14 +91,14 @@ const ChatMainScreen: FC = () => {
 
           // Subscribe to real-time changes on chat_users table
           const channel = supabase
-            .channel('chat_users_changes')
+            .channel("chat_users_changes")
             .on(
-              'postgres_changes',
+              "postgres_changes",
               {
-                event: '*', // Listen to all events (INSERT, UPDATE, DELETE)
-                schema: 'public',
-                table: 'chat_users',
-                filter: `profileId=eq.${res.data[0].id}` // Filter for current user's chats
+                event: "*", // Listen to all events (INSERT, UPDATE, DELETE)
+                schema: "public",
+                table: "chat_users",
+                filter: `profileId=eq.${res.data[0].id}`, // Filter for current user's chats
               },
               async () => {
                 // Fetch updated chat rooms when changes occur
@@ -137,7 +137,6 @@ const ChatMainScreen: FC = () => {
               .single();
 
             if (chatData) {
-              console.log("Chat data", chatData);
               setChatList((prevChatList) => [...prevChatList, chatData]);
             } else {
               console.error("No chat room data found");
@@ -236,7 +235,7 @@ const ChatMainScreen: FC = () => {
           style={[
             topGradientView,
             {
-              paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
+              paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
             },
           ]}
         >

@@ -65,8 +65,6 @@ const ProfilePreviewModal: FC<Props> = ({
     navigation.navigate("ProfileModelHoroscopeScreen" as never);
   };
 
-  console.log("profileData", profileData);
-
   async function fetchCheckAuthMethod() {
     const method = await checkAuthMethod();
     if (method) {
