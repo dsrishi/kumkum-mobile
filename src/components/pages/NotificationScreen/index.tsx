@@ -38,7 +38,7 @@ const NotificationScreen: FC = () => {
   const { clear } = useGlobalContext();
   const [notification, setNotification] = useState<NotificationDataType[]>([]);
   const [page, setPage] = useState<number>(1);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.NotificationScreen>["navigation"]
@@ -138,7 +138,26 @@ const NotificationScreen: FC = () => {
             <Text style={heading}>Notification</Text>
           </View>
 
-          {notification.length > 0 ? (
+          {isLoading ? (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <ActivityIndicator
+                style={{
+                  alignSelf: "center",
+                  justifyContent: "center",
+                  flex: 8,
+                }}
+                size="large"
+                animating={true}
+                color={Colors.primary000}
+              />
+            </View>
+          ) : notification?.length > 0 ? (
             <ScrollView
               showsVerticalScrollIndicator={false}
               showsHorizontalScrollIndicator={false}
@@ -187,19 +206,11 @@ const NotificationScreen: FC = () => {
               ))}
               {isLoading && (
                 <View style={{ padding: 20, alignItems: "center" }}>
-                  <Text style={subHeading}>
-                    {" "}
-                    <ActivityIndicator
-                      style={{
-                        alignSelf: "center",
-                        justifyContent: "center",
-                        flex: 8,
-                      }}
-                      size="small"
-                      animating={true}
-                      color={Colors.primary000}
-                    />
-                  </Text>
+                  <ActivityIndicator
+                    size="small"
+                    animating={true}
+                    color={Colors.primary000}
+                  />
                 </View>
               )}
             </ScrollView>
@@ -211,18 +222,8 @@ const NotificationScreen: FC = () => {
                 alignItems: "center",
               }}
             >
-              <Text>
-                {" "}
-                <ActivityIndicator
-                  style={{
-                    alignSelf: "center",
-                    justifyContent: "center",
-                    flex: 8,
-                  }}
-                  size="large"
-                  animating={true}
-                  color={Colors.primary000}
-                />
+              <Text style={[subHeading, { color: Colors.primary000 }]}>
+                No notifications available
               </Text>
             </View>
           )}

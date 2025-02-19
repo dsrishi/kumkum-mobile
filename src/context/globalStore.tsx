@@ -178,6 +178,12 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
 
   const clear = async () => {
     await AsyncStorage.clear();
+    setPhone("");
+    setMaritalStatus("");
+    setLocation("");
+    setProfileData([]);
+    setUploadPictures([]);
+    setProfileLoading(false);
     setSkipStep(false);
   };
   const setupOnlineStatus = async () => {
@@ -229,13 +235,16 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   useEffect(() => {
+    getStoredSkipStep();
+    getProfileLoading();
+    handleCurrency();
+    handleFetchUserData();
     setupOnlineStatus();
     checkUserToken();
   }, []);
 
   useEffect(() => {
     const getUserToken = async () => await AsyncStorage.getItem("user_token");
-
     const fetchUnreadNotifications = async (token: string) => {
       const { data, error } = await supabase
         .from("notifications")
@@ -285,13 +294,6 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
     const currency = await getFormattedPrice(24.99);
     setCurrency(currency);
   };
-
-  useEffect(() => {
-    getStoredSkipStep();
-    getProfileLoading();
-    handleCurrency();
-    handleFetchUserData();
-  }, []);
 
   return (
     <GlobalContext.Provider
