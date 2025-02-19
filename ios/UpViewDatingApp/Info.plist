@@ -78,15 +78,15 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>This will allow the application to take a picture from device camera.</string>
+	<string>KumKum requires access to your camera to take and upload profile pictures or share moments with matches.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>This will allow the application to find device location when app in use.</string>
+	<string>KumKum requires access to your location to help you discover and connect with nearby people, even when the app is not actively in use.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>This will allow the application to always find device location.</string>
+	<string>KumKum requires continuous access to your location to enhance location-based matching and discovery features.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This will allow the application to find device location.</string>
+	<string>KumKum requires access to your location while using the app to show potential matches near you.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This will allow the application to select images from the device.</string>
+	<string>KumKum requires access to your photo library so you can upload pictures to your profile and share moments with others.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>AntDesign.ttf</string>
