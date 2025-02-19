@@ -123,55 +123,55 @@ const MainProfileScreen: FC = () => {
     setProfilePreviewVisible(true);
   };
 
-  async function fetchCheckAuthMethod() {
-    const method = await checkAuthMethod();
-    if (method) {
-      setPhone(method?.phone ? method?.phone : "");
-    }
-  }
+  // async function fetchCheckAuthMethod() {
+  //   const method = await checkAuthMethod();
+  //   if (method) {
+  //     setPhone(method?.phone ? method?.phone : "");
+  //   }
+  // }
 
-  async function getMaritalStatus() {
-    const data = await getMarital();
-    if (data?.error) {
-      console.log("getMaritalStatus error", data?.error);
-    } else {
-      setMaritalStatus(data?.data?.answer);
-    }
-  }
+  // async function getMaritalStatus() {
+  //   const data = await getMarital();
+  //   if (data?.error) {
+  //     console.log("getMaritalStatus error", data?.error);
+  //   } else {
+  //     setMaritalStatus(data?.data?.answer);
+  //   }
+  // }
 
-  const fetchCurrentLocation = async () => {
-    const location: LocationType = (await fetchLocation()) as LocationType;
-    await getAddressFromCoordinates(
-      location.coords.latitude,
-      location.coords.longitude
-    ).then((res) => {
-      if (res) {
-        setLocation(res);
-      } else {
-        console.log("Error in fetching address from coordinates");
-      }
-    });
-  };
+  // const fetchCurrentLocation = async () => {
+  //   const location: LocationType = (await fetchLocation()) as LocationType;
+  //   await getAddressFromCoordinates(
+  //     location.coords.latitude,
+  //     location.coords.longitude
+  //   ).then((res) => {
+  //     if (res) {
+  //       setLocation(res);
+  //     } else {
+  //       console.log("Error in fetching address from coordinates");
+  //     }
+  //   });
+  // };
 
-  const fetchProfileData = async () => {
-    await getProfileData().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        setProfileData(res.data || []);
-      }
-    });
-  };
+  // const fetchProfileData = async () => {
+  //   await getProfileData().then((res) => {
+  //     if (res.error) {
+  //       console.log("Error", res.error);
+  //     } else {
+  //       setProfileData(res.data || []);
+  //     }
+  //   });
+  // };
 
-  const fetchUploadPictures = async () => {
-    await getUploadedPictures().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        setUploadPictures(res.data || []);
-      }
-    });
-  };
+  // const fetchUploadPictures = async () => {
+  //   await getUploadedPictures().then((res) => {
+  //     if (res.error) {
+  //       console.log("Error", res.error);
+  //     } else {
+  //       setUploadPictures(res.data || []);
+  //     }
+  //   });
+  // };
 
   // const fetchNotificationRead = async () => {
   //   await checkAllNotificationsRead().then((res) => {
@@ -206,14 +206,14 @@ const MainProfileScreen: FC = () => {
   //   }
   // };
 
-  useFocusEffect(
-    useCallback(() => {
-      if (!profileData.length) {
-        handleFetchUserData();
-        setProfileLoading(false);
-      }
-    }, [profileData, uploadPictures])
-  );
+  // useFocusEffect(
+  //   useCallback(() => {
+  //     if (!profileData.length) {
+  //       handleFetchUserData();
+  //       setProfileLoading(false);
+  //     }
+  //   }, [profileData, uploadPictures])
+  // );
 
   // let isActive = true;
   // useFocusEffect(

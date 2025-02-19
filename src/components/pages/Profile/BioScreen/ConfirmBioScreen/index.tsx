@@ -97,6 +97,7 @@ const ConfirmBioScreen: FC = () => {
   const navigateToShareDetailsScreen = () => {
     try {
       setVisibleSuccessModal(false);
+      handleFetchUserData();
       navigation.push(ScreenNames.MainProfileScreen);
     } catch (e) {
       console.log("Navigation Error", e);
@@ -151,7 +152,6 @@ const ConfirmBioScreen: FC = () => {
         console.log("Error", error);
       } else {
         if (!bioExists) {
-          handleFetchUserData();
           await updateSignUp(Screens.MainProfileScreen);
           const data = await profilePercentage();
           setProfilePer(data!);

@@ -201,8 +201,9 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+            // setUpdateCompleted(true);
             const firstName_result = await updateProfilePercentageOnEdit(
               profileData?.firstName ? true : false,
               firstName ? true : false,
@@ -219,7 +220,6 @@ const EditProfileModal: FC<Props> = ({
             // lastName_result
             //   ? setIsProfileUpdated(true)
             //   : setIsProfileUpdated(false);
-            setContextProfileData(res.data[0]);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -244,16 +244,17 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+            // setUpdateCompleted(true);
             setIsAlreadyTaken(false);
             const result = await updateProfilePercentageOnEdit(
               profileData?.displayName ? true : false,
               displayName ? true : false,
               2
             );
+
             // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
-            setContextProfileData(res.data[0]);
           } else {
             const errorMessage = res.error
               ? typeof res.error === "string"
@@ -286,9 +287,10 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data[0]);
+
             hideModal();
-            setUpdateCompleted(true);
+            setContextProfileData(res.data);
+            // setUpdateCompleted(true);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -313,15 +315,17 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data[0]);
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+
+            // setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
               profileData?.bio ? true : false,
               bio ? true : false,
               4
             );
-            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
+            // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
+            setContextProfileData(res.data);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -346,9 +350,10 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data[0]);
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+
+            // setUpdateCompleted(true);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -373,9 +378,10 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data[0]);
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+            // setUpdateCompleted(true);
+
             const result = await updateProfilePercentageOnEdit(
               profileData?.education ? true : false,
               educationChecked ? true : false,
@@ -406,9 +412,9 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data[0]);
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+            // setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
               profileData?.career ? true : false,
               career === "not_listed"
@@ -420,7 +426,7 @@ const EditProfileModal: FC<Props> = ({
                   : false,
               5
             );
-            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
+            // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -444,9 +450,9 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data[0]);
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+            // setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
               profileData?.religion ? true : false,
               religion ? true : false,
@@ -476,9 +482,9 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data[0]);
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+            // setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
               profileData?.religionPref ? true : false,
               religionLookingChecked ? true : false,
@@ -508,8 +514,9 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+            // setUpdateCompleted(true);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -537,9 +544,9 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data[0]);
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+            // setUpdateCompleted(true);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -565,15 +572,16 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data[0]);
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+
+            // setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
               profileData?.height ? true : false,
               _height ? true : false,
               4
             );
-            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
+            // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -598,9 +606,10 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data[0]);
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+
+            // setUpdateCompleted(true);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -625,15 +634,15 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data[0]);
+            setContextProfileData(res.data);
             hideModal();
-            setUpdateCompleted(true);
+            // setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
               profileData?.horoscopePref ? true : false,
               horoscopePref ? true : false,
               4
             );
-            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
+            // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",

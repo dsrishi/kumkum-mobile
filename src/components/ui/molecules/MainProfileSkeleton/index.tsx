@@ -61,7 +61,13 @@ const MainProfileSkeleton = () => {
         </View>
 
         {/* Profile Name */}
-        <View style={{ marginTop: 12, alignItems: "center" }}>
+        <View
+          style={{
+            marginTop: 12,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
           <ShimmerEffect
             style={{
               width: 150,
@@ -96,8 +102,7 @@ const MainProfileSkeleton = () => {
         </View>
       </View>
 
-      {/* Profile Details Section */}
-      <View style={{ marginTop: 24 }}>
+      <View style={{ alignItems: "center", marginTop: 24 }}>
         {[...Array(4)].map((_, index) => (
           <View
             key={index}
@@ -127,7 +132,6 @@ const MainProfileSkeleton = () => {
           </View>
         ))}
       </View>
-
       {/* Task Section */}
       <View style={{ marginTop: 24 }}>
         <ShimmerEffect

@@ -2,50 +2,51 @@ import { Text, View } from "react-native";
 
 import EditProfileCard from "../../molecules/EditProfileCard";
 import EditProfileMultipleCard from "../../molecules/EditProfileMultipleCard";
-import { FC, useEffect, useState } from "react";
+import { FC, useContext, useEffect, useState } from "react";
 import styles from "./styles";
 import EditProfileModal from "../../molecules/EditProfileModal";
 import { MainProfileType } from "../../../../dataTypes";
 import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
 import dayjs from "dayjs";
 import React from "react";
-
+import { useGlobalContext } from "../../../../context/globalStore";
 
 interface Props {
   setIsProfileUpdated: (isUpdated: boolean) => void;
 }
 
-const DeepDivesSection: FC<Props> = ({setIsProfileUpdated}) => {
+const DeepDivesSection: FC<Props> = ({ setIsProfileUpdated }) => {
   const { heading, headingWrapper, subheading, whiteDivider } = styles();
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   const [editTitle, setEditTitle] = useState<string>("");
-  const [profileData, setProfileData] = useState<MainProfileType>();
+  // const [profileData, setProfileData] = useState<MainProfileType>();
   const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
-  const fetchProfileData = async () => {
-    await getProfileData()
-      .then((res) => {
-        if (res.data) {
-          const data = { ...res.data[0] };
-          setProfileData(data);
-        } else {
-          console.log("Error fetching profile data");
-        }
-      })
-      .catch((err) => {
-        console.log("Error fetching profile data");
-      });
-  };
+  const { profileData } = useGlobalContext();
+  // const fetchProfileData = async () => {
+  //   await getProfileData()
+  //     .then((res) => {
+  //       if (res.data) {
+  //         const data = { ...res.data[0] };
+  //         setProfileData(data);
+  //       } else {
+  //         console.log("Error fetching profile data");
+  //       }
+  //     })
+  //     .catch((err) => {
+  //       console.log("Error fetching profile data");
+  //     });
+  // };
 
-  useEffect(() => {
-    fetchProfileData();
-  }, []);
+  // useEffect(() => {
+  //   fetchProfileData();
+  // }, []);
 
-  useEffect(() => {
-    if (updateCompleted) {
-      fetchProfileData();
-      setUpdateCompleted(false);
-    }
-  }, [updateCompleted]);
+  // useEffect(() => {
+  //   if (updateCompleted) {
+  //     fetchProfileData();
+  //     setUpdateCompleted(false);
+  //   }
+  // }, [updateCompleted]);
 
   const hideInfoModal = () => {
     setModalVisible(false);
@@ -67,7 +68,7 @@ const DeepDivesSection: FC<Props> = ({setIsProfileUpdated}) => {
     }
   };
 
-  const birthTime = dayjs(profileData?.dateOfBirth).format("hh:mm A")
+  const birthTime = dayjs(profileData[0]?.dateOfBirth).format("hh:mm A");
   // console.log('birthTime', birthTime, profileData?.dateOfBirth);
   return (
     <View style={{ flex: 1 }}>
@@ -78,7 +79,7 @@ const DeepDivesSection: FC<Props> = ({setIsProfileUpdated}) => {
       </View>
       <EditProfileCard
         title="Education"
-        option={profileData?.education}
+        option={profileData[0].education}
         handleEdit={() => handleEdit("Education")}
         isQuestion
         enableEdit
@@ -86,7 +87,7 @@ const DeepDivesSection: FC<Props> = ({setIsProfileUpdated}) => {
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Career"
-        option={profileData?.career}
+        option={profileData[0]?.career}
         handleEdit={() => handleEdit("Career")}
         isQuestion
         enableEdit
@@ -94,7 +95,7 @@ const DeepDivesSection: FC<Props> = ({setIsProfileUpdated}) => {
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="My Religion"
-        option={profileData?.religion}
+        option={profileData[0]?.religion}
         handleEdit={() => handleEdit("Religion")}
         isQuestion
         enableEdit
@@ -102,9 +103,9 @@ const DeepDivesSection: FC<Props> = ({setIsProfileUpdated}) => {
       <EditProfileCard
         title="Interested religion to connect with"
         option={
-          profileData?.religionPref === "dosentMatter"
+          profileData[0]?.religionPref === "dosentMatter"
             ? `Doesn't matter`
-            : profileData?.religionPref
+            : profileData[0]?.religionPref
         }
         handleEdit={() => handleEdit("Interested religion to connect with")}
         isQuestion
@@ -113,17 +114,17 @@ const DeepDivesSection: FC<Props> = ({setIsProfileUpdated}) => {
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Believe in Horoscope"
-        option={setHoroscopeBelief(profileData?.horoscopePref!)}
+        option={setHoroscopeBelief(profileData[0]?.horoscopePref!)}
         handleEdit={() => handleEdit("Horoscope belief")}
         isQuestion
         enableEdit
       />
       <View style={whiteDivider}></View>
-      {profileData?.horoscopePref !== "IDontBelieveInHoroscopes" && (
+      {profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes" && (
         <>
           <EditProfileCard
             title="Birth Location"
-            option={profileData?.birthPlace}
+            option={profileData[0]?.birthPlace}
             handleEdit={() => handleEdit("Birth Location")}
             isQuestion
             enableEdit
@@ -142,7 +143,7 @@ const DeepDivesSection: FC<Props> = ({setIsProfileUpdated}) => {
 
       <EditProfileCard
         title="Height(cm)"
-        option={profileData?.height?.toString()}
+        option={profileData[0]?.height?.toString()}
         handleEdit={() => handleEdit("Height")}
         isQuestion
         enableEdit
@@ -152,7 +153,7 @@ const DeepDivesSection: FC<Props> = ({setIsProfileUpdated}) => {
         title={editTitle}
         visible={modalVisible}
         hideModal={hideInfoModal}
-        profileData={profileData!}
+        profileData={profileData[0]!}
         setUpdateCompleted={setUpdateCompleted}
         setIsProfileUpdated={setIsProfileUpdated}
       />

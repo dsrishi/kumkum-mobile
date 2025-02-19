@@ -40,6 +40,7 @@ import {
   updateImageBlur,
 } from "../../../services/ProfileServices/ProfileService";
 import { useGlobalContext } from "../../../context/globalStore";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const SettingsScreen: FC = () => {
   const { clear } = useGlobalContext();

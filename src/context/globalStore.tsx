@@ -166,60 +166,71 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
     await getProfileLoading();
   };
 
+  const checkUserToken = async () => {
+    const token = await AsyncStorage.getItem("user_token");
+    if (token) {
+      if (!profileData.length) {
+        handleFetchUserData();
+        setProfileLoading(false);
+      }
+    }
+  };
+
   const clear = async () => {
     await AsyncStorage.clear();
     setSkipStep(false);
   };
-  useEffect(() => {
-    const setupOnlineStatus = async () => {
-      const getUserToken = await AsyncStorage.getItem("user_token");
-      if (!getUserToken) return;
+  const setupOnlineStatus = async () => {
+    const getUserToken = await AsyncStorage.getItem("user_token");
+    if (!getUserToken) return;
 
-      const updateOnlineStatus = async (isOnline: boolean) => {
-        try {
-          console.log("Updating online status:", new Date(), isOnline);
-          const { error } = await supabase
-            .from("profiles")
-            .update({
-              onlineStatus: isOnline,
-              lastSeen: new Date().toLocaleString(),
-            })
-            .eq("id", getUserToken);
+    const updateOnlineStatus = async (isOnline: boolean) => {
+      try {
+        console.log("Updating online status:", new Date(), isOnline);
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            onlineStatus: isOnline,
+            lastSeen: new Date().toLocaleString(),
+          })
+          .eq("id", getUserToken);
 
-          if (error) {
-            console.error("Error updating online status:", error);
-          }
-        } catch (error) {
-          console.error("Failed to update online status:", error);
+        if (error) {
+          console.error("Error updating online status:", error);
         }
-      };
-
-      const handleAppStateChange = (nextAppState: string) => {
-        console.log("App State Changed:", nextAppState);
-        if (nextAppState === "active") {
-          updateOnlineStatus(true);
-        } else {
-          updateOnlineStatus(false);
-        }
-      };
-
-      // Set initial online status
-      await updateOnlineStatus(true);
-
-      // Subscribe to app state changes
-      const subscription = AppState.addEventListener(
-        "change",
-        handleAppStateChange
-      );
-
-      // Cleanup function
-      return () => {
-        updateOnlineStatus(false);
-        subscription.remove();
-      };
+      } catch (error) {
+        console.error("Failed to update online status:", error);
+      }
     };
 
+    const handleAppStateChange = (nextAppState: string) => {
+      console.log("App State Changed:", nextAppState);
+      if (nextAppState === "active") {
+        updateOnlineStatus(true);
+      } else {
+        updateOnlineStatus(false);
+      }
+    };
+
+    // Set initial online status
+    await updateOnlineStatus(true);
+
+    // Subscribe to app state changes
+    const subscription = AppState.addEventListener(
+      "change",
+      handleAppStateChange
+    );
+
+    // Cleanup function
+    return () => {
+      updateOnlineStatus(false);
+      subscription.remove();
+    };
+  };
+
+  useEffect(() => {
     setupOnlineStatus();
+    checkUserToken();
   }, []);
 
   useEffect(() => {
@@ -265,6 +276,10 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
       cleanup.then((unsubscribe) => unsubscribe?.());
     };
   }, []);
+
+  useEffect(() => {
+    checkUserToken();
+  }, [profileData, uploadPictures]);
 
   const handleCurrency = async () => {
     const currency = await getFormattedPrice(24.99);

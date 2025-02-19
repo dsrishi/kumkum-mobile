@@ -69,6 +69,7 @@ const EditProfileScreen: FC = () => {
   useFocusEffect(
     useCallback(() => {
       fetchUploadPictures();
+      fetchProfilePercentage();
     }, [])
   );
 
