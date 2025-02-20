@@ -69,7 +69,6 @@ const EditProfileScreen: FC = () => {
   useFocusEffect(
     useCallback(() => {
       fetchUploadPictures();
-      fetchProfilePercentage();
     }, [])
   );
 
@@ -82,12 +81,10 @@ const EditProfileScreen: FC = () => {
 
   useFocusEffect(
     useCallback(() => {
-      // fetchProfilePercentage();
       if (isProfileUpdated) {
         fetchProfilePercentage();
         fetchUploadPictures();
         setProfileLoading(true);
-        handleFetchUserData();
       }
     }, [isProfileUpdated])
   );

@@ -203,6 +203,8 @@ const ConfirmBioScreen: FC = () => {
 
   const skipScreen = async () => {
     await updateSignUp(Screens.MainProfileScreen);
+    const data = await profilePercentage();
+    setProfilePer(data!);
     setVisibleSuccessModal(true);
   };
 

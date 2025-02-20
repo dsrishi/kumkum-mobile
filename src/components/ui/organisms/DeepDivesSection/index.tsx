@@ -79,7 +79,7 @@ const DeepDivesSection: FC<Props> = ({ setIsProfileUpdated }) => {
       </View>
       <EditProfileCard
         title="Education"
-        option={profileData[0].education}
+        option={profileData[0]?.education}
         handleEdit={() => handleEdit("Education")}
         isQuestion
         enableEdit

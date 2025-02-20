@@ -32,11 +32,11 @@ interface Props {
 }
 
 const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
-  const [profileData, setProfileData] = useState<MainProfileType>();
+  // const [profileData, setProfileData] = useState<MainProfileType>();
   const [profileImages, setProfileImages] = useState<ProfilePictureType[]>([]);
   const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
   const [provider, setProvider] = useState<string>("");
-  const { setProfileData: setContextProfileData } = useGlobalContext();
+  const { setProfileData, profileData } = useGlobalContext();
 
   const toast = useToast();
 
@@ -191,8 +191,8 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       <EditProfileCard
         title="Bio"
         description={
-          profileData?.bio
-            ? profileData.bio
+          profileData[0]?.bio
+            ? profileData[0]?.bio
             : "Add a bio to tell your matches more about yourself."
         }
         handleEdit={() => handleEdit("Bio")}
@@ -222,8 +222,8 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       <EditProfileCard
         title="For whom are you looking for a match?"
         option={
-          profileData?.matchPref
-            ? profileData.matchPref
+          profileData[0]?.matchPref
+            ? profileData[0]?.matchPref
             : "Add your match preference"
         }
         enableQuestion
@@ -234,7 +234,7 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       <EditProfileCard
         title="Share your location to find nearby matches!"
         option={
-          profileData?.latitude && profileData?.longitude
+          profileData[0]?.latitude && profileData[0]?.longitude
             ? "Shared"
             : "Precise (Off)"
         }
@@ -242,7 +242,7 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
         isQuestion
         handleEdit={() =>
           updateLocation(
-            profileData?.latitude && profileData?.longitude ? false : true
+            profileData[0]?.latitude && profileData[0]?.longitude ? false : true
           )
         }
       />
@@ -250,9 +250,9 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       <EditProfileCard
         title="Name"
         option={
-          profileData?.firstName
-            ? profileData.firstName +
-              (profileData?.lastName ? " " + profileData?.lastName : "")
+          profileData[0]?.firstName
+            ? profileData[0]?.firstName +
+              (profileData[0]?.lastName ? " " + profileData[0]?.lastName : "")
             : "Add your name"
         }
         enableEdit
@@ -263,8 +263,8 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       <EditProfileCard
         title="Display Name"
         option={
-          profileData?.displayName
-            ? profileData.displayName
+          profileData[0]?.displayName
+            ? profileData[0]?.displayName
             : "Add a display name"
         }
         handleEdit={() => handleEdit("Display Name")}
@@ -275,8 +275,8 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       <EditProfileCard
         title="Gender"
         option={
-          profileData?.gender
-            ? "I’m a " + profileData?.gender
+          profileData[0]?.gender
+            ? "I’m a " + profileData[0]?.gender
             : "Add your gender"
         }
         handleEdit={() => handleEdit("Gender")}
@@ -287,8 +287,8 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       <EditProfileCard
         title="Looking to connect with a"
         option={
-          profileData?.genderPref
-            ? profileData.genderPref
+          profileData[0]?.genderPref
+            ? profileData[0]?.genderPref
             : "Add your prefer gender"
         }
         handleEdit={() => handleEdit("Gender Looking to connect with")}
@@ -300,13 +300,13 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
         title1="Birth Day"
         title2="Birth Day Visibility"
         description1={
-          profileData?.dateOfBirth
-            ? dayjs(profileData.dateOfBirth).format("MM/DD/YYYY")
+          profileData[0]?.dateOfBirth
+            ? dayjs(profileData[0]?.dateOfBirth).format("MM/DD/YYYY")
             : "Add your birth day"
         }
         handleEdit={() => handleEdit("Birth Day Visibility")}
         description2={
-          profileData?.dateOfBirthVisible
+          profileData[0]?.dateOfBirthVisible
             ? "Visible to the Public."
             : "Not visible to the Public."
         }
@@ -317,7 +317,7 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
         title={editTitle}
         visible={modalVisible}
         hideModal={hideInfoModal}
-        profileData={profileData!}
+        profileData={profileData[0]!}
         imageUrls={profileImages}
         setUpdateCompleted={setUpdateCompleted}
         setIsProfileUpdated={setIsProfileUpdated}

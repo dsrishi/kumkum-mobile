@@ -10,7 +10,7 @@ import {
   Platform,
 } from "react-native";
 import DButton from "../../atoms/DButton";
-import React, { FC, useEffect, useMemo, useState } from "react";
+import React, { FC, useCallback, useEffect, useMemo, useState } from "react";
 import styles from "./styles";
 import EditName from "./components/EditName";
 import IconI from "react-native-vector-icons/Ionicons";
@@ -49,7 +49,7 @@ import EditReligionLooking from "./components/EditReligionLooking";
 import EditBirthLocation from "./components/EditBirthLocation";
 import EditBirthTime from "./components/EditBirthTime";
 import EditEmail from "./components/EditEmail";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import {
   CreateProfileScreenProps,
   ScreenNames,
@@ -71,6 +71,7 @@ import {
 import { updateProfilePercentageOnEdit } from "../../../../helpers/Utils/Utils";
 import { useKeyboard } from "@react-native-community/hooks";
 import { useGlobalContext } from "../../../../context/globalStore";
+import { profilePercentage } from "../../../../utils/profilePercentage";
 
 interface Props {
   title?: string;
@@ -99,7 +100,10 @@ const EditProfileModal: FC<Props> = ({
     >();
 
   const [generatedBio, setGeneratedBio] = useState<string>("");
-  const { setProfileData: setContextProfileData } = useGlobalContext();
+  const {
+    setProfileData: setContextProfileData,
+    profileData: contextProfileData,
+  } = useGlobalContext();
   const [bio, setBio] = useState<string>("");
   const [firstName, setFirstName] = useState<string>("");
   const [lastName, setLastName] = useState<string | undefined>("");
@@ -127,6 +131,7 @@ const EditProfileModal: FC<Props> = ({
   const toast = useToast();
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(false);
   const [verifiedPhone, setVerifiedPhone] = useState<string>("");
+  const [isPercentageChange, setIsPercentageChange] = useState<boolean>(false);
 
   async function fetchCheckAuthMethod() {
     const method = await checkAuthMethod();
@@ -139,6 +144,24 @@ const EditProfileModal: FC<Props> = ({
   useEffect(() => {
     fetchCheckAuthMethod();
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      const updatePercentage = async () => {
+        if (isPercentageChange) {
+          const percentage = await profilePercentage();
+          setContextProfileData([
+            {
+              ...contextProfileData[0],
+              profilePercentage: percentage!,
+            },
+          ]);
+        }
+      };
+      updatePercentage();
+    }, [isPercentageChange])
+  );
+
   useMemo(() => {
     setBio(profileData?.bio);
     setFirstName(profileData?.firstName);
@@ -202,6 +225,7 @@ const EditProfileModal: FC<Props> = ({
               type: "success",
             });
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             hideModal();
             // setUpdateCompleted(true);
             const firstName_result = await updateProfilePercentageOnEdit(
@@ -233,6 +257,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
 
@@ -244,6 +269,7 @@ const EditProfileModal: FC<Props> = ({
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
+            setIsPercentageChange(true);
             setContextProfileData(res.data);
             hideModal();
             // setUpdateCompleted(true);
@@ -276,6 +302,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
 
@@ -290,6 +317,7 @@ const EditProfileModal: FC<Props> = ({
 
             hideModal();
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             // setUpdateCompleted(true);
           } else {
             toast.show("Something went wrong!", {
@@ -304,6 +332,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
 
@@ -316,6 +345,7 @@ const EditProfileModal: FC<Props> = ({
               type: "success",
             });
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             hideModal();
 
             // setUpdateCompleted(true);
@@ -339,6 +369,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
 
@@ -351,6 +382,7 @@ const EditProfileModal: FC<Props> = ({
               type: "success",
             });
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             hideModal();
 
             // setUpdateCompleted(true);
@@ -367,6 +399,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
 
@@ -379,6 +412,7 @@ const EditProfileModal: FC<Props> = ({
               type: "success",
             });
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             hideModal();
             // setUpdateCompleted(true);
 
@@ -387,7 +421,7 @@ const EditProfileModal: FC<Props> = ({
               educationChecked ? true : false,
               5
             );
-            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
+            // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -401,6 +435,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
 
@@ -413,6 +448,7 @@ const EditProfileModal: FC<Props> = ({
               type: "success",
             });
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             hideModal();
             // setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
@@ -440,6 +476,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
     if (title === "Religion") {
@@ -451,6 +488,7 @@ const EditProfileModal: FC<Props> = ({
               type: "success",
             });
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             hideModal();
             // setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
@@ -472,6 +510,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
     if (title === "Interested religion to connect with") {
@@ -483,6 +522,7 @@ const EditProfileModal: FC<Props> = ({
               type: "success",
             });
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             hideModal();
             // setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
@@ -504,6 +544,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
     if (title === "Birth Location") {
@@ -515,6 +556,7 @@ const EditProfileModal: FC<Props> = ({
               type: "success",
             });
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             hideModal();
             // setUpdateCompleted(true);
           } else {
@@ -530,6 +572,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
     if (title === "Birth Time") {
@@ -545,6 +588,7 @@ const EditProfileModal: FC<Props> = ({
               type: "success",
             });
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             hideModal();
             // setUpdateCompleted(true);
           } else {
@@ -560,6 +604,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
 
@@ -573,6 +618,7 @@ const EditProfileModal: FC<Props> = ({
               type: "success",
             });
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             hideModal();
 
             // setUpdateCompleted(true);
@@ -595,6 +641,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
 
@@ -607,6 +654,7 @@ const EditProfileModal: FC<Props> = ({
               type: "success",
             });
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             hideModal();
 
             // setUpdateCompleted(true);
@@ -623,6 +671,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
 
@@ -635,6 +684,7 @@ const EditProfileModal: FC<Props> = ({
               type: "success",
             });
             setContextProfileData(res.data);
+            setIsPercentageChange(true);
             hideModal();
             // setUpdateCompleted(true);
             const result = await updateProfilePercentageOnEdit(
@@ -656,6 +706,7 @@ const EditProfileModal: FC<Props> = ({
         })
         .finally(() => {
           setIsLoading(false);
+          setIsPercentageChange(false);
         });
     }
 
