@@ -60,6 +60,8 @@ const SignUpScreen: FC = () => {
     useState<boolean>(false);
   const [isConfirmPasswordFieldEmpty, setIsConfirmPasswordFieldEmpty] =
     useState<boolean>(false);
+  const [acceptPrivacyPolicy, setAcceptPrivacyPolicy] =
+    useState<boolean>(false);
 
   const [passwordValidation, setPasswordValidation] = useState({
     lowercase: false,
@@ -124,9 +126,13 @@ const SignUpScreen: FC = () => {
     });
   };
 
-
-  const navigateToSignUp = (screen : ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen) => {
-    if (screen === ScreenNames.SummaryScreen || screen ===  ScreenNames.SuggestionsScreen) {
+  const navigateToSignUp = (
+    screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
+  ) => {
+    if (
+      screen === ScreenNames.SummaryScreen ||
+      screen === ScreenNames.SuggestionsScreen
+    ) {
       navigation.navigate(screen);
     }
   };

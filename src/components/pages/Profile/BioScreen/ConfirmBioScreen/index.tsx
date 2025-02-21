@@ -38,6 +38,8 @@ import { profilePercentage } from "../../../../../utils/profilePercentage";
 import { KeyboardHiddenContent } from "../../../../../helpers/Utils/KeyboardHiddenWrapper";
 import { useKeyboard } from "@react-native-community/hooks";
 import { useGlobalContext } from "../../../../../context/globalStore";
+import { validateInputs } from "../../../../../utils/wordcheck";
+import { useToast } from "react-native-toast-notifications";
 LogBox.ignoreLogs(["Sending `onAnimatedValueUpdate`"]);
 const ConfirmBioScreen: FC = () => {
   const navigation =
@@ -80,6 +82,7 @@ const ConfirmBioScreen: FC = () => {
 
     return unsubscribe;
   }, [navigation]);
+  const toast = useToast();
   const keyboard = useKeyboard();
   const [generatedBio, setGeneratedBio] = useState<string>("");
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(false);
@@ -145,7 +148,11 @@ const ConfirmBioScreen: FC = () => {
       // First check if bio exists
       const { data: bioData } = await checkBio();
       const bioExists = bioData && bioData.length > 0 && bioData[0].bio;
-
+      const validate = validateInputs([generatedBio], toast);
+      if (!validate) {
+        setButtonLoading(false);
+        return;
+      }
       // Update bio
       const { error } = await updateBio(generatedBio);
       if (error) {

@@ -44,8 +44,11 @@ import {
 import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
 import { convertDateToLastSeen } from "../../../../utils/lastSeenText";
 import { encryptMessage } from "../../../../utils/encryptDecrypt";
+import { validateInputs } from "../../../../utils/wordcheck";
+import { useToast } from "react-native-toast-notifications";
 
 const ChatScreen: FC = () => {
+  const toast = useToast();
   const scrollViewRef = useRef<ScrollView>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isFirstTime, setIsFirstTime] = useState<boolean>(false);
@@ -217,8 +220,11 @@ const ChatScreen: FC = () => {
   }, [messages]);
 
   const sendChatMessage = async (message: string, type: "TEXT" | "IMAGE") => {
-    // Send chat message
-    //add encryption and decryption
+    // Send chat messages
+    const validate = validateInputs([message], toast);
+    if (!validate) {
+      return;
+    }
     await createChatMessage(
       userId,
       String(chatRoomDetails?.chatId),

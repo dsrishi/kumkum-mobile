@@ -26,6 +26,7 @@ import { SvgXml } from "react-native-svg";
 import moment from "moment";
 import styles from "./styles";
 import useGqlMutation from "../../../graphQl/useGqlMutations";
+import { formatDate, getAge } from "../../../utils/ageAndDOB";
 
 const ProfileHoroscopeScreen: FC = () => {
   const navigation =
@@ -163,19 +164,22 @@ const ProfileHoroscopeScreen: FC = () => {
                       Date of Birth
                     </Text>
                     <Text style={[rowValue, { paddingTop: 5 }]}>
-                      {result?.commonDetails.girlBirthDate}
+                      {/* {result?.commonDetails.girlBirthDate} */}
+                      {formatDate(result?.commonDetails.girlBirthDate)}
                     </Text>
                     <Text style={[rowValue, { paddingTop: 5 }]}>
-                      {result?.commonDetails.boyBirthDate}
+                      {formatDate(result?.commonDetails.boyBirthDate)}
                     </Text>
                   </View>
                   <View style={{ flexDirection: "row", flex: 1 }}>
                     <Text style={[rowValue, { paddingTop: 5 }]}>Age</Text>
                     <Text style={[rowValue, { paddingTop: 5 }]}>
-                      {result?.commonDetails.girlAge}
+                      {/* {result?.commonDetails.girlAge} */}
+                      {getAge(result?.commonDetails.girlBirthDate)}
                     </Text>
                     <Text style={[rowValue, { paddingTop: 5 }]}>
-                      {result?.commonDetails.boyAge}
+                      {/* {result?.commonDetails.boyAge} */}
+                      {getAge(result?.commonDetails.boyBirthDate)}
                     </Text>
                   </View>
                   <View style={{ flexDirection: "row", flex: 1 }}>

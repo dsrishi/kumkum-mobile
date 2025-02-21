@@ -49,6 +49,11 @@ import { ActivityIndicator } from "react-native-paper";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { profilePercentage } from "../../../../utils/profilePercentage";
 import MainProfileSkeleton from "../../../ui/molecules/MainProfileSkeleton";
+import { containsBadWord } from "../../../../utils/wordcheck";
+import {
+  decryptMessage,
+  encryptMessage,
+} from "../../../../utils/encryptDecrypt";
 
 const MainProfileScreen: FC = () => {
   const navigation =
@@ -106,6 +111,7 @@ const MainProfileScreen: FC = () => {
   const [profilePreviewVisible, setProfilePreviewVisible] =
     useState<boolean>(false);
   // const [isNotification, setIsNotification] = useState<boolean>(false);
+  encryptMessage("Hello World");
 
   const navigateToEditProfile = () => {
     navigation.push(ScreenNames.EditProfileScreen);

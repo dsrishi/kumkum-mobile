@@ -30,6 +30,7 @@ import { useGlobalContext } from "../../../../context/globalStore";
 import { Screens } from "../../../../dataTypes";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { profilePercentage } from "../../../../utils/profilePercentage";
+import { validateInputs } from "../../../../utils/wordcheck";
 
 const ProfileNameScreen: FC = () => {
   const { skipStep, setSkipStep } = useGlobalContext();
@@ -114,6 +115,15 @@ const ProfileNameScreen: FC = () => {
     }
     if (firstName && lastName && displayName) {
       setIsLoading(true);
+      const validate = validateInputs(
+        [firstName, lastName, displayName],
+        toast
+      );
+
+      if (!validate) {
+        setIsLoading(false);
+        return;
+      }
       await updateFirstName(firstName).then((res) => {
         if (res.data) {
           updateLastName(lastName).then((data) => {

@@ -72,6 +72,8 @@ import { updateProfilePercentageOnEdit } from "../../../../helpers/Utils/Utils";
 import { useKeyboard } from "@react-native-community/hooks";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { profilePercentage } from "../../../../utils/profilePercentage";
+import { validateInputs } from "../../../../utils/wordcheck";
+import { educations } from "../../../../constants";
 
 interface Props {
   title?: string;
@@ -218,7 +220,13 @@ const EditProfileModal: FC<Props> = ({
   const handleUpdate = async () => {
     if (title === "Name") {
       setIsLoading(true);
-      await updateFirstAndLastName(firstName, lastName)
+      const validate = validateInputs([firstName, lastName || ""], toast);
+      if (!validate) {
+        hideModal();
+        setIsLoading(false);
+        return;
+      }
+      await updateFirstAndLastName(firstName, lastName || undefined)
         .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
@@ -263,6 +271,12 @@ const EditProfileModal: FC<Props> = ({
 
     if (title === "Display Name") {
       setIsLoading(true);
+      const validate = validateInputs([displayName], toast);
+      if (!validate) {
+        hideModal();
+        setIsLoading(false);
+        return;
+      }
       await updateDisplayNameWithValidate(displayName)
         .then(async (res) => {
           if (res.data) {
@@ -338,6 +352,12 @@ const EditProfileModal: FC<Props> = ({
 
     if (title === "Bio") {
       setIsLoading(true);
+      const validate = validateInputs([bio], toast);
+      if (!validate) {
+        hideModal();
+        setIsLoading(false);
+        return;
+      }
       await updateBio(bio)
         .then(async (res) => {
           if (res.data) {
@@ -405,6 +425,12 @@ const EditProfileModal: FC<Props> = ({
 
     if (title === "Education") {
       setIsLoading(true);
+      const validate = validateInputs([educationChecked], toast);
+      if (!validate) {
+        hideModal();
+        setIsLoading(false);
+        return;
+      }
       await updateEducation(educationChecked)
         .then(async (res) => {
           if (res.data) {
@@ -549,6 +575,12 @@ const EditProfileModal: FC<Props> = ({
     }
     if (title === "Birth Location") {
       setIsLoading(true);
+      const validate = validateInputs([birthLocation], toast);
+      if (!validate) {
+        hideModal();
+        setIsLoading(false);
+        return;
+      }
       await updateBirthPlace(birthLocation)
         .then((res) => {
           if (res.data) {

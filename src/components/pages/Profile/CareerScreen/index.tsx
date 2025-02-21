@@ -22,6 +22,8 @@ import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { Screens } from "../../../../dataTypes";
 import { profilePercentage } from "../../../../utils/profilePercentage";
+import { validateInputs } from "../../../../utils/wordcheck";
+import { useToast } from "react-native-toast-notifications";
 
 const CareerScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
@@ -29,6 +31,7 @@ const CareerScreen: FC = () => {
     useNavigation<
       CreateProfileScreenProps<ScreenNames.CareerScreen>["navigation"]
     >();
+  const toast = useToast();
 
   const [value, setValue] = useState<string>("");
   const [isFocus, setIsFocus] = useState<boolean>(false);
@@ -46,6 +49,13 @@ const CareerScreen: FC = () => {
       const careerValue = value === "not_listed" ? career : value;
 
       if (!careerValue) {
+        return;
+      }
+
+      const validate = validateInputs([careerValue], toast);
+
+      if (!validate) {
+        setButtonLoading(false);
         return;
       }
 
