@@ -318,7 +318,11 @@ const ChatScreen: FC = () => {
             {/* Disappearing Message for the First Time */}
             <ChatInitialDisappearingMessage
               isFirstTime={isFirstTime}
-              matchedPerson={chatRoomDetails?.partner?.displayName as string}
+              matchedPerson={
+                chatRoomDetails?.partner?.deleted
+                  ? "deleted user"
+                  : (chatRoomDetails?.partner?.displayName as string)
+              }
               matchedDate={new Date(messages[0]?.timestamp)}
             />
             <View>
