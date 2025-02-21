@@ -6,6 +6,7 @@ import {
   Dimensions,
   Image,
   ImageBackground,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -495,6 +496,57 @@ const SettingsScreen: FC = () => {
                     </View>
                   </View>
                 )}
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>Privacy and Policy</Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <TouchableOpacity
+                      style={primaryIconWrapper}
+                      onPress={() => {
+                        Linking.openURL(
+                          "http://172.174.105.129:3000/privacy-policy"
+                        );
+                      }}
+                    >
+                      <IconF
+                        style={{
+                          padding: 11,
+                          alignSelf: "center",
+                        }}
+                        name={"arrow-up-right"}
+                        size={23}
+                        color={Colors.primary000}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>Terms and Conditions</Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <TouchableOpacity
+                      style={primaryIconWrapper}
+                      onPress={() => {
+                        Linking.openURL(
+                          "http://172.174.105.129:3000//terms-page"
+                        );
+                      }}
+                    >
+                      <IconF
+                        style={{
+                          padding: 11,
+                          alignSelf: "center",
+                        }}
+                        name={"arrow-up-right"}
+                        size={23}
+                        color={Colors.primary000}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
                 <View style={accountItemWrapper}>
                   <View style={accountItemTitleWrapper}>
                     <Text style={logOutText}>Log Out</Text>

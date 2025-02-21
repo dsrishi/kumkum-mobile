@@ -1,5 +1,5 @@
 import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
-import { BackHandler, Image, Text, View } from "react-native";
+import { BackHandler, Image, Linking, Text, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 import {
   signInWithEmail,
@@ -374,6 +374,16 @@ const LogInScreen: FC = () => {
               <Text style={signUpText} onPress={navigateToSignUpScreen}>
                 {" "}
                 Sign Up
+              </Text>
+            </View>
+            <View>
+              <Text
+                style={signUpText}
+                onPress={() => {
+                  Linking.openURL("http://172.174.105.129:3000/terms-page");
+                }}
+              >
+                Terms & Conditions
               </Text>
             </View>
           </View>

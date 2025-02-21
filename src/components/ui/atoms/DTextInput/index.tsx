@@ -5,9 +5,13 @@ import { Colors } from "../../../../../globalStyles";
 import IconA from "react-native-vector-icons/AntDesign";
 import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
-import { GooglePlaceData, GooglePlaceDetail, textContentType } from "../../../../dataTypes";
+import {
+  GooglePlaceData,
+  GooglePlaceDetail,
+  textContentType,
+} from "../../../../dataTypes";
 import Config from "react-native-config";
-import axios from 'axios';
+import axios from "axios";
 
 interface Props {
   placeholder?: string;
@@ -50,16 +54,15 @@ const DTextInput: FC<Props> = ({
   customHeight,
   editable,
 }) => {
-
   const { inputWrapper, textInputView, inputIcon, warningText } = styles();
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const [places, setPlaces] = useState([]);
 
   const fetchPlaceDetails = async (placeId: string) => {
     try {
       const response = await axios.get(
-        'https://maps.googleapis.com/maps/api/place/details/json',
+        "https://maps.googleapis.com/maps/api/place/details/json",
         {
           params: {
             place_id: placeId,
@@ -70,23 +73,23 @@ const DTextInput: FC<Props> = ({
 
       const result = response.data.result;
       const location = result.geometry.location;
-      setSelectedPlace && setSelectedPlace({
-        name: result.name,
-        lat: location.lat,
-        lng: location.lng,
-      });
+      setSelectedPlace &&
+        setSelectedPlace({
+          name: result.name,
+          lat: location.lat,
+          lng: location.lng,
+        });
     } catch (error) {
-      console.error('Error fetching place details:', error);
+      console.error("Error fetching place details:", error);
     }
   };
-
 
   const handleSearch = async (text: string) => {
     setQuery(text);
     if (text.length > 2) {
       try {
         const response = await axios.get(
-          'https://maps.googleapis.com/maps/api/place/autocomplete/json',
+          "https://maps.googleapis.com/maps/api/place/autocomplete/json",
           {
             params: {
               input: text,
@@ -96,21 +99,27 @@ const DTextInput: FC<Props> = ({
         );
         setPlaces(response?.data?.predictions || []);
       } catch (error) {
-        console.error('Error fetching places:', error);
+        console.error("Error fetching places:", error);
       }
     } else {
       setPlaces([]);
     }
   };
 
-
-
-
   return (
     <View>
       <View style={inputWrapper}>
-        {googleAutocomplete ?
-          <View style={{ flex: 1, height: customHeight ? customHeight ? customHeight : 60 : 'auto' }}>
+        {googleAutocomplete ? (
+          <View
+            style={{
+              flex: 1,
+              height: customHeight
+                ? customHeight
+                  ? customHeight
+                  : 60
+                : "auto",
+            }}
+          >
             <TextInput
               style={textInputView}
               placeholder={placeholder}
@@ -126,21 +135,29 @@ const DTextInput: FC<Props> = ({
               onPress={onPress}
             />
             <FlatList
-               data={places}
-               keyExtractor={(item: GooglePlaceData) => item?.place_id}
+              data={places}
+              keyExtractor={(item: GooglePlaceData) => item?.place_id}
               renderItem={({ item }) => (
-                <Text style={{
-                  padding: 10,
-                  borderBottomWidth: 1,
-                  borderBottomColor: '#eee',
-                  color: '#fff',
-                }}
-                onPress={() => {fetchPlaceDetails(item?.place_id); setQuery(item?.description); setPlaces([]);}}
-                >{item?.description}</Text>
+                <Text
+                  style={{
+                    padding: 10,
+                    borderBottomWidth: 1,
+                    borderBottomColor: "#eee",
+                    color: "#fff",
+                  }}
+                  onPress={() => {
+                    fetchPlaceDetails(item?.place_id);
+                    setQuery(item?.description);
+                    setPlaces([]);
+                  }}
+                >
+                  {item?.description}
+                </Text>
               )}
             />
           </View>
-          : <TextInput
+        ) : (
+          <TextInput
             style={textInputView}
             placeholder={placeholder}
             placeholderTextColor={placeholderTextColor}
@@ -153,7 +170,8 @@ const DTextInput: FC<Props> = ({
             blurOnSubmit={false}
             onSubmitEditing={() => Keyboard.dismiss()}
             onPress={onPress}
-          />}
+          />
+        )}
         {enableIcon ? (
           <IconF
             style={inputIcon}
@@ -177,7 +195,9 @@ const DTextInput: FC<Props> = ({
             color={Colors.primary600}
             onPress={onPressIcon}
           />
-          <Text style={warningText}>{emptyFieldText ? '' : 'Fill out this field to continue!'}</Text>
+          <Text style={warningText}>
+            {emptyFieldText ? "" : "Fill out this field to continue!"}
+          </Text>
         </View>
       ) : null}
     </View>

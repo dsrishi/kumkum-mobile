@@ -2,6 +2,7 @@ import {
   Alert,
   BackHandler,
   Image,
+  Linking,
   ScrollView,
   Text,
   View,
@@ -26,6 +27,7 @@ import { useToast } from "react-native-toast-notifications";
 import { KeyboardHiddenContent } from "../../../../helpers/Utils/KeyboardHiddenWrapper";
 import { Screens } from "../../../../dataTypes";
 import { getCurrentScreen } from "../../../../services/ProfileServices/ProfileService";
+import { Checkbox } from "react-native-paper";
 
 const SignUpScreen: FC = () => {
   const navigation =
@@ -294,6 +296,20 @@ const SignUpScreen: FC = () => {
                   isSignUp={true}
                   navigationFunction={navigateToSignUp}
                 />
+                <View style={dontHaveAccountTextWrapper}>
+                  <Text style={forgotPasswordText}>
+                    By continuing, you agree to our
+                    {"  "}
+                  </Text>
+                  <Text
+                    onPress={() => {
+                      Linking.openURL("http://172.174.105.129:3000/terms-page");
+                    }}
+                    style={signUpText}
+                  >
+                    Terms & Conditions
+                  </Text>
+                </View>
               </View>
               <View style={dividerWrapper}>
                 <View style={filterDivider} />
@@ -355,6 +371,26 @@ const SignUpScreen: FC = () => {
                 textContentType="password"
               />
             </View>
+
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Checkbox.Android
+                status={acceptPrivacyPolicy ? "checked" : "unchecked"}
+                onPress={() => setAcceptPrivacyPolicy(!acceptPrivacyPolicy)}
+                color={Colors.primary300}
+                uncheckedColor={Colors.primary600}
+              />
+              <View style={{ flexDirection: "row", alignContent: "center" }}>
+                <Text>Agree to </Text>
+                <Text
+                  style={{ textDecorationLine: "underline" }}
+                  onPress={() => {
+                    Linking.openURL("http://172.174.105.129:3000/terms-page");
+                  }}
+                >
+                  Terms & Conditions
+                </Text>
+              </View>
+            </View>
           </View>
           <View style={{ marginTop: 40, flex: 4, bottom: 0 }}>
             <View>
@@ -363,6 +399,7 @@ const SignUpScreen: FC = () => {
                 isPrimary
                 onPress={onPressSignUp}
                 isLoading={isLoading}
+                isDisabled={isLoading || !acceptPrivacyPolicy}
               />
             </View>
             <View style={dontHaveAccountTextWrapper}>
