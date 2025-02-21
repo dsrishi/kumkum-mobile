@@ -194,7 +194,7 @@ const VerifyEmailScreen: FC = () => {
                 </TouchableOpacity>
               )}
             </View>
-            {secondsLeft !== 0 ? null : (
+            {secondsLeft !== 0 ? null : !route?.params?.disabled && (
               <View style={{ flexDirection: "row" }}>
                 <Text style={supportText}>Need to try</Text>
                 <Text style={highlightedText} onPress={navigateToEmailScreen}>

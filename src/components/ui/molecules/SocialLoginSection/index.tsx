@@ -49,7 +49,7 @@ const SocialLoginSection: FC<Props> = ({ isSignUp, navigationFunction }) => {
         res &&
         res?.error?.message === "User already registered"
       ) {
-        toast.show("User already registered", {
+        toast.show("User already have an account, try logging in", {
           type: "danger",
         });
         return;

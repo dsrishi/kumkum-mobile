@@ -86,12 +86,14 @@ export type AuthStackParamList = {
   [ScreenNames.ResetPasswordScreen]: undefined;
   [ScreenNames.SelectEmailScreen]:
     | {
-        enteredEmail: string | undefined;
+        enteredEmail: string | undefined
+        disabled?: boolean | undefined;
       }
     | undefined;
   [ScreenNames.SelectNumberScreen]:
     | {
         enteredEmail: string | undefined;
+        disabled?: boolean | undefined;
       }
     | undefined;
   [ScreenNames.MainProfileScreen]: undefined;
@@ -100,6 +102,7 @@ export type AuthStackParamList = {
   [ScreenNames.VerifyPhoneScreen]:
     | {
         selectedNumber: string | undefined;
+        disabled?: boolean | undefined;
       }
     | undefined;
 
@@ -146,21 +149,25 @@ export type VerificationStackParamList = {
   [ScreenNames.SelectEmailScreen]:
     | {
         enteredEmail: string | undefined;
+        disabled?: boolean | undefined;
       }
     | undefined;
   [ScreenNames.VerifyEmailScreen]:
     | {
         selectedEmail: string | undefined;
+        disabled?: boolean | undefined
       }
     | undefined;
   [ScreenNames.SelectNumberScreen]:
     | {
         enteredEmail: string | undefined;
+        disabled?: boolean | undefined;
       }
     | undefined;
   [ScreenNames.VerifyPhoneScreen]:
     | {
         selectedNumber: string | undefined;
+        disabled?: boolean | undefined;
       }
     | undefined;
   [ScreenNames.SummaryScreen]: undefined;

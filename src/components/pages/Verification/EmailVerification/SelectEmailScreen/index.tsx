@@ -32,6 +32,7 @@ const SelectEmailScreen: FC = () => {
   const navigateToVerifyEmailScreen = () => {
     navigation.navigate(ScreenNames.VerifyEmailScreen, {
       selectedEmail: email,
+      disabled: route?.params?.disabled,
     });
   };
 
@@ -88,6 +89,7 @@ const SelectEmailScreen: FC = () => {
             <DTextInput
               placeholder="Email Address"
               value={email}
+              editable={route?.params?.disabled}
               placeholderTextColor={Colors.primary600}
               onChangeText={(text) => setEmail(text)}
               textContentType="emailAddress"

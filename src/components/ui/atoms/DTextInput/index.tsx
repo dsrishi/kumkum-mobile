@@ -28,6 +28,7 @@ interface Props {
   setSelectedPlace?: (place: GooglePlaceDetail) => void;
   onPress?: () => void;
   customHeight?: number;
+  editable?: boolean;
 }
 
 const DTextInput: FC<Props> = ({
@@ -46,7 +47,8 @@ const DTextInput: FC<Props> = ({
   googleAutocomplete,
   setSelectedPlace,
   onPress,
-  customHeight
+  customHeight,
+  editable,
 }) => {
 
   const { inputWrapper, textInputView, inputIcon, warningText } = styles();
@@ -117,6 +119,7 @@ const DTextInput: FC<Props> = ({
               value={query}
               onChangeText={handleSearch}
               autoCorrect={autoCorrect}
+              editable={editable}
               textContentType={textContentType}
               blurOnSubmit={false}
               onSubmitEditing={() => Keyboard.dismiss()}
@@ -142,6 +145,7 @@ const DTextInput: FC<Props> = ({
             placeholder={placeholder}
             placeholderTextColor={placeholderTextColor}
             secureTextEntry={secureTextEntry}
+            editable={editable}
             onChangeText={onChangeText}
             value={value}
             autoCorrect={autoCorrect}

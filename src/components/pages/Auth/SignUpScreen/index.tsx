@@ -117,12 +117,14 @@ const SignUpScreen: FC = () => {
   const navigateToEmailVerificationScreen = () => {
     navigation.navigate(ScreenNames.SelectEmailScreen, {
       enteredEmail: email,
+      disabled: false,
     });
   };
 
   const navigateToPhoneVerificationScreen = () => {
     navigation.navigate(ScreenNames.VerifyPhoneScreen, {
       selectedNumber: email,
+      disabled: false,
     });
   };
 
@@ -153,7 +155,7 @@ const SignUpScreen: FC = () => {
             if (response.error) {
               setIsLoading(false);
               if (response.error.message === "User already registered") {
-                toast.show("User already exists!", {
+                toast.show("User already have an account!, try logging in", {
                   type: "danger",
                 });
               } else {
@@ -204,7 +206,7 @@ const SignUpScreen: FC = () => {
             if (response.error) {
               setIsLoading(false);
               if (response.error.message === "User already registered") {
-                toast.show("User already exists!", {
+                toast.show("User already have an account!, try logging in", {
                   type: "danger",
                 });
               } else {

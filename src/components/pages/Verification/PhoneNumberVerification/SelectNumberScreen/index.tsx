@@ -95,6 +95,7 @@ const SelectNumberScreen: FC = () => {
               ref={phoneInput}
               defaultValue={getPhoneNumberWithoutCountryCode(value)}
               defaultCode="LK"
+              disabled={route?.params?.disabled}
               layout="second"
               onChangeText={(text) => {
                 getNumberWithoutLeadingZero(text);

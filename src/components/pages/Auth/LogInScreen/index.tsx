@@ -173,57 +173,97 @@ const LogInScreen: FC = () => {
     if (email && password) {
       if (isEmail(email)) {
         setIsLoading(true);
-        signInWithEmail(email, password).then(async (res) => {
-          if (res.error) {
+        signInWithEmail(email, password)
+          .then(async (res) => {
+            if (res.error) {
+              if (
+                res.error?.message === "Account not verified" ||
+                res.error?.message === "Email not confirmed"
+              ) {
+                toast.show("Account not verified, please verify your coount", {
+                  type: "danger",
+                });
+                navigation.navigate(ScreenNames.SelectEmailScreen, {
+                  enteredEmail: email,
+                  disabled: true,
+                });
+              } else {
+                toast.show("Invalid login credentials!", {
+                  type: "danger",
+                });
+              }
+            } else {
+              if (res?.data) {
+                AsyncStorage.setItem(
+                  "access_token",
+                  res.data.session?.access_token || ""
+                );
+                AsyncStorage.setItem(
+                  "refresh_token",
+                  res.data.session?.refresh_token || ""
+                );
+                AsyncStorage.setItem("user_token", res.data.user?.id as string);
+              }
+              //navigation.navigate(ScreenNames.SuggestionsScreen);
+              await handleFetchUserData();
+              await signUpContinue();
+              setPassword("");
+              setEmail("");
+            }
+          })
+          .catch((error) => {
+            console.log("Error in sign in with email", error);
+          })
+          .finally(() => {
             setIsLoading(false);
-            toast.show("Invalid Credentials!", {
-              type: "danger",
-            });
-          } else {
-            AsyncStorage.setItem(
-              "access_token",
-              res.data.session?.access_token || ""
-            );
-            AsyncStorage.setItem(
-              "refresh_token",
-              res.data.session?.refresh_token || ""
-            );
-            AsyncStorage.setItem("user_token", res.data.user?.id as string);
-            //navigation.navigate(ScreenNames.SuggestionsScreen);
-            await handleFetchUserData();
-            await signUpContinue();
-            setPassword("");
-            setEmail("");
-            setIsLoading(false);
-          }
-        });
+          });
       } else if (isPhoneNumber(email)) {
         setIsLoading(true);
-        signInWithPhone(email, password).then(async (res) => {
-          if (res.error) {
-            setIsLoading(false);
-            toast.show("Invalid Credentials!", {
-              type: "danger",
-            });
-          } else {
-            AsyncStorage.setItem(
-              "access_token",
-              res.data.session?.access_token || ""
-            );
-            AsyncStorage.setItem(
-              "refresh_token",
-              res.data.session?.refresh_token || ""
-            );
-            AsyncStorage.setItem("user_token", res.data.user?.id as string);
-            //navigation.navigate(ScreenNames.SuggestionsScreen);
+        signInWithPhone(email, password)
+          .then(async (res) => {
+            if (res.error) {
+              if (
+                res.error?.message === "Account not verified" ||
+                res.error?.message === "Email not confirmed"
+              ) {
+                toast.show("Account not verified", {
+                  type: "danger",
+                });
+                navigation.navigate(ScreenNames.VerifyPhoneScreen, {
+                  selectedNumber: email,
+                  disabled: true,
+                });
+              } else {
+                toast.show("Invalid Credentials!", {
+                  type: "danger",
+                });
+              }
+            } else {
+              if (res?.data) {
+                AsyncStorage.setItem(
+                  "access_token",
+                  res.data.session?.access_token || ""
+                );
+                AsyncStorage.setItem(
+                  "refresh_token",
+                  res.data.session?.refresh_token || ""
+                );
+                AsyncStorage.setItem("user_token", res.data.user?.id as string);
+              }
+              //navigation.navigate(ScreenNames.SuggestionsScreen);
 
-            await signUpContinue();
-            await handleFetchUserData();
-            setPassword("");
-            setEmail("");
+              await signUpContinue();
+              await handleFetchUserData();
+              setPassword("");
+              setEmail("");
+            }
+          })
+          .catch((error) => {
+            console.log("Error in sign in with phone", error);
+          })
+          .finally(() => {
             setIsLoading(false);
-          }
-        });
+          });
       } else {
         toast.show("Invalid Email or Phone Number!", {
           type: "danger",
