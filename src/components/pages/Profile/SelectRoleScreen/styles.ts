@@ -26,6 +26,9 @@ export default (): Styles =>
     container: {
       backgroundColor: Colors.primary900,
       flex: 1,
+      paddingTop: Platform.OS === "ios" ? "14%" : "10%",
+      paddingBottom: "10%",
+      paddingHorizontal: "5%",
     },
     gradientView: {
       justifyContent: "center",
@@ -40,13 +43,13 @@ export default (): Styles =>
       position: "absolute",
       top: Platform.OS === "ios" ? 90 : 50,
       width: "100%",
-      bottom: 50,
+      // bottom: 50,
       paddingHorizontal: 20,
     },
     headingWrapper: {
-      flex: 1,
-      marginTop: 90,
-      marginHorizontal: 10,
+      // flex: 1,
+      // marginTop: "20%",
+      // marginHorizontal: 10,
     },
     heading: {
       fontFamily: FontFamily.interRegular,
@@ -65,9 +68,10 @@ export default (): Styles =>
       paddingTop: 20,
     },
     radioButtonWrapper: {
-      flex: 4,
+      // flex: 4,
+      flexDirection: "column",
       paddingTop: 20,
-      paddingLeft: 40,
+      paddingLeft: "10%",
     },
     radioButtonItemWrapper: {
       flexDirection: "row",
@@ -83,7 +87,7 @@ export default (): Styles =>
     },
     footerView: {
       bottom: 0,
-      position: "absolute",
+      // position: "absolute",
       width: "100%",
       alignSelf: "center",
     },

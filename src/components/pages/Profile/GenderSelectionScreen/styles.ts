@@ -30,6 +30,9 @@ export default (): Styles =>
     container: {
       backgroundColor: Colors.primary900,
       flex: 1,
+      paddingTop: Platform.OS === "ios" ? "14%" : "10%",
+      paddingBottom: "10%",
+      paddingHorizontal: "5%",
     },
     gradientView: {
       justifyContent: "center",
@@ -48,8 +51,8 @@ export default (): Styles =>
       paddingHorizontal: 20,
     },
     headingWrapper: {
-      flex: 1,
-      marginHorizontal: 10,
+      // flex: 1,
+      // marginHorizontal: 10,
     },
     heading: {
       fontFamily: FontFamily.interRegular,
@@ -68,8 +71,8 @@ export default (): Styles =>
       lineHeight: 20,
     },
     footerView: {
-      bottom: 0,
-      position: "absolute",
+      // bottom: 0,
+      // position: "absolute",
       width: "100%",
       alignSelf: "center",
     },
@@ -89,13 +92,13 @@ export default (): Styles =>
     },
     navigationWrapper: {
       flexDirection: "row",
-      flex: 2,
-      paddingTop: 10,
+      // flex: 2,
+      // paddingTop: 10,
     },
     radioButtonWrapper: {
       paddingTop: 40,
-      paddingLeft: 40,
-      flex: 4,
+      paddingLeft: "10%",
+      // flex: 4,
     },
     radioButtonItemWrapper: {
       flexDirection: "row",

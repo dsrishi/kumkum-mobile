@@ -3,7 +3,15 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
-import { BackHandler, Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  BackHandler,
+  Image,
+  ImageBackground,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
@@ -104,18 +112,13 @@ const EducationScreen: FC = () => {
     navigation.goBack();
   };
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection progress={1} />
-          {/* <TouchableOpacity
+    <ImageBackground
+      source={require("../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 20 }}>
+        <ProfileProgressBarSection progress={1} />
+        {/* <TouchableOpacity
             style={navigationWrapper}
             onPress={() => navigation.goBack()}
           >
@@ -127,97 +130,103 @@ const EducationScreen: FC = () => {
             />
             <Text style={navigationText}>Back</Text>
           </TouchableOpacity> */}
-        </View>
         <View style={headingWrapper}>
           <Text style={heading}>
             Matches love education! Add your highest education.
           </Text>
         </View>
-        <View style={radioButtonWrapper}>
-          <View style={radioButtonItemWrapper}>
-            <RadioButton.Android
-              value="School"
-              status={checked === "School" ? "checked" : "unchecked"}
-              onPress={() => setChecked("School")}
-              color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
-            />
-            <Text style={radioButtonText}>School Education</Text>
-          </View>
-          <View style={radioButtonItemWrapper}>
-            <RadioButton.Android
-              value="Vocational"
-              status={checked === "Vocational" ? "checked" : "unchecked"}
-              onPress={() => setChecked("Vocational")}
-              color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
-            />
-            <Text style={radioButtonText}>Vocational/Technical Education</Text>
-          </View>
-          <View style={radioButtonItemWrapper}>
-            <RadioButton.Android
-              value="Diploma"
-              status={checked === "Diploma" ? "checked" : "unchecked"}
-              onPress={() => setChecked("Diploma")}
-              color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
-            />
-            <Text style={radioButtonText}>Diploma/Certificate Course</Text>
-          </View>
-          <View style={radioButtonItemWrapper}>
-            <RadioButton.Android
-              value="Bachelor's"
-              status={checked === "Bachelor's" ? "checked" : "unchecked"}
-              onPress={() => setChecked("Bachelor's")}
-              color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
-            />
-            <Text style={radioButtonText}>Bachelor's Degree</Text>
-          </View>
-          <View style={radioButtonItemWrapper}>
-            <RadioButton.Android
-              value="Master's"
-              status={checked === "Master's" ? "checked" : "unchecked"}
-              onPress={() => setChecked("Master's")}
-              color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
-            />
-            <Text style={radioButtonText}>Master's Degree</Text>
-          </View>
-          <View style={radioButtonItemWrapper}>
-            <RadioButton.Android
-              value="Doctoral"
-              status={checked === "Doctoral" ? "checked" : "unchecked"}
-              onPress={() => setChecked("Doctoral")}
-              color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
-            />
-            <Text style={radioButtonText}>Doctoral Degree</Text>
-          </View>
+      </View>
+
+      <ScrollView
+        style={radioButtonWrapper}
+        contentContainerStyle={{
+          paddingTop: "10%",
+          flexGrow: 1,
+        }}
+      >
+        <View style={radioButtonItemWrapper}>
+          <RadioButton.Android
+            value="School"
+            status={checked === "School" ? "checked" : "unchecked"}
+            onPress={() => setChecked("School")}
+            color={Colors.primary300}
+            uncheckedColor={Colors.primary600}
+          />
+          <Text style={radioButtonText}>School Education</Text>
         </View>
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
-          <View>
-            <DButton
-              title="Next"
-              onPress={onPressNext}
-              isPrimary
-              isLoading={buttonLoading}
-              isDisabled={!checked}
-            />
-            <Text style={skipText} onPress={skipToCareer}>
-              I'll do this later.
-            </Text>
-          </View>
+        <View style={radioButtonItemWrapper}>
+          <RadioButton.Android
+            value="Vocational"
+            status={checked === "Vocational" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Vocational")}
+            color={Colors.primary300}
+            uncheckedColor={Colors.primary600}
+          />
+          <Text style={radioButtonText}>Vocational/Technical Education</Text>
+        </View>
+        <View style={radioButtonItemWrapper}>
+          <RadioButton.Android
+            value="Diploma"
+            status={checked === "Diploma" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Diploma")}
+            color={Colors.primary300}
+            uncheckedColor={Colors.primary600}
+          />
+          <Text style={radioButtonText}>Diploma/Certificate Course</Text>
+        </View>
+        <View style={radioButtonItemWrapper}>
+          <RadioButton.Android
+            value="Bachelor's"
+            status={checked === "Bachelor's" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Bachelor's")}
+            color={Colors.primary300}
+            uncheckedColor={Colors.primary600}
+          />
+          <Text style={radioButtonText}>Bachelor's Degree</Text>
+        </View>
+        <View style={radioButtonItemWrapper}>
+          <RadioButton.Android
+            value="Master's"
+            status={checked === "Master's" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Master's")}
+            color={Colors.primary300}
+            uncheckedColor={Colors.primary600}
+          />
+          <Text style={radioButtonText}>Master's Degree</Text>
+        </View>
+        <View style={radioButtonItemWrapper}>
+          <RadioButton.Android
+            value="Doctoral"
+            status={checked === "Doctoral" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Doctoral")}
+            color={Colors.primary300}
+            uncheckedColor={Colors.primary600}
+          />
+          <Text style={radioButtonText}>Doctoral Degree</Text>
+        </View>
+      </ScrollView>
+      <View
+        style={{
+          // bottom: 0,
+          // position: "absolute",
+          width: "100%",
+          alignSelf: "center",
+        }}
+      >
+        <View>
+          <DButton
+            title="Next"
+            onPress={onPressNext}
+            isPrimary
+            isLoading={buttonLoading}
+            isDisabled={!checked}
+          />
+          <Text style={skipText} onPress={skipToCareer}>
+            I'll do this later.
+          </Text>
         </View>
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 

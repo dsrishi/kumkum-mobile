@@ -13,9 +13,9 @@ export default (): Styles =>
   StyleSheet.create({
     progressBarWrapper: {
       flexDirection: "row",
-      flex: 1,
-      top: 0,
-      position: "absolute",
+      // flex: 1,
+      // top: 0,
+      // position: "absolute",
       alignSelf: "center",
     },
     progressItemWrapper: {

@@ -6,9 +6,11 @@ import { FC, useCallback, useEffect, useState } from "react";
 import {
   BackHandler,
   Image,
+  ImageBackground,
   Keyboard,
   LogBox,
   Pressable,
+  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
@@ -235,18 +237,13 @@ const ConfirmBioScreen: FC = () => {
     hoverInfoIconWrapper,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection progress={2} />
-          {/* <TouchableOpacity
+    <ImageBackground
+      source={require("../../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10 }}>
+        <ProfileProgressBarSection progress={2} />
+        {/* <TouchableOpacity
             style={navigationWrapper}
             onPress={() => navigation.goBack()}
           >
@@ -258,12 +255,19 @@ const ConfirmBioScreen: FC = () => {
             />
             <Text style={navigationText}>Back</Text>
           </TouchableOpacity> */}
-        </View>
+
         <Pressable style={headingWrapper} onPress={Keyboard.dismiss}>
           <Text style={heading}>
             You're almost done! Let's create a bio that stands out.
           </Text>
         </Pressable>
+      </View>
+      <ScrollView
+        contentContainerStyle={{
+          paddingTop: "35%",
+          flexGrow: 1,
+        }}
+      >
         <Pressable style={{ flex: 5 }} onPress={Keyboard.dismiss}>
           <View style={addImageWrapper}>
             <View
@@ -336,39 +340,40 @@ const ConfirmBioScreen: FC = () => {
             <Text style={maxWordCountText}>(Max: 250 Characters)</Text>
           </View>
         </Pressable>
-        <KeyboardHiddenContent>
-          <View
-            style={{
-              bottom: 0,
-              position: "absolute",
-              width: "100%",
-              alignSelf: "center",
-            }}
-          >
-            <View>
-              <DButton
-                title="Looks good, Continue"
-                onPress={onPressContinue}
-                isPrimary
-                isDisabled={buttonLoading}
-                isLoading={buttonLoading}
-              />
-              <Text style={skipText} onPress={skipScreen}>
-                I'll do this later.
-              </Text>
-            </View>
-          </View>
-        </KeyboardHiddenContent>
+      </ScrollView>
 
-        <ProfileSuccessModal
-          profileImage={uploadPictures[uploadPictures.length - 1]?.blobUrl}
-          profilePercentage={profilePer}
-          visible={visibleSuccessModal}
-          hideModal={hideSuccessModal}
-          onPressButton={navigateToShareDetailsScreen}
-        />
-      </View>
-    </View>
+      <KeyboardHiddenContent>
+        <View
+          style={{
+            // bottom: 0,
+            // position: "absolute",
+            width: "100%",
+            alignSelf: "center",
+          }}
+        >
+          <View>
+            <DButton
+              title="Looks good, Continue"
+              onPress={onPressContinue}
+              isPrimary
+              isDisabled={buttonLoading}
+              isLoading={buttonLoading}
+            />
+            <Text style={skipText} onPress={skipScreen}>
+              I'll do this later.
+            </Text>
+          </View>
+        </View>
+      </KeyboardHiddenContent>
+
+      <ProfileSuccessModal
+        profileImage={uploadPictures[uploadPictures.length - 1]?.blobUrl}
+        profilePercentage={profilePer}
+        visible={visibleSuccessModal}
+        hideModal={hideSuccessModal}
+        onPressButton={navigateToShareDetailsScreen}
+      />
+    </ImageBackground>
   );
 };
 

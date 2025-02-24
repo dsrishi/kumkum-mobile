@@ -3,7 +3,14 @@ import {
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useState } from "react";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ImageBackground,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
@@ -60,30 +67,24 @@ const HoroscopeMainScreen: FC = () => {
     skipText,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection progress={1} />
-          <TouchableOpacity
-            style={navigationWrapper}
-            onPress={() => navigation.goBack()}
-          >
-            <IconF
-              style={iconView}
-              name={"chevron-left"}
-              size={20}
-              color={Colors.primary600}
-            />
-            <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
-        </View>
+    <ImageBackground
+      source={require("../../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10 }}>
+        <ProfileProgressBarSection progress={1} />
+        <TouchableOpacity
+          style={navigationWrapper}
+          onPress={() => navigation.goBack()}
+        >
+          <IconF
+            style={iconView}
+            name={"chevron-left"}
+            size={20}
+            color={Colors.primary600}
+          />
+          <Text style={navigationText}>Back</Text>
+        </TouchableOpacity>
         <View style={headingWrapper}>
           <Text style={heading}>Let the universe guide your love life!</Text>
           <View style={{ flexDirection: "row", paddingTop: 20 }}>
@@ -94,67 +95,72 @@ const HoroscopeMainScreen: FC = () => {
             </Text>
           </View>
         </View>
-        <View style={radioButtonWrapper}>
-          <View style={radioButtonItemWrapper}>
-            <RadioButton.Android
-              value="IDontBelieveInHoroscopes"
-              status={
-                checked === "IDontBelieveInHoroscopes" ? "checked" : "unchecked"
-              }
-              onPress={() => setChecked("IDontBelieveInHoroscopes")}
-              color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
-            />
-            <Text style={radioButtonText}>I don't believe in horoscopes</Text>
-          </View>
-          <View style={radioButtonItemWrapper}>
-            <RadioButton.Android
-              value="IStronglyBelieveInHoroscopes"
-              status={
-                checked === "IStronglyBelieveInHoroscopes"
-                  ? "checked"
-                  : "unchecked"
-              }
-              onPress={() => setChecked("IStronglyBelieveInHoroscopes")}
-              color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
-            />
-            <Text style={radioButtonText}>
-              I strongly believe in horoscopes
-            </Text>
-          </View>
-          <View style={radioButtonItemWrapper}>
-            <RadioButton.Android
-              value="IAmNotSureLetsGiveItATry"
-              status={
-                checked === "IAmNotSureLetsGiveItATry" ? "checked" : "unchecked"
-              }
-              onPress={() => setChecked("IAmNotSureLetsGiveItATry")}
-              color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
-            />
-            <Text style={radioButtonText}>
-              I am not sure, let's give it a try
-            </Text>
-          </View>
+      </View>
+
+      <ScrollView
+        style={radioButtonWrapper}
+        contentContainerStyle={{
+          paddingTop: "25%",
+          flexGrow: 1,
+        }}
+      >
+        <View style={radioButtonItemWrapper}>
+          <RadioButton.Android
+            value="IDontBelieveInHoroscopes"
+            status={
+              checked === "IDontBelieveInHoroscopes" ? "checked" : "unchecked"
+            }
+            onPress={() => setChecked("IDontBelieveInHoroscopes")}
+            color={Colors.primary300}
+            uncheckedColor={Colors.primary600}
+          />
+          <Text style={radioButtonText}>I don't believe in horoscopes</Text>
         </View>
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
-          <View>
-            <DButton title="Next" onPress={onPressNext} isPrimary />
-            <Text style={skipText} onPress={navigateToHeightScreen}>
-              I'll do this later.
-            </Text>
-          </View>
+        <View style={radioButtonItemWrapper}>
+          <RadioButton.Android
+            value="IStronglyBelieveInHoroscopes"
+            status={
+              checked === "IStronglyBelieveInHoroscopes"
+                ? "checked"
+                : "unchecked"
+            }
+            onPress={() => setChecked("IStronglyBelieveInHoroscopes")}
+            color={Colors.primary300}
+            uncheckedColor={Colors.primary600}
+          />
+          <Text style={radioButtonText}>I strongly believe in horoscopes</Text>
+        </View>
+        <View style={radioButtonItemWrapper}>
+          <RadioButton.Android
+            value="IAmNotSureLetsGiveItATry"
+            status={
+              checked === "IAmNotSureLetsGiveItATry" ? "checked" : "unchecked"
+            }
+            onPress={() => setChecked("IAmNotSureLetsGiveItATry")}
+            color={Colors.primary300}
+            uncheckedColor={Colors.primary600}
+          />
+          <Text style={radioButtonText}>
+            I am not sure, let's give it a try
+          </Text>
+        </View>
+      </ScrollView>
+      <View
+        style={{
+          // bottom: 0,
+          // position: "absolute",
+          width: "100%",
+          alignSelf: "center",
+        }}
+      >
+        <View>
+          <DButton title="Next" onPress={onPressNext} isPrimary />
+          <Text style={skipText} onPress={navigateToHeightScreen}>
+            I'll do this later.
+          </Text>
         </View>
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 

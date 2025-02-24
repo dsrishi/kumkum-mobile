@@ -3,7 +3,7 @@ import {
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useState } from "react";
-import { Image, Text, View } from "react-native";
+import { Image, ImageBackground, ScrollView, Text, View } from "react-native";
 import {
   getImageUrl,
   updateSignUp,
@@ -125,71 +125,72 @@ const ProfilePictureUploadScreen: FC = () => {
     skipText,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection />
-        </View>
+    <ImageBackground
+      source={require("../../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10 }}>
+        <ProfileProgressBarSection />
         <View style={headingWrapper}>
           <Text style={heading}>Looking good!</Text>
           <Text style={subHeading}>
             More photos lead to more connections. Add more photos now!
           </Text>
         </View>
-        <View style={addImageWrapper}>
-          <GalleryImageSectionList
-            images={images}
-            onPressAddMore={() => {
-              setPermissionModalVisible(true);
-            }}
-            onPressRemove={(index: number) => {
-              removeImage(index);
-            }}
-            isEditOption={false}
-          />
-        </View>
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
+      </View>
+
+      <ScrollView
+        style={addImageWrapper}
+        contentContainerStyle={{
+          paddingTop: "25%",
+          flexGrow: 1,
+        }}
+      >
+        <GalleryImageSectionList
+          images={images}
+          onPressAddMore={() => {
+            setPermissionModalVisible(true);
           }}
-        >
+          onPressRemove={(index: number) => {
+            removeImage(index);
+          }}
+          isEditOption={false}
+        />
+      </ScrollView>
+      <View
+        style={{
+          // bottom: 0,
+          // position: "absolute",
+          width: "100%",
+          alignSelf: "center",
+        }}
+      >
+        <View>
           <View>
-            <View>
-              <DButton
-                title="Continue"
-                onPress={onPressContinue}
-                isPrimary
-                isLoading={buttonLoading}
-                isDisabled={buttonLoading}
-              />
-            </View>
+            <DButton
+              title="Continue"
+              onPress={onPressContinue}
+              isPrimary
+              isLoading={buttonLoading}
+              isDisabled={buttonLoading}
+            />
           </View>
         </View>
-        <WarningModal
-          visible={permissionModalVisible}
-          hideModal={hidePermissionModal}
-          onPressButton={handleGetImageFromCamera}
-          skipTextValue="Choose from Gallery"
-          onPressSkip={handleGetImageFromGallery}
-          title={"Upload Profile Picture"}
-          descriptionValue={
-            "From where would you like to upload your profile picture?"
-          }
-          buttonTitle={"Take a Photo"}
-          skipTextEnabled={true}
-        />
       </View>
-    </View>
+      <WarningModal
+        visible={permissionModalVisible}
+        hideModal={hidePermissionModal}
+        onPressButton={handleGetImageFromCamera}
+        skipTextValue="Choose from Gallery"
+        onPressSkip={handleGetImageFromGallery}
+        title={"Upload Profile Picture"}
+        descriptionValue={
+          "From where would you like to upload your profile picture?"
+        }
+        buttonTitle={"Take a Photo"}
+        skipTextEnabled={true}
+      />
+    </ImageBackground>
   );
 };
 

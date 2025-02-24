@@ -40,6 +40,11 @@ export default (): Styles =>
     container: {
       backgroundColor: Colors.primary900,
       flex: 1,
+      paddingTop: Platform.OS === "ios" ? "14%" : "10%",
+      paddingBottom: "10%",
+      paddingHorizontal: "5%",
+      flexDirection: "column",
+      justifyContent: "space-between",
     },
     gradientView: {
       justifyContent: "center",
@@ -58,9 +63,9 @@ export default (): Styles =>
       paddingHorizontal: 20,
     },
     headingWrapper: {
-      flex: 1,
-      marginHorizontal: 5,
-      marginTop: 50,
+      // flex: 1,
+      // marginHorizontal: 5,
+      // marginTop: 50,
     },
     heading: {
       fontFamily: FontFamily.interRegular,
@@ -75,7 +80,7 @@ export default (): Styles =>
       color: Colors.primary300,
       fontWeight: "500",
       lineHeight: 20,
-      paddingTop: 20,
+      paddingBottom: 10,
     },
     footerView: {
       bottom: 0,
@@ -99,15 +104,15 @@ export default (): Styles =>
     },
     navigationWrapper: {
       flexDirection: "row",
-      flex: 1,
-      paddingTop: 10,
+      // flex: 1,
+      // paddingTop: 10,
     },
     contentIconView: {
       alignSelf: "center",
       justifyContent: "center",
     },
     contentPointsWrapper: {
-      flex: 1,
+      // flex: 1,
     },
     contentPoint: {
       flexDirection: "row",
@@ -119,8 +124,8 @@ export default (): Styles =>
       color: Colors.primary600,
       fontWeight: "300",
       lineHeight: 20,
-      alignSelf: "center",
-      justifyContent: "center",
+      // alignSelf: "center",
+      // justifyContent: "center",
       paddingRight: 20,
     },
     skipText: {

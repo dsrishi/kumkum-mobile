@@ -5,9 +5,11 @@ import {
 import { FC, useEffect, useState } from "react";
 import {
   Image,
+  ImageBackground,
   Keyboard,
   Platform,
   Pressable,
+  ScrollView,
   Text,
   TouchableOpacity,
   View,
@@ -189,27 +191,21 @@ const SelectHeightScreen: FC = () => {
     inputWrapper,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection progress={1} />
-          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
-            <IconF
-              style={iconView}
-              name={"chevron-left"}
-              size={20}
-              color={Colors.primary600}
-            />
-            <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
-        </View>
+    <ImageBackground
+      source={require("../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10 }}>
+        <ProfileProgressBarSection progress={1} />
+        <TouchableOpacity style={navigationWrapper} onPress={goBack}>
+          <IconF
+            style={iconView}
+            name={"chevron-left"}
+            size={20}
+            color={Colors.primary600}
+          />
+          <Text style={navigationText}>Back</Text>
+        </TouchableOpacity>
         <View style={headingWrapper}>
           <Text style={heading}>How tall are you?</Text>
         </View>
@@ -219,9 +215,15 @@ const SelectHeightScreen: FC = () => {
             one factor, though)
           </Text>
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={subHeading}>Enter your Height</Text>
-        </View>
+      </View>
+      <ScrollView
+        contentContainerStyle={{
+          paddingTop: "25%",
+          flexGrow: 1,
+        }}
+      >
+        <Text style={subHeading}>Enter your Height</Text>
+
         <Pressable
           onPress={Keyboard.dismiss}
           style={{ flex: 8, flexDirection: "row", alignSelf: "center" }}
@@ -277,29 +279,30 @@ const SelectHeightScreen: FC = () => {
             />
           </View>
         </Pressable>
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
-          <View>
-            <DButton
-              title="Next"
-              onPress={onPressNext}
-              isPrimary
-              isLoading={buttonLoading}
-              isDisabled={buttonLoading}
-            />
-            <Text style={skipText} onPress={skipToQuickPicks}>
-              I'll do this later.
-            </Text>
-          </View>
+      </ScrollView>
+
+      <View
+        style={{
+          // bottom: 0,
+          // position: "absolute",
+          width: "100%",
+          alignSelf: "center",
+        }}
+      >
+        <View>
+          <DButton
+            title="Next"
+            onPress={onPressNext}
+            isPrimary
+            isLoading={buttonLoading}
+            isDisabled={buttonLoading}
+          />
+          <Text style={skipText} onPress={skipToQuickPicks}>
+            I'll do this later.
+          </Text>
         </View>
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 

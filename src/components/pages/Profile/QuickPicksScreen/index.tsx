@@ -2,6 +2,7 @@ import {
   ActivityIndicator,
   BackHandler,
   Image,
+  ImageBackground,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -259,15 +260,11 @@ const QuickPicksScreen: FC = () => {
     iconView,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
+    <ImageBackground
+      source={require("../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10 }}>
         {/* <View style={{ flex: 1 }}>
           <ProfileProgressBarSection progress={2} />
           <TouchableOpacity
@@ -292,47 +289,47 @@ const QuickPicksScreen: FC = () => {
             </Text>
           </View>
         </View>
-        <View style={{ flex: 6 }}>
-          {getQuickPickQuestionsAndAnswersWithQuestionType()?.length <= 0 ? (
-            <ActivityIndicator
-              style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
-              size="large"
-              color={Colors.primary1000}
-            />
-          ) : (
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              style={{ marginTop: 40 }}
+      </View>
+      <View style={{ flex: 6 }}>
+        {getQuickPickQuestionsAndAnswersWithQuestionType()?.length <= 0 ? (
+          <ActivityIndicator
+            style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
+            size="large"
+            color={Colors.primary1000}
+          />
+        ) : (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            style={{ marginTop: 40 }}
+          >
+            <View style={{ paddingBottom: 60 }}>
+              <QuestionSection
+                data={getQuickPickQuestionsAndAnswersWithQuestionType()}
+                setSelection={setSelectedOptions}
+              />
+            </View>
+            <View
+              style={{
+                bottom: 0,
+                position: "absolute",
+                width: "100%",
+                alignSelf: "center",
+              }}
             >
-              <View style={{ paddingBottom: 60 }}>
-                <QuestionSection
-                  data={getQuickPickQuestionsAndAnswersWithQuestionType()}
-                  setSelection={setSelectedOptions}
+              <View>
+                <DButton
+                  title="Next"
+                  onPress={onPressNext}
+                  isPrimary
+                  isLoading={isLoading}
+                  isDisabled={isLoading}
                 />
               </View>
-              <View
-                style={{
-                  bottom: 0,
-                  position: "absolute",
-                  width: "100%",
-                  alignSelf: "center",
-                }}
-              >
-                <View>
-                  <DButton
-                    title="Next"
-                    onPress={onPressNext}
-                    isPrimary
-                    isLoading={isLoading}
-                    isDisabled={isLoading}
-                  />
-                </View>
-              </View>
-            </ScrollView>
-          )}
-        </View>
+            </View>
+          </ScrollView>
+        )}
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 

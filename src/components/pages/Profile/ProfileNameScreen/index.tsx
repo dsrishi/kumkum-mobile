@@ -3,7 +3,14 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useCallback, useEffect, useState } from "react";
-import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ImageBackground,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import {
   updateDisplayName,
   updateFirstName,
@@ -189,182 +196,172 @@ const ProfileNameScreen: FC = () => {
   };
 
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
+    <ImageBackground
+      source={require("../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10 }}>
+        <ProfileProgressBarSection />
+        <TouchableOpacity style={navigationWrapper} onPress={goBack}>
+          <IconF
+            style={iconView}
+            name={"chevron-left"}
+            size={20}
+            color={Colors.primary600}
+          />
+          <Text style={navigationText}>Back</Text>
+        </TouchableOpacity>
+        <View style={headingWrapper}>
+          <Text style={heading}>Awesome Progress!</Text>
+          <Text style={subHeading}>
+            Let's personalize your profile to attract great matches.
+          </Text>
+        </View>
       </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 0.15 }}>
-          <ProfileProgressBarSection />
-          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
-            <IconF
-              style={iconView}
-              name={"chevron-left"}
-              size={20}
-              color={Colors.primary600}
-            />
-            <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingTop: "10%",
+        }}
+      >
+        <View style={nameInputSection}>
+          <DTextInput
+            placeholder="First Name"
+            placeholderTextColor={Colors.primary600}
+            value={firstName}
+            onChangeText={(text) => {
+              setFirstName(text);
+              setIsFirstNameFieldEmpty(false);
+            }}
+            textContentType="name"
+            isFieldEmpty={isFirstNameFieldEmpty}
+          />
+          <DTextInput
+            placeholder="Last Name"
+            placeholderTextColor={Colors.primary600}
+            value={lastName}
+            onChangeText={(text) => {
+              setLastName(text);
+              setIsLastNameFieldEmpty(false);
+            }}
+            textContentType="name"
+            isFieldEmpty={isLastNameFieldEmpty}
+          />
         </View>
-        <View style={{ flex: 0.85, paddingBottom: 60 }}>
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <KeyboardAwareScrollView>
-              <View style={headingWrapper}>
-                <Text style={heading}>Awesome Progress!</Text>
-                <Text style={subHeading}>
-                  Let's personalize your profile to attract great matches.
-                </Text>
-              </View>
-              <View style={nameInputSection}>
-                <DTextInput
-                  placeholder="First Name"
-                  placeholderTextColor={Colors.primary600}
-                  value={firstName}
-                  onChangeText={(text) => {
-                    setFirstName(text);
-                    setIsFirstNameFieldEmpty(false);
-                  }}
-                  textContentType="name"
-                  isFieldEmpty={isFirstNameFieldEmpty}
-                />
-                <DTextInput
-                  placeholder="Last Name"
-                  placeholderTextColor={Colors.primary600}
-                  value={lastName}
-                  onChangeText={(text) => {
-                    setLastName(text);
-                    setIsLastNameFieldEmpty(false);
-                  }}
-                  textContentType="name"
-                  isFieldEmpty={isLastNameFieldEmpty}
-                />
-              </View>
-              <View style={displayNameInputSection}>
-                <Text style={subHeading}>Set your Display Name</Text>
-                <View style={contentPointsWrapper}>
-                  <View style={contentPoint}>
-                    <IconF
-                      style={contentIconView}
-                      name={"check"}
-                      size={18}
-                      color={Colors.secondary000}
-                    />
-                    <Text style={contentText}>
-                      Take control of your privacy with a custom name.
-                    </Text>
-                  </View>
-                  <View style={contentPoint}>
-                    <IconF
-                      style={contentIconView}
-                      name={"sun"}
-                      size={18}
-                      color={Colors.secondary200}
-                    />
-                    <Text style={contentText}>
-                      Build trust with a genuine display name that reflects you!
-                    </Text>
-                  </View>
-                </View>
-                <View style={displayNameInput}>
-                  <DTextInput
-                    placeholder="Display Name"
-                    placeholderTextColor={Colors.primary600}
-                    value={displayName}
-                    onChangeText={(text) => {
-                      setDisplayName(text);
-                      setIsDisplayNameFieldEmpty(false);
-                    }}
-                    textContentType="name"
-                    isFieldEmpty={isDisplayNameFieldEmpty}
-                  />
-                </View>
-              </View>
-              {!isUse && suggestions?.length > 0 && (
-                <View style={existNameWarningSection}>
-                  <View style={contentPoint}>
-                    <IconI
-                      style={contentIconView}
-                      name={"warning-outline"}
-                      size={18}
-                      color={Colors.secondary300}
-                    />
-                    <Text style={contentText}>
-                      Sorry, that name's taken. Please try another or choose
-                      from suggestions below.
-                    </Text>
-                  </View>
-                  <View style={radioButtonWrapper}>
-                    <View style={radioButtonItemWrapper}>
-                      <RadioButton.Android
-                        value={suggestions[0]}
-                        status={
-                          displayName === suggestions[0]
-                            ? "checked"
-                            : "unchecked"
-                        }
-                        onPress={() => setDisplayName(suggestions[0])}
-                        color={Colors.primary300}
-                        uncheckedColor={Colors.primary600}
-                      />
-                      <Text style={radioButtonText}>{suggestions[0]}</Text>
-                    </View>
-                    <View style={radioButtonItemWrapper}>
-                      <RadioButton.Android
-                        value={suggestions[1]}
-                        status={
-                          displayName === suggestions[1]
-                            ? "checked"
-                            : "unchecked"
-                        }
-                        onPress={() => setDisplayName(suggestions[1])}
-                        color={Colors.primary300}
-                        uncheckedColor={Colors.primary600}
-                      />
-                      <Text style={radioButtonText}>{suggestions[1]}</Text>
-                    </View>
-                    <View style={radioButtonItemWrapper}>
-                      <RadioButton.Android
-                        value={suggestions[2]}
-                        status={
-                          displayName === suggestions[2]
-                            ? "checked"
-                            : "unchecked"
-                        }
-                        onPress={() => setDisplayName(suggestions[2])}
-                        color={Colors.primary300}
-                        uncheckedColor={Colors.primary600}
-                      />
-                      <Text style={radioButtonText}>{suggestions[2]}</Text>
-                    </View>
-                  </View>
-                </View>
-              )}
-            </KeyboardAwareScrollView>
-          </ScrollView>
-        </View>
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
-          <View>
-            <DButton
-              title="Continue"
-              onPress={onPressContinue}
-              isPrimary
-              isLoading={isLoading}
+        <View style={displayNameInputSection}>
+          <Text style={subHeading}>Set your Display Name</Text>
+          <View style={contentPointsWrapper}>
+            <View style={contentPoint}>
+              <IconF
+                style={contentIconView}
+                name={"check"}
+                size={18}
+                color={Colors.secondary000}
+              />
+              <Text style={contentText}>
+                Take control of your privacy with a custom name.
+              </Text>
+            </View>
+            <View style={contentPoint}>
+              <IconF
+                style={contentIconView}
+                name={"sun"}
+                size={18}
+                color={Colors.secondary200}
+              />
+              <Text style={contentText}>
+                Build trust with a genuine display name that reflects you!
+              </Text>
+            </View>
+          </View>
+          <View style={displayNameInput}>
+            <DTextInput
+              placeholder="Display Name"
+              placeholderTextColor={Colors.primary600}
+              value={displayName}
+              onChangeText={(text) => {
+                setDisplayName(text);
+                setIsDisplayNameFieldEmpty(false);
+              }}
+              textContentType="name"
+              isFieldEmpty={isDisplayNameFieldEmpty}
             />
           </View>
         </View>
+        {!isUse && suggestions?.length > 0 && (
+          <View style={existNameWarningSection}>
+            <View style={contentPoint}>
+              <IconI
+                style={contentIconView}
+                name={"warning-outline"}
+                size={18}
+                color={Colors.secondary300}
+              />
+              <Text style={contentText}>
+                Sorry, that name's taken. Please try another or choose from
+                suggestions below.
+              </Text>
+            </View>
+            <View style={radioButtonWrapper}>
+              <View style={radioButtonItemWrapper}>
+                <RadioButton.Android
+                  value={suggestions[0]}
+                  status={
+                    displayName === suggestions[0] ? "checked" : "unchecked"
+                  }
+                  onPress={() => setDisplayName(suggestions[0])}
+                  color={Colors.primary300}
+                  uncheckedColor={Colors.primary600}
+                />
+                <Text style={radioButtonText}>{suggestions[0]}</Text>
+              </View>
+              <View style={radioButtonItemWrapper}>
+                <RadioButton.Android
+                  value={suggestions[1]}
+                  status={
+                    displayName === suggestions[1] ? "checked" : "unchecked"
+                  }
+                  onPress={() => setDisplayName(suggestions[1])}
+                  color={Colors.primary300}
+                  uncheckedColor={Colors.primary600}
+                />
+                <Text style={radioButtonText}>{suggestions[1]}</Text>
+              </View>
+              <View style={radioButtonItemWrapper}>
+                <RadioButton.Android
+                  value={suggestions[2]}
+                  status={
+                    displayName === suggestions[2] ? "checked" : "unchecked"
+                  }
+                  onPress={() => setDisplayName(suggestions[2])}
+                  color={Colors.primary300}
+                  uncheckedColor={Colors.primary600}
+                />
+                <Text style={radioButtonText}>{suggestions[2]}</Text>
+              </View>
+            </View>
+          </View>
+        )}
+      </ScrollView>
+
+      <View
+        style={{
+          // bottom: 0,
+          // position: "absolute",
+          width: "100%",
+          alignSelf: "center",
+        }}
+      >
+        <View>
+          <DButton
+            title="Continue"
+            onPress={onPressContinue}
+            isPrimary
+            isLoading={isLoading}
+          />
+        </View>
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 
