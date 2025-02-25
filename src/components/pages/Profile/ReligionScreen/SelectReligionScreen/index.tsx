@@ -3,7 +3,14 @@ import {
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ImageBackground,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
@@ -21,6 +28,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../../context/globalStore";
 import { Screens } from "../../../../../dataTypes";
 import { profilePercentage } from "../../../../../utils/profilePercentage";
+import { KeyboardHiddenContent } from "../../../../../helpers/Utils/KeyboardHiddenWrapper";
 
 const SelectReligionScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
@@ -114,33 +122,34 @@ const SelectReligionScreen: FC = () => {
     inputWrapper,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection progress={1} />
-          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
-            <IconF
-              style={iconView}
-              name={"chevron-left"}
-              size={20}
-              color={Colors.primary600}
-            />
-            <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
-        </View>
+    <ImageBackground
+      source={require("../../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10 }}>
+        <ProfileProgressBarSection progress={1} />
+        <TouchableOpacity style={navigationWrapper} onPress={goBack}>
+          <IconF
+            style={iconView}
+            name={"chevron-left"}
+            size={20}
+            color={Colors.primary600}
+          />
+          <Text style={navigationText}>Back</Text>
+        </TouchableOpacity>
         <View style={headingWrapper}>
           <Text style={heading}>
             We celebrate all faiths and backgrounds! Tell us about your
             religion.
           </Text>
         </View>
+      </View>
+      <ScrollView
+        contentContainerStyle={{
+          paddingTop: "5%",
+          flexGrow: 1,
+        }}
+      >
         <View style={contentPointsWrapper}>
           <View style={contentPoint}>
             <IconF
@@ -181,10 +190,12 @@ const SelectReligionScreen: FC = () => {
             }}
           />
         </View>
+      </ScrollView>
+      <KeyboardHiddenContent>
         <View
           style={{
-            bottom: 0,
-            position: "absolute",
+            // bottom: 0,
+            // position: "absolute",
             width: "100%",
             alignSelf: "center",
           }}
@@ -202,8 +213,8 @@ const SelectReligionScreen: FC = () => {
             </Text>
           </View>
         </View>
-      </View>
-    </View>
+      </KeyboardHiddenContent>
+    </ImageBackground>
   );
 };
 

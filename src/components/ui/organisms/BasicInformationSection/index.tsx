@@ -203,7 +203,7 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
         <EditProfileCard
           title="Email Address"
           description="Verify your email to easily recover your account when needed."
-          enableEdit
+          // enableEdit
           enableVerifySuccess
           handleEdit={() => handleEdit("Email Address")}
         />
@@ -211,7 +211,7 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
         <EditProfileCard
           title="Phone number"
           description="Verify your phone to help us fight fake profiles and build trust."
-          enableEdit
+          // enableEdit
           enableVerify
           handleEdit={() => handleEdit("Phone Number")}
         />

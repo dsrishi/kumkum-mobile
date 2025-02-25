@@ -34,6 +34,11 @@ export default (): Styles =>
     container: {
       backgroundColor: Colors.primary900,
       flex: 1,
+      paddingTop: Platform.OS === "ios" ? "14%" : "10%",
+      paddingBottom: "10%",
+      paddingHorizontal: "5%",
+      flexDirection: "column",
+      justifyContent: "space-between",
     },
     gradientView: {
       justifyContent: "center",
@@ -52,9 +57,9 @@ export default (): Styles =>
       paddingHorizontal: 20,
     },
     headingWrapper: {
-      flex: 1,
-      marginHorizontal: 5,
-      marginBottom: 20,
+      // flex: 1,
+      // marginHorizontal: 5,
+      // marginBottom: 20,
     },
     heading: {
       fontFamily: FontFamily.interRegular,

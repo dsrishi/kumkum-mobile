@@ -3,7 +3,14 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ImageBackground,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import {
   updateLatitude,
   updateLongitude,
@@ -112,15 +119,11 @@ const ShareLocationScreen: FC = () => {
   };
 
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
+    <ImageBackground
+      source={require("../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10 }}>
         <ProfileProgressBarSection />
         <TouchableOpacity style={navigationWrapper} onPress={goBack}>
           <IconF
@@ -139,44 +142,49 @@ const ShareLocationScreen: FC = () => {
             Sharing location is optional but beneficial;
           </Text>
         </View>
-        <View style={contentWrapper}>
-          <View style={contentItemWrapper}>
-            <IconF name={"check"} size={18} color={Colors.secondary000} />
-            <Text style={contentText}>Connect with nearby people</Text>
-          </View>
-          <View style={contentItemWrapper}>
-            <IconF name={"check"} size={18} color={Colors.secondary000} />
-            <Text style={contentText}>Focus on local matches</Text>
-          </View>
-          <View style={contentItemWrapper}>
-            <IconF name={"check"} size={18} color={Colors.secondary000} />
-            <Text style={contentText}>Discover date spots and activities</Text>
-          </View>
-          <Text style={subHeading}>
-            We'll only share your nearest city, not your exact location.
+      </View>
+      <ScrollView
+        style={contentWrapper}
+        contentContainerStyle={{
+          paddingTop: "15%",
+        }}
+      >
+        <View style={contentItemWrapper}>
+          <IconF name={"check"} size={18} color={Colors.secondary000} />
+          <Text style={contentText}>Connect with nearby people</Text>
+        </View>
+        <View style={contentItemWrapper}>
+          <IconF name={"check"} size={18} color={Colors.secondary000} />
+          <Text style={contentText}>Focus on local matches</Text>
+        </View>
+        <View style={contentItemWrapper}>
+          <IconF name={"check"} size={18} color={Colors.secondary000} />
+          <Text style={contentText}>Discover date spots and activities</Text>
+        </View>
+        <Text style={subHeading}>
+          We'll only share your nearest city, not your exact location.
+        </Text>
+      </ScrollView>
+      <View style={footerView}>
+        <View>
+          <DButton
+            title="Allow Location"
+            onPress={onHandleAllowLocation}
+            isPrimary
+            isLoading={isLocationFetching}
+            isDisabled={isLocationFetching}
+          />
+          <Text style={skipText} onPress={skipToProfileNameScreen}>
+            No Thanks!
           </Text>
         </View>
-        <View style={footerView}>
-          <View>
-            <DButton
-              title="Allow Location"
-              onPress={onHandleAllowLocation}
-              isPrimary
-              isLoading={isLocationFetching}
-              isDisabled={isLocationFetching}
-            />
-            <Text style={skipText} onPress={skipToProfileNameScreen}>
-              No Thanks!
-            </Text>
-          </View>
-        </View>
-        {/* <InfoModal
+      </View>
+      {/* <InfoModal
           visible={infoModalVisible}
           hideModal={hideInfoModal}
           onPressButton={navigateToProfileName}
         /> */}
-      </View>
-    </View>
+    </ImageBackground>
   );
 };
 

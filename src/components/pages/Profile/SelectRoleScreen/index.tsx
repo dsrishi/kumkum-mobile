@@ -3,7 +3,14 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
-import { BackHandler, Image, Text, View } from "react-native";
+import {
+  BackHandler,
+  Image,
+  ImageBackground,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { ProgressBar, RadioButton } from "react-native-paper";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -87,21 +94,25 @@ const SelectRoleScreen: FC = () => {
     footerView,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
+    <ImageBackground
+      source={require("../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 20 }}>
         <ProfileProgressBarSection />
         <View style={headingWrapper}>
           <Text style={heading}>Let's Find the Perfect Match!</Text>
           <Text style={subHeading}>For whom are you looking for a match?</Text>
         </View>
-        <View style={radioButtonWrapper}>
+      </View>
+      <ScrollView
+        style={radioButtonWrapper}
+        contentContainerStyle={{
+          paddingTop: "35%",
+          flexGrow: 1,
+        }}
+      >
+        <View>
           <View style={radioButtonItemWrapper}>
             <RadioButton.Android
               value="MySelf"
@@ -135,19 +146,19 @@ const SelectRoleScreen: FC = () => {
             <Text style={radioButtonText}>I am a Match Broker</Text>
           </View>
         </View>
-        <View style={footerView}>
-          <View>
-            <DButton
-              title="Next"
-              onPress={() => onPressNext()}
-              isPrimary
-              isLoading={buttonLoading}
-              isDisabled={buttonLoading}
-            />
-          </View>
+      </ScrollView>
+      <View style={footerView}>
+        <View>
+          <DButton
+            title="Next"
+            onPress={() => onPressNext()}
+            isPrimary
+            isLoading={buttonLoading}
+            isDisabled={buttonLoading}
+          />
         </View>
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 

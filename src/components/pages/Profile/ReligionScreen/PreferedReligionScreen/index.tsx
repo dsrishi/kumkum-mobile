@@ -3,7 +3,14 @@ import {
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useCallback, useEffect, useState } from "react";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ImageBackground,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import {
   useFocusEffect,
   useNavigation,
@@ -147,33 +154,34 @@ const PreferedReligionScreen: FC = () => {
     dropDownText,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection progress={1} />
-          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
-            <IconF
-              style={iconView}
-              name={"chevron-left"}
-              size={20}
-              color={Colors.primary600}
-            />
-            <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
-        </View>
+    <ImageBackground
+      source={require("../../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10 }}>
+        <ProfileProgressBarSection progress={1} />
+        <TouchableOpacity style={navigationWrapper} onPress={goBack}>
+          <IconF
+            style={iconView}
+            name={"chevron-left"}
+            size={20}
+            color={Colors.primary600}
+          />
+          <Text style={navigationText}>Back</Text>
+        </TouchableOpacity>
         <View style={headingWrapper}>
           <Text style={heading}>
             Which religious background are you interested in connecting with?
           </Text>
         </View>
-        {selected === "Other" ? (
+      </View>
+      <ScrollView
+        contentContainerStyle={{
+          paddingTop: "35%",
+          flexGrow: 1,
+        }}
+      >
+        {selected && selected === "Other" ? (
           <View style={{ flex: 5 }}>
             <Dropdown
               style={dropdown}
@@ -224,30 +232,30 @@ const PreferedReligionScreen: FC = () => {
             </View>
           </View>
         )}
+      </ScrollView>
 
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
-          <View>
-            <DButton
-              title="Next"
-              onPress={onPressNext}
-              isPrimary
-              isDisabled={buttonLoading}
-              isLoading={buttonLoading}
-            />
-            <Text style={skipText} onPress={skipPerferedReligion}>
-              I'll do this later.
-            </Text>
-          </View>
+      <View
+        style={{
+          // bottom: 0,
+          // position: "absolute",
+          width: "100%",
+          alignSelf: "center",
+        }}
+      >
+        <View>
+          <DButton
+            title="Next"
+            onPress={onPressNext}
+            isPrimary
+            isDisabled={buttonLoading}
+            isLoading={buttonLoading}
+          />
+          <Text style={skipText} onPress={skipPerferedReligion}>
+            I'll do this later.
+          </Text>
         </View>
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 

@@ -3,7 +3,15 @@ import {
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
-import { Image, Platform, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ImageBackground,
+  Platform,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import {
   getProfileImageFromCamera,
   getProfileImageFromGallery,
@@ -101,32 +109,33 @@ const ProfilePictureMainScreen: FC = () => {
     addImageInnerWrapper,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection />
-          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
-            <IconF
-              style={iconView}
-              name={"chevron-left"}
-              size={20}
-              color={Colors.primary600}
-            />
-            <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
-        </View>
+    <ImageBackground
+      source={require("../../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10 }}>
+        <ProfileProgressBarSection />
+        <TouchableOpacity style={navigationWrapper} onPress={goBack}>
+          <IconF
+            style={iconView}
+            name={"chevron-left"}
+            size={20}
+            color={Colors.primary600}
+          />
+          <Text style={navigationText}>Back</Text>
+        </TouchableOpacity>
         <View style={headingWrapper}>
           <Text style={heading}>Great job!</Text>
           <Text style={heading}>Set your profile picture.</Text>
           <Text style={subHeading}>Here are some quick tips:</Text>
         </View>
+      </View>
+      <ScrollView
+        contentContainerStyle={{
+          paddingTop: "5%",
+          flexGrow: 1,
+        }}
+      >
         <View style={contentPointsWrapper}>
           <View style={contentPoint}>
             <IconF
@@ -166,7 +175,8 @@ const ProfilePictureMainScreen: FC = () => {
             </View>
           </TouchableOpacity>
         </View>
-        {/* <View
+      </ScrollView>
+      {/* <View
           style={{
             bottom: 0,
             position: "absolute",
@@ -185,31 +195,30 @@ const ProfilePictureMainScreen: FC = () => {
             </Text>
           </View>
         </View> */}
-        <WarningModal
-          visible={warningModalVisible}
-          hideModal={hideWarningModal}
-          onPressButton={() => {}}
-          title={"Don't Miss Out!"}
-          descriptionValue={"Profile picture gets you seen 6 times more."}
-          buttonTitle={"Set profile Pic"}
-          skipTextEnabled={true}
-          skipTextValue={"I’ll do this later."}
-        />
-        <WarningModal
-          visible={permissionModalVisible}
-          hideModal={hidePermissionModal}
-          onPressButton={getImageFromCamera}
-          skipTextValue="Choose from Gallery"
-          onPressSkip={getImageFromGallery}
-          title={"Upload Profile Picture"}
-          descriptionValue={
-            "From where would you like to upload your profile picture?"
-          }
-          buttonTitle={"Take a Photo"}
-          skipTextEnabled={true}
-        />
-      </View>
-    </View>
+      <WarningModal
+        visible={warningModalVisible}
+        hideModal={hideWarningModal}
+        onPressButton={() => {}}
+        title={"Don't Miss Out!"}
+        descriptionValue={"Profile picture gets you seen 6 times more."}
+        buttonTitle={"Set profile Pic"}
+        skipTextEnabled={true}
+        skipTextValue={"I’ll do this later."}
+      />
+      <WarningModal
+        visible={permissionModalVisible}
+        hideModal={hidePermissionModal}
+        onPressButton={getImageFromCamera}
+        skipTextValue="Choose from Gallery"
+        onPressSkip={getImageFromGallery}
+        title={"Upload Profile Picture"}
+        descriptionValue={
+          "From where would you like to upload your profile picture?"
+        }
+        buttonTitle={"Take a Photo"}
+        skipTextEnabled={true}
+      />
+    </ImageBackground>
   );
 };
 

@@ -224,7 +224,7 @@ const LogInScreen: FC = () => {
             if (res.error) {
               if (
                 res.error?.message === "Account not verified" ||
-                res.error?.message === "Email not confirmed"
+                res.error?.message === "Phone not confirmed"
               ) {
                 toast.show("Account not verified", {
                   type: "danger",

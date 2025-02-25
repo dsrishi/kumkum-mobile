@@ -2,6 +2,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  ImageBackground,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -268,18 +269,13 @@ const FavouriteScreen: FC = () => {
     iconView,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection progress={2} />
-          {/* <TouchableOpacity
+    <ImageBackground
+      source={require("../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10, paddingBottom: 10 }}>
+        <ProfileProgressBarSection progress={2} />
+        {/* <TouchableOpacity
             style={navigationWrapper}
             onPress={() => navigation.goBack()}
           >
@@ -291,7 +287,7 @@ const FavouriteScreen: FC = () => {
             />
             <Text style={navigationText}>Back</Text>
           </TouchableOpacity> */}
-        </View>
+
         <View style={headingWrapper}>
           <View style={{ flexDirection: "row" }}>
             <Text style={{ paddingTop: 10 }}>⏰</Text>
@@ -306,43 +302,43 @@ const FavouriteScreen: FC = () => {
             </Text>
           </View>
         </View>
-        <View style={{ flex: 8 }}>
-          {getfavoritesData?.length <= 0 ? (
-            <ActivityIndicator
-              style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
-              size="large"
-              color={Colors.primary1000}
-            />
-          ) : (
-            <ScrollView showsVerticalScrollIndicator={false}>
-              <View style={{ paddingBottom: 60 }}>
-                <QuestionSection
-                  data={getfavoritesData}
-                  setSelection={setSelectedOptions}
+      </View>
+      <View style={{ flex: 8 }}>
+        {getfavoritesData?.length <= 0 ? (
+          <ActivityIndicator
+            style={{ alignSelf: "center", justifyContent: "center", flex: 8 }}
+            size="large"
+            color={Colors.primary1000}
+          />
+        ) : (
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <View style={{ paddingBottom: 60 }}>
+              <QuestionSection
+                data={getfavoritesData}
+                setSelection={setSelectedOptions}
+              />
+            </View>
+            <View
+              style={{
+                bottom: 0,
+                position: "absolute",
+                width: "100%",
+                alignSelf: "center",
+              }}
+            >
+              <View>
+                <DButton
+                  title="Next"
+                  onPress={onPressNext}
+                  isPrimary
+                  isLoading={isLoading}
                 />
               </View>
-              <View
-                style={{
-                  bottom: 0,
-                  position: "absolute",
-                  width: "100%",
-                  alignSelf: "center",
-                }}
-              >
-                <View>
-                  <DButton
-                    title="Next"
-                    onPress={onPressNext}
-                    isPrimary
-                    isLoading={isLoading}
-                  />
-                </View>
-              </View>
-            </ScrollView>
-          )}
-        </View>
+            </View>
+          </ScrollView>
+        )}
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 

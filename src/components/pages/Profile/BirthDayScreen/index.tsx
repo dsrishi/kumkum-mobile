@@ -3,7 +3,14 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useCallback, useEffect, useState } from "react";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ImageBackground,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { Checkbox } from "react-native-paper";
 import { Colors } from "../../../../../globalStyles";
@@ -142,27 +149,21 @@ const BirthDayScreen: FC = () => {
     navigation.goBack();
   };
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection />
-          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
-            <IconF
-              style={iconView}
-              name={"chevron-left"}
-              size={20}
-              color={Colors.primary600}
-            />
-            <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
-        </View>
+    <ImageBackground
+      source={require("../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10 }}>
+        <ProfileProgressBarSection />
+        <TouchableOpacity style={navigationWrapper} onPress={goBack}>
+          <IconF
+            style={iconView}
+            name={"chevron-left"}
+            size={20}
+            color={Colors.primary600}
+          />
+          <Text style={navigationText}>Back</Text>
+        </TouchableOpacity>
         <View style={headingWrapper}>
           <Text style={heading}>
             Set your Birthday for a more personalized experience.
@@ -224,65 +225,65 @@ const BirthDayScreen: FC = () => {
             </Text>
           </View>
         </View>
-        <View
-          style={{
-            flex: 4,
-            paddingTop: 70,
-            marginTop: contentVisible ? 100 : 0,
-          }}
-        >
-          <DatePicker
-            style={datePickerView}
-            mode={"date"}
-            theme={"dark"}
-            date={date}
-            onDateChange={setDate}
-            maximumDate={new Date()}
-          />
-          <View style={{ flexDirection: "row" }}>
-            <Checkbox.Android
-              status={checked ? "checked" : "unchecked"}
-              onPress={() => {
-                setChecked(!checked);
-              }}
-              color={Colors.primary600}
-              uncheckedColor={Colors.primary300}
-            />
-            <Text style={contentText}>Ok, Make my birthday public.</Text>
-          </View>
-        </View>
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
-          <View>
-            <DButton
-              title="Next"
-              onPress={onPressNext}
-              isPrimary
-              isLoading={buttonLoading}
-              isDisabled={buttonLoading}
-            />
-          </View>
-        </View>
-        <WarningModal
-          visible={warningModalVisible}
-          hideModal={hideWarningModal}
-          onPressButton={() => {}}
-          title={"Hey there!"}
-          descriptionValue={
-            "Our community is for users 18 and over.  If your birthday is correct, you can try joining us again when you reach 18."
-          }
-          descriptionValue2="Do you think you might have entered your birthday incorrectly?  If so, our support team can help!"
-          buttonTitle={"Contact Support"}
-          onPressSkip={hideWarningModal}
-        />
       </View>
-    </View>
+
+      <ScrollView
+        contentContainerStyle={{
+          paddingTop: "10%",
+          flexGrow: 1,
+        }}
+      >
+        <DatePicker
+          style={datePickerView}
+          mode={"date"}
+          theme={"dark"}
+          date={date}
+          onDateChange={setDate}
+          maximumDate={new Date()}
+        />
+        <View style={{ flexDirection: "row" }}>
+          <Checkbox.Android
+            status={checked ? "checked" : "unchecked"}
+            onPress={() => {
+              setChecked(!checked);
+            }}
+            color={Colors.primary600}
+            uncheckedColor={Colors.primary300}
+          />
+          <Text style={contentText}>Ok, Make my birthday public.</Text>
+        </View>
+      </ScrollView>
+      <View
+        style={{
+          // bottom: 0,
+          // position: "absolute",
+          width: "100%",
+          alignSelf: "center",
+        }}
+      >
+        <View>
+          <DButton
+            title="Next"
+            onPress={onPressNext}
+            isPrimary
+            isLoading={buttonLoading}
+            isDisabled={buttonLoading}
+          />
+        </View>
+      </View>
+      <WarningModal
+        visible={warningModalVisible}
+        hideModal={hideWarningModal}
+        onPressButton={() => {}}
+        title={"Hey there!"}
+        descriptionValue={
+          "Our community is for users 18 and over.  If your birthday is correct, you can try joining us again when you reach 18."
+        }
+        descriptionValue2="Do you think you might have entered your birthday incorrectly?  If so, our support team can help!"
+        buttonTitle={"Contact Support"}
+        onPressSkip={hideWarningModal}
+      />
+    </ImageBackground>
   );
 };
 

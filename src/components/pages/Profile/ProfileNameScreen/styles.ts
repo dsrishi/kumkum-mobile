@@ -37,6 +37,9 @@ export default (): Styles =>
     container: {
       backgroundColor: Colors.primary900,
       flex: 1,
+      paddingTop: Platform.OS === "ios" ? "14%" : "10%",
+      paddingBottom: "10%",
+      paddingHorizontal: "5%",
     },
     gradientView: {
       justifyContent: "center",
@@ -55,8 +58,8 @@ export default (): Styles =>
       paddingHorizontal: 20,
     },
     headingWrapper: {
-      flex: 2,
-      marginHorizontal: 10,
+      // flex: 2,
+      // marginHorizontal: 10,
     },
     heading: {
       fontFamily: FontFamily.interRegular,
@@ -96,8 +99,8 @@ export default (): Styles =>
     },
     navigationWrapper: {
       flexDirection: "row",
-      flex: 2,
-      paddingTop: 10,
+      // flex: 2,
+      // paddingTop: 10,
     },
     contentText: {
       fontFamily: FontFamily.interRegular,
@@ -115,8 +118,8 @@ export default (): Styles =>
       justifyContent: "center",
     },
     nameInputSection: {
-      flex: 5,
-      paddingTop: 30,
+      // flex: 5,
+      // paddingTop: 30,
     },
     displayNameInputSection: {
       paddingTop: 20,

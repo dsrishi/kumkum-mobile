@@ -3,7 +3,14 @@ import {
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useCallback, useEffect, useState } from "react";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import {
+  Image,
+  ImageBackground,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
@@ -95,27 +102,21 @@ const GenderPreferenceScreen: FC = () => {
     contentIconView,
   } = styles();
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <View style={{ flex: 1 }}>
-          <ProfileProgressBarSection />
-          <TouchableOpacity style={navigationWrapper} onPress={goBack}>
-            <IconF
-              style={iconView}
-              name={"chevron-left"}
-              size={20}
-              color={Colors.primary600}
-            />
-            <Text style={navigationText}>Back</Text>
-          </TouchableOpacity>
-        </View>
+    <ImageBackground
+      source={require("../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View style={{ flexDirection: "column", gap: 10 }}>
+        <ProfileProgressBarSection />
+        <TouchableOpacity style={navigationWrapper} onPress={goBack}>
+          <IconF
+            style={iconView}
+            name={"chevron-left"}
+            size={20}
+            color={Colors.primary600}
+          />
+          <Text style={navigationText}>Back</Text>
+        </TouchableOpacity>
         <View style={headingWrapper}>
           <Text style={heading}>Who are you looking to connect with?</Text>
           <View style={{ flexDirection: "row", paddingTop: 20 }}>
@@ -130,48 +131,55 @@ const GenderPreferenceScreen: FC = () => {
             </Text>
           </View>
         </View>
-        <View style={radioButtonWrapper}>
-          <View style={radioButtonItemWrapper}>
-            <RadioButton.Android
-              value="Male"
-              status={checked === "Male" ? "checked" : "unchecked"}
-              onPress={() => setChecked("Male")}
-              color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
-            />
-            <Text style={radioButtonText}>Man</Text>
-          </View>
-          <View style={radioButtonItemWrapper}>
-            <RadioButton.Android
-              value="Female"
-              status={checked === "Female" ? "checked" : "unchecked"}
-              onPress={() => setChecked("Female")}
-              color={Colors.primary300}
-              uncheckedColor={Colors.primary600}
-            />
-            <Text style={radioButtonText}>Women</Text>
-          </View>
+      </View>
+
+      <ScrollView
+        style={radioButtonWrapper}
+        contentContainerStyle={{
+          paddingTop: "25%",
+          flexGrow: 1,
+        }}
+      >
+        <View style={radioButtonItemWrapper}>
+          <RadioButton.Android
+            value="Male"
+            status={checked === "Male" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Male")}
+            color={Colors.primary300}
+            uncheckedColor={Colors.primary600}
+          />
+          <Text style={radioButtonText}>Man</Text>
         </View>
-        <View
-          style={{
-            bottom: 0,
-            position: "absolute",
-            width: "100%",
-            alignSelf: "center",
-          }}
-        >
-          <View>
-            <DButton
-              title="Next"
-              onPress={onPressNext}
-              isPrimary
-              isLoading={buttonLoading}
-              isDisabled={buttonLoading}
-            />
-          </View>
+        <View style={radioButtonItemWrapper}>
+          <RadioButton.Android
+            value="Female"
+            status={checked === "Female" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Female")}
+            color={Colors.primary300}
+            uncheckedColor={Colors.primary600}
+          />
+          <Text style={radioButtonText}>Women</Text>
+        </View>
+      </ScrollView>
+      <View
+        style={{
+          // bottom: 0,
+          // position: "absolute",
+          width: "100%",
+          alignSelf: "center",
+        }}
+      >
+        <View>
+          <DButton
+            title="Next"
+            onPress={onPressNext}
+            isPrimary
+            isLoading={buttonLoading}
+            isDisabled={buttonLoading}
+          />
         </View>
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 
