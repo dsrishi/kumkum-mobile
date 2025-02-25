@@ -355,7 +355,7 @@ const ProfileDetailsScreen: FC = () => {
           >
             <IconF name={"alert-circle"} size={20} color={Colors.primary300} />
             <Text style={{ color: Colors.primary300, fontSize: 14 }}>
-              Block
+              Report User
             </Text>
           </TouchableOpacity>
         </View>

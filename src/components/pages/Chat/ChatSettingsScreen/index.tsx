@@ -31,6 +31,7 @@ import {
 import styles from "./styles";
 import {
   deleteChat,
+  updateChatBlockReason,
   updateChatUnMatched,
 } from "../../../../services/ChatServices/ChatService";
 import { useToast } from "react-native-toast-notifications";
@@ -51,7 +52,10 @@ const ChatSettingsScreen: FC = () => {
 
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
 
-  const { chatDetails, unmatched } = route.params as { chatDetails: ChatRoom, unmatched: boolean };
+  const { chatDetails, unmatched } = route.params as {
+    chatDetails: ChatRoom;
+    unmatched: boolean;
+  };
 
   const [chatActiveStatus, setChatActiveStatus] = useState<boolean>(true);
   const [chatEnableRead, setChatEnableRead] = useState<boolean>(true);
@@ -65,14 +69,20 @@ const ChatSettingsScreen: FC = () => {
     useState(false);
 
   const handleNotificationSettings = async (type: string, value: boolean) => {
-    const { data, error } = await createOrUpdateUserChatSettings(chatDetails?.chatId?.toString(),type, value);
+    const { data, error } = await createOrUpdateUserChatSettings(
+      chatDetails?.chatId?.toString(),
+      type,
+      value
+    );
     if (error) {
       console.log("Error", error);
     }
   };
 
   const fetchUserChatSetting = async () => {
-    const { data, error } = await getChatUserSettings(chatDetails?.chatId?.toString());
+    const { data, error } = await getChatUserSettings(
+      chatDetails?.chatId?.toString()
+    );
     if (error) {
       console.log("fetch profile settings", error);
     } else {
@@ -94,15 +104,33 @@ const ChatSettingsScreen: FC = () => {
     });
   };
 
-  const onUpdateChatUnMatched = async () => {
+  const onUpdateChatUnMatched = async (reason: string) => {
     const { success, message } = await updateChatUnMatched(
       chatDetails?.chatId?.toString(),
       !unmatched
     );
     if (success) {
-      toast.show(message, {
-        type: "success",
-      });
+      if (reason) {
+        const updateChatBlockReasonResponse = await updateChatBlockReason(
+          chatDetails?.chatId?.toString(),
+          chatDetails?.partner?.id?.toString(),
+          reason
+        );
+        if (updateChatBlockReasonResponse?.success) {
+          toast.show(message, {
+            type: "success",
+          });
+        } else {
+          toast.show(updateChatBlockReasonResponse?.message, {
+            type: "danger",
+          });
+        }
+      } else {
+        toast.show(message, {
+          type: "success",
+        });
+      }
+
       navigation.navigate(ScreenNames.ChatMainScreen);
     } else {
       toast.show(message, {
@@ -209,7 +237,10 @@ const ChatSettingsScreen: FC = () => {
             style={{ bottom: 80 }}
           >
             <View style={profileDetailsSection}>
-              <ProfileDetailsSection isHideUserAuth={true} profileDetails={profileData[0]} />
+              <ProfileDetailsSection
+                isHideUserAuth={true}
+                profileDetails={profileData[0]}
+              />
             </View>
             <View style={{ flex: 1 }}>
               <View style={profileTaskWrapper}>
@@ -319,16 +350,18 @@ const ChatSettingsScreen: FC = () => {
                 </TouchableOpacity>
                 <View style={whiteBorder} />
                 <TouchableOpacity
-                  onPress={()=> setUnmatchedUserModalVisible(true)}
+                  onPress={() => setUnmatchedUserModalVisible(true)}
                   style={chatActionWrapper}
                 >
                   <IconM
                     style={actionIconView}
-                    name={!unmatched  ? "heart-broken" : "heart"}
+                    name={!unmatched ? "heart-broken" : "heart"}
                     size={20}
                     color={Colors.secondary300}
                   />
-                  <Text style={actionText}>{!unmatched ? 'Unmatch Person' : 'Match Person'}</Text>
+                  <Text style={actionText}>
+                    {!unmatched ? "Block User" : "Unblock User"}
+                  </Text>
                 </TouchableOpacity>
                 <View style={whiteBorder} />
                 {/* <TouchableOpacity style={chatActionWrapper}>
@@ -351,8 +384,12 @@ const ChatSettingsScreen: FC = () => {
         hideModal={closeDeleteChatModal}
         onPressButton={deleteUserChat}
         title={"Are You Sure You Want to Delete the Chat ?"}
-        descriptionValue={"Deleting this chat will remove all  messages with "+chatDetails?.partner?.displayName.toString() +" permanently."}
-            descriptionValue2="However, you can still receive their messages and can message them again in the future without any issues."
+        descriptionValue={
+          "Deleting this chat will remove all  messages with " +
+          chatDetails?.partner?.displayName.toString() +
+          " permanently."
+        }
+        descriptionValue2="However, you can still receive their messages and can message them again in the future without any issues."
         buttonTitle={"Yes, Delete"}
         skipTextEnabled={true}
         skipTextValue={"Cancel"}
@@ -361,12 +398,12 @@ const ChatSettingsScreen: FC = () => {
       />
 
       <UnmatchedUserModal
-      visible={unmatchedUserModalVisible}
-      hideModal={closeUnmatchModal}
-      onPressButton={onUpdateChatUnMatched}
-      onPressSkip={closeUnmatchModal}
-      unmatched={unmatched}
-      patnerName={chatDetails?.partner?.displayName.toString()}
+        visible={unmatchedUserModalVisible}
+        hideModal={closeUnmatchModal}
+        onPressButton={onUpdateChatUnMatched}
+        onPressSkip={closeUnmatchModal}
+        unmatched={unmatched}
+        patnerName={chatDetails?.partner?.displayName.toString()}
       />
     </View>
   );

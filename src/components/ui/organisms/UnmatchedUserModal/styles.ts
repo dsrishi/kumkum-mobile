@@ -20,7 +20,8 @@ export default (): Styles =>
     },
     closeIcon: {
       alignSelf: "flex-end",
-      padding: 10,
+      paddingHorizontal: 10,
+      paddingTop: 10,
     },
     headingText: {
       fontFamily: FontFamily.interRegular,
@@ -29,7 +30,7 @@ export default (): Styles =>
       fontWeight: "400",
       lineHeight: 20,
       alignSelf: "center",
-      paddingTop: 40,
+      paddingTop: 20,
       textAlign: "center",
       paddingHorizontal: 20,
     },

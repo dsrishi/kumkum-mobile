@@ -476,3 +476,42 @@ export const updateChatUnMatched = async (chatId: string, value: boolean) => {
     };
   }
 };
+
+//update chat_users chatBlockReason
+export const updateChatBlockReason = async (
+  chatId: string,
+  userId: string,
+  reason: string
+) => {
+  try {
+    const { data, error } = await supabase
+      .from("chat_users")
+      .update({
+        chatBlockReason: reason,
+      })
+      .eq("chatId", chatId)
+      .eq("profileId", userId);
+
+    if (error) {
+      console.error("Error updating chat block reason:", error);
+      return {
+        success: false,
+        message: "Failed to update chat block reason",
+        data: null,
+      };
+    }
+
+    return {
+      success: true,
+      message: "Chat block reason updated successfully",
+      data,
+    };
+  } catch (error) {
+    console.error("Error updating chat block reason:", error);
+    return {
+      success: false,
+      message: "An error occurred while updating chat block reason",
+      data: null,
+    };
+  }
+};

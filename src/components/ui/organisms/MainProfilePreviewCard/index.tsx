@@ -854,7 +854,7 @@ const MainProfilePreviewCard: FC<Props> = ({
             onBlockUser(item?.profile?.id, item?.percentage, reason);
           }
         }}
-        title="Block/Report User"
+        title="Report User"
         descriptionValue="Are you sure you want to block and report this user? This action cannot be undone."
         buttonTitle="Block & Report"
         buttonSize="small"
