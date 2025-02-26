@@ -1,4 +1,3 @@
-
 import {
   ImageStyle,
   Platform,
@@ -6,7 +5,13 @@ import {
   TextStyle,
   ViewStyle,
 } from "react-native";
-import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../../globalStyles";
+import { responsiveLineHeight } from "../../../../../utils/tabSizing";
 
 interface Styles {
   container: ViewStyle;
@@ -67,7 +72,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "600",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 40,
+      lineHeight: responsiveLineHeight(40),
       color: Colors.primary300,
     },
     subHeading: {
@@ -88,7 +93,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 20,
       textDecorationLine: "underline",
       alignSelf: "center",
@@ -118,7 +123,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       alignSelf: "center",
       justifyContent: "center",
       paddingRight: 20,
@@ -128,7 +133,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary1000,
       fontWeight: "600",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 10,
       alignSelf: "center",
     },
@@ -147,7 +152,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       paddingLeft: 10,
     },
     selectedTextStyle: {
@@ -155,7 +160,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       paddingLeft: 20,
     },
     iconStyle: {
@@ -179,7 +184,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary500,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     inputWrapper: {
       marginBottom: 20,

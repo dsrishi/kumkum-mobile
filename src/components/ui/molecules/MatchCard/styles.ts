@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -50,7 +55,7 @@ export default (width: number, height: number): Styles =>
       fontSize: FontSize.sizeMediumLarge,
       color: Colors.primary300,
       fontWeight: "700",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingRight: 5,
     },
     cardYrsText: {
@@ -58,7 +63,7 @@ export default (width: number, height: number): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary300,
       fontWeight: "300",
-      lineHeight: 14,
+      lineHeight: LineHeight.lineHeightXXS,
       padding: 5,
     },
     cardTextWrapper: {
@@ -78,7 +83,7 @@ export default (width: number, height: number): Styles =>
       fontSize: FontSize.sizeXXS,
       color: Colors.primary300,
       fontWeight: "bold",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     detailRowWrapper: {
       flex: 1,
@@ -91,7 +96,7 @@ export default (width: number, height: number): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingLeft: 10,
       paddingRight: 40,
       textAlign: "left",

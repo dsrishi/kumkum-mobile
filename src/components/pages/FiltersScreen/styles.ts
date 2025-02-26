@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -61,14 +66,14 @@ export default (): Styles =>
       color: Colors.primary300,
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeMediumLarge,
-      lineHeight: 28,
+      lineHeight: LineHeight.lineHeightMediumLarge,
       fontWeight: "700",
     },
     subTitle: {
       color: Colors.primary300,
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeSmall,
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       fontWeight: "600",
       marginBottom: 5,
     },
@@ -79,7 +84,7 @@ export default (): Styles =>
       color: Colors.primary300,
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       fontWeight: "200",
     },
     footerView: {
@@ -93,7 +98,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary1000,
       fontWeight: "600",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 10,
       alignSelf: "center",
     },
@@ -102,7 +107,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       textDecorationLine: "underline",
       alignSelf: "center",
     },
@@ -134,7 +139,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       paddingLeft: 10,
     },
     selectedTextStyle: {
@@ -142,7 +147,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       paddingLeft: 20,
     },
     iconStyle: {
@@ -166,6 +171,6 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary500,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
   });

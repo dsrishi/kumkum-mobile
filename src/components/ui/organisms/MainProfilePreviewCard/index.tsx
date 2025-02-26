@@ -26,7 +26,12 @@ import {
 } from "../../../../dataTypes";
 
 import { CREATE_INTERACTION } from "../../../../graphQl/MatchQueries/createInteraction";
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import IconI from "react-native-vector-icons/Ionicons";
 import IconMC from "react-native-vector-icons/MaterialCommunityIcons";
 import IconO from "react-native-vector-icons/Octicons";

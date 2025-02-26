@@ -60,7 +60,12 @@ import EditHeight from "./components/EditHeight";
 import EditBirthDateVisibility from "./components/EditBirthDateVisibility";
 import EditHoroscopePref from "./components/EditHoroscopePref";
 import EditPhotos from "./components/EditPhotos";
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import useGqlQuery from "../../../../graphQl/useGqlQuery";
 import { GET_AI_GENERATED_BIO } from "../../../../graphQl/AiBioQueries/generateBio";
 import {
@@ -1103,7 +1108,7 @@ const EditProfileModal: FC<Props> = ({
                           fontSize: FontSize.sizeSmall,
                           color: Colors.primary600,
                           fontWeight: "400",
-                          lineHeight: 20,
+                          lineHeight: LineHeight.lineHeightSmall,
                         }}
                       >
                         Generate with AI

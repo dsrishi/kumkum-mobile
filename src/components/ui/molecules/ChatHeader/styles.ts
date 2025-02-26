@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -50,7 +55,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeMedium,
       fontFamily: FontFamily.interRegular,
       fontWeight: "600",
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
     },
     moreIconWrapper: {
       flex: 0.2,

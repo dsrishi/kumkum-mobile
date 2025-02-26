@@ -27,7 +27,12 @@ import {
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens, InteractionType } from "../../../constants";
-import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../globalStyles";
 import IconF from "react-native-vector-icons/Feather";
 import IconO from "react-native-vector-icons/Octicons";
 import ProfileDetailsSection from "../../ui/molecules/ProfileDetailsSection";

@@ -1,4 +1,3 @@
-
 import {
   ImageStyle,
   Platform,
@@ -6,7 +5,12 @@ import {
   TextStyle,
   ViewStyle,
 } from "react-native";
-import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../../globalStyles";
 
 interface Styles {
   container: ViewStyle;
@@ -45,7 +49,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary300,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingVertical: 10,
       textAlign: "center",
     },
@@ -54,7 +58,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary300,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingVertical: 10,
       textAlign: "center",
     },
@@ -63,7 +67,7 @@ export default (): Styles =>
       borderRadius: 50,
       borderWidth: 0.5,
       borderColor: Colors.primary600,
-      width: '48%',
+      width: "48%",
       alignSelf: "center",
     },
     selectedOptionContainer: {
@@ -71,7 +75,7 @@ export default (): Styles =>
       borderRadius: 50,
       borderWidth: 0.5,
       borderColor: Colors.primary600,
-      width: '48%',
+      width: "48%",
     },
     questionContainer: {
       marginBottom: 20,
@@ -86,7 +90,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary500,
       fontWeight: "200",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     toggleView: {
       transform: [

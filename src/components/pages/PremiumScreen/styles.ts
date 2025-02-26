@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -67,7 +72,7 @@ export default (selectedTab: string): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 28,
+      lineHeight: LineHeight.lineHeightMediumLarge,
       color: Colors.primary300,
       textAlign: "center",
     },
@@ -104,14 +109,14 @@ export default (selectedTab: string): Styles =>
       color: Colors.primary300,
       fontSize: FontSize.sizeSmall,
       fontWeight: "400",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     activeText: {
       fontFamily: FontFamily.interRegular,
       color: Colors.primary300,
       fontSize: FontSize.sizeSmall,
       fontWeight: "400",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     tabContentContainer: {
       paddingRight: 25.8,
@@ -144,7 +149,7 @@ export default (selectedTab: string): Styles =>
       color: Colors.primary300,
       fontSize: FontSize.sizeXS,
       fontWeight: "200",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingLeft: 10,
     },
     premiumButton: {
@@ -160,7 +165,7 @@ export default (selectedTab: string): Styles =>
       color: Colors.primary300,
       fontSize: FontSize.sizeSmall,
       fontWeight: "700",
-      lineHeight: 17,
+      lineHeight: LineHeight.lineHeightXS,
       textAlign: "center",
     },
     subscribeContentWrapper: {
@@ -182,7 +187,7 @@ export default (selectedTab: string): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeMediumLarge,
       fontWeight: "200",
-      lineHeight: 25,
+      lineHeight: LineHeight.lineHeightMedium,
       color: Colors.primary300,
       textAlign: "center",
     },
@@ -190,7 +195,7 @@ export default (selectedTab: string): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       fontWeight: "200",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       color: Colors.primary300,
       textAlign: "center",
     },

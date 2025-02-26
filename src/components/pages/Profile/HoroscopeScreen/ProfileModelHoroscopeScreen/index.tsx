@@ -18,7 +18,12 @@ import {
   useRoute,
 } from "@react-navigation/native";
 
-import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../../globalStyles";
 import { GET_GENERATED_HOROSCOPE } from "../../../../../graphQl/HoroscopeQueries/generateHoroscope";
 import {
   GenerateHoroscopeDataType,
@@ -138,7 +143,7 @@ const ProfileModelHoroscopeScreen: FC = () => {
                 fontSize: FontSize.sizeSmall,
                 color: Colors.primary600,
                 fontWeight: "300",
-                lineHeight: 20,
+                lineHeight: LineHeight.lineHeightSmall,
                 paddingTop: 0,
                 textDecorationLine: "underline",
                 alignSelf: "center",

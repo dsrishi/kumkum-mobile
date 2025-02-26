@@ -1,7 +1,12 @@
 import React, { FC, useEffect, useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import DTextInput from "../../../atoms/DTextInput";
-import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../../globalStyles";
 
 interface Props {
   value: string;
@@ -71,7 +76,7 @@ const EditBio: FC<Props> = ({ value, setValue, generatedBio }) => {
           fontSize: FontSize.sizeSmall,
           color: Colors.primary600,
           fontWeight: "200",
-          lineHeight: 20,
+          lineHeight: LineHeight.lineHeightSmall,
           flexDirection: "row",
           alignSelf: "flex-end",
           paddingRight: 20,

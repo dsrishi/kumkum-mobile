@@ -1,4 +1,8 @@
 import { Dimensions } from "react-native";
+import {
+  responsiveFontSize,
+  responsiveLineHeight,
+} from "./src/utils/tabSizing";
 
 /* Colors */
 export const Colors = {
@@ -30,15 +34,28 @@ export const FontFamily = {
 
 /* font sizes */
 export const FontSize = {
-  sizeXXXS: 8,
-  sizeXXS: 10,
-  sizeXS: 12,
-  sizeSmall: 14,
-  sizeMedium: 16,
-  sizeMediumLarge: 20,
-  sizeLarge: 24,
-  size50XL: 62,
-  size64XL: 64,
+  sizeExtraExtraExtraSmall: responsiveFontSize(8),
+  sizeXXS: responsiveFontSize(10),
+  sizeXS: responsiveFontSize(12),
+  sizeSmall: responsiveFontSize(14),
+  sizeMedium: responsiveFontSize(16),
+  sizeMediumLarge: responsiveFontSize(20),
+  sizeLarge: responsiveFontSize(24),
+  size50XL: responsiveFontSize(62),
+  size64XL: responsiveFontSize(64),
+};
+
+//Creat a const ith line height for all fonts
+export const LineHeight = {
+  lineHeightXXXS: responsiveLineHeight(12), // for sizeExtraExtraExtraSmall
+  lineHeightXXS: responsiveLineHeight(14), // for sizeXXS
+  lineHeightXS: responsiveLineHeight(16), // for sizeXS
+  lineHeightSmall: responsiveLineHeight(20), // for sizeSmall
+  lineHeightMedium: responsiveLineHeight(24), // for sizeMedium
+  lineHeightMediumLarge: responsiveLineHeight(28), // for sizeMediumLarge
+  lineHeightLarge: responsiveLineHeight(32), // for sizeLarge
+  lineHeight50XL: responsiveLineHeight(74), // for size50XL
+  lineHeight64XL: responsiveLineHeight(76), // for size64XL
 };
 
 export const windowWidth = Dimensions.get("window").width;

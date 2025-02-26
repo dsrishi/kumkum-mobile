@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -43,7 +48,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 28,
+      lineHeight: LineHeight.lineHeightMediumLarge,
       color: Colors.primary300,
     },
     subHeading: {
@@ -51,7 +56,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "500",
       fontSize: FontSize.sizeMedium,
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       color: Colors.primary300,
     },
     signUpText: {
@@ -61,7 +66,7 @@ export default (): Styles =>
       fontWeight: "400",
       textAlign: "center",
       marginTop: 15,
-      lineHeight: 24,
+      lineHeight: LineHeight.lineHeightMedium,
       textDecorationLine: "underline",
     },
   });

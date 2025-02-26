@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -68,7 +73,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 28,
+      lineHeight: LineHeight.lineHeightMediumLarge,
       color: Colors.primary300,
     },
     subHeading: {
@@ -77,7 +82,7 @@ export default (): Styles =>
       color: Colors.primary300,
       fontWeight: "500",
       paddingLeft: 10,
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     footerView: {
       bottom: 0,
@@ -90,7 +95,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 20,
       textDecorationLine: "underline",
       alignSelf: "center",
@@ -126,7 +131,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary1000,
       fontWeight: "600",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 10,
       alignSelf: "center",
     },
@@ -145,7 +150,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       paddingLeft: 10,
     },
     selectedTextStyle: {
@@ -153,7 +158,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       paddingLeft: 20,
     },
     iconStyle: {
@@ -177,6 +182,6 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary500,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
   });

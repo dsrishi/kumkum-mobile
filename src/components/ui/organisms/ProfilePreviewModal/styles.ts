@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
 
 interface Styles {
@@ -55,14 +60,14 @@ export default (width: number): Styles =>
       fontSize: FontSize.sizeMediumLarge,
       textAlign: "center",
       fontWeight: "700",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     subContentText: {
       color: Colors.primary100,
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXXS,
       textAlign: "center",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       fontWeight: "200",
       paddingLeft: 5,
     },
@@ -77,7 +82,7 @@ export default (width: number): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       textAlign: "center",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       fontWeight: "600",
       paddingHorizontal: 10,
       paddingVertical: 14,
@@ -92,7 +97,7 @@ export default (width: number): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXXS,
       fontWeight: "300",
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       paddingLeft: 10,
       paddingRight: 20,
     },
@@ -116,7 +121,7 @@ export default (width: number): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXXS,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingLeft: 10,
       textAlign: "left",
     },

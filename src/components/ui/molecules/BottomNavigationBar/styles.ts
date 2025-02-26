@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   Dimensions,
   ImageStyle,
@@ -6,6 +11,7 @@ import {
   TextStyle,
   ViewStyle,
 } from "react-native";
+import { responsiveLineHeight } from "../../../../utils/tabSizing";
 
 interface Styles {
   container: ViewStyle;
@@ -46,7 +52,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXXS,
       fontWeight: "400",
-      lineHeight: 12.6,
+      lineHeight: responsiveLineHeight(12.6),
       // paddingTop: 5,
       width: "100%",
       textAlign: "center",

@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -59,7 +64,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 20,
       textDecorationLine: "underline",
       alignSelf: "center",
@@ -90,7 +95,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXXS,
       textAlign: "center",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       fontWeight: "200",
       paddingLeft: 5,
     },
@@ -105,7 +110,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       textAlign: "center",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       fontWeight: "600",
       paddingHorizontal: 10,
       paddingVertical: 14,
@@ -122,7 +127,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       fontWeight: "300",
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       paddingLeft: 10,
       paddingRight: 20,
     },

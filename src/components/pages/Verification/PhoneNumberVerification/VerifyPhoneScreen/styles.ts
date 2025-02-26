@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -51,7 +56,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 28,
+      lineHeight: LineHeight.lineHeightMediumLarge,
       color: Colors.primary300,
       paddingTop: 20,
     },
@@ -60,7 +65,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "500",
       fontSize: FontSize.sizeMedium,
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       color: Colors.primary300,
     },
     codeFieldRoot: {
@@ -82,7 +87,7 @@ export default (): Styles =>
       fontWeight: "400",
       fontSize: FontSize.sizeMediumLarge,
       textAlign: "center",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     focusCell: {
       borderBottomColor: "#007AFF",
@@ -93,7 +98,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary300,
       fontWeight: "200",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 20,
     },
     highlightedText: {
@@ -101,7 +106,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary300,
       fontWeight: "700",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       textDecorationLine: "underline",
       alignSelf: "center",
       paddingTop: 20,
@@ -111,7 +116,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 20,
       textDecorationLine: "underline",
       alignSelf: "center",

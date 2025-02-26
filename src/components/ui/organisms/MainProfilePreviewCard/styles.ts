@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
 
 interface Styles {
@@ -73,7 +78,7 @@ export default (width: number, height: number): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       textAlign: "center",
-      // lineHeight: 20,
+      //    lineHeight: LineHeight.lineHeightSmall,
       fontWeight: "300",
     },
     percentageWrapper: {
@@ -87,7 +92,7 @@ export default (width: number, height: number): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       textAlign: "center",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       fontWeight: "bold",
       paddingHorizontal: 10,
       paddingVertical: 5,
@@ -102,7 +107,7 @@ export default (width: number, height: number): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXXS,
       fontWeight: "300",
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       paddingLeft: 10,
       paddingRight: 20,
     },
@@ -126,7 +131,7 @@ export default (width: number, height: number): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXXS,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingLeft: 10,
       textAlign: "left",
     },
@@ -153,7 +158,7 @@ export default (width: number, height: number): Styles =>
       fontSize: FontSize.sizeMediumLarge,
       textAlign: "center",
       fontWeight: "600",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 10,
     },
     likeActionEmoji: {
@@ -192,6 +197,6 @@ export default (width: number, height: number): Styles =>
       fontSize: FontSize.sizeXXS,
       textAlign: "center",
       fontWeight: "600",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
   });
