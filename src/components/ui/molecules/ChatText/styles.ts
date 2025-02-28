@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -37,7 +42,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary300,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingVertical: 5,
       paddingHorizontal: 15,
     },
@@ -65,7 +70,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary300,
       fontWeight: "400",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingVertical: 5,
       paddingHorizontal: 15,
     },

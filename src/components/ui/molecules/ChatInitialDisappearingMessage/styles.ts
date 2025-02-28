@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import { StyleSheet, TextStyle, ViewStyle } from "react-native";
 
 interface Styles {
@@ -21,7 +26,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXXS,
       color: Colors.primary300,
       fontWeight: "200",
-      lineHeight: 12,
+      lineHeight: LineHeight.lineHeightXXXS,
       textAlign: "center",
     },
     personalInfoView: {
@@ -46,7 +51,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary300,
       fontWeight: "700",
-      lineHeight: 24,
+      lineHeight: LineHeight.lineHeightMedium,
       paddingLeft: 5,
     },
     personalInfoDescription: {
@@ -54,7 +59,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary300,
       fontWeight: "300",
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       textAlign: "center",
     },
   });

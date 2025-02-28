@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -47,7 +52,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeSmall,
       color: Colors.primary300,
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       textAlign: "left",
       paddingBottom: 7,
       fontWeight: "600",
@@ -57,7 +62,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary300,
       fontWeight: "200",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       textAlign: "left",
     },
     timeAndCountWrapper: {
@@ -71,7 +76,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary300,
       fontWeight: "200",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingBottom: 7,
     },
     countTextView: {
@@ -87,7 +92,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXXS,
       color: Colors.primary900,
       fontWeight: "600",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     whiteLine: {
       borderWidth: 0.6,

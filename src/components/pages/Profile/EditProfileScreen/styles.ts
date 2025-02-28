@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -59,14 +64,14 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 28,
+      lineHeight: LineHeight.lineHeightMediumLarge,
       color: Colors.primary300,
     },
     subheading: {
       fontFamily: FontFamily.interRegular,
       fontWeight: "500",
       fontSize: FontSize.sizeMedium,
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       color: Colors.primary300,
       paddingTop: 20,
     },
@@ -75,7 +80,7 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       // paddingTop: 20,
       textDecorationLine: "underline",
       alignSelf: "center",
@@ -100,7 +105,7 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
       fontSize: FontSize.sizeXXS,
       textAlign: "center",
       fontWeight: "100",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     headingContainer: {
       flexDirection: "row",
@@ -114,7 +119,7 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
       fontSize: FontSize.sizeXS,
       textAlign: "center",
       fontWeight: "700",
-      lineHeight: 12,
+      lineHeight: LineHeight.lineHeightXXXS,
     },
     progressBar: {
       height: 20,

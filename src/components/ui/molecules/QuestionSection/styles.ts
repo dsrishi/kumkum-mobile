@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -44,7 +49,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary300,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingVertical: 10,
       textAlign: "center",
     },
@@ -53,7 +58,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary300,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingVertical: 10,
       textAlign: "center",
     },
@@ -85,7 +90,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary500,
       fontWeight: "200",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     toggleView: {
       transform: [

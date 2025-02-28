@@ -566,35 +566,52 @@ const SuggestionsScreen: FC = () => {
     const userGender = profileData[0].gender;
     const matchingGender = currentProfileDetails?.profile.gender;
 
-    if (userGender === "Male") {
-      boyDetails.latitude = profileData[0].latitude.toString();
-      boyDetails.longitude = profileData[0].longitude.toString();
-      boyDetails.birthDateTime = profileData[0].dateOfBirth;
-      boyDetails.birthPlace = profileData[0].birthPlace;
-    } else {
-      girlDetails.latitude = profileData[0].latitude.toString();
-      girlDetails.longitude = profileData[0].longitude.toString();
-      girlDetails.birthDateTime = profileData[0].dateOfBirth;
-      girlDetails.birthPlace = profileData[0].birthPlace;
-    }
+    // if (userGender === "Male") {
+    //   boyDetails.latitude = profileData[0].latitude.toString();
+    //   boyDetails.longitude = profileData[0].longitude.toString();
+    //   boyDetails.birthDateTime = profileData[0].dateOfBirth;
+    //   boyDetails.birthPlace = profileData[0].birthPlace;
+    //   boyDetails.gender = profileData[0].gender;
+    // } else {
+    //   girlDetails.latitude = profileData[0].latitude.toString();
+    //   girlDetails.longitude = profileData[0].longitude.toString();
+    //   girlDetails.birthDateTime = profileData[0].dateOfBirth;
+    //   girlDetails.birthPlace = profileData[0].birthPlace;
+    //   boyDetails.gender = profileData[0].gender;
+    // }
+    boyDetails.latitude = profileData[0].latitude.toString();
+    boyDetails.longitude = profileData[0].longitude.toString();
+    boyDetails.birthDateTime = profileData[0].dateOfBirth;
+    boyDetails.birthPlace = profileData[0].birthPlace;
+    boyDetails.gender = profileData[0].gender;
 
-    if (matchingGender === "Male") {
-      boyDetails.latitude =
-        currentProfileDetails?.profile.latitude?.toString() || "";
-      boyDetails.longitude =
-        currentProfileDetails?.profile.longitude?.toString() || "";
-      boyDetails.birthDateTime =
-        currentProfileDetails?.profile.dateOfBirth || "";
-      boyDetails.birthPlace = currentProfileDetails?.profile.birthPlace || "";
-    } else {
-      girlDetails.latitude =
-        currentProfileDetails?.profile.latitude?.toString() || "";
-      girlDetails.longitude =
-        currentProfileDetails?.profile.longitude?.toString() || "";
-      girlDetails.birthDateTime =
-        currentProfileDetails?.profile.dateOfBirth || "";
-      girlDetails.birthPlace = currentProfileDetails?.profile.birthPlace || "";
-    }
+    // if (matchingGender === "Male") {
+    //   boyDetails.latitude =
+    //     currentProfileDetails?.profile.latitude?.toString() || "";
+    //   boyDetails.longitude =
+    //     currentProfileDetails?.profile.longitude?.toString() || "";
+    //   boyDetails.birthDateTime =
+    //     currentProfileDetails?.profile.dateOfBirth || "";
+    //   boyDetails.birthPlace = currentProfileDetails?.profile.birthPlace || "";
+    //   boyDetails.gender = currentProfileDetails?.profile.gender;
+    // } else {
+    //   girlDetails.latitude =
+    //     currentProfileDetails?.profile.latitude?.toString() || "";
+    //   girlDetails.longitude =
+    //     currentProfileDetails?.profile.longitude?.toString() || "";
+    //   girlDetails.birthDateTime =
+    //     currentProfileDetails?.profile.dateOfBirth || "";
+    //   girlDetails.birthPlace = currentProfileDetails?.profile.birthPlace || "";
+    //   girlDetails.gender = currentProfileDetails?.profile.gender;
+    // }
+    girlDetails.latitude =
+      currentProfileDetails?.profile.latitude?.toString() || "";
+    girlDetails.longitude =
+      currentProfileDetails?.profile.longitude?.toString() || "";
+    girlDetails.birthDateTime =
+      currentProfileDetails?.profile.dateOfBirth || "";
+    girlDetails.birthPlace = currentProfileDetails?.profile.birthPlace || "";
+    girlDetails.gender = currentProfileDetails?.profile.gender;
 
     return { boyDetails, girlDetails };
   };

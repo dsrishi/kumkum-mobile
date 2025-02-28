@@ -292,176 +292,181 @@ const PremiumScreen: FC = () => {
 
           <ScrollView
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
           >
-            <View style={innerContainer}>
-              {/* Tabs */}
-              <View style={tabContainer}>
-                <TouchableOpacity
-                  onPress={() => setSelectedTab("Free")}
-                  style={[tab, selectedTab === "Free" && activeTab]}
-                >
-                  <Text
-                    style={selectedTab === "Free" ? activeText : inactiveText}
+            <View>
+              <View style={innerContainer}>
+                {/* Tabs */}
+                <View style={tabContainer}>
+                  <TouchableOpacity
+                    onPress={() => setSelectedTab("Free")}
+                    style={[tab, selectedTab === "Free" && activeTab]}
                   >
-                    FREE 🆓
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => setSelectedTab("Premium")}
-                  style={[tab, selectedTab === "Premium" && activeTab]}
-                >
-                  <Text
-                    style={
-                      selectedTab === "Premium" ? activeText : inactiveText
-                    }
+                    <Text
+                      style={selectedTab === "Free" ? activeText : inactiveText}
+                    >
+                      FREE 🆓
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setSelectedTab("Premium")}
+                    style={[tab, selectedTab === "Premium" && activeTab]}
                   >
-                    PREMIUM 🌟
-                  </Text>
-                </TouchableOpacity>
+                    <Text
+                      style={
+                        selectedTab === "Premium" ? activeText : inactiveText
+                      }
+                    >
+                      PREMIUM 🌟
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-            </View>
-            <View style={tabContentContainer}>
-              <View style={contentContainerView}>
-                {selectedTab === "Premium" ? (
-                  <View>
-                    <View style={{ paddingTop: 20 }} />
-                    <View style={contentTextItemWrapper}>
-                      <IconF
-                        name={"check"}
-                        size={18}
-                        color={Colors.secondary000}
-                      />
-                      <Text style={contentText}>
-                        Unlimited Horoscope Matches
-                      </Text>
-                    </View>
-                    <View style={contentTextItemWrapper}>
-                      <IconF
-                        name={"check"}
-                        size={18}
-                        color={Colors.secondary000}
-                      />
-                      <Text style={contentText}>
-                        5 Daily Super Likes & 5 Daily Super Dislikes
-                      </Text>
-                    </View>
-                    <View style={contentTextItemWrapper}>
-                      <IconF
-                        name={"check"}
-                        size={18}
-                        color={Colors.secondary000}
-                      />
-                      <Text style={contentText}>AI Bio Assistance</Text>
-                    </View>
-                    <View style={contentTextItemWrapper}>
-                      <IconF
-                        name={"check"}
-                        size={18}
-                        color={Colors.secondary000}
-                      />
-                      <Text style={contentText}>
-                        Unlimited Chats with Mutual Matches
-                      </Text>
-                    </View>
-                    {/* <View style={contentTextItemWrapper}>
+              <View style={tabContentContainer}>
+                <View style={contentContainerView}>
+                  {selectedTab === "Premium" ? (
+                    <View>
+                      <View style={{ paddingTop: 20 }} />
+                      <View style={contentTextItemWrapper}>
+                        <IconF
+                          name={"check"}
+                          size={18}
+                          color={Colors.secondary000}
+                        />
+                        <Text style={contentText}>
+                          Unlimited Horoscope Matches
+                        </Text>
+                      </View>
+                      <View style={contentTextItemWrapper}>
+                        <IconF
+                          name={"check"}
+                          size={18}
+                          color={Colors.secondary000}
+                        />
+                        <Text style={contentText}>
+                          5 Daily Super Likes & 5 Daily Super Dislikes
+                        </Text>
+                      </View>
+                      <View style={contentTextItemWrapper}>
+                        <IconF
+                          name={"check"}
+                          size={18}
+                          color={Colors.secondary000}
+                        />
+                        <Text style={contentText}>AI Bio Assistance</Text>
+                      </View>
+                      <View style={contentTextItemWrapper}>
+                        <IconF
+                          name={"check"}
+                          size={18}
+                          color={Colors.secondary000}
+                        />
+                        <Text style={contentText}>
+                          Unlimited Chats with Mutual Matches
+                        </Text>
+                      </View>
+                      {/* <View style={contentTextItemWrapper}>
                   <IconF name={"check"} size={18} color={Colors.secondary000} />
                   <Text style={contentText}>Undo Last Swipe if accidental</Text>
                 </View> */}
-                    <View style={subscribeContentWrapper}>
-                      <View
-                        style={{
-                          alignSelf: "center",
-                          justifyContent: "center",
-                          paddingLeft: 10,
-                        }}
-                      >
-                        <Text style={iconText}>🌟</Text>
-                        <Text style={priceText}>{currency}</Text>
-                        <Text style={periodText}>Per Month</Text>
+                      <View style={subscribeContentWrapper}>
+                        <View
+                          style={{
+                            alignSelf: "center",
+                            justifyContent: "center",
+                            paddingLeft: 10,
+                          }}
+                        >
+                          <Text style={iconText}>🌟</Text>
+                          {/* <Text style={priceText}>{currency}</Text> */}
+                          <Text style={priceText}>$24.99</Text>
+                          <Text style={periodText}>Per Month</Text>
+                        </View>
+                        <View
+                          style={{
+                            alignItems: "center",
+                            paddingTop: 15,
+                            paddingRight: 10,
+                          }}
+                        >
+                          <TouchableOpacity
+                            onPress={handlePurchase}
+                            disabled={loading}
+                            style={[premiumButton, loading && { opacity: 0.7 }]}
+                          >
+                            <Text style={buttonText}>
+                              {loading ? "Processing..." : "Subscribe"}
+                            </Text>
+                          </TouchableOpacity>
+                          {Platform.OS === "ios" && (
+                            <TouchableOpacity
+                              onPress={restorePurchases}
+                              disabled={loading}
+                              style={{ marginTop: 10 }}
+                            >
+                              <Text style={{ color: Colors.secondary000 }}>
+                                Restore Purchases
+                              </Text>
+                            </TouchableOpacity>
+                          )}
+                        </View>
                       </View>
+                    </View>
+                  ) : (
+                    <View>
+                      <View style={{ paddingTop: 20 }} />
+                      <View style={contentTextItemWrapper}>
+                        <IconF
+                          name={"check"}
+                          size={18}
+                          color={Colors.secondary000}
+                        />
+                        <Text style={contentText}>
+                          2 Free Horoscope Matches
+                        </Text>
+                      </View>
+                      <View style={contentTextItemWrapper}>
+                        <IconF
+                          name={"check"}
+                          size={18}
+                          color={Colors.secondary000}
+                        />
+                        <Text style={contentText}>
+                          2 Daily Super Likes & 2 Daily Super Dislikes
+                        </Text>
+                      </View>
+                      <View style={contentTextItemWrapper}>
+                        <IconF
+                          name={"check"}
+                          size={18}
+                          color={Colors.secondary000}
+                        />
+                        <Text style={contentText}>AI Bio Assistance</Text>
+                      </View>
+                      <View style={contentTextItemWrapper}>
+                        <IconF
+                          name={"check"}
+                          size={18}
+                          color={Colors.secondary000}
+                        />
+                        <Text style={contentText}>
+                          Unlimited Chats with Mutual Matches
+                        </Text>
+                      </View>
+                      {/* <View style={contentTextItemWrapper}>
+                  <IconF name={"check"} size={18} color={Colors.secondary000} />
+                  <Text style={contentText}>Undo Last Swipe if accidental</Text>
+                </View> */}
                       <View
                         style={{
                           alignItems: "center",
-                          paddingTop: 15,
-                          paddingRight: 10,
+                          paddingTop: 20,
+                          paddingBottom: 20,
                         }}
-                      >
-                        <TouchableOpacity
-                          onPress={handlePurchase}
-                          disabled={loading}
-                          style={[premiumButton, loading && { opacity: 0.7 }]}
-                        >
-                          <Text style={buttonText}>
-                            {loading ? "Processing..." : "Subscribe"}
-                          </Text>
-                        </TouchableOpacity>
-                        {Platform.OS === "ios" && (
-                          <TouchableOpacity
-                            onPress={restorePurchases}
-                            disabled={loading}
-                            style={{ marginTop: 10 }}
-                          >
-                            <Text style={{ color: Colors.secondary000 }}>
-                              Restore Purchases
-                            </Text>
-                          </TouchableOpacity>
-                        )}
-                      </View>
+                      ></View>
                     </View>
-                  </View>
-                ) : (
-                  <View>
-                    <View style={{ paddingTop: 20 }} />
-                    <View style={contentTextItemWrapper}>
-                      <IconF
-                        name={"check"}
-                        size={18}
-                        color={Colors.secondary000}
-                      />
-                      <Text style={contentText}>2 Free Horoscope Matches</Text>
-                    </View>
-                    <View style={contentTextItemWrapper}>
-                      <IconF
-                        name={"check"}
-                        size={18}
-                        color={Colors.secondary000}
-                      />
-                      <Text style={contentText}>
-                        2 Daily Super Likes & 2 Daily Super Dislikes
-                      </Text>
-                    </View>
-                    <View style={contentTextItemWrapper}>
-                      <IconF
-                        name={"check"}
-                        size={18}
-                        color={Colors.secondary000}
-                      />
-                      <Text style={contentText}>AI Bio Assistance</Text>
-                    </View>
-                    <View style={contentTextItemWrapper}>
-                      <IconF
-                        name={"check"}
-                        size={18}
-                        color={Colors.secondary000}
-                      />
-                      <Text style={contentText}>
-                        Unlimited Chats with Mutual Matches
-                      </Text>
-                    </View>
-                    {/* <View style={contentTextItemWrapper}>
-                  <IconF name={"check"} size={18} color={Colors.secondary000} />
-                  <Text style={contentText}>Undo Last Swipe if accidental</Text>
-                </View> */}
-                    <View
-                      style={{
-                        alignItems: "center",
-                        paddingTop: 20,
-                        paddingBottom: 20,
-                      }}
-                    ></View>
-                  </View>
-                )}
+                  )}
+                </View>
               </View>
             </View>
           </ScrollView>

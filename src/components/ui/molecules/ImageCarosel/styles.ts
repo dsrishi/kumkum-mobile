@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   Dimensions,
   ImageStyle,
@@ -52,7 +57,7 @@ export default (): Styles =>
     infoTextHeading: {
       fontFamily: FontFamily.interRegular,
       color: Colors.primary300,
-      lineHeight: 24,
+      lineHeight: LineHeight.lineHeightMedium,
       fontSize: FontSize.sizeMediumLarge,
       fontWeight: "700",
     },
@@ -60,7 +65,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "400",
       fontSize: FontSize.sizeSmall,
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       color: Colors.primary300,
     },
     normalDot: {

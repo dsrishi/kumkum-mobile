@@ -31,7 +31,12 @@ import useGqlQuery from "../../../graphQl/useGqlQuery";
 import AccountSettingCard from "../../ui/molecules/AccountSettingCard";
 import { SUPER_DISLIKES } from "../../../graphQl/SuperDislike/superDislikes";
 import { ActivityIndicator } from "react-native-paper";
-import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../globalStyles";
 import { UNMATCHED } from "../../../graphQl/UnmatchedUser/unMatches";
 import { useToast } from "react-native-toast-notifications";
 import ProfilePreviewModal from "../../ui/organisms/ProfilePreviewModal";
@@ -148,9 +153,14 @@ const AccountSettingsScreen: FC = () => {
         source={require("../../../assets/splash_gradient.png")}
         style={container}
       >
-        <View style={[topGradientView, {
-              paddingTop: height > 800 ? Platform.OS === 'ios' ? 20 : 10 : 0,
-            },]}>
+        <View
+          style={[
+            topGradientView,
+            {
+              paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
+            },
+          ]}
+        >
           <TouchableOpacity
             style={navigationWrapper}
             onPress={() => navigation.goBack()}
@@ -209,7 +219,7 @@ const AccountSettingsScreen: FC = () => {
             ) : (
               <ScrollView
                 showsVerticalScrollIndicator={false}
-                style={{ flexGrow: 1  }}
+                style={{ flexGrow: 1 }}
               >
                 {_response &&
                   _response?.data?.length > 0 &&

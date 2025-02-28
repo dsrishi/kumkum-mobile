@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -53,7 +58,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 28,
+      lineHeight: LineHeight.lineHeightMediumLarge,
       color: Colors.primary300,
       textAlign: "center",
     },
@@ -62,7 +67,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary1000,
       fontWeight: "600",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 10,
       alignSelf: "center",
     },
@@ -79,7 +84,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeMedium,
       color: Colors.primary300,
       fontWeight: "500",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       textAlign: "left",
     },
     detailRowContainer: {
@@ -98,7 +103,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXXS,
       color: Colors.primary300,
       fontWeight: "600",
-      lineHeight: 12,
+      lineHeight: LineHeight.lineHeightXXXS,
       paddingRight: 10,
       textAlign: "left",
       flex: 1,
@@ -108,7 +113,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXXS,
       color: Colors.primary300,
       fontWeight: "200",
-      lineHeight: 12,
+      lineHeight: LineHeight.lineHeightXXXS,
       textAlign: "left",
       flex: 1,
     },

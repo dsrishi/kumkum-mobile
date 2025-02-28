@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -74,7 +79,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 20,
       textDecorationLine: "underline",
       alignSelf: "center",
@@ -99,14 +104,14 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeSmall,
       fontWeight: "600",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     profileTaskSubText: {
       color: Colors.primary600,
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       fontWeight: "200",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingRight: 40,
     },
     iconWrapper: {
@@ -147,7 +152,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeSmall,
       fontWeight: "400",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     actionIconView: {
       alignSelf: "center",

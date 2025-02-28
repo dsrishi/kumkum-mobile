@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -36,7 +41,7 @@ export default (message: string): Styles =>
       borderRadius: 12,
       flexDirection: "row",
       alignItems: "center",
-     height: 50,
+      height: 50,
     },
     iconWrapper: {
       flex: 0.2,

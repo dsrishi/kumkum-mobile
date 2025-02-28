@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -60,7 +65,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 28,
+      lineHeight: LineHeight.lineHeightMediumLarge,
       color: Colors.primary300,
     },
     footerView: {
@@ -74,7 +79,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 20,
       textDecorationLine: "underline",
       alignSelf: "center",
@@ -93,7 +98,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       alignSelf: "center",
       justifyContent: "center",
       paddingRight: 20,
@@ -104,7 +109,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary1000,
       fontWeight: "600",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 10,
       alignSelf: "center",
     },
@@ -113,14 +118,14 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary500,
       fontWeight: "200",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     bulletedInfoText: {
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       color: Colors.primary500,
       fontWeight: "200",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingRight: 10,
     },
   });

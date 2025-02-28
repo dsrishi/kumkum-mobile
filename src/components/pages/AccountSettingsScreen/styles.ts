@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -6,6 +11,7 @@ import {
   TextStyle,
   ViewStyle,
 } from "react-native";
+import { responsivePaddingNumber } from "../../../utils/tabSizing";
 
 interface Styles {
   container: ViewStyle;
@@ -16,7 +22,7 @@ interface Styles {
   heading: TextStyle;
   subHeading: TextStyle;
   navigationWrapper: ViewStyle;
-  iconView : ViewStyle;
+  iconView: ViewStyle;
   navigationText: TextStyle;
 }
 
@@ -42,7 +48,7 @@ export default (): Styles =>
       // top: Platform.OS === "ios" ? 90 : 50,
       width: "100%",
       // bottom: 50,
-      paddingHorizontal: 20,
+      paddingHorizontal: responsivePaddingNumber(20),
       flexDirection: "column",
       justifyContent: "space-between",
     },
@@ -54,14 +60,14 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 28,
+      lineHeight: LineHeight.lineHeightMediumLarge,
       color: Colors.primary300,
     },
     subHeading: {
       fontFamily: FontFamily.interRegular,
       fontWeight: "400",
       fontSize: FontSize.sizeXS,
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       color: Colors.primary300,
       marginRight: 10,
       marginTop: 10,
@@ -79,7 +85,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 5,
       textDecorationLine: "underline",
       alignSelf: "center",

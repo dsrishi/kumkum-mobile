@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../globalStyles";
 import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
 
 interface Styles {
@@ -34,7 +39,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary1000,
       fontWeight: "600",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingTop: 10,
       alignSelf: "center",
     },

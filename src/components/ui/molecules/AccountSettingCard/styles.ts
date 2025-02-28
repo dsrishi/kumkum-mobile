@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -51,7 +56,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeMediumLarge,
       color: Colors.primary300,
       fontWeight: "700",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingRight: 5,
     },
     cardYrsText: {
@@ -59,7 +64,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary300,
       fontWeight: "300",
-      lineHeight: 14,
+      lineHeight: LineHeight.lineHeightXXS,
       padding: 5,
     },
     cardPercentageText: {
@@ -67,7 +72,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary500,
       fontWeight: "200",
-      lineHeight: 14,
+      lineHeight: LineHeight.lineHeightXXS,
       paddingVertical: 1,
     },
     cardTextWrapper: {
@@ -87,7 +92,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary300,
       fontWeight: "600",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     detailRowWrapper: {
       flex: 1,
@@ -100,7 +105,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       paddingLeft: 10,
       paddingRight: 40,
       textAlign: "left",

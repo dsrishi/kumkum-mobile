@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../globalStyles";
 import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from "react-native";
 
 interface Styles {
@@ -56,7 +61,7 @@ export default (height: number): Styles =>
     Description: {
       fontSize: FontSize.sizeSmall,
       color: Colors.primary100,
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       fontFamily: FontFamily.interRegular,
       textAlign: "center",
       fontWeight: "400",
@@ -87,7 +92,7 @@ export default (height: number): Styles =>
       color: Colors.primary100,
       fontSize: FontSize.sizeMediumLarge,
       fontWeight: "700",
-      lineHeight: 24,
+      lineHeight: LineHeight.lineHeightMedium,
       fontFamily: FontFamily.interRegular,
     },
     disabledButton: {
@@ -100,7 +105,7 @@ export default (height: number): Styles =>
       color: Colors.kPrimary000,
       fontSize: FontSize.sizeMediumLarge,
       fontWeight: "700",
-      lineHeight: 24,
+      lineHeight: LineHeight.lineHeightMedium,
       fontFamily: FontFamily.interRegular,
     },
     gradientView: {

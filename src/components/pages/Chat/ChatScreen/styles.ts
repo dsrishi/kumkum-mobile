@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -48,7 +53,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXXS,
       color: Colors.primary300,
       fontWeight: "400",
-      lineHeight: 12,
+      lineHeight: LineHeight.lineHeightXXXS,
       textAlign: "center",
     },
     timeText: {
@@ -56,7 +61,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXXS,
       color: Colors.primary300,
       fontWeight: "200",
-      lineHeight: 12,
+      lineHeight: LineHeight.lineHeightXXXS,
       textAlign: "center",
       paddingLeft: 5,
     },

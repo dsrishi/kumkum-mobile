@@ -30,7 +30,12 @@ import { getProfileData } from "../../../../services/ProfileServices/ProfileServ
 import styles from "./styles";
 import { supabase } from "../../../../api/Supabase";
 import DButton from "../../../ui/atoms/DButton";
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 
 const ChatMainScreen: FC = () => {
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
@@ -291,7 +296,7 @@ const ChatMainScreen: FC = () => {
                     fontFamily: FontFamily.interRegular,
                     fontWeight: "400",
                     fontSize: FontSize.sizeSmall,
-                    lineHeight: 20,
+                    lineHeight: LineHeight.lineHeightSmall,
                     color: Colors.primary300,
                     marginRight: 10,
                     marginTop: 0,

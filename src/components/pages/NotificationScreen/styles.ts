@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -61,7 +66,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 28,
+      lineHeight: LineHeight.lineHeightMediumLarge,
       color: Colors.primary300,
     },
     navigationText: {
@@ -69,7 +74,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeSmall,
       color: Colors.primary600,
       fontWeight: "300",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       // paddingTop: 20,
       textDecorationLine: "underline",
       alignSelf: "center",
@@ -87,7 +92,7 @@ export default (): Styles =>
       fontWeight: "600",
       fontSize: FontSize.sizeSmall,
       color: "gray",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       marginTop: 20,
     },
     subHeading: {
@@ -95,7 +100,7 @@ export default (): Styles =>
       fontWeight: "600",
       fontSize: FontSize.sizeSmall,
       color: Colors.primary300,
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
       marginTop: 20,
     },
     accountItemWrapper: {
@@ -114,7 +119,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeXS,
       color: Colors.primary500,
       fontWeight: "600",
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       opacity: 0.75,
     },
     primaryIconWrapper: {
@@ -135,7 +140,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       fontWeight: "200",
-      lineHeight: 14,
+      lineHeight: LineHeight.lineHeightXXS,
     },
     toggleView: {
       transform: [

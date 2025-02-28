@@ -135,11 +135,15 @@ const ProfileHoroscopeScreen: FC = () => {
                 </Text>
               </View>
               <View style={{ paddingTop: 10 }}>
-                <Text style={subHeading}>Female</Text>
+                <Text style={subHeading}>
+                  {result?.commonDetails.girlGender}
+                </Text>
                 <ConvertSvgToImage svgString={result?.girlSVG || ""} />
               </View>
               <View style={{ paddingTop: 10 }}>
-                <Text style={subHeading}>Male</Text>
+                <Text style={subHeading}>
+                  {result?.commonDetails.boyGender}
+                </Text>
                 <ConvertSvgToImage svgString={result?.boySVG || ""} />
               </View>
 
@@ -147,8 +151,12 @@ const ProfileHoroscopeScreen: FC = () => {
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: "row", flex: 1 }}>
                     <Text style={rowTitle}></Text>
-                    <Text style={rowTitle}>Female</Text>
-                    <Text style={rowTitle}>Male</Text>
+                    <Text style={rowTitle}>
+                      {result?.commonDetails.girlGender}
+                    </Text>
+                    <Text style={rowTitle}>
+                      {result?.commonDetails.boyGender}
+                    </Text>
                   </View>
                   <View style={{ flexDirection: "row", flex: 1 }}>
                     <Text style={[rowValue, { paddingTop: 5 }]}>Today</Text>

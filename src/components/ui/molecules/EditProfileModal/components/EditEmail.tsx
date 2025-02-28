@@ -1,7 +1,12 @@
 import React, { FC, useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import DTextInput from "../../../atoms/DTextInput";
-import { Colors, FontFamily, FontSize } from "../../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../../globalStyles";
 
 interface Props {
   value: string;
@@ -14,8 +19,8 @@ const EditEmail: FC<Props> = ({ value, setValue }) => {
   const [localValue, setLocalValue] = useState(value);
 
   useEffect(() => {
-      setLocalValue(value);
-    }, [value]);
+    setLocalValue(value);
+  }, [value]);
 
   useEffect(() => {
     if (localValue === null) {
@@ -59,7 +64,7 @@ const EditEmail: FC<Props> = ({ value, setValue }) => {
           fontSize: FontSize.sizeXS,
           color: Colors.primary300,
           fontWeight: "200",
-          lineHeight: 20,
+          lineHeight: LineHeight.lineHeightSmall,
           paddingTop: 20,
         }}
       >
@@ -70,4 +75,3 @@ const EditEmail: FC<Props> = ({ value, setValue }) => {
 };
 
 export default React.memo(EditEmail);
-

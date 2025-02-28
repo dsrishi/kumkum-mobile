@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import { StyleSheet, TextStyle, ViewStyle } from "react-native";
 
 interface Styles {
@@ -23,7 +28,7 @@ export default (): Styles =>
       color: Colors.primary100,
       textAlign: "center",
       fontWeight: "700",
-      lineHeight: 20,
+      lineHeight: LineHeight.lineHeightSmall,
     },
     primaryButtonSmall: {
       backgroundColor: Colors.primary000,
@@ -38,6 +43,6 @@ export default (): Styles =>
       color: Colors.primary100,
       textAlign: "center",
       fontWeight: "700",
-      lineHeight: 18,
+      lineHeight: LineHeight.lineHeightSmall,
     },
   });

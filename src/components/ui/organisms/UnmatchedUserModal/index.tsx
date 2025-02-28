@@ -1,7 +1,12 @@
 import { Modal, Portal, RadioButton } from "react-native-paper";
 import { Text, View } from "react-native";
 
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import DButton from "../../atoms/DButton";
 import { FC, useState } from "react";
 import IconF from "react-native-vector-icons/Feather";
@@ -12,7 +17,7 @@ import { useKeyboard } from "@react-native-community/hooks";
 interface Props {
   visible: boolean;
   hideModal: () => void;
-  onPressButton: (reason : string) => void;
+  onPressButton: (reason: string) => void;
   onPressSkip?: () => void;
   patnerName: string;
   unmatched: boolean;
@@ -26,13 +31,11 @@ const UnmatchedUserModal: FC<Props> = ({
   patnerName,
   unmatched,
 }) => {
-
-   const keyboard = useKeyboard();
+  const keyboard = useKeyboard();
   const [reason, setReason] = useState("");
   const [checked, setChecked] = useState("");
   const { modalContainer, closeIcon, headingText, description, skipText } =
     styles();
-    
 
   const reasonInputText = (
     <View
@@ -205,11 +208,11 @@ const UnmatchedUserModal: FC<Props> = ({
 
         <View style={{ paddingBottom: 10 }}>
           <Text style={headingText}>
-            Are You Sure You Want to {!unmatched ? "block" : "unblock"} this
-            Person ?
+            Are You Sure You Want to {!unmatched ? "Unmatch" : "Revive Unmatch"}{" "}
+            this Person ?
           </Text>
           <Text style={description}>
-            By {!unmatched ? "blocking" : "unblocking"} this person,
+            By {!unmatched ? "unmatching" : "reviving Unmatch"} this person,
           </Text>
 
           <View
@@ -227,7 +230,7 @@ const UnmatchedUserModal: FC<Props> = ({
                 fontSize: FontSize.sizeXS,
                 color: Colors.primary300,
                 fontWeight: "200",
-                lineHeight: 20,
+                lineHeight: LineHeight.lineHeightSmall,
                 textAlign: "left",
                 paddingLeft: 10,
               }}
@@ -253,7 +256,7 @@ const UnmatchedUserModal: FC<Props> = ({
                 fontSize: FontSize.sizeXS,
                 color: Colors.primary300,
                 fontWeight: "200",
-                lineHeight: 20,
+                lineHeight: LineHeight.lineHeightSmall,
                 textAlign: "left",
                 paddingLeft: 10,
               }}
@@ -275,7 +278,7 @@ const UnmatchedUserModal: FC<Props> = ({
                 fontSize: FontSize.sizeXS,
                 color: Colors.primary300,
                 fontWeight: "200",
-                lineHeight: 20,
+                lineHeight: LineHeight.lineHeightSmall,
                 textAlign: "left",
                 paddingLeft: 10,
               }}

@@ -123,6 +123,12 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
 
   const handleFetchUserData = async () => {
     setIsLoading(true);
+    const accessToken = await AsyncStorage.getItem("access_token");
+    const userToken = await AsyncStorage.getItem("user_token");
+    if (!accessToken || !userToken) {
+      setIsLoading(false);
+      return;
+    }
     try {
       const results = await Promise.allSettled([
         await fetchProfileData(),
@@ -237,7 +243,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
   useEffect(() => {
     getStoredSkipStep();
     getProfileLoading();
-    handleCurrency();
+    // handleCurrency();
     handleFetchUserData();
     setupOnlineStatus();
     checkUserToken();

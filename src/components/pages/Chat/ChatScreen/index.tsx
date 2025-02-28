@@ -41,7 +41,12 @@ import {
   getProfileSettings,
   uploadAndGetImageUrls,
 } from "../../../../services/ProfileServices/ProfileService";
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import { convertDateToLastSeen } from "../../../../utils/lastSeenText";
 import { encryptMessage } from "../../../../utils/encryptDecrypt";
 import { validateInputs } from "../../../../utils/wordcheck";
@@ -361,7 +366,7 @@ const ChatScreen: FC = () => {
                   fontSize: FontSize.sizeMedium,
                   color: Colors.primary300,
                   fontWeight: "400",
-                  lineHeight: 28,
+                  lineHeight: LineHeight.lineHeightMediumLarge,
                   textAlign: "center",
                 }}
               >

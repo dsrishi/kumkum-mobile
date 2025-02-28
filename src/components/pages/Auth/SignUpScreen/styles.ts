@@ -1,4 +1,9 @@
-import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
+import {
+  Colors,
+  FontFamily,
+  FontSize,
+  LineHeight,
+} from "../../../../../globalStyles";
 import {
   ImageStyle,
   Platform,
@@ -49,7 +54,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "700",
       fontSize: FontSize.sizeLarge,
-      lineHeight: 28,
+      lineHeight: LineHeight.lineHeightMediumLarge,
       color: Colors.primary300,
     },
     socialLoginSection: {
@@ -70,7 +75,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontWeight: "400",
       fontSize: FontSize.sizeXS,
-      lineHeight: 16,
+      lineHeight: LineHeight.lineHeightXS,
       color: Colors.primary100,
       paddingHorizontal: 10,
     },
@@ -83,7 +88,7 @@ export default (): Styles =>
       color: Colors.primary300,
       textAlign: "center",
       fontWeight: "200",
-      lineHeight: 26,
+      lineHeight: LineHeight.lineHeightMediumLarge,
       marginTop: 15,
     },
     dontHaveAccountTextWrapper: {
@@ -98,7 +103,7 @@ export default (): Styles =>
       fontWeight: "400",
       textAlign: "center",
       marginTop: 15,
-      lineHeight: 24,
+      lineHeight: LineHeight.lineHeightMedium,
       textDecorationLine: "underline",
     },
   });
