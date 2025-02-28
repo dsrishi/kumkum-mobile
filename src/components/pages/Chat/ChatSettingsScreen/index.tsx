@@ -2,7 +2,7 @@ import {
   BottomNavigationScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { ChatRoom, MainProfileType } from "../../../../dataTypes";
+import { ChatRoom, MainProfileType, ReportEnum } from "../../../../dataTypes";
 import {
   Image,
   ScrollView,
@@ -15,27 +15,36 @@ import React, { FC, useEffect, useState } from "react";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
 import CircularProgressBar from "../../../ui/molecules/CircularProgressBar";
-import { Colors } from "../../../../../globalStyles";
+import { Colors, FontFamily, FontSize } from "../../../../../globalStyles";
 import IconA from "react-native-vector-icons/AntDesign";
 import IconF from "react-native-vector-icons/Feather";
 import IconM from "react-native-vector-icons/MaterialCommunityIcons";
 import IconMI from "react-native-vector-icons/MaterialIcons";
 import ProfileDetailsSection from "../../../ui/molecules/ProfileDetailsSection";
 import {
+  addBlockReason,
   createOrUpdateSettings,
   createOrUpdateUserChatSettings,
   getChatUserSettings,
   getProfileDataById,
   getProfileSettings,
+  updateBlockReasonByUserId,
+  updateBlockUser,
 } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import {
   deleteChat,
-  updateChatBlockReason,
+  updateChatBlocked,
   updateChatUnMatched,
 } from "../../../../services/ChatServices/ChatService";
 import { useToast } from "react-native-toast-notifications";
 import WarningModal from "../../../ui/organisms/WarningModal";
+import BlockUserModal from "../../../ui/organisms/BlockUserModal";
+import { RadioButton } from "react-native-paper";
+import DTextInput from "../../../ui/atoms/DTextInput";
+import { InteractionType } from "../../../../constants";
+import useGqlMutation from "../../../../graphQl/useGqlMutations";
+import { CREATE_INTERACTION } from "../../../../graphQl/MatchQueries/createInteraction";
 import UnmatchedUserModal from "../../../ui/organisms/UnmatchedUserModal";
 
 const ChatSettingsScreen: FC = () => {
@@ -52,9 +61,10 @@ const ChatSettingsScreen: FC = () => {
 
   const [profileData, setProfileData] = useState<MainProfileType[]>([]);
 
-  const { chatDetails, unmatched } = route.params as {
+  const { chatDetails, unmatched, isBlocked } = route.params as {
     chatDetails: ChatRoom;
     unmatched: boolean;
+    isBlocked: boolean;
   };
 
   const [chatActiveStatus, setChatActiveStatus] = useState<boolean>(true);
@@ -67,6 +77,256 @@ const ChatSettingsScreen: FC = () => {
 
   const [unmatchedUserModalVisible, setUnmatchedUserModalVisible] =
     useState(false);
+
+  const [blockModalVisible, setBlockModalVisible] = useState(false);
+  const [reason, setReason] = useState<ReportEnum | null>(null);
+  const [reportDescription, setReportDescription] = useState("");
+
+  const [checked, setChecked] = useState("");
+
+  const [modalBlockVisible, setModalBlockVisible] = useState(false);
+
+  
+
+  const reasonInputText = (
+    <View
+      style={{
+        paddingTop: 0,
+        paddingBottom: 25,
+        paddingHorizontal: 40,
+        flexDirection: "column",
+      }}
+    >
+      <View
+        style={{
+          flexDirection: "row",
+          marginBottom: 10,
+        }}
+      >
+        <RadioButton.Android
+          value="child_safety_concerns"
+          status={checked === "child_safety_concerns" ? "checked" : "unchecked"}
+          onPress={() => {
+            setChecked("child_safety_concerns");
+            setReason(ReportEnum.CHILD_SAFETY_CONCERNS);
+            setReportDescription("Child safety concerns");
+          }}
+          color={Colors.primary300}
+          uncheckedColor={Colors.primary600}
+        />
+        <Text
+          style={{
+            color: Colors.primary300,
+            fontSize: FontSize.sizeSmall,
+            fontFamily: FontFamily.interRegular,
+            fontWeight: "400",
+            paddingLeft: 10,
+            alignSelf: "center",
+          }}
+        >
+          Child safety concerns
+        </Text>
+      </View>
+
+      <View
+        style={{
+          flexDirection: "row",
+          marginBottom: 10,
+        }}
+      >
+        <RadioButton.Android
+          value="harassment_or_inappropriate_behavior"
+          status={
+            checked === "harassment_or_inappropriate_behavior"
+              ? "checked"
+              : "unchecked"
+          }
+          onPress={() => {
+            setChecked("harassment_or_inappropriate_behavior");
+            setReason(ReportEnum.HARASSMENT_OR_INAPPROPRIATE);
+            setReportDescription("Harassment or Inappropriate behavior");
+          }}
+          color={Colors.primary300}
+          uncheckedColor={Colors.primary600}
+        />
+        <Text
+          style={{
+            color: Colors.primary300,
+            fontSize: FontSize.sizeSmall,
+            fontFamily: FontFamily.interRegular,
+            fontWeight: "400",
+            paddingLeft: 10,
+            alignSelf: "center",
+          }}
+        >
+          Harassment or Inappropriate behavior
+        </Text>
+      </View>
+
+      <View
+        style={{
+          flexDirection: "row",
+          marginBottom: 10,
+        }}
+      >
+        <RadioButton.Android
+          value="fake_profiles_or_misrepresentation"
+          status={
+            checked === "fake_profiles_or_misrepresentation"
+              ? "checked"
+              : "unchecked"
+          }
+          onPress={() => {
+            setChecked("fake_profiles_or_misrepresentation");
+            setReason(ReportEnum.FAKE_PROFILE_OR_MISREPRESENTATION);
+            setReportDescription("Fake profiles or misrepresentation");
+          }}
+          color={Colors.primary300}
+          uncheckedColor={Colors.primary600}
+        />
+        <Text
+          style={{
+            color: Colors.primary300,
+            fontSize: FontSize.sizeSmall,
+            fontFamily: FontFamily.interRegular,
+            fontWeight: "400",
+            paddingLeft: 10,
+            alignSelf: "center",
+          }}
+        >
+          Fake profiles or misrepresentation
+        </Text>
+      </View>
+
+      <View
+        style={{
+          flexDirection: "row",
+          marginBottom: 10,
+        }}
+      >
+        <RadioButton.Android
+          value="other"
+          status={checked === "other" ? "checked" : "unchecked"}
+          onPress={() => {
+            setChecked("other");
+            setReportDescription("");
+            setReason(ReportEnum.OTHER);
+          }}
+          color={Colors.primary300}
+          uncheckedColor={Colors.primary600}
+        />
+
+        <Text
+          style={{
+            color: Colors.primary300,
+            fontSize: FontSize.sizeSmall,
+            fontFamily: FontFamily.interRegular,
+            fontWeight: "400",
+            paddingLeft: 10,
+            alignSelf: "center",
+          }}
+        >
+          Others
+        </Text>
+      </View>
+
+      {checked === "other" && (
+        <DTextInput
+          placeholder="Describe the reason"
+          value={reportDescription}
+          onChangeText={(text) => setReportDescription(text)}
+          placeholderTextColor={Colors.primary600}
+        />
+      )}
+    </View>
+  );
+
+  const [
+    interaction,
+    { loading, data: interactionData, error: interactionError, reset },
+  ] = useGqlMutation(CREATE_INTERACTION);
+
+  const handleReportUser = async () => {
+    try {
+      if (!reason) {
+        toast.show("Please select a reason to report", {
+          type: "error",
+        });
+        return;
+      }
+
+      if (reason === ReportEnum.OTHER && !reportDescription) {
+        toast.show("Please describe the reason to report", {
+          type: "error",
+        });
+        return;
+      }
+      const { error } = await addBlockReason(
+        chatDetails?.partner?.id.toString(),
+        reportDescription,
+        reason!
+      );
+      if (error) {
+        console.log("Error in updating block reason", error);
+      } else {
+        toast.show("User Reported Successfully", {
+          type: "success",
+        });
+        onCloseBlockReson();
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleReportAndBlock = async () => {
+    try {
+      if (!loading && !interactionError) {
+        const variables = {
+          createInteractionInput: {
+            partnerId: chatDetails?.partner?.id.toString(),
+            interactionType: InteractionType.SUPER_DISLIKE,
+            matchedPercentage: 0,
+          },
+        };
+        await interaction({
+          variables,
+        }).then(async (res) => {
+          if (res.data && res?.data?.createInteraction?.success) {
+            const { error } = await updateBlockUser(
+              chatDetails?.partner?.id.toString(),
+              true
+            );
+            if (error) {
+              console.log("Error in updating block reason", error);
+            } else {
+              toast.show("User Blocked Successfully", {
+                type: "success",
+              });
+              onCloseBlockReson();
+            }
+          } else {
+            toast.show("Something went wrong!, try again later", {
+              type: "danger",
+            });
+          }
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const onCloseBlockReson = () => {
+    setBlockModalVisible(false);
+    setReason(null);
+    setReportDescription("");
+    setChecked("");
+  };
+
+  const closeBlockedUser = () => {
+    setModalBlockVisible(false);
+  };
 
   const handleNotificationSettings = async (type: string, value: boolean) => {
     const { data, error } = await createOrUpdateUserChatSettings(
@@ -104,32 +364,34 @@ const ChatSettingsScreen: FC = () => {
     });
   };
 
-  const onUpdateChatUnMatched = async (reason: string) => {
+  const onUpdateChatUnMatched = async () => {
     const { success, message } = await updateChatUnMatched(
       chatDetails?.chatId?.toString(),
       !unmatched
     );
     if (success) {
-      if (reason) {
-        const updateChatBlockReasonResponse = await updateChatBlockReason(
-          chatDetails?.chatId?.toString(),
-          chatDetails?.partner?.id?.toString(),
-          reason
-        );
-        if (updateChatBlockReasonResponse?.success) {
-          toast.show(message, {
-            type: "success",
-          });
-        } else {
-          toast.show(updateChatBlockReasonResponse?.message, {
-            type: "danger",
-          });
-        }
-      } else {
-        toast.show(message, {
-          type: "success",
-        });
-      }
+      toast.show(message, {
+        type: "success",
+      });
+
+      navigation.navigate(ScreenNames.ChatMainScreen);
+    } else {
+      toast.show(message, {
+        type: "danger",
+      });
+    }
+  };
+
+  const onUpdateBlockChat = async () => {
+    const { success, message } = await updateChatBlocked(
+      chatDetails?.chatId?.toString(),
+      !isBlocked
+    );
+    if (success) {
+      await handleReportAndBlock();
+      // toast.show(message, {
+      //   type: "success",
+      // });
 
       navigation.navigate(ScreenNames.ChatMainScreen);
     } else {
@@ -360,19 +622,42 @@ const ChatSettingsScreen: FC = () => {
                     color={Colors.secondary300}
                   />
                   <Text style={actionText}>
-                    {!unmatched ? "Block User" : "Unblock User"}
+                    {!unmatched ? "Unmatch Person" : "Match Person"}
                   </Text>
                 </TouchableOpacity>
+
                 <View style={whiteBorder} />
-                {/* <TouchableOpacity style={chatActionWrapper}>
+
+                {!isBlocked && (
+                  <TouchableOpacity
+                    onPress={() => setModalBlockVisible(true)}
+                    style={chatActionWrapper}
+                  >
+                    <IconM
+                      style={actionIconView}
+                      name={!isBlocked ? "block-helper" : "account-reactivate"}
+                      size={20}
+                      color={Colors.secondary300}
+                    />
+                    <Text style={actionText}>
+                      {!isBlocked ? "Block Person" : "Unblock Person"}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+
+                <View style={whiteBorder} />
+                <TouchableOpacity
+                  style={chatActionWrapper}
+                  onPress={() => setBlockModalVisible(true)}
+                >
                   <IconMI
                     style={actionIconView}
                     name={"report-gmailerrorred"}
-                    size={20}
+                    size={24}
                     color={Colors.secondary300}
                   />
-                  <Text style={actionText}>Report Account</Text>
-                </TouchableOpacity> */}
+                  <Text style={actionText}>Report User</Text>
+                </TouchableOpacity>
               </View>
             </View>
           </ScrollView>
@@ -404,6 +689,29 @@ const ChatSettingsScreen: FC = () => {
         onPressSkip={closeUnmatchModal}
         unmatched={unmatched}
         patnerName={chatDetails?.partner?.displayName.toString()}
+      />
+
+      <BlockUserModal
+        visible={modalBlockVisible}
+        hideModal={closeBlockedUser}
+        onPressButton={onUpdateBlockChat}
+        onPressSkip={closeBlockedUser}
+        unmatched={isBlocked}
+        patnerName={chatDetails?.partner?.displayName.toString()}
+      />
+
+      <WarningModal
+        visible={blockModalVisible}
+        hideModal={onCloseBlockReson}
+        onPressButton={handleReportUser}
+        title="Report User"
+        descriptionValue="Are you sure you want to report this user? This action cannot be undone."
+        buttonTitle="Report"
+        buttonSize="small"
+        skipTextEnabled={true}
+        skipTextValue="Cancel"
+        onPressSkip={onCloseBlockReson}
+        extra={reasonInputText}
       />
     </View>
   );

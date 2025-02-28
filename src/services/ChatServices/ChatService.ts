@@ -234,7 +234,7 @@ export const getChatRooms = async (userId: string) => {
         `
           chatId,
           profileId,
-          chat:chats(id, lastMessage),
+          chat:chats(id, lastMessage,isBlocked),
           partner:profiles!inner(id, firstName, lastName, displayName, profile_pictures(blobUrl),deleted,onlineStatus,lastSeen)
         `
       )
@@ -338,7 +338,7 @@ export const getUnreadMessagesCount = async () => {
 export const getChatUnmatchedByChatId = async (chatId: string) => {
   const { data, error } = await supabase
     .from("chats")
-    .select("unMatched")
+    .select("unMatched,isBlocked")
     .eq("id", chatId);
 
   if (error) {
@@ -464,7 +464,7 @@ export const updateChatUnMatched = async (chatId: string, value: boolean) => {
 
     return {
       success: true,
-      message: "Chat unmatched updated successfully",
+      message: "Chat updated successfully",
       data,
     };
   } catch (error) {
@@ -477,40 +477,35 @@ export const updateChatUnMatched = async (chatId: string, value: boolean) => {
   }
 };
 
-//update chat_users chatBlockReason
-export const updateChatBlockReason = async (
-  chatId: string,
-  userId: string,
-  reason: string
-) => {
+
+export const updateChatBlocked = async (chatId: string, value: boolean) => {
   try {
     const { data, error } = await supabase
-      .from("chat_users")
+      .from("chats")
       .update({
-        chatBlockReason: reason,
+        isBlocked: value,
       })
-      .eq("chatId", chatId)
-      .eq("profileId", userId);
+      .eq("id", chatId);
 
     if (error) {
-      console.error("Error updating chat block reason:", error);
+      console.error("Error updating chat unmatched:", error);
       return {
         success: false,
-        message: "Failed to update chat block reason",
+        message: "Failed to update chat block",
         data: null,
       };
     }
 
     return {
       success: true,
-      message: "Chat block reason updated successfully",
+      message: "Chat updated successfully",
       data,
     };
   } catch (error) {
-    console.error("Error updating chat block reason:", error);
+    console.error("Error updating chat unmatched:", error);
     return {
       success: false,
-      message: "An error occurred while updating chat block reason",
+      message: "An error occurred while updating chat block",
       data: null,
     };
   }

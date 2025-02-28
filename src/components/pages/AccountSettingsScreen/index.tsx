@@ -168,13 +168,13 @@ const AccountSettingsScreen: FC = () => {
             <View style={headingWrapper}>
               <Text style={heading}>
                 {isUnmatched
-                  ? "No Blocked Users"
+                  ? "No Unmatched Users"
                   : "No Profiles I didn’t want to see again"}{" "}
                 👀
               </Text>
               <Text style={subHeading}>
                 {isUnmatched
-                  ? `You don't have any blocked users.`
+                  ? `You don't have any unmatched users.`
                   : `You don't have any profiles you didn't want to see again.`}
               </Text>
             </View>
@@ -182,12 +182,12 @@ const AccountSettingsScreen: FC = () => {
             <View style={headingWrapper}>
               <Text style={heading}>
                 {isUnmatched
-                  ? `Blocked Users`
+                  ? `Unmatched Users`
                   : `Profiles I didn’t want to see again`}
               </Text>
               <Text style={subHeading}>
                 {isUnmatched
-                  ? `You've blocked these Users during your chats.`
+                  ? `You've unmatched these Users during your chats.`
                   : `You've Super Disliked these Users during browsing your profile suggestions.`}
               </Text>
             </View>
@@ -224,7 +224,7 @@ const AccountSettingsScreen: FC = () => {
                       bio={profile.bio}
                       percentage={profile.profilePercentage}
                       btnTitle={
-                        isUnmatched ? "Unblock" : "Undo Super Dislike"
+                        isUnmatched ? "Revive Unmatch" : "Undo Super Dislike"
                       }
                       onPress={onPress}
                       onViewMore={onViewMore}

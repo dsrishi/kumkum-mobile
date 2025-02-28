@@ -6,7 +6,6 @@ export const UNMATCHED = gql(`
     message
     data {
       id
-      chatId
      	displayName
       dateOfBirth
       bio

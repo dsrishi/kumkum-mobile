@@ -29,7 +29,7 @@ export default (): Styles =>
       fontWeight: "400",
       lineHeight: 20,
       alignSelf: "center",
-      paddingTop: 40,
+      paddingTop: 20,
       textAlign: "center",
       paddingHorizontal: 20,
     },

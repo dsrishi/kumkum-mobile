@@ -22,6 +22,7 @@ interface Props {
   onPressSkip?: () => void;
   isCloseIconVisible?: boolean;
   extra?: React.ReactNode;
+  disableAutoCloseWhenButtonPressed?: boolean;
 }
 
 const WarningModal: FC<Props> = ({
@@ -38,6 +39,7 @@ const WarningModal: FC<Props> = ({
   onPressSkip,
   isCloseIconVisible = true,
   extra,
+  disableAutoCloseWhenButtonPressed = false,
 }) => {
   const _buttonSize = buttonSize === "small" ? "small" : "large";
   const { modalContainer, closeIcon, headingText, description, skipText } =
@@ -82,7 +84,7 @@ const WarningModal: FC<Props> = ({
             title={buttonTitle}
             onPress={() => {
               onPressButton();
-              hideModal();
+              !disableAutoCloseWhenButtonPressed && hideModal();
             }}
             size={_buttonSize}
             isPrimary

@@ -72,6 +72,7 @@ const ChatScreen: FC = () => {
   const [chatEnableNotification, setChatEnableNotification] =
     useState<boolean>(true);
   const [chatUnmatched, setChatUnmatched] = useState<boolean>(false);
+  const [chatIsBlocked, setChatIsBlocked] = useState<boolean>(false);
 
   const fetchProfileSetting = async () => {
     const { data: unmatchData, success } = await getChatUnmatchedByChatId(
@@ -80,6 +81,7 @@ const ChatScreen: FC = () => {
     if (success) {
       if (unmatchData && unmatchData[0]?.unMatched) {
         setChatUnmatched(unmatchData[0]?.unMatched);
+        setChatIsBlocked(unmatchData[0]?.isBlocked);
         const { data, error } = await getChatUserSettings(
           chatRoomDetails?.chatId?.toString()
         );
@@ -267,6 +269,7 @@ const ChatScreen: FC = () => {
     navigation.navigate(ScreenNames.ChatSettingsScreen, {
       chatDetails: chatRoomDetails,
       unmatched: chatUnmatched,
+      isBlocked : chatIsBlocked
     });
   };
 
@@ -339,12 +342,12 @@ const ChatScreen: FC = () => {
                           isReadShow={chatEnableRead}
                           type={message?.type}
                           deleted={chatRoomDetails?.partner?.deleted}
-                          partnerImage={String(
-                            chatRoomDetails?.partner?.profile_pictures[
-                              chatRoomDetails?.partner?.profile_pictures
-                                .length - 1
-                            ]?.blobUrl
-                          )}
+                          // partnerImage={String(
+                          //   chatRoomDetails?.partner?.profile_pictures[
+                          //     chatRoomDetails?.partner?.profile_pictures
+                          //       .length - 1
+                          //   ]?.blobUrl
+                          // )}
                         />
                       </View>
                     ))}
