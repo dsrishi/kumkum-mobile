@@ -10,7 +10,7 @@ export const responsivePaddingNumber = (mobilePadding: number) => {
 
 export const responsiveLineHeight = (mobileLineHeight: number) => {
   const tabletLineHeight = mobileLineHeight * 1.5;
-  return !isTablet ? tabletLineHeight : mobileLineHeight;
+  return isTablet ? tabletLineHeight : mobileLineHeight;
 };
 
 export const responsiveFontSize = (mobileFontSize: number) => {
