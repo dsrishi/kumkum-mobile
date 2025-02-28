@@ -67,6 +67,11 @@ const ChatMainListItem: FC<Props> = ({
     countText,
     whiteLine,
   } = styles();
+
+  const deleted = chatItem?.partner?.deleted ? true : false;
+  const isBlocked = chatItem?.chat?.isBlocked ? true : false;
+  const isShowTime = deleted ? false : isBlocked ? false : true;
+
   return (
     <View style={container}>
       <TouchableOpacity
@@ -107,7 +112,7 @@ const ChatMainListItem: FC<Props> = ({
               : lastMessage?.lastMessage || chatItem?.chat?.lastMessage}
           </Text>
         </View>
-        {(!chatItem?.partner?.deleted || !chatItem?.chat?.isBlocked) && (
+        {isShowTime && (
           <View style={timeAndCountWrapper}>
             {(lastMessage?.lastMessageTime || defaultLastMessageTime) && (
               <Text style={timeText}>
@@ -116,7 +121,7 @@ const ChatMainListItem: FC<Props> = ({
                 )}
               </Text>
             )}
-            {(!chatItem?.partner?.deleted || !chatItem?.chat?.isBlocked) &&
+            {
               unreadCount > 0 && (
                 <View style={countTextView}>
                   <Text style={countText}>{unreadCount || 0}</Text>
