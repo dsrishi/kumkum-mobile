@@ -149,6 +149,8 @@ export type CommonDetailsType = {
   girlAge: number;
   girlBirthDate: string;
   boyAge: number;
+  girlGender?: string;
+  boyGender?: string;
 };
 
 export type HoroscopePersonDetailsType = {
@@ -156,6 +158,7 @@ export type HoroscopePersonDetailsType = {
   longitude: string;
   birthDateTime: string;
   birthPlace: string;
+  gender?: string;
 };
 
 export type PlanetPositionsType = {

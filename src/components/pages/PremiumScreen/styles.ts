@@ -41,9 +41,10 @@ export default (selectedTab: string): Styles =>
   StyleSheet.create({
     container: {
       backgroundColor: Colors.primary900,
-      flex: 1,
+      // flex: 1,
       paddingTop: Platform.OS === "ios" ? "10%" : "8%",
       paddingBottom: "5%",
+      height: "100%",
     },
     gradientView: {
       justifyContent: "center",
@@ -52,6 +53,7 @@ export default (selectedTab: string): Styles =>
     innerGradientView: {
       width: "100%",
       height: "100%",
+      justifyContent: "space-between",
     },
     topGradientView: {
       flex: 1,
@@ -77,10 +79,10 @@ export default (selectedTab: string): Styles =>
       textAlign: "center",
     },
     innerContainer: {
-      paddingTop: 40,
-      paddingHorizontal: 4.5,
+      // paddingTop: 40,
+      // paddingHorizontal: 4.5,
       borderRadius: 15,
-      width: "90%", // Better for most screens
+      width: "100%", // Better for most screens
       alignSelf: "center",
       zIndex: 1,
     },
@@ -88,7 +90,7 @@ export default (selectedTab: string): Styles =>
       flexDirection: "row",
       justifyContent: "space-between",
       borderRadius: 10,
-      padding: 4,
+      // padding: 4,
     },
     tab: {
       flex: 1,
@@ -119,8 +121,8 @@ export default (selectedTab: string): Styles =>
       lineHeight: LineHeight.lineHeightSmall,
     },
     tabContentContainer: {
-      paddingRight: 25.8,
-      paddingLeft: 26,
+      // paddingRight: 25.8,
+      // paddingLeft: 26,
       borderBottomLeftRadius: 10,
       borderBottomRightRadius: 10,
       borderTopRightRadius: selectedTab === "Free" ? 10 : 0,

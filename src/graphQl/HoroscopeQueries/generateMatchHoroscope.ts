@@ -13,6 +13,8 @@ export const GET_GENERATED_MATCH_HOROSCOPE = gql(`
                     girlAge
                     girlBirthDate
                     boyAge
+                    girlGender
+                    boyGender
                 }
                 boySVG
                 girlSVG
