@@ -7,7 +7,7 @@ import styles from "./styles";
 interface Props {
   message: string;
   isUser: boolean;
-  partnerImage: string;
+  // partnerImage: string;
   isRead?: boolean;
   type?: string;
   isReadShow?: boolean;
@@ -17,7 +17,7 @@ interface Props {
 const ChatText: FC<Props> = ({
   message,
   isUser,
-  partnerImage,
+  // partnerImage,
   isRead,
   type = "TEXT",
   isReadShow,
@@ -37,7 +37,7 @@ const ChatText: FC<Props> = ({
     <View style={container}>
       {!isUser ? (
         <View style={chatWrapper}>
-          <Image
+          {/* <Image
             style={image}
             source={
               deleted
@@ -48,7 +48,7 @@ const ChatText: FC<Props> = ({
                     },
                   ]
             }
-          />
+          /> */}
           <View style={chatTextWrapper}>
             {type === "IMAGE" ? (
               <Image

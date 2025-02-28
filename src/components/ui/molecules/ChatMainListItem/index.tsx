@@ -19,7 +19,6 @@ const ChatMainListItem: FC<Props> = ({
   lastMessage,
   navigateToChatScreen,
 }) => {
-  
   const [defaultLastMessageTime, setDefaultLastMessageTime] =
     useState<string>();
   const fetchLastMessageSentTime = async () => {
@@ -75,42 +74,56 @@ const ChatMainListItem: FC<Props> = ({
         onPress={() => {
           navigateToChatScreen(chatItem);
         }}
+        disabled={chatItem?.chat?.isBlocked ? true : false}
       >
         <View style={imageWrapper}>
           <Image
             style={image}
-            source={chatItem?.partner?.deleted ? require("../../../../assets/blankUser.png") : [
-              {
-                uri:
-                  String(
-                    chatItem?.partner?.profile_pictures[
-                      chatItem?.partner?.profile_pictures?.length - 1
-                    ].blobUrl
-                  ) || "",
-              },
-            ]}
+            source={
+              chatItem?.partner?.deleted || chatItem?.chat?.isBlocked
+                ? require("../../../../assets/blankUser.png")
+                : [
+                    {
+                      uri:
+                        String(
+                          chatItem?.partner?.profile_pictures[
+                            chatItem?.partner?.profile_pictures?.length - 1
+                          ].blobUrl
+                        ) || "",
+                    },
+                  ]
+            }
           />
         </View>
         <View style={textWrapper}>
-          <Text style={nameText}>{chatItem?.partner?.deleted ? "User Deleted" : chatItem?.partner?.displayName}</Text>
+          <Text style={nameText}>
+            {chatItem?.partner?.deleted
+              ? "User Deleted"
+              : chatItem?.partner?.displayName}
+          </Text>
           <Text style={messageText}>
-            {lastMessage?.lastMessage || chatItem?.chat?.lastMessage}
+            {chatItem?.chat?.isBlocked
+              ? "Chat is not available"
+              : lastMessage?.lastMessage || chatItem?.chat?.lastMessage}
           </Text>
         </View>
-        <View style={timeAndCountWrapper}>
-          {(lastMessage?.lastMessageTime || defaultLastMessageTime) && (
-            <Text style={timeText}>
-              {convertDateToMinutes(
-                lastMessage?.lastMessageTime || defaultLastMessageTime || ""
+        {(!chatItem?.partner?.deleted || !chatItem?.chat?.isBlocked) && (
+          <View style={timeAndCountWrapper}>
+            {(lastMessage?.lastMessageTime || defaultLastMessageTime) && (
+              <Text style={timeText}>
+                {convertDateToMinutes(
+                  lastMessage?.lastMessageTime || defaultLastMessageTime || ""
+                )}
+              </Text>
+            )}
+            {(!chatItem?.partner?.deleted || !chatItem?.chat?.isBlocked) &&
+              unreadCount > 0 && (
+                <View style={countTextView}>
+                  <Text style={countText}>{unreadCount || 0}</Text>
+                </View>
               )}
-            </Text>
-          )}
-          {unreadCount > 0 && (
-            <View style={countTextView}>
-              <Text style={countText}>{unreadCount || 0}</Text>
-            </View>
-          )}
-        </View>
+          </View>
+        )}
       </TouchableOpacity>
       <View style={whiteLine}></View>
     </View>

@@ -318,6 +318,7 @@ export type ReqUserInfo = {
 export type Chat = {
   id: String;
   lastMessage: String;
+  isBlocked: Boolean;
 };
 
 export type ChatResponseDTO = {
@@ -431,4 +432,13 @@ export enum Screens {
   BioShareDetailsScreen = "BioShareDetailsScreen",
   ConfirmBioScreen = "ConfirmBioScreen",
   MainProfileScreen = "MainProfileScreen",
+}
+
+export enum ReportEnum {
+  CHILD_SAFETY_CONCERNS = 'CHILD_SAFETY_CONCERNS',
+  HARASSMENT_OR_INAPPROPRIATE = 'HARASSMENT_OR_INAPPROPRIATE',
+  FAKE_PROFILE_OR_MISREPRESENTATION = 'FAKE_PROFILE_OR_MISREPRESENTATION',
+  INTELLECTUAL_PROPERTY_VIOLATION = 'INTELLECTUAL_PROPERTY_VIOLATION',
+  SPAM = 'SPAM',
+  OTHER = 'OTHER',
 }

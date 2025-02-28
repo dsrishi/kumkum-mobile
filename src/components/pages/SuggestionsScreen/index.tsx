@@ -23,10 +23,12 @@ import {
   MatchProfileDataType,
   MatchProfileResponseType,
   ProfilePictureType,
+  ReportEnum,
   Screens,
 } from "../../../dataTypes";
 import React, { FC, useCallback, useEffect, useRef, useState } from "react";
 import {
+  addBlockReason,
   addInteraction,
   getCurrentScreen,
   getFilteredValues,
@@ -387,50 +389,6 @@ const SuggestionsScreen: FC = () => {
     }
   };
 
-  const [
-    interaction,
-    { loading, data: interactionData, error: interactionError, reset },
-  ] = useGqlMutation(CREATE_INTERACTION);
-
-  const handleBlockUser = async (
-    userId: string,
-    matchedPercentage: number,
-    reason: string
-  ) => {
-    try {
-      if (!loading && !interactionError) {
-        const variables = {
-          createInteractionInput: {
-            partnerId: userId,
-            interactionType: InteractionType.SUPER_DISLIKE,
-            matchedPercentage: matchedPercentage,
-          },
-        };
-        await interaction({
-          variables,
-        }).then(async (res) => {
-          if (res?.data && res?.data?.createInteraction?.success) {
-            const { error } = await updateBlockReasonByUserId(userId, reason);
-            if (error) {
-              console.log("Error in updating block reason", error);
-            } else {
-              toast.show("User Blocked Successfully", {
-                type: "success",
-              });
-              handleSwipe(currentIndex.current);
-            }
-          } else {
-            toast.show("Something went wrong!, try again later", {
-              type: "danger",
-            });
-          }
-        });
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
   // const renderCard: ListRenderItem<MatchProfileDataType> = ({
   //   item,
   //   index,
@@ -471,15 +429,15 @@ const SuggestionsScreen: FC = () => {
     item,
     index,
   }) => {
-    if (loading) {
-      return (
-        <View
-          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
-        >
-          <ActivityIndicator size="large" color={Colors.primary1000} />
-        </View>
-      );
-    }
+    // if (loading) {
+    //   return (
+    //     <View
+    //       style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+    //     >
+    //       <ActivityIndicator size="large" color={Colors.primary1000} />
+    //     </View>
+    //   );
+    // }
 
     // Get next item for stacked view
     const nextItem = MatchProfileResponseType?.matchProfile?.data[index + 1];
@@ -517,7 +475,7 @@ const SuggestionsScreen: FC = () => {
               onPressHoroscope={navigateToProfileHoroscopeScreen}
               onPressViewMore={navigateToProfileDetails}
               navigateToMatchScreen={navigateToMatchScreen}
-              onBlockUser={handleBlockUser}
+              // onReportUser={handleReportUser}
               hideEmoji={true}
               isLoading={false}
               // disabled={true}
@@ -531,7 +489,7 @@ const SuggestionsScreen: FC = () => {
           onPressHoroscope={navigateToProfileHoroscopeScreen}
           onPressViewMore={navigateToProfileDetails}
           navigateToMatchScreen={navigateToMatchScreen}
-          onBlockUser={handleBlockUser}
+          // onReportUser={handleReportUser}
           isLoading={isCardLoading}
         />
       </View>

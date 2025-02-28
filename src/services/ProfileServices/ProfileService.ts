@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { decode } from "base64-arraybuffer";
 import { nanoid } from "nanoid/non-secure";
 import { supabase } from "../../api/Supabase";
-import { NotificationType, Screens } from "../../dataTypes";
+import { NotificationType, ReportEnum, Screens } from "../../dataTypes";
 
 //-----------------Insert Functions-------------------//
 
@@ -630,14 +630,69 @@ export const findEmailIsExistOrNot = async (value: string) => {
   }
 };
 
+export const addBlockReason = async (reportedId: string, description: string, reason: ReportEnum) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+
+  // First check if a report already exists
+  const { data: existingReport } = await supabase
+    .from("profile_reports")
+    .select()
+    .eq("reporter_profile_id", getUserToken)
+    .eq("reported_profile_id", reportedId)
+  
+
+  if (existingReport && existingReport.length > 0) {
+    // Update existing report
+    const { data, error } = await supabase
+      .from("profile_reports")
+      .update({
+        description:  description || null,
+        reason: reason,
+      })
+      .eq("reporter_profile_id", getUserToken)
+      .eq("reported_profile_id", reportedId)
+      .select();
+
+    return { data, error };
+  } else {
+    // Create new report
+    const { data, error } = await supabase
+      .from("profile_reports")
+      .insert({
+        description: description || null,
+        reason: reason,
+        reported_profile_id: reportedId,
+        reporter_profile_id: getUserToken,
+      })
+      .select();
+
+    return { data, error };
+  }
+};
+
 export const updateBlockReasonByUserId = async (
-  userId: string,
+  partnerId: string,
   value: string
 ) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+
   const { data, error } = await supabase
-    .from("profiles")
-    .update({ blockReason: value })
-    .eq("id", userId)
+    .from("interactions")
+    .update({ blockReason: value, isBlocked: true })
+    .eq("userId", getUserToken)
+    .eq("partnerId", partnerId)
+    .select();
+
+  return { data, error };
+};
+
+export const updateBlockUser = async (partnerId: string, value: boolean) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("interactions")
+    .update({ isBlocked: value })
+    .eq("userId", getUserToken)
+    .eq("partnerId", partnerId)
     .select();
 
   return { data, error };

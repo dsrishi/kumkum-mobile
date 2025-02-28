@@ -34,7 +34,7 @@ export default (): Styles =>
       fontWeight: "400",
       lineHeight: LineHeight.lineHeightSmall,
       alignSelf: "center",
-      paddingTop: 40,
+      paddingTop: 20,
       textAlign: "center",
       paddingHorizontal: 20,
     },

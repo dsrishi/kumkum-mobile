@@ -425,7 +425,7 @@ const SettingsScreen: FC = () => {
                 <Text style={subHeading}>Account Settings</Text>
                 <View style={accountItemWrapper}>
                   <View style={accountItemTitleWrapper}>
-                    <Text style={logOutText}>Blocked Users</Text>
+                    <Text style={logOutText}>Unmatched Users</Text>
                   </View>
                   <View style={accountItemIconWrapper}>
                     <TouchableOpacity

@@ -23,6 +23,7 @@ import {
   LocationType,
   MatchProfileDataType,
   ProfilePictureType,
+  ReportEnum,
 } from "../../../../dataTypes";
 
 import { CREATE_INTERACTION } from "../../../../graphQl/MatchQueries/createInteraction";
@@ -40,6 +41,7 @@ import React from "react";
 import { ActivityIndicator, RadioButton, Text } from "react-native-paper";
 import { calculateAge } from "../../../../helpers/Utils/Utils";
 import {
+  addBlockReason,
   getMarital,
   getProfilePictureById,
   getSuggsesstionMarital,
@@ -55,18 +57,18 @@ import WarningModal from "../WarningModal";
 import IconF from "react-native-vector-icons/Feather";
 import DTextInput from "../../atoms/DTextInput";
 import { useGlobalContext } from "../../../../context/globalStore";
-
+import { useToast } from "react-native-toast-notifications";
 interface Props {
   item: MatchProfileDataType;
   onSwipe: () => void;
   onPressHoroscope: () => void;
   onPressViewMore: (profileImages: ProfilePictureType[]) => void;
   navigateToMatchScreen: (partnerId: string, percentage: number) => void;
-  onBlockUser?: (
-    userId: string,
-    matchedPercentage: number,
-    reason: string
-  ) => void;
+  // onReportUser?: (
+  //   userId: string,
+  //   reportDescription: string,
+  //   reason: ReportEnum
+  // ) => void;
   hideEmoji?: boolean;
   isLoading: boolean;
 }
@@ -77,10 +79,11 @@ const MainProfilePreviewCard: FC<Props> = ({
   onPressHoroscope,
   onPressViewMore,
   navigateToMatchScreen,
-  onBlockUser,
+  // onReportUser,
   hideEmoji = false,
   isLoading,
 }) => {
+  const toast = useToast();
   const { profileData } = useGlobalContext();
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []
@@ -322,7 +325,16 @@ const MainProfilePreviewCard: FC<Props> = ({
 
   const [location, setLocation] = useState<string>("");
   const [maritalStatus, setMaritalStatus] = useState<string>("");
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState<ReportEnum | null>(null);
+  const [reportDescription, setReportDescription] = useState("");
+  const [checked, setChecked] = useState("");
+
+  const onCloseReport = () => {
+    setBlockModalVisible(false);
+    setReason(null);
+    setReportDescription("");
+    setChecked("");
+  }
 
   type DetailItem = {
     icon: JSX.Element;
@@ -466,7 +478,36 @@ const MainProfilePreviewCard: FC<Props> = ({
     ));
   };
 
-  const [checked, setChecked] = useState("");
+  const handleReportUser = async () => {
+    try {
+
+      if (!reason) {
+        toast.show("Please select a reason to report", {
+          type: "error",
+        });
+        return;
+      }
+
+      if (reason === ReportEnum.OTHER && !reportDescription) {
+        toast.show("Please describe the reason to report", {
+          type: "error",
+        });
+        return;
+      }
+
+      const { error } = await addBlockReason(item?.profile?.id,reportDescription, reason!);
+      if (error) {
+        console.log("Error in updating block reason", error);
+      } else {
+        onCloseReport();
+        toast.show("User Reported Successfully", {
+          type: "success",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   const reasonInputText = (
     <View
@@ -488,7 +529,8 @@ const MainProfilePreviewCard: FC<Props> = ({
           status={checked === "child_safety_concerns" ? "checked" : "unchecked"}
           onPress={() => {
             setChecked("child_safety_concerns");
-            setReason("Child safety concerns");
+            setReason(ReportEnum.CHILD_SAFETY_CONCERNS);
+            setReportDescription("Child safety concerns");
           }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
@@ -522,7 +564,8 @@ const MainProfilePreviewCard: FC<Props> = ({
           }
           onPress={() => {
             setChecked("harassment_or_inappropriate_behavior");
-            setReason("Harassment or Inappropriate behavior");
+            setReason(ReportEnum.HARASSMENT_OR_INAPPROPRIATE);
+            setReportDescription("Harassment or Inappropriate behavior");
           }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
@@ -556,7 +599,8 @@ const MainProfilePreviewCard: FC<Props> = ({
           }
           onPress={() => {
             setChecked("fake_profiles_or_misrepresentation");
-            setReason("Fake profiles or misrepresentation");
+            setReason(ReportEnum.FAKE_PROFILE_OR_MISREPRESENTATION);
+            setReportDescription("Fake profiles or misrepresentation");
           }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
@@ -582,11 +626,12 @@ const MainProfilePreviewCard: FC<Props> = ({
         }}
       >
         <RadioButton.Android
-          value="others"
-          status={checked === "others" ? "checked" : "unchecked"}
+          value="other"
+          status={checked === "other" ? "checked" : "unchecked"}
           onPress={() => {
-            setChecked("others");
-            setReason("");
+            setChecked("other");
+            setReportDescription("");
+            setReason(ReportEnum.OTHER);
           }}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
@@ -606,11 +651,11 @@ const MainProfilePreviewCard: FC<Props> = ({
         </Text>
       </View>
 
-      {checked === "others" && (
+      {checked === "other" && (
         <DTextInput
-          placeholder="Reason"
-          value={reason}
-          onChangeText={(text) => setReason(text)}
+          placeholder="Describe the reason"
+          value={reportDescription}
+          onChangeText={(text) => setReportDescription(text)}
           placeholderTextColor={Colors.primary600}
         />
       )}
@@ -850,23 +895,22 @@ const MainProfilePreviewCard: FC<Props> = ({
       )}
       <WarningModal
         visible={blockModalVisible}
-        hideModal={() => {
-          setBlockModalVisible(false);
-          setReason("");
-        }}
-        onPressButton={() => {
-          if (onBlockUser) {
-            onBlockUser(item?.profile?.id, item?.percentage, reason);
-          }
-        }}
+        hideModal={onCloseReport}
+        // onPressButton={() => {
+        //   if (onReportUser) {
+        //     onReportUser(item?.profile?.id, reportDescription, reason!);
+        //   }
+        // }}
+        onPressButton={handleReportUser}
         title="Report User"
-        descriptionValue="Are you sure you want to block and report this user? This action cannot be undone."
-        buttonTitle="Block & Report"
+        descriptionValue="Are you sure you want to report this user? This action cannot be undone."
+        buttonTitle="Report"
         buttonSize="small"
         skipTextEnabled={true}
         skipTextValue="Cancel"
         extra={reasonInputText}
-        onPressSkip={() => setBlockModalVisible(false)}
+        onPressSkip={onCloseReport}
+        disableAutoCloseWhenButtonPressed={true}
       />
     </>
   );
