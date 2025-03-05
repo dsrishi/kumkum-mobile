@@ -283,19 +283,19 @@ const ChatScreen: FC = () => {
     };
   }, []);
 
-  // useEffect(() => {
-  //   console.log("LOGTEST:isPartnerOnline", isPartnerOnline);
-  //   if (isPartnerOnline && messages?.length > 0) {
-  //     setMessages(
-  //       messages?.map((message) => {
-  //         if (message.profileId === chatRoomDetails.partner.id) {
-  //           return { ...message, isRead: true };
-  //         }
-  //         return message;
-  //       })
-  //     );
-  //   }
-  // }, [isPartnerOnline,JSON.stringify(messages)]);
+  useEffect(() => {
+    console.log("LOGTEST:isPartnerOnline", isPartnerOnline);
+    if (isPartnerOnline && messages?.length > 0) {
+      setMessages(
+        messages?.map((message) => {
+          if (message.profileId === chatRoomDetails.partner.id) {
+            return { ...message, isRead: true };
+          }
+          return message;
+        })
+      );
+    }
+  }, [isPartnerOnline,JSON.stringify(messages)]);
 
   const sendChatMessage = async (message: string, type: "TEXT" | "IMAGE") => {
     // Send chat messages
