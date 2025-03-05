@@ -170,19 +170,18 @@ const ChatScreen: FC = () => {
           (presenceState[presenceKey[1]] as any[])?.[0]?.chatId ===
           chatRoomDetails?.chatId?.toString();
 
-
-        console.log(
-          "LOGTEST:isPartner",
-          isPartner,
-          presenceKey[0],
-          chatRoomDetails.partner.id
-        );
-        console.log(
-          "LOGTEST:isChat",
-          isChat,
-          (presenceState[presenceKey[1]] as any[])?.[0]?.chatId,
-          chatRoomDetails?.chatId
-        );
+        // console.log(
+        //   "LOGTEST:isPartner",
+        //   isPartner,
+        //   presenceKey[0],
+        //   chatRoomDetails.partner.id
+        // );
+        // console.log(
+        //   "LOGTEST:isChat",
+        //   isChat,
+        //   (presenceState[presenceKey[1]] as any[])?.[0]?.chatId,
+        //   chatRoomDetails?.chatId
+        // );
         const isOnline = isPartner && isChat ? true : false;
 
         setIsPartnerOnline(isOnline);
@@ -214,9 +213,7 @@ const ChatScreen: FC = () => {
         // // if (joiningUser && isChat) {
         // //   setIsPartnerOnline(true);
         // // }
-
         // const isOnline = joiningUser && isChat ? true : false;
-        
         // console.log(
         //   "LOGTEST:isPartner2",
         //   joiningUser,
@@ -284,18 +281,17 @@ const ChatScreen: FC = () => {
   }, []);
 
   useEffect(() => {
-    console.log("LOGTEST:isPartnerOnline", isPartnerOnline);
-    if (isPartnerOnline && messages?.length > 0) {
-      setMessages(
-        messages?.map((message) => {
-          if (message.profileId === chatRoomDetails.partner.id) {
-            return { ...message, isRead: true };
+    if (isPartnerOnline) {
+      setMessages((prev) =>
+        prev?.map((message) => {
+          if (!message?.isRead) {
+            message.isRead = true;
           }
           return message;
         })
       );
     }
-  }, [isPartnerOnline,JSON.stringify(messages)]);
+  }, [isPartnerOnline]);
 
   const sendChatMessage = async (message: string, type: "TEXT" | "IMAGE") => {
     // Send chat messages
@@ -304,7 +300,6 @@ const ChatScreen: FC = () => {
       return;
     }
 
-    console.log("LOGTEST:isPartnerOnline", isPartnerOnline);
     await createChatMessage(
       userId,
       String(chatRoomDetails?.chatId),
