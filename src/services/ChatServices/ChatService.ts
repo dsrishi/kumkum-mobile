@@ -100,7 +100,8 @@ export const createChatMessage = async (
   reqUser: string,
   chatId: string,
   message: string,
-  type: "TEXT" | "IMAGE"
+  type: "TEXT" | "IMAGE",
+  isRead: boolean,
 ) => {
   try {
     const { data, error } = await supabase
@@ -111,6 +112,7 @@ export const createChatMessage = async (
           chatId: chatId,
           message: message,
           timestamp: new Date(),
+          isRead: isRead,
           type: type,
         },
       ])

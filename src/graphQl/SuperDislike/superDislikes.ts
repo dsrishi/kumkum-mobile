@@ -1,8 +1,9 @@
 import { gql } from "@apollo/client";
 
-export const SUPER_DISLIKES = gql(`
+export const SUPER_DISLIKES = (blocked: boolean) =>
+  gql(`
     query{ 
-        superDislikes{
+        superDislikes(blocked: ${blocked}) {
             message
             data {
                 id
@@ -12,6 +13,7 @@ export const SUPER_DISLIKES = gql(`
                 score
                 profilePercentage
                 matchPercentage
+                chatId
             }
         }
     }        

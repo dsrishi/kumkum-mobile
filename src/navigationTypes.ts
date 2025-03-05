@@ -236,6 +236,7 @@ export type CreateProfileStackParamList = {
   [ScreenNames.AccountSettingsScreen]:
     | {
         isUnmatched: boolean;
+        blocked : boolean | undefined;
       }
     | undefined;
   [ScreenNames.ChangePasswordScreen]:

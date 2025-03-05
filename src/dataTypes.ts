@@ -354,6 +354,7 @@ export type ChatMessage = {
   createdBy: string;
   createdOn: string;
   id: string;
+  isRead: boolean;
   message: string;
   profileId: string;
   timestamp: string;

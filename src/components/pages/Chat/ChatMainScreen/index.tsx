@@ -36,9 +36,11 @@ import {
   FontSize,
   LineHeight,
 } from "../../../../../globalStyles";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 const ChatMainScreen: FC = () => {
-  const [profileData, setProfileData] = useState<MainProfileType[]>([]);
+  const {profileData} = useGlobalContext()
+  // const [profileData, setProfileData] = useState<MainProfileType[]>([]);
   const [chatList, setChatList] = useState<ChatRoom[]>([]);
   const [chatIdList, setChatIdList] = useState<String[]>([]);
   const [unreadMessagesCount, setUnreadMessagesCount] =
@@ -85,39 +87,40 @@ const ChatMainScreen: FC = () => {
   const fetchSavedChatRooms = async () => {
     setIsLoading(true);
     try {
-      const res = await getProfileData();
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        setProfileData(res.data || []);
-        if (res.data && res.data.length > 0) {
-          const result = await getChatRooms(res.data[0].id);
-          setChatList(result?.data || []);
+      // const res = await getProfileData();
+      // if (res.error) {
+      //   console.log("Error", res.error);
+      // } else {
+      //   setProfileData(res.data || []);
+        
+      // }
+      if (profileData && profileData?.length > 0 && profileData[0]?.id) {
+        const result = await getChatRooms(profileData[0]?.id);
+        setChatList(result?.data || []);
 
-          // Subscribe to real-time changes on chat_users table
-          const channel = supabase
-            .channel("chat_users_changes")
-            .on(
-              "postgres_changes",
-              {
-                event: "*", // Listen to all events (INSERT, UPDATE, DELETE)
-                schema: "public",
-                table: "chat_users",
-                filter: `profileId=eq.${res.data[0].id}`, // Filter for current user's chats
-              },
-              async () => {
-                // Fetch updated chat rooms when changes occur
-                const updatedResult = await getChatRooms(res.data[0].id);
-                setChatList(updatedResult?.data || []);
-              }
-            )
-            .subscribe();
+        // Subscribe to real-time changes on chat_users table
+        const channel = supabase
+          .channel("chat_users_changes")
+          .on(
+            "postgres_changes",
+            {
+              event: "*", // Listen to all events (INSERT, UPDATE, DELETE)
+              schema: "public",
+              table: "chat_users",
+              filter: `profileId=eq.${profileData[0]?.id}`, // Filter for current user's chats
+            },
+            async () => {
+              // Fetch updated chat rooms when changes occur
+              const updatedResult = await getChatRooms(profileData[0]?.id);
+              setChatList(updatedResult?.data || []);
+            }
+          )
+          .subscribe();
 
-          // Clean up subscription when component unmounts
-          return () => {
-            supabase.removeChannel(channel);
-          };
-        }
+        // Clean up subscription when component unmounts
+        return () => {
+          supabase.removeChannel(channel);
+        };
       }
     } catch (error) {
       console.log("Error fetching chat rooms:", error);

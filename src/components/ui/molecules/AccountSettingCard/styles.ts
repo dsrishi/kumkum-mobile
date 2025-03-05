@@ -53,7 +53,7 @@ export default (): Styles =>
     },
     cardNameText: {
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeMediumLarge,
+      fontSize: FontSize.sizeMedium,
       color: Colors.primary300,
       fontWeight: "700",
       lineHeight: LineHeight.lineHeightSmall,
@@ -65,7 +65,7 @@ export default (): Styles =>
       color: Colors.primary300,
       fontWeight: "300",
       lineHeight: LineHeight.lineHeightXXS,
-      padding: 5,
+      paddingVertical: 5,
     },
     cardPercentageText: {
       fontFamily: FontFamily.interRegular,
@@ -80,7 +80,7 @@ export default (): Styles =>
       flexDirection: "row",
       alignSelf: "center",
       bottom: 10,
-      paddingLeft: 10,
+      gap:20,
     },
     percentageTextWrapper: {
       position: "absolute",

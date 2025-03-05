@@ -178,9 +178,13 @@ const SettingsScreen: FC = () => {
     }
   };
 
-  const openAccountSettings = (isUnmatched: boolean) => () => {
-    navigation.navigate(ScreenNames.AccountSettingsScreen, { isUnmatched });
-  };
+  const openAccountSettings =
+    (isUnmatched: boolean, blocked?: boolean) => () => {
+      navigation.navigate(ScreenNames.AccountSettingsScreen, {
+        isUnmatched,
+        blocked: blocked ? blocked : false,
+      });
+    };
 
   const navigateChangePassword = () => {
     navigation.navigate(ScreenNames.ChangePasswordScreen, {
@@ -456,6 +460,32 @@ const SettingsScreen: FC = () => {
                       onPress={
                         isPremium
                           ? openAccountSettings(false)
+                          : () => setOpenPremiumModal(!isPremium)
+                      }
+                    >
+                      <IconF
+                        style={{
+                          padding: 11,
+                          alignSelf: "center",
+                        }}
+                        name={"arrow-up-right"}
+                        size={23}
+                        color={Colors.primary000}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>Blocked Profiles</Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <TouchableOpacity
+                      style={primaryIconWrapper}
+                      onPress={
+                        isPremium
+                          ? openAccountSettings(false, true)
                           : () => setOpenPremiumModal(!isPremium)
                       }
                     >

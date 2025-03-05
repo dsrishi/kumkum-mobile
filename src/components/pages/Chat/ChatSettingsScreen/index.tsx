@@ -493,10 +493,11 @@ const ChatSettingsScreen: FC = () => {
           </View>
           <Text style={profileNameText}>{chatDetails.partner.displayName}</Text>
         </View>
-        <View style={{ flex: 6, marginTop: 140 }}>
+        <View style={{ flex: 6, marginTop: 60 }}>
           <ScrollView
             showsVerticalScrollIndicator={false}
-            style={{ bottom: 80 }}
+            contentContainerStyle={{ flexGrow: 1 }}
+          
           >
             <View style={profileDetailsSection}>
               <ProfileDetailsSection

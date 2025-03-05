@@ -41,6 +41,7 @@ import { UNMATCHED } from "../../../graphQl/UnmatchedUser/unMatches";
 import { useToast } from "react-native-toast-notifications";
 import ProfilePreviewModal from "../../ui/organisms/ProfilePreviewModal";
 import IconF from "react-native-vector-icons/Feather";
+import { updateChatBlocked } from "../../../services/ChatServices/ChatService";
 
 const AccountSettingsScreen: FC = () => {
   const navigation =
@@ -54,7 +55,10 @@ const AccountSettingsScreen: FC = () => {
     useRoute<
       CreateProfileScreenProps<ScreenNames.AccountSettingsScreen>["route"]
     >();
-  const { isUnmatched } = route.params as { isUnmatched: boolean };
+  const { isUnmatched, blocked } = route.params as {
+    isUnmatched: boolean;
+    blocked: boolean | undefined;
+  };
   const [userData, setUserDate] = useState<MainProfileType[]>([]);
   const [userPreviewVisible, setUserPreviewVisible] = useState<boolean>(false);
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
@@ -65,7 +69,7 @@ const AccountSettingsScreen: FC = () => {
     data: response,
     loading: isLoading,
     refetch,
-  } = useGqlQuery(isUnmatched ? UNMATCHED : SUPER_DISLIKES);
+  } = useGqlQuery(isUnmatched ? UNMATCHED : SUPER_DISLIKES(blocked || false));
 
   const _response = isUnmatched ? response?.unMatches : response?.superDislikes;
 
@@ -105,9 +109,9 @@ const AccountSettingsScreen: FC = () => {
     setUserPreviewVisible(false);
   };
 
-  const onPress = async (id: string) => {
+  const onPress = async (partnerId: string,chatId: string) => {
     if (isUnmatched) {
-      const res = await updateUnmatched(id, false);
+      const res = await updateUnmatched(chatId, false);
       if (res.error) {
         toast.show("Something went wrong!", {
           type: "danger",
@@ -119,16 +123,32 @@ const AccountSettingsScreen: FC = () => {
         });
       }
     } else {
-      const res = await deleteInteractions(id);
-      if (res.error) {
-        toast.show("Something went wrong!", {
-          type: "danger",
-        });
-      } else {
-        refetch();
-        toast.show("Change is updated successfully", {
-          type: "success",
-        });
+      {
+        const res = await deleteInteractions(partnerId);
+        if (res.error) {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        } else {
+          if (blocked) {
+            const { success, message } = await updateChatBlocked(chatId!, false);
+            if (success) {
+              refetch();
+              toast.show("Change is updated successfully", {
+                type: "success",
+              });
+            } else {
+              toast.show(message, {
+                type: "danger",
+              });
+            }
+          } else {
+            refetch();
+            toast.show("Change is updated successfully", {
+              type: "success",
+            });
+          }
+        }
       }
     }
   };
@@ -179,13 +199,17 @@ const AccountSettingsScreen: FC = () => {
               <Text style={heading}>
                 {isUnmatched
                   ? "No Unmatched Users"
-                  : "No Profiles I didn’t want to see again"}{" "}
+                  : blocked
+                    ? "No Blocked Chat"
+                    : "No Profiles I didn’t want to see again"}{" "}
                 👀
               </Text>
               <Text style={subHeading}>
                 {isUnmatched
                   ? `You don't have any unmatched users.`
-                  : `You don't have any profiles you didn't want to see again.`}
+                  : blocked
+                    ? "You don't have any blocked chat."
+                    : `You don't have any profiles you didn't want to see again.`}
               </Text>
             </View>
           ) : (
@@ -193,12 +217,16 @@ const AccountSettingsScreen: FC = () => {
               <Text style={heading}>
                 {isUnmatched
                   ? `Unmatched Users`
-                  : `Profiles I didn’t want to see again`}
+                  : blocked
+                    ? "Blocked Chat"
+                    : `Profiles I didn’t want to see again`}
               </Text>
               <Text style={subHeading}>
                 {isUnmatched
                   ? `You've unmatched these Users during your chats.`
-                  : `You've Super Disliked these Users during browsing your profile suggestions.`}
+                  : blocked
+                    ? "You've blocked these Users during your chats."
+                    : `You've Super Disliked these Users during browsing your profile suggestions.`}
               </Text>
             </View>
           )}
@@ -234,7 +262,11 @@ const AccountSettingsScreen: FC = () => {
                       bio={profile.bio}
                       percentage={profile.profilePercentage}
                       btnTitle={
-                        isUnmatched ? "Revive Unmatch" : "Undo Super Dislike"
+                        isUnmatched
+                          ? "Revive Unmatch"
+                          : blocked
+                            ? "Unblock Chat"
+                            : "Undo Super Dislike"
                       }
                       onPress={onPress}
                       onViewMore={onViewMore}

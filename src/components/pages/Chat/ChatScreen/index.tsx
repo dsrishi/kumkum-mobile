@@ -78,6 +78,7 @@ const ChatScreen: FC = () => {
     useState<boolean>(true);
   const [chatUnmatched, setChatUnmatched] = useState<boolean>(false);
   const [chatIsBlocked, setChatIsBlocked] = useState<boolean>(false);
+  // const [isPartnerInChat, setIsPartnerInChat] = useState<boolean>(false);
 
   const fetchProfileSetting = async () => {
     const { data: unmatchData, success } = await getChatUnmatchedByChatId(
@@ -111,7 +112,7 @@ const ChatScreen: FC = () => {
 
   useEffect(() => {
     setUnreadMessagesAsRead(
-      chatRoomDetails?.partner?.id.toString(),
+      chatRoomDetails?.partner?.id?.toString(),
       String(chatRoomDetails?.chatId)
     );
   }, []);
@@ -129,7 +130,7 @@ const ChatScreen: FC = () => {
 
   const untrackPresence = async (channel: RealtimeChannel) => {
     const presenceTrackStatus = await channel.untrack();
-    console.log(presenceTrackStatus);
+    console.log("SUBSCRIBED", presenceTrackStatus);
   };
 
   const [isPartnerOnline, setIsPartnerOnline] = useState(false);
@@ -156,18 +157,79 @@ const ChatScreen: FC = () => {
       .on("presence", { event: "sync" }, () => {
         const presenceState = channelsMessage.presenceState();
         // Check if partner is in the presence state
-        const isOnline = Object.keys(presenceState).some((key) =>
-          presenceState[key].some(
-            (presence: any) => presence.user === chatRoomDetails.partner.id
-          )
+        // const isOnline = Object.keys(presenceState).some((key) =>
+        //   presenceState[key].some(
+        //     (presence: any) => presence.user === chatRoomDetails.partner.id
+        //   )
+        // );
+
+        const presenceKey = Object.keys(presenceState);
+        const isPartner =
+          presenceKey[0] === chatRoomDetails?.partner?.id?.toString();
+        const isChat =
+          (presenceState[presenceKey[1]] as any[])?.[0]?.chatId ===
+          chatRoomDetails?.chatId?.toString();
+
+
+        console.log(
+          "LOGTEST:isPartner",
+          isPartner,
+          presenceKey[0],
+          chatRoomDetails.partner.id
         );
+        console.log(
+          "LOGTEST:isChat",
+          isChat,
+          (presenceState[presenceKey[1]] as any[])?.[0]?.chatId,
+          chatRoomDetails?.chatId
+        );
+        const isOnline = isPartner && isChat ? true : false;
+
         setIsPartnerOnline(isOnline);
+
+        // Check if partner is specifically in this chat
+        // const isInChat = Object.keys(presenceState).some((key) =>
+        //   presenceState[key].some(
+        //     (presence: any) =>
+        //       presence.user === chatRoomDetails.partner.id &&
+        //       presence.chatId === chatRoomDetails?.chatId
+        //   )
+        // );
+
+        // const presenceKey = Object.keys(presenceState)
+        // const pat = presenceKey[0] === chatRoomDetails.partner.id;
+        // const ct = (presenceState[presenceKey[1]] as any[])?.[0]?.chatId === chatRoomDetails?.chatId
+        // console.log('LOGTEST:pat', pat, presenceKey[0], chatRoomDetails.partner.id);
+        // console.log('LOGTEST:ct', ct, (presenceState[presenceKey[1]] as any[])?.[0]?.chatId, chatRoomDetails?.chatId);
+        // const isInChat = pat && ct;
+        // console.log('LOGTEST:isInChat', isInChat);
+        // setIsPartnerInChat(isInChat);
       })
       .on("presence", { event: "join" }, ({ key, newPresences }) => {
-        const joiningUser = newPresences[0]?.user;
-        if (joiningUser === chatRoomDetails.partner.id) {
-          setIsPartnerOnline(true);
-        }
+        // console.log('LOGTEST:join', newPresences[0]);
+        // const joiningUser =
+        //   newPresences[0]?.user === chatRoomDetails.profileId;
+        // const isChat =
+        //   newPresences[0]?.chatId === chatRoomDetails?.chatId?.toString();
+        // // if (joiningUser && isChat) {
+        // //   setIsPartnerOnline(true);
+        // // }
+
+        // const isOnline = joiningUser && isChat ? true : false;
+        
+        // console.log(
+        //   "LOGTEST:isPartner2",
+        //   joiningUser,
+        //   newPresences[0]?.user,
+        //   chatRoomDetails.partner.id
+        // );
+        // console.log(
+        //   "LOGTEST:isChat2",
+        //   isChat,
+        //   newPresences[0]?.chatId,
+        //   chatRoomDetails?.chatId
+        // );
+        // setIsPartnerOnline(isOnline);
       })
       .on("presence", { event: "leave" }, ({ key, leftPresences }) => {
         const leavingUser = leftPresences[0]?.user;
@@ -182,11 +244,12 @@ const ChatScreen: FC = () => {
 
         const userStatus = {
           user: userId,
+          chatId: chatRoomDetails?.chatId?.toString(),
           online_at: new Date().toISOString(),
         };
 
         const presenceTrackStatus = await channelsMessage.track(userStatus);
-        console.log(presenceTrackStatus);
+        console.log("SUBSCRIBED", presenceTrackStatus);
       });
 
     return channelsMessage;
@@ -220,11 +283,19 @@ const ChatScreen: FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    if (messages) {
-      setAllMessagesAsRead(userId, String(chatRoomDetails?.chatId));
-    }
-  }, [messages]);
+  // useEffect(() => {
+  //   console.log("LOGTEST:isPartnerOnline", isPartnerOnline);
+  //   if (isPartnerOnline && messages?.length > 0) {
+  //     setMessages(
+  //       messages?.map((message) => {
+  //         if (message.profileId === chatRoomDetails.partner.id) {
+  //           return { ...message, isRead: true };
+  //         }
+  //         return message;
+  //       })
+  //     );
+  //   }
+  // }, [isPartnerOnline,JSON.stringify(messages)]);
 
   const sendChatMessage = async (message: string, type: "TEXT" | "IMAGE") => {
     // Send chat messages
@@ -232,11 +303,14 @@ const ChatScreen: FC = () => {
     if (!validate) {
       return;
     }
+
+    console.log("LOGTEST:isPartnerOnline", isPartnerOnline);
     await createChatMessage(
       userId,
       String(chatRoomDetails?.chatId),
       message,
-      type
+      type,
+      isPartnerOnline
     ).then((res) => {
       if (res?.success) {
         updateLastMessage(
@@ -274,7 +348,7 @@ const ChatScreen: FC = () => {
     navigation.navigate(ScreenNames.ChatSettingsScreen, {
       chatDetails: chatRoomDetails,
       unmatched: chatUnmatched,
-      isBlocked : chatIsBlocked
+      isBlocked: chatIsBlocked,
     });
   };
 

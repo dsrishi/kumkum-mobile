@@ -17,7 +17,7 @@ interface Props {
   bio: string;
   percentage: number;
   btnTitle: string;
-  onPress: (id: string) => void;
+  onPress: (partnerId: string, chatId: string) => void;
   onViewMore: (id: string) => void;
   isUnmatched: boolean;
 }
@@ -32,7 +32,7 @@ const AccountSettingCard: FC<Props> = ({
   btnTitle,
   onPress,
   onViewMore,
-  isUnmatched
+  isUnmatched,
 }) => {
   const {
     cardContainer,
@@ -77,40 +77,46 @@ const AccountSettingCard: FC<Props> = ({
           }}
         />
         <View style={cardTextWrapper}>
-        <View
+          <View
             style={{
-              flex: 0.6,
+              flexBasis: "55%",
               flexDirection: "column",
               alignSelf: "flex-start",
             }}
           >
-          <View
-            style={{
-              flexDirection: "row",
-              alignSelf: "flex-start",
-            }}
-          >
-            <Text style={cardNameText}>{displayName}</Text>
-            <Text style={cardYrsText}>{calculateAge(dateOfBirth)}yrs</Text>
+            <View
+              style={{
+                flexDirection: "row",
+                alignSelf: "flex-start",
+              }}
+            >
+              <Text style={cardNameText} numberOfLines={1} ellipsizeMode="tail">
+                {displayName}
+              </Text>
+              <Text style={cardYrsText}>{calculateAge(dateOfBirth)}yrs</Text>
+            </View>
+            <Text style={cardPercentageText}>
+              Profile Completion - {percentage}%
+            </Text>
           </View>
-          <Text style={cardPercentageText}>Profile Completion - {percentage}%</Text>
-          </View>
-          <View style={{ flex: 0.4, marginRight: 10, marginLeft:20 }}>
-          <DButton
-          title="View More"
-          size="small"
-          isPrimary
-          onPress={() => {
-            onViewMore(id);
-          }}
-        />
+          <View style={{ flexBasis: "35%" }}>
+            <DButton
+              title="View More"
+              size="small"
+              isPrimary
+              onPress={() => {
+                onViewMore(id);
+              }}
+            />
           </View>
         </View>
       </View>
       <View style={detailRowWrapper}>
         <View style={{ flexDirection: "row" }}>
           <Text>👋</Text>
-          <Text style={detailsText}>{bio?.length > 100 ? bio?.substring(0,100)+'....' : bio}</Text>
+          <Text style={detailsText}>
+            {bio?.length > 100 ? bio?.substring(0, 100) + "...." : bio}
+          </Text>
         </View>
       </View>
       <View style={{ marginVertical: 10, marginHorizontal: 10 }}>
@@ -118,7 +124,7 @@ const AccountSettingCard: FC<Props> = ({
           title={btnTitle}
           isPrimary
           onPress={() => {
-            onPress(isUnmatched && chatId ? chatId : id);
+            onPress(id, chatId!);
           }}
         />
       </View>
