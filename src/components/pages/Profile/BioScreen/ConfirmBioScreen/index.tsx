@@ -165,7 +165,6 @@ const ConfirmBioScreen: FC = () => {
           const data = await profilePercentage();
           setProfilePer(data!);
         }
-        setVisibleSuccessModal(true);
       }
     } catch (e) {
       console.log("Error", e);
@@ -173,6 +172,14 @@ const ConfirmBioScreen: FC = () => {
       setButtonLoading(false);
     }
   };
+
+  useFocusEffect(
+    useCallback(() => {
+      if (profilePer !== 0) {
+        setVisibleSuccessModal(true);
+      }
+    }, [profilePer])
+  );
 
   const fetchUploadPictures = async () => {
     await getUploadedPictures().then((res) => {
@@ -214,7 +221,6 @@ const ConfirmBioScreen: FC = () => {
     await updateSignUp(Screens.MainProfileScreen);
     const data = await profilePercentage();
     setProfilePer(data!);
-    setVisibleSuccessModal(true);
   };
 
   const {

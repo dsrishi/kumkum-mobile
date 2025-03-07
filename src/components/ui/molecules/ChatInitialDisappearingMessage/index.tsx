@@ -37,7 +37,7 @@ const ChatInitialDisappearingMessage: FC<Props> = ({
               Matches expire 24 hours after you've been matched.
             </Text>
           </View>
-          <View style={personalInfoView}>
+          {/* <View style={personalInfoView}>
             <View style={personalInfoInnerView}>
               <View style={personalInfoHeadingWrapper}>
                 <Text>⚠️</Text>
@@ -50,7 +50,7 @@ const ChatInitialDisappearingMessage: FC<Props> = ({
                 information with someone you don't know well.
               </Text>
             </View>
-          </View>
+          </View> */}
         </View>
       ) : (
         <View style={disappearingMsgView}>
