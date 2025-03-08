@@ -67,6 +67,7 @@ import { GlobalProvider } from "./src/context/globalStore";
 import ProfileModelHoroscopeScreen from "./src/components/pages/Profile/HoroscopeScreen/ProfileModelHoroscopeScreen";
 import NotificationScreen from "./src/components/pages/NotificationScreen";
 import { enableScreens } from "react-native-screens";
+import MediaGalleryScreen from "./src/components/pages/MediaGalleryScreen";
 enableScreens();
 const Stack = createNativeStackNavigator();
 
@@ -350,6 +351,12 @@ const App: FC = () => {
                   <Stack.Screen
                     name="NotificationScreen"
                     component={NotificationScreen}
+                    options={{ headerShown: false }}
+                  />
+
+                  <Stack.Screen
+                    name="MediaGalleryScreen"
+                    component={MediaGalleryScreen}
                     options={{ headerShown: false }}
                   />
                 </Stack.Navigator>

@@ -64,6 +64,7 @@ export enum ScreenNames {
   PremiumScreen = "PremiumScreen",
   FiltersScreen = "FiltersScreen",
   NotificationScreen = "NotificationScreen",
+  MediaGalleryScreen = "MediaGalleryScreen",
 }
 
 //Stack Parameter Lists
@@ -86,7 +87,7 @@ export type AuthStackParamList = {
   [ScreenNames.ResetPasswordScreen]: undefined;
   [ScreenNames.SelectEmailScreen]:
     | {
-        enteredEmail: string | undefined
+        enteredEmail: string | undefined;
         disabled?: boolean | undefined;
       }
     | undefined;
@@ -155,7 +156,7 @@ export type VerificationStackParamList = {
   [ScreenNames.VerifyEmailScreen]:
     | {
         selectedEmail: string | undefined;
-        disabled?: boolean | undefined
+        disabled?: boolean | undefined;
       }
     | undefined;
   [ScreenNames.SelectNumberScreen]:
@@ -236,7 +237,7 @@ export type CreateProfileStackParamList = {
   [ScreenNames.AccountSettingsScreen]:
     | {
         isUnmatched: boolean;
-        blocked : boolean | undefined;
+        blocked: boolean | undefined;
       }
     | undefined;
   [ScreenNames.ChangePasswordScreen]:
@@ -249,6 +250,13 @@ export type CreateProfileStackParamList = {
 };
 
 export type BottomNavigationStackParamList = {
+  [ScreenNames.MediaGalleryScreen]:
+    | {
+        chatId: string | undefined;
+        partnerId: string | undefined;
+        patnerName: string | undefined;
+      }
+    | undefined;
   [ScreenNames.LogInScreen]: undefined;
   [ScreenNames.MainProfileScreen]: undefined;
   [ScreenNames.SuggestionsScreen]: undefined;

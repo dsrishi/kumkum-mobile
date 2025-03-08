@@ -514,7 +514,15 @@ const ChatSettingsScreen: FC = () => {
                   </Text>
                 </View>
                 <View style={profileTaskIconWrapper}>
-                  <TouchableOpacity style={iconWrapper}>
+                  <TouchableOpacity style={iconWrapper} 
+                  onPress={() =>{
+                    navigation.navigate(ScreenNames.MediaGalleryScreen, {
+                      chatId: chatDetails?.chatId.toString(),
+                      partnerId: chatDetails?.partner?.id.toString(),
+                      patnerName: chatDetails?.partner?.displayName.toString(),
+                    });
+                  }}
+                  >
                     <IconF
                       name="arrow-up-right"
                       size={20}

@@ -84,6 +84,7 @@ const BottomChatFieldBar: FC<BottomChatFieldBarProps> = ({
             <TouchableOpacity
               onPress={() => {
                 setPermissionModalVisible(true);
+                Keyboard.dismiss();
               }}
               style={{ flexBasis: "4%", marginLeft: 10 }}
             >

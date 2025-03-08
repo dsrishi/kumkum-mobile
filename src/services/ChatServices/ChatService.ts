@@ -101,7 +101,7 @@ export const createChatMessage = async (
   chatId: string,
   message: string,
   type: "TEXT" | "IMAGE",
-  isRead: boolean,
+  isRead: boolean
 ) => {
   try {
     const { data, error } = await supabase
@@ -479,7 +479,6 @@ export const updateChatUnMatched = async (chatId: string, value: boolean) => {
   }
 };
 
-
 export const updateChatBlocked = async (chatId: string, value: boolean) => {
   try {
     const { data, error } = await supabase
@@ -509,6 +508,94 @@ export const updateChatBlocked = async (chatId: string, value: boolean) => {
       success: false,
       message: "An error occurred while updating chat block",
       data: null,
+    };
+  }
+};
+
+export const getChatAllMedia = async (
+  chatId: string,
+  options: {
+    page?: number;
+    limit?: number;
+    partnerId?: string | null;
+    filterType?: "SENT_BY" | "RECEIVED_BY" | "ALL";
+  } = {}
+) => {
+  // Default values
+  const page = options.page || 1;
+  const limit = options.limit || 20;
+  const filterType = options.filterType || "ALL";
+  const senderId = await AsyncStorage.getItem("user_token");
+  const partnerId = options.partnerId;
+
+  try {
+    // Calculate the start and end indices for pagination
+    const startIndex = (page - 1) * limit;
+    const endIndex = startIndex + limit - 1;
+
+    // Start building the query
+    let query = supabase
+      .from("chat_messages")
+      .select("id, message, profileId, timestamp", { count: "exact" })
+      .eq("chatId", chatId)
+      .eq("type", "IMAGE");
+
+    // Add filter by profileId if provided
+    if (filterType !== "ALL") {
+    
+      if (senderId && filterType === "SENT_BY") {
+        query = query.eq("profileId", senderId);
+      }
+
+      if (partnerId && filterType === "RECEIVED_BY") {
+        query = query.eq("profileId", partnerId);
+      }
+    }
+
+    // Add pagination and ordering
+    const { data, error, count } = await query
+      .order("timestamp", { ascending: false })
+      .range(startIndex, endIndex);
+
+    if (error) {
+      console.error("Error fetching chat media:", error);
+      return {
+        success: false,
+        message: "Failed to fetch chat media",
+        data: null,
+        pagination: {
+          totalCount: 0,
+          currentPage: page,
+          limit,
+          totalPages: 0,
+        },
+      };
+    }
+
+
+    return {
+      success: true,
+      message: "Chat media fetched successfully",
+      data,
+      pagination: {
+        totalCount: count || 0,
+        currentPage: page,
+        limit,
+        totalPages: count ? Math.ceil(count / limit) : 0,
+      },
+    };
+  } catch (error) {
+    console.error("Error getting chat media:", error);
+    return {
+      success: false,
+      message: "An error occurred while fetching chat media",
+      data: null,
+      pagination: {
+        totalCount: 0,
+        currentPage: page,
+        limit,
+        totalPages: 0,
+      },
     };
   }
 };
