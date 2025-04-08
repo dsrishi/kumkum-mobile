@@ -109,3 +109,23 @@ export const updateProfileSparkPercentageOnEdit = async (
 
   return false;
 };
+
+export const handlePhoneNumberforSignUp = (text: string) => {
+  // Remove any non-digit characters
+  // const numbersOnly = text.replace(/\D/g, '');
+
+  const exist94 = text.startsWith('94');
+  const existPlus94 = text.startsWith('+94');
+
+  //substring first zero after 94 or +94
+  const filterText = exist94
+    ? text.substring(2)
+    : existPlus94
+    ? text.substring(3)
+    : text;
+
+  const phoneNumber = filterText.startsWith('0')
+    ? filterText.substring(1)
+    : filterText;
+  return phoneNumber;
+};

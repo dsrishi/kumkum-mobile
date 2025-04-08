@@ -15,9 +15,10 @@ import LinearGradient from "react-native-linear-gradient";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 import ExitApp from "react-native-exit-app";
+import { FontSize } from "../../../../globalStyles";
 
 const GetStartScreen: FC = () => {
-  const { width, height } = Dimensions.get("screen");
+  const { height } = Dimensions.get("screen");
   const {
     container,
     innerContainer,
@@ -108,6 +109,21 @@ const GetStartScreen: FC = () => {
               <Text style={disabledButtonText}>Log In</Text>
             </TouchableOpacity>
           </View>
+        </View>
+
+        <View style={{
+          paddingBottom: 20,
+        }}>
+          <Text
+            style={{
+              color: "#fff",
+             fontSize: FontSize.sizeXS,
+              textAlign: "center",
+              marginTop: 10,
+            }}
+          >
+            Made In Jaffna
+          </Text>
         </View>
       </View>
     </LinearGradient>

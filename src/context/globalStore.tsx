@@ -208,7 +208,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
           .eq("id", getUserToken);
 
         if (error) {
-          console.error("Error updating online status:", error);
+         // console.error("Error updating online status:", error);
         }
       } catch (error) {
         console.error("Failed to update online status:", error);

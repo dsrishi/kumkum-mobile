@@ -8,6 +8,7 @@ import styles from "./styles";
 import { supabase } from "../../../api/Supabase";
 import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../context/globalStore";
+import { getBucketFile } from "../../../services/ProfileServices/ProfileService";
 
 const SplashScreen: FC = () => {
   const { gradientView, logoInnerView } = styles();
@@ -17,7 +18,7 @@ const SplashScreen: FC = () => {
       AuthStackScreenProps<ScreenNames.SplashScreen>["navigation"]
     >();
 
-     const { clear } = useGlobalContext();
+  const { clear } = useGlobalContext();
 
   useEffect(() => {
     const timer = setTimeout(async () => {

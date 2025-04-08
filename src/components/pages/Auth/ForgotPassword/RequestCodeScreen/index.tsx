@@ -9,10 +9,16 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import DTextInput from "../../../../ui/atoms/DTextInput";
-import { sendPasswordResetEmail } from "../../../../../services/supabase/SupabaseAuth";
+import {
+  sendPasswordResetEmail,
+  sendPasswordResetPhone,
+} from "../../../../../services/supabase/SupabaseAuth";
 import styles from "./styles";
+import { useToast } from "react-native-toast-notifications";
 
 const RequestCodeScreen: FC = () => {
+  const toast = useToast();
+
   const navigation =
     useNavigation<
       AuthStackScreenProps<ScreenNames.RequestCodeScreen>["navigation"]
@@ -26,13 +32,31 @@ const RequestCodeScreen: FC = () => {
   );
   const [isEmailFieldEmpty, setIsEmailFieldEmpty] = useState<boolean>(false);
 
+  const isEmail = (email: string) => {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailPattern.test(email);
+  };
+
+  const isPhoneNumber = (number: string) => {
+    const phonePattern = /^(?:\+94|94|0)?7\d{8}$/; ///^\d{1,3}\d{7,14}$/
+    return phonePattern.test(number);
+  };
+
   const validateEmail = (email: string) => {
-    if (!email) {
-      setIsEmailFieldEmpty(true);
-      return false;
+    if (isEmail(email) || isPhoneNumber(email)) {
+      setIsEmailFieldEmpty(false);
+      return true;
     } else {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return emailRegex.test(email);
+      if (email.length > 0) {
+        setIsEmailFieldEmpty(true);
+        return false;
+      } else {
+        setIsEmailFieldEmpty(false);
+        toast.show("Invalid Email or Phone Number!", {
+          type: "danger",
+        });
+        return false;
+      }
     }
   };
 
@@ -48,7 +72,11 @@ const RequestCodeScreen: FC = () => {
 
   const inPressRequestCode = () => {
     if (validateEmail(requestingEmail)) {
-      sendPasswordResetEmail(requestingEmail).then((response) => {
+      const _isEmail = isEmail(requestingEmail);
+      const apiCall = _isEmail
+        ? sendPasswordResetEmail(requestingEmail)
+        : sendPasswordResetPhone(requestingEmail);
+      apiCall.then((response) => {
         if (response.error) {
           console.log(response.error);
         } else {

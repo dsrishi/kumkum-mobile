@@ -75,3 +75,6 @@ export const careersForFilters = [
   { label: "Project Manager", value: "Project Manager" },
   // { label: "Search", value: "not_listed" },
 ];
+
+
+export const aws_public_url = "https://sb-datingapp.upviewtech.com/storage/v1/object/public/kumkum/";

@@ -36,6 +36,7 @@ import {
   updateReligionPref,
   uploadAndGetImageUrls,
   uploadProfilePicture,
+  validateImage,
 } from "../../../../services/ProfileServices/ProfileService";
 import dayjs from "dayjs";
 import { useToast } from "react-native-toast-notifications";
@@ -773,14 +774,25 @@ const EditProfileModal: FC<Props> = ({
               console.log("Error", res?.error);
             } else {
               if (res?.data) {
-                await getImageUrl(res?.data.path).then(async (result) => {
-                  await uploadProfilePicture(result.publicUrl).then((res) => {
-                    isImageSuccess.push(true);
-                    if (res.error) {
-                      console.log("Error", res.error);
-                    }
+                const isValid = await validateImage(
+                  res?.data?.fullPath,
+                  res?.data?.path
+                );
+                if (isValid?.data) {
+                  await getImageUrl(res?.data.path).then(async (result) => {
+                    await uploadProfilePicture(result.publicUrl).then((res) => {
+                      isImageSuccess.push(true);
+                      if (res.error) {
+                        console.log("Error", res.error);
+                      }
+                    });
                   });
-                });
+                } else {
+                  isImageSuccess.push(false);
+                  toast.show(isValid?.error!, {
+                    type: "danger",
+                  });
+                }
               }
             }
           });

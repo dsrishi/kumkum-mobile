@@ -9,6 +9,7 @@ import {
   updateSignUp,
   uploadAndGetImageUrls,
   uploadProfilePicture,
+  validateImage,
 } from "../../../../../services/ProfileServices/ProfileService";
 import {
   getProfileImageFromCamera,
@@ -24,8 +25,10 @@ import styles from "./styles";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import { Screens } from "../../../../../dataTypes";
 import { profilePercentage } from "../../../../../utils/profilePercentage";
+import { useToast } from "react-native-toast-notifications";
 
 const ProfilePictureUploadScreen: FC = () => {
+  const toast = useToast();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.ProfilePictureUploadScreen>["navigation"]
@@ -88,10 +91,28 @@ const ProfilePictureUploadScreen: FC = () => {
       for (let i = 0; i < maxImages; i++) {
         try {
           const res = await uploadAndGetImageUrls(images[i]);
+          // if (res?.error) {
           if (res?.error) {
-            console.log("Error", res?.error);
-            continue;
+            console.log("Error", res.error);
+            return;
+          } else {
+            if (res?.data) {
+              const isValid = await validateImage(
+                res?.data?.fullPath,
+                res?.data?.path
+              );
+              if (isValid?.data) {
+                continue;
+              } else {
+                toast.show(isValid?.error!, {
+                  type: "danger",
+                });
+                return
+              }
+            }
           }
+          //   continue;
+          // }
 
           if (res?.data) {
             const result = await getImageUrl(res.data.path);

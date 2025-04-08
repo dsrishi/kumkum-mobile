@@ -38,8 +38,10 @@ import { groupMessagesByDate } from "../../../../utils/dateUtils";
 import DateSeparator from "../../../ui/molecules/DateSeparator";
 import {
   getChatUserSettings,
+  getImageUrl,
   getProfileSettings,
   uploadAndGetImageUrls,
+  validateImage,
 } from "../../../../services/ProfileServices/ProfileService";
 import {
   Colors,
@@ -325,9 +327,26 @@ const ChatScreen: FC = () => {
     await uploadAndGetImageUrls(imageUri).then(async (res) => {
       if (res?.error) {
         console.log("Error", res?.error);
+        // toast.show(res?.error?.message || 'Upload failed', {
+        //   type: "danger",
+        // });
       } else {
         if (res?.data) {
-          await sendChatMessage(res?.data?.path, "IMAGE");
+          const isValid = await validateImage(res?.data?.fullPath, res?.data?.path);
+          if (isValid?.data) {
+            const _data = await getImageUrl(res?.data?.path);
+            if (_data?.publicUrl) {
+              await sendChatMessage(_data?.publicUrl, "IMAGE");
+            } else {
+              toast.show("Uploading error, try again", {
+                type: "danger",
+              });
+            }
+          } else {
+            toast.show(isValid?.error!, {
+              type: "danger",
+            });
+          }
         }
       }
     });

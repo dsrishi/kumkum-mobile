@@ -14,7 +14,11 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 
 import DButton from "../../../../ui/atoms/DButton";
 import styles from "./styles";
-import { verifyCodeForPasswordRecover } from "../../../../../services/supabase/SupabaseAuth";
+import {
+  phoneVerifyCodeForPasswordRecover,
+  verifyCodeForPasswordRecover,
+} from "../../../../../services/supabase/SupabaseAuth";
+import { handlePhoneNumberforSignUp } from "../../../../../helpers/Utils/Utils";
 
 const EnterOtpScreen: FC = () => {
   const navigation =
@@ -54,9 +58,30 @@ const EnterOtpScreen: FC = () => {
     return `${secs < 10 ? "0" : ""}${secs} Sec`;
   };
 
+  const isEmail = (email: string) => {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailPattern.test(email);
+  };
+
+  const isPhoneNumber = (number: string) => {
+    const phonePattern = /^(?:\+94|94|0)?7\d{8}$/; ///^\d{1,3}\d{7,14}$/
+    return phonePattern.test(number);
+  };
+
   const navigateToEmailScreen = () => {
+    let _value: string | undefined = "";
+    const email = route?.params?.requestedEmail;
+    if (isEmail(email!)) {
+      _value = email;
+    } else if (isPhoneNumber(email!)) {
+      const countryCode = "+94";
+      const phoneNumber = handlePhoneNumberforSignUp(email!);
+      _value = `${countryCode}${phoneNumber}`;
+    } else {
+      _value = undefined;
+    }
     navigation.navigate(ScreenNames.RequestCodeScreen, {
-      selectedEmail: route.params?.requestedEmail,
+      selectedEmail: email ? _value : "",
     });
   };
 
@@ -66,15 +91,21 @@ const EnterOtpScreen: FC = () => {
 
   const onPressVerifyCode = () => {
     if (route.params?.requestedEmail && value.length === 6) {
-      verifyCodeForPasswordRecover(route.params?.requestedEmail, value).then(
-        (response) => {
-          if (response.error) {
-            console.log(response.error);
-          } else {
-            navigateToResetScreen();
-          }
+      const _isEmail = isEmail(route.params?.requestedEmail);
+      const apiCall = _isEmail
+        ? verifyCodeForPasswordRecover(route.params?.requestedEmail, value)
+        : phoneVerifyCodeForPasswordRecover(
+            route.params?.requestedEmail,
+            value
+          );
+
+      apiCall.then((response) => {
+        if (response.error) {
+          console.log(response.error);
+        } else {
+          navigateToResetScreen();
         }
-      );
+      });
     }
   };
 

@@ -68,7 +68,8 @@ export const getProfileImageFromGallery = async (): Promise<
       compressImageMaxWidth: 600,
       cropping: true,
       compressImageQuality: 0.8,
-      forceJpg: true,
+      forceJpg: false,
+      compressImageFileType: 'png',
       cropperAspectRatioWidth: 1,
       cropperAspectRatioHeight: 1,
     });
@@ -99,7 +100,8 @@ export const getProfileImageFromCamera = async () => {
       cropping: true,
       compressImageQuality: 0.8,
       useFrontCamera: true,
-      forceJpg: true,
+      forceJpg: false,
+      compressImageFileType: 'png',
       cropperAspectRatioWidth: 1,
       cropperAspectRatioHeight: 1,
     });

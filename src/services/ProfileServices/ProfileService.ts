@@ -3,17 +3,19 @@ import { decode } from "base64-arraybuffer";
 import { nanoid } from "nanoid/non-secure";
 import { supabase } from "../../api/Supabase";
 import { NotificationType, ReportEnum, Screens } from "../../dataTypes";
+import { awsRekognition } from "../AWSRekognition/awsRekognition";
+import { findBucketFileNameQuery } from "../AWSRekognition/findBucketFileName";
 
 //-----------------Insert Functions-------------------//
-
 export const uploadAndGetImageUrls = async (image: string) => {
-  const base64Str = image.includes("base64,")
-    ? image.substring(image.indexOf("base64,") + "base64,".length)
-    : image;
+  const base64Str = image.replace(/^data:image\/\w+;base64,/, "");
+
   const res = decode(base64Str);
 
-  const mimeType = image.substring(image.indexOf(":") + 1, image.indexOf(";"));
-
+  //const mimeType = image.substring(image.indexOf(":") + 1, image.indexOf(";"));
+  const fileType = "png";
+  const prefix = "kumkum";
+  const fileName = `${prefix}-${Date.now()}.${fileType}`;
   if (!(res.byteLength > 0)) {
     console.error("[uploadToSupabase] ArrayBuffer is null");
     return null;
@@ -21,29 +23,56 @@ export const uploadAndGetImageUrls = async (image: string) => {
 
   try {
     const { data, error } = await supabase.storage
-      .from("everfound")
-      .upload(`${nanoid()}.${mimeType}`, res, {
-        contentType: mimeType,
+      .from("kumkum")
+      .upload(fileName, res, {
+        contentType: "image/png",
+        upsert: true,
       });
 
     if (error) {
       console.log("Upload Error:", error);
       return null;
+    } else {
+      return { data, error };
     }
-
-    return { data, error };
   } catch (err) {
     console.error("Exception during upload:", err);
     return null;
   }
 };
 
+export const validateImage = async (fullPath: string, path:string) => {
+  const name = await findBucketFileNameQuery(
+    "dateapprecognition",
+    "stub/" + fullPath
+  );
+  const objectkey = "stub/" + fullPath + "/" + name;
+  const _res = await awsRekognition("dateapprecognition", objectkey);
+  if (_res === "Image validated successfully.") {
+    return {data:true, error : null};
+  } else {
+    const { error: deleteError } = await supabase.storage
+      .from("kumkum")
+      .remove([path]);
+    if (deleteError) {
+      console.error("Error deleting image:", deleteError);
+    }
+    return {data: false, error: _res ? _res : "Image validation failed."};
+  }
+};
+
 export const getImageUrl = async (imagePath: string) => {
   const { data } = await supabase.storage
-    .from("everfound")
+    .from("kumkum")
     .getPublicUrl(imagePath);
 
   return data;
+};
+
+export const getBucketFile = async (bucket: string, fileName: string) => {
+  const { data, error } = await supabase.storage.from(bucket).list(fileName);
+
+  return !error && data.length > 0 ? data[0].name : null;
 };
 
 export const getProfileImagesCount = async () => {
@@ -630,7 +659,11 @@ export const findEmailIsExistOrNot = async (value: string) => {
   }
 };
 
-export const addBlockReason = async (reportedId: string, description: string, reason: ReportEnum) => {
+export const addBlockReason = async (
+  reportedId: string,
+  description: string,
+  reason: ReportEnum
+) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
 
   // First check if a report already exists
@@ -638,15 +671,14 @@ export const addBlockReason = async (reportedId: string, description: string, re
     .from("profile_reports")
     .select()
     .eq("reporter_profile_id", getUserToken)
-    .eq("reported_profile_id", reportedId)
-  
+    .eq("reported_profile_id", reportedId);
 
   if (existingReport && existingReport.length > 0) {
     // Update existing report
     const { data, error } = await supabase
       .from("profile_reports")
       .update({
-        description:  description || null,
+        description: description || null,
         reason: reason,
       })
       .eq("reporter_profile_id", getUserToken)

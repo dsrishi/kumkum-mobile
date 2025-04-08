@@ -15,7 +15,7 @@ import {
 } from "../../../../services/supabase/SupabaseAuth";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Colors } from "../../../../../globalStyles";
+import { Colors, FontSize } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import DTextInput from "../../../ui/atoms/DTextInput";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
@@ -28,6 +28,7 @@ import { KeyboardHiddenContent } from "../../../../helpers/Utils/KeyboardHiddenW
 import { Screens } from "../../../../dataTypes";
 import { getCurrentScreen } from "../../../../services/ProfileServices/ProfileService";
 import { Checkbox } from "react-native-paper";
+import { handlePhoneNumberforSignUp } from "../../../../helpers/Utils/Utils";
 
 const SignUpScreen: FC = () => {
   const navigation =
@@ -80,7 +81,7 @@ const SignUpScreen: FC = () => {
   };
 
   const isPhoneNumber = (number: string) => {
-    const phonePattern = /^\+\d{1,2}\d{7,14}$/;
+    const phonePattern = /^(?:\+94|94|0)?7\d{8}$/; ///^\d{1,3}\d{7,14}$/
     return phonePattern.test(number);
   };
 
@@ -123,9 +124,9 @@ const SignUpScreen: FC = () => {
     });
   };
 
-  const navigateToPhoneVerificationScreen = () => {
+  const navigateToPhoneVerificationScreen = (fullPhoneNumber: string) => {
     navigation.navigate(ScreenNames.VerifyPhoneScreen, {
-      selectedNumber: email,
+      selectedNumber: fullPhoneNumber,
       disabled: false,
     });
   };
@@ -204,7 +205,12 @@ const SignUpScreen: FC = () => {
           password === confirmPassword
         ) {
           setIsLoading(true);
-          signUpWithPhone(email, password).then((response) => {
+
+          const countryCode = "+94";
+          const phoneNumber = handlePhoneNumberforSignUp(email);
+          const fullPhoneNumber = `${countryCode}${phoneNumber}`;
+
+          signUpWithPhone(fullPhoneNumber, password).then((response) => {
             if (response.error) {
               setIsLoading(false);
               if (response.error.message === "User already registered") {
@@ -225,7 +231,7 @@ const SignUpScreen: FC = () => {
               setIsEmailFieldEmpty(false);
               setIsPasswordFieldEmpty(false);
               setIsConfirmPasswordFieldEmpty(false);
-              navigateToPhoneVerificationScreen();
+              navigateToPhoneVerificationScreen(fullPhoneNumber);
               setIsLoading(false);
             }
           });
@@ -410,6 +416,21 @@ const SignUpScreen: FC = () => {
               </Text>
             </View>
           </View>
+
+          <View style={{
+                    paddingBottom: 20,
+                  }}>
+                    <Text
+                      style={{
+                        color: "#fff",
+                        fontSize: FontSize.sizeXS,
+                        textAlign: "center",
+                        marginTop: 10,
+                      }}
+                    >
+                      Made In Jaffna
+                    </Text>
+                  </View>
         </KeyboardAwareScrollView>
       </ScrollView>
     </View>

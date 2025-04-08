@@ -49,7 +49,7 @@ const BottomChatFieldBar: FC<BottomChatFieldBarProps> = ({
     const imageAsset = await getProfileImageFromGallery();
 
     if (imageAsset?.path) {
-      onSendImage(`data:${imageAsset.mime};base64,${imageAsset.data}`);
+      onSendImage(`data:image/png;base64,${imageAsset.data}`);
     }
 
     hidePermissionModal();
@@ -58,7 +58,7 @@ const BottomChatFieldBar: FC<BottomChatFieldBarProps> = ({
   const handleGetImageFromCamera = async () => {
     const imageAsset = await getProfileImageFromCamera();
     if (imageAsset?.path) {
-      onSendImage(`data:${imageAsset.mime};base64,${imageAsset.data}`);
+      onSendImage(`data:image/png;base64,${imageAsset.data}`);
     }
 
     hidePermissionModal();
