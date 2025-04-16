@@ -41,7 +41,6 @@ import {
   getImageUrl,
   getProfileSettings,
   uploadAndGetImageUrls,
-  validateImage,
 } from "../../../../services/ProfileServices/ProfileService";
 import {
   Colors,
@@ -325,25 +324,18 @@ const ChatScreen: FC = () => {
 
   const onSendImage = async (imageUri: string) => {
     await uploadAndGetImageUrls(imageUri).then(async (res) => {
-      if (res?.error) {
-        console.log("Error", res?.error);
-        // toast.show(res?.error?.message || 'Upload failed', {
-        //   type: "danger",
-        // });
+      if (res?.success === false) {
+        console.log("Error", res?.message);
+        toast.show((res?.message as string), {
+          type: "danger",
+        });
       } else {
         if (res?.data) {
-          const isValid = await validateImage(res?.data?.fullPath, res?.data?.path);
-          if (isValid?.data) {
-            const _data = await getImageUrl(res?.data?.path);
-            if (_data?.publicUrl) {
-              await sendChatMessage(_data?.publicUrl, "IMAGE");
-            } else {
-              toast.show("Uploading error, try again", {
-                type: "danger",
-              });
-            }
+          const _data = await getImageUrl(res?.data?.path);
+          if (_data?.publicUrl) {
+            await sendChatMessage(_data?.publicUrl, "IMAGE");
           } else {
-            toast.show(isValid?.error!, {
+            toast.show("Uploading error, try again", {
               type: "danger",
             });
           }

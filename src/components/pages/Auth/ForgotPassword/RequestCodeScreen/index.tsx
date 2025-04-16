@@ -42,24 +42,6 @@ const RequestCodeScreen: FC = () => {
     return phonePattern.test(number);
   };
 
-  const validateEmail = (email: string) => {
-    if (isEmail(email) || isPhoneNumber(email)) {
-      setIsEmailFieldEmpty(false);
-      return true;
-    } else {
-      if (email.length > 0) {
-        setIsEmailFieldEmpty(true);
-        return false;
-      } else {
-        setIsEmailFieldEmpty(false);
-        toast.show("Invalid Email or Phone Number!", {
-          type: "danger",
-        });
-        return false;
-      }
-    }
-  };
-
   const navigateToLogIn = () => {
     navigation.navigate(ScreenNames.LogInScreen);
   };
@@ -70,19 +52,37 @@ const RequestCodeScreen: FC = () => {
     });
   };
 
-  const inPressRequestCode = () => {
-    if (validateEmail(requestingEmail)) {
+  const inPressRequestCode = async () => {
+    const res =
+      isEmail(requestingEmail) || isPhoneNumber(requestingEmail) ? true : false;
+    if (res) {
+      setIsEmailFieldEmpty(false);
       const _isEmail = isEmail(requestingEmail);
+
       const apiCall = _isEmail
-        ? sendPasswordResetEmail(requestingEmail)
-        : sendPasswordResetPhone(requestingEmail);
-      apiCall.then((response) => {
-        if (response.error) {
-          console.log(response.error);
-        } else {
-          navigateToOtpScreen();
-        }
-      });
+        ? await sendPasswordResetEmail(requestingEmail)
+        : await sendPasswordResetPhone(requestingEmail);
+
+      if (apiCall?.error) {
+        console.log("forgot password error", apiCall.error);
+        toast.show(apiCall.error.message, {
+          type: "danger",
+        });
+      } else {
+        navigateToOtpScreen();
+      }
+    } else {
+      if (requestingEmail.length > 0) {
+        toast.show("Invalid Email or Phone Number!", {
+          type: "danger",
+        });
+        setIsEmailFieldEmpty(false);
+      } else {
+        toast.show("Please enter your Email or Phone Number!", {
+          type: "danger",
+        });
+        setIsEmailFieldEmpty(true);
+      }
     }
   };
 
@@ -138,7 +138,7 @@ const RequestCodeScreen: FC = () => {
           <View>
             <DButton
               title="Request Code"
-              onPress={inPressRequestCode}
+              onPress={() => inPressRequestCode()}
               isPrimary
             />
             <Text style={signUpText} onPress={navigateToLogIn}>

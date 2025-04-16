@@ -9,7 +9,6 @@ import {
   updateSignUp,
   uploadAndGetImageUrls,
   uploadProfilePicture,
-  validateImage,
 } from "../../../../../services/ProfileServices/ProfileService";
 import {
   getProfileImageFromCamera,
@@ -92,37 +91,25 @@ const ProfilePictureUploadScreen: FC = () => {
         try {
           const res = await uploadAndGetImageUrls(images[i]);
           // if (res?.error) {
-          if (res?.error) {
-            console.log("Error", res.error);
+          if (res?.success === false) {
+            console.log("Error", res.message);
+            toast.show(res?.message as string, {
+              type: "danger",
+            });
             return;
           } else {
             if (res?.data) {
-              const isValid = await validateImage(
-                res?.data?.fullPath,
-                res?.data?.path
-              );
-              if (isValid?.data) {
+              const result = await getImageUrl(res.data.path);
+              const uploadRes = await uploadProfilePicture(result.publicUrl);
+              if (uploadRes.error) {
+                console.log("Error", uploadRes.error);
                 continue;
-              } else {
-                toast.show(isValid?.error!, {
-                  type: "danger",
-                });
-                return
               }
+              // await updateProfilePercentage(1);
             }
           }
           //   continue;
           // }
-
-          if (res?.data) {
-            const result = await getImageUrl(res.data.path);
-            const uploadRes = await uploadProfilePicture(result.publicUrl);
-            if (uploadRes.error) {
-              console.log("Error", uploadRes.error);
-              continue;
-            }
-            // await updateProfilePercentage(1);
-          }
         } catch (error) {
           console.log("Error uploading image:", error);
         }

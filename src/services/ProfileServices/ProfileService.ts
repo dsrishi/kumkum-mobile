@@ -18,7 +18,11 @@ export const uploadAndGetImageUrls = async (image: string) => {
   const fileName = `${prefix}-${Date.now()}.${fileType}`;
   if (!(res.byteLength > 0)) {
     console.error("[uploadToSupabase] ArrayBuffer is null");
-    return null;
+    return {
+      success : false,
+      message : "ArrayBuffer is null",
+      data : null
+    };
   }
 
   try {
@@ -31,33 +35,42 @@ export const uploadAndGetImageUrls = async (image: string) => {
 
     if (error) {
       console.log("Upload Error:", error);
-      return null;
+      return {
+        success : false,
+        message : error?.message || "Image validation failed.",
+        data : null
+      };
     } else {
-      return { data, error };
+      const objectkey = "stub/" + data?.fullPath;
+      const _res = await awsRekognition("dateapprecognition", objectkey);
+      if (_res && _res?.success) {
+        return {
+          success : true,
+          message : _res?.message,
+          data : data
+        };
+      } else {
+        const { error: deleteError } = await supabase.storage
+          .from("kumkum")
+          .remove([data.path]);
+        if (deleteError) {
+          console.error("Error deleting image:", deleteError);
+        }
+
+        return {
+          success : false,
+          message : _res?.message || "Image validation failed.",
+          data : null
+        };
+      }
     }
   } catch (err) {
     console.error("Exception during upload:", err);
-    return null;
-  }
-};
-
-export const validateImage = async (fullPath: string, path:string) => {
-  const name = await findBucketFileNameQuery(
-    "dateapprecognition",
-    "stub/" + fullPath
-  );
-  const objectkey = "stub/" + fullPath + "/" + name;
-  const _res = await awsRekognition("dateapprecognition", objectkey);
-  if (_res === "Image validated successfully.") {
-    return {data:true, error : null};
-  } else {
-    const { error: deleteError } = await supabase.storage
-      .from("kumkum")
-      .remove([path]);
-    if (deleteError) {
-      console.error("Error deleting image:", deleteError);
-    }
-    return {data: false, error: _res ? _res : "Image validation failed."};
+    return {
+      success : false,
+      message : err || "Image validation failed.",
+      data : null
+    };
   }
 };
 

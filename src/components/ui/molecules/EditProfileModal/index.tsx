@@ -36,7 +36,6 @@ import {
   updateReligionPref,
   uploadAndGetImageUrls,
   uploadProfilePicture,
-  validateImage,
 } from "../../../../services/ProfileServices/ProfileService";
 import dayjs from "dayjs";
 import { useToast } from "react-native-toast-notifications";
@@ -749,67 +748,78 @@ const EditProfileModal: FC<Props> = ({
     }
 
     if (title === "Photos") {
-      let isImageSuccess: boolean[] = [];
       setIsLoading(true);
-      if (removedImages && removedImages?.length > 0) {
-        const _removedImages = removedImages?.filter((image) => image !== null);
-        if (_removedImages && _removedImages?.length > 0) {
-          await deleteProfilePictures(_removedImages).then(async (res) => {
-            if (res.error) {
-              console.log("Error", res.error);
+      try {
+        // Handle image removals first
+        if (removedImages && removedImages.length > 0) {
+          const _removedImages = removedImages.filter(image => image !== null);
+          if (_removedImages.length > 0) {
+            const deleteResult = await deleteProfilePictures(_removedImages);
+            if (deleteResult.error) {
+              console.log("Error deleting images:", deleteResult.error);
             } else {
-              await updateProfilePercentageOnEdit(
-                true,
-                false,
-                _removedImages?.length
-              );
+              await updateProfilePercentageOnEdit(true, false, _removedImages.length);
             }
-          });
+          }
         }
-      }
-      if (newImages && newImages?.length > 0) {
-        newImages?.map(async (image) => {
-          await uploadAndGetImageUrls(image).then(async (res) => {
-            if (res?.error) {
-              console.log("Error", res?.error);
-            } else {
-              if (res?.data) {
-                const isValid = await validateImage(
-                  res?.data?.fullPath,
-                  res?.data?.path
-                );
-                if (isValid?.data) {
-                  await getImageUrl(res?.data.path).then(async (result) => {
-                    await uploadProfilePicture(result.publicUrl).then((res) => {
-                      isImageSuccess.push(true);
-                      if (res.error) {
-                        console.log("Error", res.error);
-                      }
-                    });
-                  });
-                } else {
-                  isImageSuccess.push(false);
-                  toast.show(isValid?.error!, {
-                    type: "danger",
-                  });
-                }
+    
+        // Handle new images with proper Promise handling
+        let uploadResults: boolean[] = [];
+        let skipMessage = false;
+        if (newImages && newImages.length > 0) {
+          // Create array of promises for all uploads
+          const uploadPromises = newImages.map(async (image) => {
+            try {
+              const uploadResult = await uploadAndGetImageUrls(image);
+              if (!uploadResult?.success) {
+                console.log("Error uploading:", uploadResult?.message);
+                toast.show(uploadResult?.message as string, { type: "danger" });
+                skipMessage = true
+                return false;
               }
+              
+              if (uploadResult?.data) {
+                const urlResult = await getImageUrl(uploadResult.data.path);
+                const profileResult = await uploadProfilePicture(urlResult.publicUrl);
+                
+                if (profileResult.error) {
+                  console.log("Error saving profile picture:", profileResult.error);
+                  return false;
+                }
+                return true;
+              }
+              return false;
+            } catch (error) {
+              console.log("Upload error:", error);
+              return false;
             }
           });
-        });
-      }
-
-      if (isImageSuccess?.every((val) => val === true)) {
+          
+          // Wait for all uploads to complete
+          uploadResults = await Promise.all(uploadPromises);
+        }
+    
+        // Check if all uploads succeeded
+        const allUploadsSucceeded = uploadResults.length > 0 ? 
+          uploadResults.every(result => result === true) : 
+          true;
+    
         setIsLoading(false);
-        toast.show("Changes have been done successfully!", {
-          type: "success",
-        });
+        
+        if (newImages.length > 0 && !allUploadsSucceeded) {
+          if(!skipMessage){
+          toast.show("Some photos failed to upload", { type: "danger" });
+          }
+          skipMessage = false
+        } else {
+          toast.show("Changes have been done successfully!", { type: "success" });
+        }
+        
         await updatePercantage();
-      } else {
+      } catch (error) {
         setIsLoading(false);
-        toast.show("Uploading photo is failed", {
-          type: "danger",
-        });
+        console.log("Error in photo update:", error);
+        toast.show("Something went wrong with photo updates", { type: "danger" });
         await updatePercantage();
       }
     }
