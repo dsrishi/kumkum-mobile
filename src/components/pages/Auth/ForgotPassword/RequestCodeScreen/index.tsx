@@ -9,10 +9,16 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import DTextInput from "../../../../ui/atoms/DTextInput";
-import { sendPasswordResetEmail } from "../../../../../services/supabase/SupabaseAuth";
+import {
+  sendPasswordResetEmail,
+  sendPasswordResetPhone,
+} from "../../../../../services/supabase/SupabaseAuth";
 import styles from "./styles";
+import { useToast } from "react-native-toast-notifications";
 
 const RequestCodeScreen: FC = () => {
+  const toast = useToast();
+
   const navigation =
     useNavigation<
       AuthStackScreenProps<ScreenNames.RequestCodeScreen>["navigation"]
@@ -26,14 +32,14 @@ const RequestCodeScreen: FC = () => {
   );
   const [isEmailFieldEmpty, setIsEmailFieldEmpty] = useState<boolean>(false);
 
-  const validateEmail = (email: string) => {
-    if (!email) {
-      setIsEmailFieldEmpty(true);
-      return false;
-    } else {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return emailRegex.test(email);
-    }
+  const isEmail = (email: string) => {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailPattern.test(email);
+  };
+
+  const isPhoneNumber = (number: string) => {
+    const phonePattern = /^(?:\+94|94|0)?7\d{8}$/; ///^\d{1,3}\d{7,14}$/
+    return phonePattern.test(number);
   };
 
   const navigateToLogIn = () => {
@@ -46,15 +52,37 @@ const RequestCodeScreen: FC = () => {
     });
   };
 
-  const inPressRequestCode = () => {
-    if (validateEmail(requestingEmail)) {
-      sendPasswordResetEmail(requestingEmail).then((response) => {
-        if (response.error) {
-          console.log(response.error);
-        } else {
-          navigateToOtpScreen();
-        }
-      });
+  const inPressRequestCode = async () => {
+    const res =
+      isEmail(requestingEmail) || isPhoneNumber(requestingEmail) ? true : false;
+    if (res) {
+      setIsEmailFieldEmpty(false);
+      const _isEmail = isEmail(requestingEmail);
+
+      const apiCall = _isEmail
+        ? await sendPasswordResetEmail(requestingEmail)
+        : await sendPasswordResetPhone(requestingEmail);
+
+      if (apiCall?.error) {
+        console.log("forgot password error", apiCall.error);
+        toast.show(apiCall.error.message, {
+          type: "danger",
+        });
+      } else {
+        navigateToOtpScreen();
+      }
+    } else {
+      if (requestingEmail.length > 0) {
+        toast.show("Invalid Email or Phone Number!", {
+          type: "danger",
+        });
+        setIsEmailFieldEmpty(false);
+      } else {
+        toast.show("Please enter your Email or Phone Number!", {
+          type: "danger",
+        });
+        setIsEmailFieldEmpty(true);
+      }
     }
   };
 
@@ -110,7 +138,7 @@ const RequestCodeScreen: FC = () => {
           <View>
             <DButton
               title="Request Code"
-              onPress={inPressRequestCode}
+              onPress={() => inPressRequestCode()}
               isPrimary
             />
             <Text style={signUpText} onPress={navigateToLogIn}>

@@ -7,7 +7,7 @@ import {
 } from "../../../../services/supabase/SupabaseAuth";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Colors } from "../../../../../globalStyles";
+import { Colors, FontSize } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
 import DTextInput from "../../../ui/atoms/DTextInput";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
@@ -19,6 +19,7 @@ import { getCurrentScreen } from "../../../../services/ProfileServices/ProfileSe
 import { Screens } from "../../../../dataTypes";
 import { KeyboardHiddenContent } from "../../../../helpers/Utils/KeyboardHiddenWrapper";
 import { useGlobalContext } from "../../../../context/globalStore";
+import { handlePhoneNumberforSignUp } from "../../../../helpers/Utils/Utils";
 
 const LogInScreen: FC = () => {
   const navigation =
@@ -63,8 +64,24 @@ const LogInScreen: FC = () => {
   };
 
   const navigateToForgetPasswordSection = () => {
+    let _value = "";
+    if (isPhoneNumber(email)) {
+      const countryCode = "+94";
+      const phoneNumber = handlePhoneNumberforSignUp(email);
+      _value = `${countryCode}${phoneNumber}`;
+    } else if (isEmail(email)) {
+      _value = email;
+    } else if(email === '' || email.length <= 0) {
+      _value = ""
+    }
+    else {
+      toast.show("Invalid Email or Phone Number!", {
+        type: "danger",
+      });
+      return;
+    }
     navigation.navigate(ScreenNames.RequestCodeScreen, {
-      selectedEmail: email ? email : "",
+      selectedEmail: _value ? _value : "",
     });
   };
 
@@ -90,7 +107,7 @@ const LogInScreen: FC = () => {
   };
 
   const isPhoneNumber = (number: string) => {
-    const phonePattern = /^\d{1,3}\d{7,14}$/;
+    const phonePattern = /^(?:\+94|94|0)?7\d{8}$/; ///^\d{1,3}\d{7,14}$/
     return phonePattern.test(number);
   };
 
@@ -219,7 +236,11 @@ const LogInScreen: FC = () => {
           });
       } else if (isPhoneNumber(email)) {
         setIsLoading(true);
-        signInWithPhone(email, password)
+        const countryCode = "+94";
+        const phoneNumber = handlePhoneNumberforSignUp(email);
+        const fullPhoneNumber = `${countryCode}${phoneNumber}`;
+
+        signInWithPhone(fullPhoneNumber, password)
           .then(async (res) => {
             if (res.error) {
               if (
@@ -268,6 +289,7 @@ const LogInScreen: FC = () => {
         toast.show("Invalid Email or Phone Number!", {
           type: "danger",
         });
+        return;
       }
     }
     if (!email) {
@@ -387,6 +409,21 @@ const LogInScreen: FC = () => {
               </Text>
             </View>
           </View>
+
+          <View style={{
+          paddingBottom: 20,
+        }}>
+          <Text
+            style={{
+              color: "#fff",
+              fontSize: FontSize.sizeXS,
+              textAlign: "center",
+              marginTop: 10,
+            }}
+          >
+            Made In Jaffna
+          </Text>
+        </View>
         </KeyboardAwareScrollView>
       </View>
     </View>

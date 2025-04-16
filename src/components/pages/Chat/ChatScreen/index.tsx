@@ -38,6 +38,7 @@ import { groupMessagesByDate } from "../../../../utils/dateUtils";
 import DateSeparator from "../../../ui/molecules/DateSeparator";
 import {
   getChatUserSettings,
+  getImageUrl,
   getProfileSettings,
   uploadAndGetImageUrls,
 } from "../../../../services/ProfileServices/ProfileService";
@@ -323,11 +324,21 @@ const ChatScreen: FC = () => {
 
   const onSendImage = async (imageUri: string) => {
     await uploadAndGetImageUrls(imageUri).then(async (res) => {
-      if (res?.error) {
-        console.log("Error", res?.error);
+      if (res?.success === false) {
+        console.log("Error", res?.message);
+        toast.show((res?.message as string), {
+          type: "danger",
+        });
       } else {
         if (res?.data) {
-          await sendChatMessage(res?.data?.path, "IMAGE");
+          const _data = await getImageUrl(res?.data?.path);
+          if (_data?.publicUrl) {
+            await sendChatMessage(_data?.publicUrl, "IMAGE");
+          } else {
+            toast.show("Uploading error, try again", {
+              type: "danger",
+            });
+          }
         }
       }
     });

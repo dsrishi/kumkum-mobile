@@ -24,8 +24,10 @@ import styles from "./styles";
 import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import { Screens } from "../../../../../dataTypes";
 import { profilePercentage } from "../../../../../utils/profilePercentage";
+import { useToast } from "react-native-toast-notifications";
 
 const ProfilePictureUploadScreen: FC = () => {
+  const toast = useToast();
   const navigation =
     useNavigation<
       CreateProfileScreenProps<ScreenNames.ProfilePictureUploadScreen>["navigation"]
@@ -88,20 +90,26 @@ const ProfilePictureUploadScreen: FC = () => {
       for (let i = 0; i < maxImages; i++) {
         try {
           const res = await uploadAndGetImageUrls(images[i]);
-          if (res?.error) {
-            console.log("Error", res?.error);
-            continue;
-          }
-
-          if (res?.data) {
-            const result = await getImageUrl(res.data.path);
-            const uploadRes = await uploadProfilePicture(result.publicUrl);
-            if (uploadRes.error) {
-              console.log("Error", uploadRes.error);
-              continue;
+          // if (res?.error) {
+          if (res?.success === false) {
+            console.log("Error", res.message);
+            toast.show(res?.message as string, {
+              type: "danger",
+            });
+            return;
+          } else {
+            if (res?.data) {
+              const result = await getImageUrl(res.data.path);
+              const uploadRes = await uploadProfilePicture(result.publicUrl);
+              if (uploadRes.error) {
+                console.log("Error", uploadRes.error);
+                continue;
+              }
+              // await updateProfilePercentage(1);
             }
-            // await updateProfilePercentage(1);
           }
+          //   continue;
+          // }
         } catch (error) {
           console.log("Error uploading image:", error);
         }

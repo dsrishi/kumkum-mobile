@@ -53,9 +53,7 @@ const ChatText: FC<Props> = ({
             {type === "IMAGE" ? (
               <Image
                 source={{
-                  uri:
-                    "https://sb-datingapp.upviewtech.com/storage/v1/object/public/everfound/" +
-                    message,
+                  uri:  message,
                 }}
                 style={{ width: 200, height: 200, borderRadius: 8 }}
                 resizeMode="cover"
@@ -71,9 +69,7 @@ const ChatText: FC<Props> = ({
             {type === "IMAGE" ? (
               <Image
                 source={{
-                  uri:
-                    "https://sb-datingapp.upviewtech.com/storage/v1/object/public/everfound/" +
-                    message,
+                  uri:  message,
                 }}
                 style={{ width: 200, height: 200, borderRadius: 8 }}
                 resizeMode="cover"

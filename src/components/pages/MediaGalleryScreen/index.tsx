@@ -103,7 +103,11 @@ const MediaGalleryScreen: FC = () => {
 
   // Load media items
   const loadMediaItems = useCallback(
-    async (pageNum: number = 1, reset: boolean = false , _filterType : "SENT_BY" | "RECEIVED_BY" | "ALL") => {
+    async (
+      pageNum: number = 1,
+      reset: boolean = false,
+      _filterType: "SENT_BY" | "RECEIVED_BY" | "ALL"
+    ) => {
       try {
         setIsLoading(true);
         const limit = 20;
@@ -114,7 +118,7 @@ const MediaGalleryScreen: FC = () => {
           page: pageNum,
           limit,
           partnerId: _filterType === "RECEIVED_BY" ? partnerId : null,
-          filterType:_filterType,
+          filterType: _filterType,
         });
 
         if (response && response.data && response.data.length > 0) {
@@ -151,7 +155,9 @@ const MediaGalleryScreen: FC = () => {
   );
 
   // Handle filter change
-  const handleFilterChange = async (newFilterType: "SENT_BY" | "RECEIVED_BY" | "ALL") => {
+  const handleFilterChange = async (
+    newFilterType: "SENT_BY" | "RECEIVED_BY" | "ALL"
+  ) => {
     setFilterType(newFilterType);
     setPage(1); // Reset page to 1
     await loadMediaItems(1, true, newFilterType); // Reload with page 1 and reset data
@@ -162,7 +168,7 @@ const MediaGalleryScreen: FC = () => {
     if (!isLoading && hasMore) {
       const nextPage = page + 1;
       setPage(nextPage);
-      loadMediaItems(nextPage,false,filterType);
+      loadMediaItems(nextPage, false, filterType);
     }
   };
 
@@ -187,9 +193,7 @@ const MediaGalleryScreen: FC = () => {
       >
         <Image
           source={{
-            uri:
-              "https://sb-datingapp.upviewtech.com/storage/v1/object/public/everfound/" +
-              item.message,
+            uri: item.message,
           }}
           style={{
             width: "100%",
@@ -368,12 +372,7 @@ const MediaGalleryScreen: FC = () => {
 
       <ImagePreviewModal
         visible={showPreview}
-        url={
-          selectedMedia
-            ? "https://sb-datingapp.upviewtech.com/storage/v1/object/public/everfound/" +
-              selectedMedia.message
-            : ""
-        }
+        url={selectedMedia ? selectedMedia.message : ""}
         hideModal={() => setShowPreview(false)}
       />
     </>

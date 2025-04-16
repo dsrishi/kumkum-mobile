@@ -136,6 +136,30 @@ export const sendPasswordResetEmail = async (email: string) => {
   return { data, error };
 };
 
+export const sendPasswordResetPhone = async (phone: string) => {
+  // Using signInWithOtp for phone-based password reset
+  const {data, error} = await supabase.auth.signInWithOtp({
+    phone: phone,
+    options: {
+      shouldCreateUser: false,
+    },
+  });
+  return {data, error};
+}
+
+export const phoneVerifyCodeForPasswordRecover = async (
+  phone: string,
+  token: string
+) => {
+  const { data, error } = await supabase.auth.verifyOtp({
+    phone: phone,
+    token: token,
+    type: "sms",
+  });
+
+  return { data, error };
+};
+
 export const verifyCodeForPasswordRecover = async (
   email: string,
   token: string
@@ -218,57 +242,41 @@ export const getAuthProviderByUser = async (id: string) => {
   } = await supabase.auth.admin.getUserById(id);
 
   if (!providerError && user) {
-    provider = user.app_metadata?.provider || "";
+    provider = user.app_metadata?.providers || "";
   }
 
   return provider;
 };
 
 const googleAuth = async (
-  userInfo: {
-    idToken: string | null;
-    user: { givenName: string | null; familyName: string | null };
-  },
+  id: string,
+  access_token: string,
+  refresh_token: string,
+  givenName: string | null,
+  familyName: string | null,
   isExist: boolean
 ) => {
-  const { data, error } = await supabase.auth.signInWithIdToken({
-    provider: "google",
-    token: userInfo?.idToken!,
-  });
-
-  if (error) {
-    console.error("Error signing in with Google:", error.message);
-    return { user: null, error: error };
+  await AsyncStorage.setItem("user_token", id as string);
+  await AsyncStorage.setItem("access_token", access_token || "");
+  await AsyncStorage.setItem("google_first_name", givenName as string);
+  await AsyncStorage.setItem("google_last_name", familyName as string);
+  await AsyncStorage.setItem("refresh_token", refresh_token);
+  await AsyncStorage.setItem("profile_percentage", "0" as string);
+  // const created_at = dayjs(data.user.created_at).format(
+  //   "YYYY-MM-DD HH:mm:ss"
+  // );
+  // const last_sign_in_at = dayjs(data.user.last_sign_in_at).format(
+  //   "YYYY-MM-DD HH:mm:ss"
+  // );
+  // Check if user already exists by checking metadata or created_at timestamp
+  if (!isExist) {
+    // New user
+    //navigationFunction(ScreenNames.SummaryScreen);
+    return { screen: ScreenNames.SummaryScreen, error: null };
   } else {
-    await AsyncStorage.setItem("user_token", data.user.id as string);
-    await AsyncStorage.setItem("access_token", data.session.access_token || "");
-    await AsyncStorage.setItem(
-      "google_first_name",
-      userInfo.user.givenName as string
-    );
-    await AsyncStorage.setItem(
-      "google_last_name",
-      userInfo.user.familyName as string
-    );
-    await AsyncStorage.setItem("refresh_token", data.session.refresh_token);
-    await AsyncStorage.setItem("profile_percentage", "0" as string);
-
-    // const created_at = dayjs(data.user.created_at).format(
-    //   "YYYY-MM-DD HH:mm:ss"
-    // );
-    // const last_sign_in_at = dayjs(data.user.last_sign_in_at).format(
-    //   "YYYY-MM-DD HH:mm:ss"
-    // );
-    // Check if user already exists by checking metadata or created_at timestamp
-    if (!isExist) {
-      // New user
-      //navigationFunction(ScreenNames.SummaryScreen);
-      return { screen: ScreenNames.SummaryScreen, error: null };
-    } else {
-      // Existing user
-      //navigationFunction(ScreenNames.SuggestionsScreen);
-      return { screen: ScreenNames.SuggestionsScreen, error: null };
-    }
+    // Existing user
+    //navigationFunction(ScreenNames.SuggestionsScreen);
+    return { screen: ScreenNames.SuggestionsScreen, error: null };
   }
 };
 
@@ -289,31 +297,61 @@ export const signInWithGoogle = async (
     await GoogleSignin.hasPlayServices();
     const userInfo = await GoogleSignin.signIn();
     if (userInfo.idToken) {
-      const { data: profileData, error: profileError } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("email", userInfo?.user?.email?.trim()?.toLowerCase());
+      const { data, error } = await supabase.auth.signInWithIdToken({
+        provider: "google",
+        token: userInfo?.idToken!,
+      });
 
-      let provider = (await getAuthProviderByUser(profileData![0]?.id)) || "";
+      if (error) {
+        console.error("Error signing in with Google:", error.message);
+        return { user: null, error: error };
+      } else {
+        const { data: profileData, error: profileError } = await supabase
+          .from("profiles")
+          .select("id")
+          .eq("email", data?.user?.email?.trim()?.toLowerCase());
 
-      if (
-        profileData &&
-        profileData.length > 0 &&
-        profileData[0]?.id &&
-        provider === "google"
-      ) {
-        if (isSignUp) {
-          return {
-            screen: null,
-            error: { message: "User already registered" },
-          };
+        const providers =
+          (await getAuthProviderByUser(profileData![0]?.id)) || null;
+        const provider = providers
+          ? providers?.includes("google")
+            ? true
+            : false
+          : false;
+
+        if (
+          profileData &&
+          profileData.length > 0 &&
+          profileData[0]?.id &&
+          provider
+        ) {
+          if (isSignUp) {
+            return {
+              screen: null,
+              error: { message: "User already registered" },
+            };
+          } else {
+            const res = await googleAuth(
+              data?.user?.id,
+              data?.session?.access_token!,
+              data?.session?.refresh_token!,
+              userInfo?.user?.givenName,
+              userInfo?.user?.familyName,
+              true
+            );
+            return res;
+          }
         } else {
-          const res = await googleAuth(userInfo, true);
+          const res = await googleAuth(
+            data?.user?.id,
+            data?.session?.access_token!,
+            data?.session?.refresh_token!,
+            userInfo?.user?.givenName,
+            userInfo?.user?.familyName,
+            false
+          );
           return res;
         }
-      } else {
-        const res = await googleAuth(userInfo, false);
-        return res;
       }
     } else {
       throw new Error("no ID token present!");
@@ -333,57 +371,34 @@ export const signInWithGoogle = async (
 
 //Authentication with Apple
 const iosAuth = async (
-  userInfo: {
-    identityToken: string | null;
-    rawNonce: string | null;
-    fullName: { givenName: string | null; familyName: string | null };
+  id: string,
+  access_token: string,
+  refresh_token: string,
+  fullName: {
+    givenName: string | null;
+    familyName: string | null;
   },
   isExist: boolean
 ) => {
-  const { data, error } = await supabase.auth.signInWithIdToken({
-    provider: "apple",
-    token: userInfo?.identityToken!,
-    nonce: userInfo?.rawNonce!,
-  });
+  await AsyncStorage.setItem("user_token", id);
+  await AsyncStorage.setItem("access_token", access_token || "");
+  await AsyncStorage.setItem("refresh_token", refresh_token || "");
+  await AsyncStorage.setItem("profile_percentage", "0");
 
-  if (error) {
-    console.error("Error signing in with Apple:", error.message);
-    return;
+  if (fullName?.givenName) {
+    await AsyncStorage.setItem("apple_first_name", fullName.givenName || "");
+    await AsyncStorage.setItem("apple_last_name", fullName.familyName || "");
   }
 
-  if (data && data.user) {
-    await AsyncStorage.setItem("user_token", data.user.id);
-    await AsyncStorage.setItem(
-      "access_token",
-      data.session?.access_token || ""
-    );
-    await AsyncStorage.setItem(
-      "refresh_token",
-      data.session?.refresh_token || ""
-    );
-    await AsyncStorage.setItem("profile_percentage", "0");
-
-    if (userInfo?.fullName) {
-      await AsyncStorage.setItem(
-        "apple_first_name",
-        userInfo?.fullName.givenName || ""
-      );
-      await AsyncStorage.setItem(
-        "apple_last_name",
-        userInfo?.fullName.familyName || ""
-      );
-    }
-
-    // Check if user already exists by checking metadata or created_at timestamp
-    if (!isExist) {
-      // New user
-      //navigationFunction(ScreenNames.SummaryScreen);
-      return { screen: ScreenNames.SummaryScreen, error: null };
-    } else {
-      // Existing user
-      //navigationFunction(ScreenNames.SuggestionsScreen);
-      return { screen: ScreenNames.SuggestionsScreen, error: null };
-    }
+  // Check if user already exists by checking metadata or created_at timestamp
+  if (!isExist) {
+    // New user
+    //navigationFunction(ScreenNames.SummaryScreen);
+    return { screen: ScreenNames.SummaryScreen, error: null };
+  } else {
+    // Existing user
+    //navigationFunction(ScreenNames.SuggestionsScreen);
+    return { screen: ScreenNames.SuggestionsScreen, error: null };
   }
 };
 
@@ -408,51 +423,70 @@ export const signInWithApple = async (isSignUp: boolean) =>
 
       const { identityToken, email, fullName } = appleAuthRequestResponse;
 
-      const { data: profileData, error: profileError } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("email", email?.trim()?.toLowerCase());
-
-      let provider = (await getAuthProviderByUser(profileData![0]?.id)) || "";
       if (identityToken && credentialState === appleAuth.State.AUTHORIZED) {
-        if (
-          profileData &&
-          profileData.length > 0 &&
-          profileData[0]?.id &&
-          provider === "apple"
-        ) {
-          if (isSignUp) {
-            return {
-              screen: null,
-              error: { message: "User already registered" },
-            };
-          } else {
-            const res = await iosAuth(
-              {
-                identityToken,
-                rawNonce,
-                fullName: {
+        const { data, error } = await supabase.auth.signInWithIdToken({
+          provider: "apple",
+          token: identityToken!,
+          nonce: rawNonce!,
+        });
+
+        if (error) {
+          console.error("Error signing in with Apple:", error.message);
+          return {
+            screen: null,
+            error: { message: error?.message },
+          };
+        } else {
+          const { data: profileData, error: profileError } = await supabase
+            .from("profiles")
+            .select("id")
+            .eq("email", data?.user?.email?.trim()?.toLowerCase());
+
+          const providers =
+            (await getAuthProviderByUser(profileData![0]?.id)) || null;
+          const provider = providers
+            ? providers?.includes("apple")
+              ? true
+              : false
+            : false;
+
+          if (
+            profileData &&
+            profileData.length > 0 &&
+            profileData[0]?.id &&
+            provider
+          ) {
+            if (isSignUp) {
+              return {
+                screen: null,
+                error: { message: "User already registered" },
+              };
+            } else {
+              const res = await iosAuth(
+                data?.user?.id,
+                data?.session?.access_token!,
+                data?.session?.refresh_token!,
+                {
                   givenName: fullName?.givenName || null,
                   familyName: fullName?.familyName || null,
                 },
-              },
-              true
-            );
-            return res;
-          }
-        } else {
-          const res = await iosAuth(
-            {
-              identityToken,
-              rawNonce,
-              fullName: {
+                true
+              );
+              return res;
+            }
+          } else {
+            const res = await iosAuth(
+              data?.user?.id,
+              data?.session?.access_token!,
+              data?.session?.refresh_token!,
+              {
                 givenName: fullName?.givenName || null,
                 familyName: fullName?.familyName || null,
               },
-            },
-            false
-          );
-          return res;
+              false
+            );
+            return res;
+          }
         }
       }
     } catch (e: any) {
@@ -550,9 +584,9 @@ export const signInWithFacebook = async (isSignUp: boolean) =>
       const { email } = await response.json();
 
       const { data: profileData, error: profileError } = await supabase
-      .from("profiles")
-      .select("id")
-      .eq("email", email?.trim()?.toLowerCase());
+        .from("profiles")
+        .select("id")
+        .eq("email", email?.trim()?.toLowerCase());
 
       let provider = (await getAuthProviderByUser(profileData![0]?.id)) || "";
 
@@ -568,17 +602,11 @@ export const signInWithFacebook = async (isSignUp: boolean) =>
             error: { message: "User already registered" },
           };
         } else {
-          const res = await fbAuth(
-            fbToken,
-            true
-          );
+          const res = await fbAuth(fbToken, true);
           return res;
         }
       } else {
-        const res = await fbAuth(
-          fbToken,
-          true
-        );
+        const res = await fbAuth(fbToken, true);
         return res;
       }
     } catch (error: any) {
@@ -637,6 +665,99 @@ const returnIdentity = (
     phone: phone ? phone : new_phone,
     provider: provider,
   };
+};
+
+const getPrimaryProvider = async (): Promise<{
+  provider: string | null;
+  value: string | null;
+}> => {
+  try {
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error || !user) {
+      console.error("Error fetching user:", error);
+      return { provider: null, value: null };
+    }
+
+    let provider: string | null = null;
+
+    // Strategy 1: Use identities array (most reliable)
+    const identities = user.identities || [];
+
+    if (identities.length > 0) {
+      // Sort identities by created_at if available
+      identities.sort((a, b) => {
+        const dateA = a.created_at ? new Date(a.created_at).getTime() : 0;
+        const dateB = b.created_at ? new Date(b.created_at).getTime() : 0;
+        return dateA - dateB;
+      });
+
+      // The first identity is the primary/original one
+      provider = identities[0].provider;
+    }
+
+    // Strategy 2: Check app_metadata.providers as fallback
+    if (!provider) {
+      const providers = user.app_metadata?.providers;
+      if (providers && Array.isArray(providers) && providers.length > 0) {
+        provider = providers[0];
+      }
+    }
+
+    // Strategy 3: Check for OAuth specific metadata
+    if (!provider && user.app_metadata?.provider) {
+      provider = user.app_metadata.provider;
+    }
+
+    // Strategy 4: Check for specific OAuth providers in identities
+    if (!provider) {
+      for (const authProvider of ["google", "apple", "facebook"]) {
+        if (
+          user.identities?.some(
+            (identity) => identity.provider === authProvider
+          )
+        ) {
+          provider = authProvider;
+          break;
+        }
+      }
+    }
+
+    // Strategy 5: Make an educated guess based on available user fields
+    if (!provider) {
+      if (user.email && !user.phone) {
+        if (user.email.endsWith("@gmail.com")) {
+          provider = "google";
+        } else {
+          provider = "email";
+        }
+      } else if (user.phone && !user.email) {
+        provider = "phone";
+      }
+    }
+
+    // Determine the value based on the provider
+    let value: string | null = null;
+
+    if (
+      provider === "email" ||
+      provider === "google" ||
+      provider === "apple" ||
+      provider === "facebook"
+    ) {
+      value = user.email!;
+    } else if (provider === "phone") {
+      value = user.phone!;
+    }
+
+    return { provider, value };
+  } catch (error) {
+    console.error("Error getting primary provider:", error);
+    return { provider: null, value: null };
+  }
 };
 
 //Find Auth Method
