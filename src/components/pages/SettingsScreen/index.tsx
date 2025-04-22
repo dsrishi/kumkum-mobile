@@ -535,7 +535,7 @@ const SettingsScreen: FC = () => {
                       style={primaryIconWrapper}
                       onPress={() => {
                         Linking.openURL(
-                          "http://172.174.105.129:3000/privacy-policy"
+                          "https://kumkum.ca/privacy-policy"
                         );
                       }}
                     >
@@ -560,7 +560,7 @@ const SettingsScreen: FC = () => {
                       style={primaryIconWrapper}
                       onPress={() => {
                         Linking.openURL(
-                          "http://172.174.105.129:3000//terms-page"
+                          "https://kumkum.ca/terms-page"
                         );
                       }}
                     >

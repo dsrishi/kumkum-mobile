@@ -3,6 +3,7 @@ import {
   Dimensions,
   Image,
   ImageBackground,
+  Linking,
   Platform,
   ScrollView,
   Text,
@@ -389,6 +390,42 @@ const PremiumScreen: FC = () => {
                             paddingRight: 10,
                           }}
                         >
+                          <View style={{ width: "90%", paddingBottom: 10 }}>
+                            <Text
+                              style={{
+                                color: Colors.primary300,
+                                flexShrink: 1,
+                              }}
+                            >
+                              By subscribing, you agree to{" "}
+                              <Text
+                              style={{
+                               textDecorationLine: "underline",
+                              }}
+                                onPress={() => {
+                                  Linking.openURL(
+                                    "https://kumkum.ca/terms-page"
+                                  );
+                                }}
+                              >
+                                Terms of Service
+                              </Text>{" "}
+                              and{" "}
+                              <Text
+                              style={{
+                                textDecorationLine: "underline",
+                               }}
+                                onPress={() => {
+                                  Linking.openURL(
+                                    "https://kumkum.ca/privacy-policy"
+                                  );
+                                }}
+                              >
+                                Privacy Policy
+                              </Text>
+                            </Text>
+                          </View>
+
                           <TouchableOpacity
                             onPress={handlePurchase}
                             disabled={loading}
@@ -398,11 +435,12 @@ const PremiumScreen: FC = () => {
                               {loading ? "Processing..." : "Subscribe"}
                             </Text>
                           </TouchableOpacity>
+
                           {Platform.OS === "ios" && (
                             <TouchableOpacity
                               onPress={restorePurchases}
                               disabled={loading}
-                              style={{ marginTop: 10 }}
+                             
                             >
                               <Text style={{ color: Colors.secondary000 }}>
                                 Restore Purchases
