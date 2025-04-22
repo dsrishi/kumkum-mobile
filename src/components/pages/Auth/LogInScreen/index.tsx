@@ -402,7 +402,7 @@ const LogInScreen: FC = () => {
               <Text
                 style={signUpText}
                 onPress={() => {
-                  Linking.openURL("http://172.174.105.129:3000/terms-page");
+                  Linking.openURL("https://kumkum.ca/terms-page");
                 }}
               >
                 Terms & Conditions
