@@ -136,7 +136,7 @@ export default (width: number, height: number): Styles =>
       textAlign: "left",
     },
     textButton: {
-      backgroundColor: Colors.primary400,
+      backgroundColor: Colors.primary000,
       borderRadius: 10,
       paddingVertical: 5,
       paddingRight: 10,
