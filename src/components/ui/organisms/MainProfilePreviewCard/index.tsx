@@ -64,11 +64,6 @@ interface Props {
   onPressHoroscope: () => void;
   onPressViewMore: (profileImages: ProfilePictureType[]) => void;
   navigateToMatchScreen: (partnerId: string, percentage: number) => void;
-  // onReportUser?: (
-  //   userId: string,
-  //   reportDescription: string,
-  //   reason: ReportEnum
-  // ) => void;
   hideEmoji?: boolean;
   isLoading: boolean;
 }
@@ -79,7 +74,6 @@ const MainProfilePreviewCard: FC<Props> = ({
   onPressHoroscope,
   onPressViewMore,
   navigateToMatchScreen,
-  // onReportUser,
   hideEmoji = false,
   isLoading,
 }) => {
@@ -198,97 +192,15 @@ const MainProfilePreviewCard: FC<Props> = ({
   const pan = Gesture.Pan()
     .minDistance(1)
     .onBegin(() => {
-      scale.value = withSpring(1.05, { damping: 15 });
+      // Disable the swipe animation by not changing the scale
     })
     .onUpdate((event) => {
-      const maxTranslateX = width / 2;
-      const maxTranslateY = height / 2;
-
-      if (
-        isSwipeUp(event.translationX, event.translationY) ||
-        isSwipeToTopLeft(event.translationX, event.translationY)
-      ) {
-        return;
-      }
-
-      translationX.value = event.translationX;
-      translationY.value = event.translationY;
-
-      // Smoother rotation based on drag distance
-      rotation.value = (event.translationX / maxTranslateX) * ROTATION_FACTOR;
-
-      // Smooth opacity transitions for like/dislike overlays
-      if (event.translationX > 0) {
-        likeOpacity.value = withSpring(
-          Math.min(event.translationX / SWIPE_THRESHOLD, 1),
-          {
-            damping: 15,
-            stiffness: 100,
-          }
-        );
-        dislikeOpacity.value = withSpring(0, { damping: 15 });
-      } else {
-        dislikeOpacity.value = withSpring(
-          Math.min(-event.translationX / SWIPE_THRESHOLD, 1),
-          {
-            damping: 15,
-            stiffness: 100,
-          }
-        );
-        likeOpacity.value = withSpring(0, { damping: 15 });
-      }
+      // Disable all swipe related updates
+      return;
     })
     .onEnd((event) => {
-      const dx = event.translationX;
-      const dy = event.translationY;
-      const velocityX = event.velocityX;
-
-      const shouldSwipe =
-        Math.abs(dx) > SWIPE_THRESHOLD || Math.abs(velocityX) > SWIPE_VELOCITY;
-
-      if (shouldSwipe) {
-        const swipeDirection = dx > 0 ? width * 1.5 : -width * 1.5;
-
-        translationX.value = withSpring(swipeDirection, {
-          velocity: velocityX,
-          stiffness: 100,
-          damping: 12,
-        });
-        translationY.value = withSpring(dy, {
-          velocity: event.velocityY,
-          stiffness: 100,
-          damping: 12,
-        });
-        rotation.value = withSpring(dx > 0 ? 45 : -45, {
-          stiffness: 100,
-          damping: 12,
-        });
-        opacity.value = withTiming(0, { duration: 300 }, () => {
-          runOnJS(createInteraction)(
-            dx > 0 ? InteractionType.LIKE : InteractionType.DISLIKE
-          );
-          runOnJS(onSwipe)();
-        });
-      } else {
-        // Reset card position with spring animation
-        translationX.value = withSpring(0, {
-          velocity: velocityX,
-          stiffness: 200,
-          damping: 15,
-        });
-        translationY.value = withSpring(0, {
-          velocity: event.velocityY,
-          stiffness: 200,
-          damping: 15,
-        });
-        rotation.value = withSpring(0, {
-          stiffness: 200,
-          damping: 15,
-        });
-        likeOpacity.value = withTiming(0, { duration: 200 });
-        dislikeOpacity.value = withTiming(0, { duration: 200 });
-      }
-      scale.value = withSpring(1, { damping: 15 });
+      // Disable all swipe end actions
+      return;
     })
     .runOnJS(true);
 
@@ -447,7 +359,9 @@ const MainProfilePreviewCard: FC<Props> = ({
           {leftItem.text === "View Horoscope" &&
           profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes" ? (
             <TouchableOpacity style={textButton} onPress={onPressHoroscope}>
-              <Text style={detailsText}>Check Horoscope Match</Text>
+              <Text style={[detailsText,{
+                fontWeight: "bold",
+              }]}>Check Horoscope Match</Text>
             </TouchableOpacity>
           ) : (
             <Text style={detailsText}>{leftItem.text || "Not provided"}</Text>
@@ -736,8 +650,7 @@ const MainProfilePreviewCard: FC<Props> = ({
                         <BlurView
                           style={{ flex: 1 }}
                           overlayColor="rgba(0, 0, 0, 0)"
-                          //blurType="light" // Options: 'light', 'dark', 'xlight'
-                          blurAmount={18} // Adjust the amount of blur
+                          blurAmount={18}
                         />
                       </View>
                     )}
@@ -777,82 +690,6 @@ const MainProfilePreviewCard: FC<Props> = ({
                   </View>
                 </View>
                 <View style={{ alignSelf: "center" }}>
-                  {/* <View style={detailRowWrapper}>
-                  <View style={detailRowInnerWrapperLeft}>
-                    <IconI
-                      name="shield-checkmark-outline"
-                      size={18}
-                      color={Colors.primary600}
-                    />
-                    <Text style={detailsText}>Phone, Email</Text>
-                  </View>
-                  <View style={detailRowInnerWrapperRight}>
-                    <IconI
-                      name="briefcase-outline"
-                      size={18}
-                      color={Colors.primary600}
-                    />
-                    <Text style={detailsText}>{item.profile.career}</Text>
-                  </View>
-                </View>
-                <View style={detailRowWrapper}>
-                  <View style={detailRowInnerWrapperLeft}>
-                    <IconI
-                      name="location-outline"
-                      size={18}
-                      color={Colors.primary600}
-                    />
-                    <Text style={detailsText}>Jaffna, SL</Text>
-                  </View>
-                  <View style={detailRowInnerWrapperRight}>
-                    <IconI
-                      name="heart-half-outline"
-                      size={18}
-                      color={Colors.primary600}
-                    />
-                    <Text style={detailsText}>Single</Text>
-                  </View>
-                </View>
-                <View style={detailRowWrapper}>
-                  <View style={detailRowInnerWrapperLeft}>
-                    <IconMC
-                      name="cake-variant-outline"
-                      size={18}
-                      color={Colors.primary600}
-                    />
-                    <Text style={detailsText}>
-                      {calculateAge(item.profile.dateOfBirth)}yrs
-                    </Text>
-                  </View>
-                  <View style={detailRowInnerWrapperRight}>
-                    <IconMC
-                      name="arrow-up-down"
-                      size={18}
-                      color={Colors.primary600}
-                    />
-                    <Text style={detailsText}>{item.profile.height}cm</Text>
-                  </View>
-                </View>
-                <View style={detailRowWrapper}>
-                  <View
-                    style={{
-                      flexDirection: "row",
-                    }}
-                  >
-                    <IconI
-                      name="star-half-outline"
-                      size={18}
-                      style={{ paddingTop: 5 }}
-                      color={Colors.primary600}
-                    />
-                    <TouchableOpacity
-                      style={textButton}
-                      onPress={onPressHoroscope}
-                    >
-                      <Text style={detailsText}>Check Horoscope Match</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View> */}
                   <ProfileDetailRow />
                 </View>
               </View>
@@ -866,7 +703,6 @@ const MainProfilePreviewCard: FC<Props> = ({
           style={{
             marginTop: "5%",
             alignSelf: "center",
-            // backgroundColor: "blue",
           }}
         >
           <View style={actionWrapper}>
@@ -880,12 +716,35 @@ const MainProfilePreviewCard: FC<Props> = ({
               <Text style={emojiText}>🥴</Text>
               <Text style={actionText}>Super Dislike</Text>
             </TouchableOpacity>
+            
+            <TouchableOpacity
+              style={[actionContainer, { paddingHorizontal: 10 }]}
+              onPress={() => {
+                runOnJS(createInteraction)(InteractionType.DISLIKE);
+                runOnJS(onSwipe)();
+              }}
+            >
+              <Text style={emojiText}>👎</Text>
+              <Text style={actionText}>Dislike</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity
+              style={[actionContainer, { paddingHorizontal: 10 }]}
+              onPress={() => {
+                runOnJS(createInteraction)(InteractionType.LIKE);
+                runOnJS(onSwipe)();
+              }}
+            >
+              <Text style={emojiText}>👍</Text>
+              <Text style={actionText}>Like</Text>
+            </TouchableOpacity>
+            
             <TouchableOpacity
               onPress={() => {
                 runOnJS(createInteraction)(InteractionType.SUPER_LIKE);
                 runOnJS(onSwipe)();
               }}
-              style={[actionContainer, { paddingLeft: 30 }]}
+              style={[actionContainer, { paddingLeft: 20 }]}
             >
               <Text style={emojiText}>😍</Text>
               <Text style={actionText}>Super Like</Text>
@@ -896,11 +755,6 @@ const MainProfilePreviewCard: FC<Props> = ({
       <WarningModal
         visible={blockModalVisible}
         hideModal={onCloseReport}
-        // onPressButton={() => {
-        //   if (onReportUser) {
-        //     onReportUser(item?.profile?.id, reportDescription, reason!);
-        //   }
-        // }}
         onPressButton={handleReportUser}
         title="Report User"
         descriptionValue="Are you sure you want to report this user? This action cannot be undone."
