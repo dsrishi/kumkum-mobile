@@ -20,65 +20,21 @@ import styles from "./styles";
 import * as RNIap from "react-native-iap";
 import { updatePremium } from "../../../services/ProfileServices/ProfileService";
 import { useGlobalContext } from "../../../context/globalStore";
+import Config from "react-native-config";
 
 const PremiumScreen: FC = () => {
+  // Use the same product ID as your production version for sandbox testing
   const skus = Platform.select({
     android: ["20250107"],
-    ios: ["S20251002"],
+    ios: ["com.upview.upviewdatingapp.monthly"], // Use the exact same ID as your production product
   });
   const { currency } = useGlobalContext();
   const [loading, setLoading] = useState(false);
   const [subscriptions, setSubscriptions] = useState<RNIap.Subscription[]>([]);
   const [selectedTab, setSelectedTab] = useState("Premium");
-
-  // useEffect(() => {
-  //   let purchaseUpdateSubscription: any;
-  //   let purchaseErrorSubscription: any;
-
-  //   const initializeIAP = async () => {
-  //     try {
-  //       await RNIap.initConnection();
-  //       await getProducts();
-
-  //       purchaseUpdateSubscription = RNIap.purchaseUpdatedListener(
-  //         async (purchase: RNIap.Purchase) => {
-  //           try {
-  //             const receipt = purchase.transactionReceipt;
-  //             if (receipt) {
-  //               await handlePurchaseCompletion(purchase);
-  //             }
-  //           } catch (error) {
-  //             console.error("Purchase completion error:", error);
-  //             Alert.alert("Error", "Failed to process purchase.");
-  //           }
-  //         }
-  //       );
-
-  //       purchaseErrorSubscription = RNIap.purchaseErrorListener(
-  //         (error: RNIap.PurchaseError) => {
-  //           console.error("Purchase error:", error);
-  //           Alert.alert("Error", "Purchase failed. Please try again.");
-  //         }
-  //       );
-  //     } catch (error) {
-  //       console.error("IAP initialization error:", error);
-  //       Alert.alert("Error", "Failed to initialize payments.");
-  //     }
-  //   };
-
-  //   initializeIAP();
-
-  //   return () => {
-  //     if (purchaseUpdateSubscription) {
-  //       purchaseUpdateSubscription.remove();
-  //     }
-  //     if (purchaseErrorSubscription) {
-  //       purchaseErrorSubscription.remove();
-  //     }
-  //     RNIap.endConnection();
-  //   };
-  // }, []);
-
+  const [isPremiumActive, setIsPremiumActive] = useState(false);
+  const [isSandboxTesting, setIsSandboxTesting] = useState(true); // Set to true for sandbox testing
+  
   useEffect(() => {
     let purchaseUpdateSubscription: any;
     let purchaseErrorSubscription: any;
@@ -87,6 +43,10 @@ const PremiumScreen: FC = () => {
       try {
         // Initialize connection
         await RNIap.initConnection();
+        console.log("IAP connection established");
+
+        // Check if user already has an active subscription
+        checkSubscriptionStatus();
 
         // Request products
         if (Platform.OS === "ios") {
@@ -108,23 +68,56 @@ const PremiumScreen: FC = () => {
         // Setup purchase listener
         purchaseUpdateSubscription = RNIap.purchaseUpdatedListener(
           async (purchase: RNIap.Purchase) => {
+            console.log("Purchase update received:", purchase);
             const receipt = purchase.transactionReceipt;
             if (receipt) {
               try {
                 // For iOS, validate receipt with Apple's server
                 if (Platform.OS === "ios") {
-                  const validateReceipt = await RNIap.validateReceiptIos({
-                    receiptBody: {
-                      "receipt-data": receipt,
-                      password: "YOUR_SHARED_SECRET", // Add your shared secret from App Store Connect
-                      "exclude-old-transactions": true,
-                    },
-                  });
-
-                  if (validateReceipt.status === 0) {
+                  if (isSandboxTesting) {
+                    // For sandbox testing, directly complete the purchase without validation
+                    console.log("Sandbox testing mode: Skipping receipt validation");
                     await handlePurchaseCompletion(purchase);
+                  } else {
+                    const validateReceipt = await RNIap.validateReceiptIos({
+                      receiptBody: {
+                        "receipt-data": receipt,
+                        // When testing in sandbox, we can skip validation or use a placeholder
+                        password: Config.APP_STORE_SHARED_SECRET!, 
+                        "exclude-old-transactions": true,
+                      },
+                    });
+
+                    console.log("Receipt validation result:", validateReceipt);
+                    
+                    // Check if the receipt is valid (status 0 means success)
+                    if (validateReceipt.status === 0) {
+                      // Check latest receipt info for subscription status and expiration date
+                      if (validateReceipt.latest_receipt_info && 
+                          validateReceipt.latest_receipt_info.length > 0) {
+                        const latestReceipt = validateReceipt.latest_receipt_info[0];
+                        
+                        // Check if subscription is still valid (not expired)
+                        const expiresDateMs = Number(latestReceipt.expires_date_ms);
+                        const now = Date.now();
+                        
+                        if (expiresDateMs > now) {
+                          await handlePurchaseCompletion(purchase);
+                        } else {
+                          console.log("Subscription expired:", new Date(expiresDateMs).toISOString());
+                          Alert.alert("Subscription Expired", "Your subscription has expired. Please renew to continue premium access.");
+                        }
+                      } else {
+                        await handlePurchaseCompletion(purchase);
+                      }
+                    } else {
+                      console.error("Invalid receipt", validateReceipt);
+                      Alert.alert("Error", "Receipt validation failed. Please try again or contact support.");
+                    }
                   }
                 } else {
+                  // For Android, we would normally verify with Google Play
+                  // Since we're not using a backend, we'll directly process the purchase
                   await handlePurchaseCompletion(purchase);
                 }
               } catch (error) {
@@ -139,7 +132,9 @@ const PremiumScreen: FC = () => {
         purchaseErrorSubscription = RNIap.purchaseErrorListener(
           (error: RNIap.PurchaseError) => {
             console.error("Purchase error:", error);
-            Alert.alert("Error", "Purchase failed. Please try again.");
+            if (error.code !== 'E_USER_CANCELLED') {
+              Alert.alert("Error", "Purchase failed. Please try again.");
+            }
           }
         );
       } catch (error) {
@@ -161,16 +156,92 @@ const PremiumScreen: FC = () => {
     };
   }, []);
 
+  const checkSubscriptionStatus = async () => {
+    try {
+      // Get available purchases
+      const purchases = await RNIap.getAvailablePurchases();
+      console.log("Available purchases:", purchases);
+      
+      if (purchases.length === 0) {
+        setIsPremiumActive(false);
+        return;
+      }
+
+      // Find the subscription purchase
+      const subscription = purchases.find(
+        purchase => purchase.productId === skus?.[0]
+      );
+
+      if (subscription) {
+        console.log("Found subscription:", subscription);
+        // For iOS, we need to validate the receipt
+        if (Platform.OS === 'ios') {
+          const receipt = subscription.transactionReceipt;
+          if (receipt) {
+            try {
+              if (isSandboxTesting) {
+                // For sandbox testing, assume the subscription is valid
+                console.log("Sandbox testing mode: Assuming subscription is valid");
+                await updatePremium(true);
+                setIsPremiumActive(true);
+              } else {
+                const validateReceipt = await RNIap.validateReceiptIos({
+                  receiptBody: {
+                    "receipt-data": receipt,
+                    password: Config.APP_STORE_SHARED_SECRET!, 
+                    "exclude-old-transactions": true,
+                  },
+                });
+
+                if (validateReceipt.status === 0 && 
+                    validateReceipt.latest_receipt_info && 
+                    validateReceipt.latest_receipt_info.length > 0) {
+                      
+                  const latestReceipt = validateReceipt.latest_receipt_info[0];
+                  const expiresDateMs = Number(latestReceipt.expires_date_ms);
+                  const now = Date.now();
+                  
+                  if (expiresDateMs > now) {
+                    // Subscription is active
+                    await updatePremium(true);
+                    setIsPremiumActive(true);
+                  } else {
+                    // Subscription has expired
+                    await updatePremium(false);
+                    setIsPremiumActive(false);
+                  }
+                }
+              }
+            } catch (error) {
+              console.error("Error validating existing receipt:", error);
+              setIsPremiumActive(false);
+            }
+          }
+        } else {
+          // For Android, we should verify with Google Play
+          // Since we're not using a backend, we'll assume it's valid
+          // Note: In production, you should implement proper server-side validation
+          await updatePremium(true);
+          setIsPremiumActive(true);
+        }
+      } else {
+        await updatePremium(false);
+        setIsPremiumActive(false);
+      }
+    } catch (error) {
+      console.error("Error checking subscription status:", error);
+      setIsPremiumActive(false);
+    }
+  };
+
   const handlePurchaseCompletion = async (purchase: RNIap.Purchase) => {
     try {
-      const receipt = purchase.transactionReceipt;
-      if (!receipt) return;
-
-      // Validate receipt with your backend here
-      // await validateReceiptWithBackend(receipt);
-
-      await RNIap.finishTransaction({ purchase, isConsumable: false });
+      // Update subscription status in your app
       await updatePremium(true);
+      setIsPremiumActive(true);
+      
+      // Finish the transaction
+      await RNIap.finishTransaction({ purchase, isConsumable: false });
       Alert.alert("Success", "Premium subscription activated!");
     } catch (error) {
       console.error("Purchase completion error:", error);
@@ -196,31 +267,13 @@ const PremiumScreen: FC = () => {
       }
     } catch (error) {
       console.error("Purchase error:", error);
-      Alert.alert("Error", "Failed to initiate purchase.");
+      if ((error as any).code !== 'E_USER_CANCELLED') {
+        Alert.alert("Error", "Failed to initiate purchase.");
+      }
     } finally {
       setLoading(false);
     }
   };
-
-  // const handlePurchase = async () => {
-  //   if (loading) return;
-
-  //   try {
-  //     setLoading(true);
-  //     if (!skus?.[0]) throw new Error("No product ID available");
-
-  //     if (Platform.OS === "ios") {
-  //       await RNIap.requestPurchase({ sku: skus[0] });
-  //     } else {
-  //       await RNIap.requestSubscription({ sku: skus[0] });
-  //     }
-  //   } catch (error) {
-  //     console.error("Purchase error:", error);
-  //     Alert.alert("Error", "Failed to initiate purchase.");
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
 
   const restorePurchases = async () => {
     if (loading) return;
@@ -228,15 +281,78 @@ const PremiumScreen: FC = () => {
     try {
       setLoading(true);
       const purchases = await RNIap.getAvailablePurchases();
+      console.log("Purchases to restore:", purchases);
 
       if (purchases.length === 0) {
         Alert.alert("Info", "No purchases to restore.");
         return;
       }
 
-      // Handle the most recent purchase
-      const latestPurchase = purchases[purchases.length - 1];
-      await handlePurchaseCompletion(latestPurchase);
+      // For iOS, we need to validate the receipt
+      if (Platform.OS === 'ios') {
+        // Sort purchases by date (latest first)
+        const sortedPurchases = purchases.sort((a, b) => 
+          new Date(b.transactionDate).getTime() - new Date(a.transactionDate).getTime()
+        );
+        
+        // Find the subscription purchase
+        const subscription = sortedPurchases.find(
+          purchase => purchase.productId === skus?.[0]
+        );
+
+        if (subscription) {
+          console.log("Found subscription to restore:", subscription);
+          const receipt = subscription.transactionReceipt;
+          if (receipt) {
+            if (isSandboxTesting) {
+              // For sandbox testing, assume the subscription is valid
+              console.log("Sandbox testing mode: Assuming restored subscription is valid");
+              await handlePurchaseCompletion(subscription);
+            } else {
+              const validateReceipt = await RNIap.validateReceiptIos({
+                receiptBody: {
+                  "receipt-data": receipt,
+                  password: Config.APP_STORE_SHARED_SECRET!,
+                  "exclude-old-transactions": true,
+                },
+              });
+
+              if (validateReceipt.status === 0 && 
+                  validateReceipt.latest_receipt_info && 
+                  validateReceipt.latest_receipt_info.length > 0) {
+                    
+                const latestReceipt = validateReceipt.latest_receipt_info[0];
+                const expiresDateMs = Number(latestReceipt.expires_date_ms);
+                const now = Date.now();
+                
+                if (expiresDateMs > now) {
+                  // Subscription is active
+                  await handlePurchaseCompletion(subscription);
+                } else {
+                  // Subscription has expired
+                  Alert.alert("Subscription Expired", "Your subscription has expired. Please renew to continue premium access.");
+                }
+              } else {
+                Alert.alert("Restore Failed", "Unable to validate your subscription. Please contact support.");
+              }
+            }
+          }
+        } else {
+          Alert.alert("Info", "No subscription found to restore.");
+        }
+      } else {
+        // For Android, we would normally verify with Google Play
+        // Since we're not using a backend, we'll directly process the purchase
+        const subscription = purchases.find(
+          purchase => purchase.productId === skus?.[0]
+        );
+        
+        if (subscription) {
+          await handlePurchaseCompletion(subscription);
+        } else {
+          Alert.alert("Info", "No subscription found to restore.");
+        }
+      }
     } catch (error) {
       console.error("Restore error:", error);
       Alert.alert("Error", "Failed to restore purchases.");
