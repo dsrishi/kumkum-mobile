@@ -185,7 +185,17 @@ const ProfilePreviewModal: FC<Props> = ({
 
           {leftItem.text === "View Horoscope" ? (
             <TouchableOpacity style={textButton} onPress={navigateScreen}>
-              <Text style={detailsText}>View Horoscope</Text>
+              <Text
+                style={[
+                  detailsText,
+                  {
+                    fontWeight: "bold",
+                    color: Colors.primary300,
+                  },
+                ]}
+              >
+                View Horoscope
+              </Text>
             </TouchableOpacity>
           ) : (
             <Text style={detailsText}>{leftItem.text || "Not provided"}</Text>
@@ -199,7 +209,16 @@ const ProfilePreviewModal: FC<Props> = ({
             {rightDetails[index].icon}
             {rightDetails[index].text === "View Horoscope" ? (
               <TouchableOpacity style={textButton} onPress={navigateScreen}>
-                <Text style={detailsText}>View Horoscope</Text>
+                <Text
+                  style={[
+                    detailsText,
+                    {
+                      fontWeight: "bold",
+                    },
+                  ]}
+                >
+                  View Horoscope
+                </Text>
               </TouchableOpacity>
             ) : (
               <Text style={detailsText}>
@@ -246,7 +265,16 @@ const ProfilePreviewModal: FC<Props> = ({
                         size={20}
                         color={Colors.secondary000}
                       />
-                      <Text style={subContentText}>Online</Text>
+                      <Text
+                        style={[
+                          subContentText,
+                          {
+                            paddingLeft: 5,
+                          },
+                        ]}
+                      >
+                        Online
+                      </Text>
                     </View>
                   ) : (
                     <Text style={subContentText}>

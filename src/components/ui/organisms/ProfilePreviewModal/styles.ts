@@ -35,24 +35,28 @@ export default (width: number): Styles =>
       padding: 20,
     },
     modalWrapper: {
-      alignSelf: "center",
+      alignItems: "center",
       justifyContent: "center",
-      paddingLeft: 5,
+     
     },
     imageContainer: {
       height: 310,
       width: width - 90,
-      marginLeft: 2,
       borderTopLeftRadius: 16,
       borderTopRightRadius: 16,
     },
     imageContentContainer: {
       flexDirection: "row",
       position: "absolute",
-      bottom: 10,
+      bottom: 0,
+      left: 0,
+      right: 0,
       justifyContent: "space-between",
-      width: "100%",
+      width: width - 90,
       paddingHorizontal: 20,
+      paddingVertical: 15,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+    
     },
     contentTitleText: {
       color: Colors.primary100,
@@ -68,8 +72,8 @@ export default (width: number): Styles =>
       fontSize: FontSize.sizeXXS,
       textAlign: "center",
       lineHeight: LineHeight.lineHeightSmall,
-      fontWeight: "200",
-      paddingLeft: 5,
+      fontWeight: "400",
+      
     },
     percentageWrapper: {
       backgroundColor: Colors.primary000,
@@ -126,7 +130,7 @@ export default (width: number): Styles =>
       textAlign: "left",
     },
     textButton: {
-      backgroundColor: Colors.primary400,
+      backgroundColor: Colors.primary000,
       borderRadius: 10,
       paddingVertical: 2,
       paddingRight: 10,

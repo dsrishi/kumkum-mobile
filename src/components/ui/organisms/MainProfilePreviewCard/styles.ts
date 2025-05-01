@@ -30,6 +30,7 @@ interface Styles {
   actionContainer: ViewStyle;
   emojiText: TextStyle;
   actionText: TextStyle;
+  bottomActionsContainer: ViewStyle;
 }
 
 export default (width: number, height: number): Styles =>
@@ -37,49 +38,56 @@ export default (width: number, height: number): Styles =>
     modalContainer: {
       backgroundColor: Colors.secondary100,
       borderRadius: 10,
-      borderWidth: 0.2,
+      borderWidth: height > 800 ? 0.2 : 0.3,
       borderColor: Colors.primary300,
-      // padding: 20,
-      // marginTop: 20,
-      // marginBottom: 20,
-      minHeight: height - 400, //330
-      padding: "1%",
+      minHeight: "auto", // Removed fixed height
+      // minHeight: Math.min(height - 250, 500), // Responsive height
+      width: "100%",
+      padding: 0, // Remove padding to fix image gap
+      overflow: "hidden", // Ensures content stays within border radius
+      marginBottom: 10, // Reduced space between card and action buttons
     },
     modalWrapper: {
       alignSelf: "center",
       justifyContent: "center",
-      padding: "2%",
+      width: "100%",
+      padding: 0, // Remove parent padding
+      paddingBottom: height > 800 ? 15 : 12, // Reduced padding at bottom of card
     },
     imageContainer: {
-      height: height * (height > 800 ? 350 / 1000 : 350 / 1000), //560
+      // Adjust height based on screen size - smaller for small screens
+      height: height > 800 ? height * 0.38 : height * 0.3, // Further reduced height for small screens
       width: "100%",
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
+      borderTopLeftRadius: 10,
+      borderTopRightRadius: 10,
     },
     imageContentContainer: {
       flexDirection: "row",
       position: "absolute",
-      bottom: 10,
+      bottom: 0,
       justifyContent: "space-between",
+      alignItems: "center",
       width: "100%",
       zIndex: 10,
       elevation: 10,
-      paddingHorizontal: 20,
+      paddingHorizontal: height > 800 ? 20 : 10,
+      paddingVertical: height > 800 ? 8 : 5,
+      backgroundColor: "rgba(0,0,0,0.5)",
     },
     contentTitleText: {
       color: Colors.primary100,
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeMediumLarge,
+      fontSize: height > 800 ? FontSize.sizeMediumLarge : FontSize.sizeSmall,
       textAlign: "left",
       fontWeight: "700",
     },
     subContentText: {
       color: Colors.primary100,
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeXS,
+      fontSize:
+        height > 800 ? FontSize.sizeXS : FontSize.sizeExtraExtraExtraSmall,
       textAlign: "center",
-      //    lineHeight: LineHeight.lineHeightSmall,
-      fontWeight: "300",
+      fontWeight: "400",
     },
     percentageWrapper: {
       backgroundColor: Colors.primary000,
@@ -90,57 +98,78 @@ export default (width: number, height: number): Styles =>
     percentageText: {
       color: Colors.primary100,
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeXS,
+      fontSize:
+        height > 800 ? FontSize.sizeXS : FontSize.sizeExtraExtraExtraSmall,
       textAlign: "center",
       lineHeight: LineHeight.lineHeightSmall,
       fontWeight: "bold",
-      paddingHorizontal: 10,
-      paddingVertical: 5,
+      paddingHorizontal: height > 800 ? 10 : 10,
+      paddingVertical: height > 800 ? 5 : 3,
     },
     descriptionWrapper: {
       flexDirection: "row",
-      marginTop: 20,
+      marginTop: height > 800 ? 15 : 6,
+      marginHorizontal: height > 800 ? 15 : 12,
       alignSelf: "flex-start",
     },
     descriptionText: {
       color: Colors.primary100,
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeXXS,
+      fontSize:
+        height > 800
+          ? height > 800
+            ? FontSize.sizeXS
+            : FontSize.sizeExtraExtraExtraSmall
+          : FontSize.sizeExtraExtraExtraSmall,
       fontWeight: "300",
-      lineHeight: LineHeight.lineHeightXS,
-      paddingLeft: 10,
-      paddingRight: 20,
+      lineHeight:
+        height > 800 ? LineHeight.lineHeightXS : LineHeight.lineHeightXS * 0.9,
+      paddingLeft: height > 800 ? 10 : 5,
+      paddingRight: height > 800 ? 20 : 15,
     },
     detailRowWrapper: {
       flexDirection: "row",
-      paddingTop: 10,
+      paddingTop: height > 800 ? 10 : 4,
+      paddingHorizontal: height > 800 ? 15 : 10,
       alignSelf: "flex-start",
+      width: "100%",
     },
     detailRowInnerWrapperLeft: {
       flex: 0.5,
       flexDirection: "row",
       justifyContent: "flex-start",
+      alignItems: "center",
     },
     detailRowInnerWrapperRight: {
       flex: 0.5,
       flexDirection: "row",
       justifyContent: "flex-start",
+      alignItems: "center",
     },
     detailsText: {
       color: Colors.primary100,
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeXXS,
+      fontSize:
+        height > 800
+          ? height > 800
+            ? FontSize.sizeXXS
+            : FontSize.sizeExtraExtraExtraSmall
+          : FontSize.sizeExtraExtraExtraSmall,
       fontWeight: "300",
-      lineHeight: LineHeight.lineHeightSmall,
-      paddingLeft: 10,
+      lineHeight:
+        height > 800
+          ? LineHeight.lineHeightSmall
+          : LineHeight.lineHeightSmall * 0.9,
+      paddingLeft: height > 800 ? 10 : 5,
       textAlign: "left",
+      flexShrink: 1, // Allows text to shrink if needed
     },
     textButton: {
       backgroundColor: Colors.primary000,
       borderRadius: 10,
-      paddingVertical: 5,
-      paddingRight: 10,
-      marginLeft: 10,
+      paddingVertical: height > 800 ? 5 : 2,
+      paddingHorizontal: height > 800 ? 10 : 4,
+      marginLeft: height > 800 ? 10 : 3,
     },
     likeActionWrapper: {
       position: "absolute",
@@ -179,24 +208,42 @@ export default (width: number, height: number): Styles =>
     },
     actionWrapper: {
       flexDirection: "row",
-      alignSelf: "center",
-      justifyContent: "center",
+      justifyContent: "space-around", // Even spacing between emojis
+      width: "100%",
+      position: "relative", // Changed from absolute to relative
+      paddingVertical: 5, // Add some vertical padding
     },
     actionContainer: {
       flexDirection: "column",
-      alignSelf: "center",
+      alignItems: "center", // Center emojis and text
       justifyContent: "center",
+      width: height > 800 ? "24%" : "23%", // Fixed width percentages for even spacing
+      padding: 0,
     },
     emojiText: {
-      fontSize: 36,
+      fontSize: height > 800 ? 28 : 24, // Slightly larger emoji size
       textAlign: "center",
+      marginBottom: 2, // Add some space between emoji and text
     },
     actionText: {
       color: Colors.primary100,
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeXXS,
+      fontSize:
+        height > 800
+          ? height > 800
+            ? FontSize.sizeXXS
+            : FontSize.sizeExtraExtraExtraSmall
+          : FontSize.sizeExtraExtraExtraSmall,
       textAlign: "center",
       fontWeight: "600",
       lineHeight: LineHeight.lineHeightSmall,
+    },
+    bottomActionsContainer: {
+      width: "100%",
+      flexDirection: "row",
+      justifyContent: "space-around",
+      alignItems: "center",
+      paddingTop: 5,
+      paddingBottom: 5,
     },
   });

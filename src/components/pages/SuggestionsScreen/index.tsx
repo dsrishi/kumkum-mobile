@@ -458,7 +458,7 @@ const SuggestionsScreen: FC = () => {
         }}
       >
         {/* Render next card in background if it exists */}
-        {isCurrentCard && nextItem && (
+        {/* {isCurrentCard && nextItem && (
           <View
             style={{
               position: "absolute",
@@ -481,7 +481,7 @@ const SuggestionsScreen: FC = () => {
               // disabled={true}
             />
           </View>
-        )}
+        )} */}
         {/* Current card */}
         <MainProfilePreviewCard
           item={item}

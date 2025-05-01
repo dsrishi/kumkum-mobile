@@ -286,7 +286,7 @@ const ProfileHoroscopeScreen: FC = () => {
               </View>
               <View style={{ paddingVertical: 5 }}>
                 <Text style={rowValue}>
-                  Based on your input, the male and female has{" "}
+                  Based on your input, the man and woman has{" "}
                   {result?.horoscopeMatch.total_points}/
                   {result?.horoscopeMatch.maximum_points} poruthams and your
                   marriage compatibility is Uthama.

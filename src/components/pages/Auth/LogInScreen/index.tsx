@@ -346,7 +346,7 @@ const LogInScreen: FC = () => {
             <View style={inputWrapper}>
               <DTextInput
                 value={email}
-                placeholder="Email or phone number (e.g., 94 XXX XXX XXX)"
+                placeholder="Email or phone number"
                 placeholderTextColor={Colors.primary600}
                 onChangeText={(text) => {
                   setEmail(text);

@@ -49,7 +49,7 @@ const GenderPreferenceScreen: FC = () => {
         console.log("Error", res.error);
       } else {
         if (res.data && res.data[0]) {
-          setChecked(res.data[0].gender === "Male" ? "Female" : "Male");
+          setChecked(res.data[0].gender === "Man" ? "Woman" : "Man");
         }
       }
     });
@@ -142,9 +142,9 @@ const GenderPreferenceScreen: FC = () => {
       >
         <View style={radioButtonItemWrapper}>
           <RadioButton.Android
-            value="Male"
-            status={checked === "Male" ? "checked" : "unchecked"}
-            onPress={() => setChecked("Male")}
+            value="Man"
+            status={checked === "Man" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Man")}
             color={Colors.primary300}
             uncheckedColor={Colors.primary600}
           />
@@ -152,13 +152,13 @@ const GenderPreferenceScreen: FC = () => {
         </View>
         <View style={radioButtonItemWrapper}>
           <RadioButton.Android
-            value="Female"
-            status={checked === "Female" ? "checked" : "unchecked"}
-            onPress={() => setChecked("Female")}
+            value="Woman"
+            status={checked === "Woman" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Woman")}
             color={Colors.primary300}
             uncheckedColor={Colors.primary600}
           />
-          <Text style={radioButtonText}>Women</Text>
+          <Text style={radioButtonText}>Woman</Text>
         </View>
       </ScrollView>
       <View

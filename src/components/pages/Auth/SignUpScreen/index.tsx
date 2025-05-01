@@ -328,7 +328,7 @@ const SignUpScreen: FC = () => {
             <View style={inputWrapper}>
               <DTextInput
                 value={email}
-                placeholder="Email or phone number (e.g., +94 XXX XXX XXX)"
+                placeholder="Email or phone number"
                 placeholderTextColor={Colors.primary600}
                 onChangeText={(text) => {
                   setEmail(text);
@@ -386,9 +386,11 @@ const SignUpScreen: FC = () => {
                 uncheckedColor={Colors.primary600}
               />
               <View style={{ flexDirection: "row", alignContent: "center" }}>
-                <Text>Agree to </Text>
+                <Text style={{
+                  color: Colors.primary300,
+                }}>Agree to </Text>
                 <Text
-                  style={{ textDecorationLine: "underline" }}
+                  style={{ textDecorationLine: "underline",color: Colors.primary300, }}
                   onPress={() => {
                     Linking.openURL("https://kumkum.ca/terms-page");
                   }}

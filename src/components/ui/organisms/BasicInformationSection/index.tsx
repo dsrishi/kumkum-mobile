@@ -239,6 +239,10 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
             : "Precise (Off)"
         }
         enableEdit
+        isToggle
+        toggleValue={
+          profileData[0]?.latitude && profileData[0]?.longitude ? true : false
+        }
         isQuestion
         handleEdit={() =>
           updateLocation(

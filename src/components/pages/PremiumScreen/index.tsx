@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import React, { FC, useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../constants";
@@ -19,38 +20,128 @@ import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
 import * as RNIap from "react-native-iap";
 import { updatePremium } from "../../../services/ProfileServices/ProfileService";
-import { useGlobalContext } from "../../../context/globalStore";
 import Config from "react-native-config";
 
+// Define purchase environments
+enum PurchaseEnvironment {
+  LOCAL_TESTING = 'LOCAL_TESTING',   // StoreKit local testing in Xcode
+  SANDBOX = 'SANDBOX',               // App Store Connect Sandbox
+  PRODUCTION = 'PRODUCTION',         // Production App Store
+}
+
 const PremiumScreen: FC = () => {
-  // Use the same product ID as your production version for sandbox testing
+  // Use the exact product ID as shown in App Store Connect and StoreKit Configuration
   const skus = Platform.select({
     android: ["20250107"],
-    ios: ["com.upview.upviewdatingapp.monthly"], // Use the exact same ID as your production product
+    ios: ["com.upview.upviewdatingapp.monthly"], // Matches both App Store Connect & StoreKit Configuration
   });
-  const { currency } = useGlobalContext();
+
   const [loading, setLoading] = useState(false);
   const [subscriptions, setSubscriptions] = useState<RNIap.Subscription[]>([]);
   const [selectedTab, setSelectedTab] = useState("Premium");
   const [isPremiumActive, setIsPremiumActive] = useState(false);
-  const [isSandboxTesting, setIsSandboxTesting] = useState(true); // Set to true for sandbox testing
   
+  const _dev = __DEV__;
+  // Determine the current environment
+  const [purchaseEnvironment, setPurchaseEnvironment] = useState<PurchaseEnvironment>(() => {
+    // Try to load the saved environment first, otherwise use the default based on __DEV__
+    const savedEnvFromMemory = AsyncStorage.getItem('purchase_environment');
+    if (_dev && savedEnvFromMemory instanceof Promise) {
+      // Return a default value while the promise is resolving
+      return PurchaseEnvironment.LOCAL_TESTING;
+    }
+    return _dev ? PurchaseEnvironment.LOCAL_TESTING : PurchaseEnvironment.PRODUCTION;
+  });
+  
+  // Force a full IAP reconnection when environment changes
+  const reconnectIAP = async (newEnvironment: PurchaseEnvironment) => {
+    try {
+      console.log(`🔄 Reconnecting IAP in environment: ${newEnvironment}`);
+      // First end any existing connection
+      await RNIap.endConnection();
+      
+      // For iOS, ensure we clear everything when switching environments
+      if (Platform.OS === "ios") {
+        // Clear all cached products and transactions first
+        await RNIap.clearProductsIOS();
+        await RNIap.clearTransactionIOS();
+        
+        // When switching to non-local environments, we need to take extra steps
+        // to ensure StoreKit testing is completely disabled
+        if (newEnvironment !== PurchaseEnvironment.LOCAL_TESTING) {
+          console.log("🚫 Explicitly disabling StoreKit test mode");
+          
+          // Store a flag to indicate we're explicitly NOT using StoreKit testing
+          await AsyncStorage.setItem('storekit_test_disabled', 'true');
+          
+          // On iOS, we need to add a small delay after clearing transactions
+          // to ensure the system recognizes the change before reconnection
+          await new Promise(resolve => setTimeout(resolve, 300));
+        } else {
+          // Remove the flag when switching back to LOCAL_TESTING
+          await AsyncStorage.removeItem('storekit_test_disabled');
+        }
+      }
+      
+      // Now initialize a new connection after environment preparation
+      await RNIap.initConnection();
+      
+      // Now set the environment state
+      setPurchaseEnvironment(newEnvironment);
+      // Store this preference
+      await AsyncStorage.setItem('purchase_environment', newEnvironment);
+      
+      console.log(`✅ IAP reconnected in environment: ${newEnvironment}`);
+    } catch (error) {
+      console.error('Error reconnecting IAP:', error);
+    }
+  };
+
   useEffect(() => {
     let purchaseUpdateSubscription: any;
     let purchaseErrorSubscription: any;
 
     const initializeIAP = async () => {
       try {
-        // Initialize connection
+        // Check if StoreKit test mode should be disabled (for SANDBOX or PRODUCTION)
+        if (Platform.OS === "ios") {
+          const storeKitTestDisabled = await AsyncStorage.getItem('storekit_test_disabled');
+          if (storeKitTestDisabled === 'true' && purchaseEnvironment !== PurchaseEnvironment.LOCAL_TESTING) {
+            console.log("🔄 StoreKit: Testing mode EXPLICITLY disabled, using real App Store");
+          }
+        }
+        
+        // Initialize connection - fixed to match the react-native-iap API
         await RNIap.initConnection();
-        console.log("IAP connection established");
+        console.log("🔄 StoreKit: IAP connection initialized");
+
+        if (purchaseEnvironment === PurchaseEnvironment.LOCAL_TESTING && Platform.OS === "ios") {
+          console.log("🧪 StoreKit: Testing mode ENABLED");
+          // Enable StoreKit testing if we're in test mode
+          await RNIap.clearProductsIOS();
+          await RNIap.clearTransactionIOS();
+        } else if (Platform.OS === "ios") {
+          // In non-testing modes, ensure we don't use StoreKit testing
+          console.log(`🔄 StoreKit: Using ${purchaseEnvironment} environment`);
+          // Ensure we're using proper environment for IAP
+          await RNIap.clearProductsIOS();
+          await RNIap.clearTransactionIOS();
+        }
+        
+        console.log(
+          "📱 StoreKit: Running on",
+          Platform.OS,
+          "| Environment:",
+          purchaseEnvironment
+        );
+        console.log("🆔 StoreKit: Using product ID:", skus?.[0]);
 
         // Check if user already has an active subscription
         checkSubscriptionStatus();
 
         // Request products
         if (Platform.OS === "ios") {
-          // For iOS, we need to validate the receipt with Apple's server
+          // Clear transactions first (important for testing)
           await RNIap.clearTransactionIOS();
           const iosSubscription = await RNIap.getSubscriptions({
             skus: skus as string[],
@@ -74,45 +165,62 @@ const PremiumScreen: FC = () => {
               try {
                 // For iOS, validate receipt with Apple's server
                 if (Platform.OS === "ios") {
-                  if (isSandboxTesting) {
-                    // For sandbox testing, directly complete the purchase without validation
-                    console.log("Sandbox testing mode: Skipping receipt validation");
+                  if (purchaseEnvironment === PurchaseEnvironment.LOCAL_TESTING) {
+                    // In StoreKit testing mode, we can skip receipt validation
+                    console.log(
+                      "StoreKit testing mode: Skipping receipt validation"
+                    );
                     await handlePurchaseCompletion(purchase);
                   } else {
                     const validateReceipt = await RNIap.validateReceiptIos({
                       receiptBody: {
                         "receipt-data": receipt,
-                        // When testing in sandbox, we can skip validation or use a placeholder
-                        password: Config.APP_STORE_SHARED_SECRET!, 
+                        password: Config.APP_STORE_SHARED_SECRET!,
                         "exclude-old-transactions": true,
                       },
+                      // Use sandbox environment if not in production
+                      isTest: purchaseEnvironment !== PurchaseEnvironment.PRODUCTION,
                     });
 
                     console.log("Receipt validation result:", validateReceipt);
-                    
+
                     // Check if the receipt is valid (status 0 means success)
                     if (validateReceipt.status === 0) {
                       // Check latest receipt info for subscription status and expiration date
-                      if (validateReceipt.latest_receipt_info && 
-                          validateReceipt.latest_receipt_info.length > 0) {
-                        const latestReceipt = validateReceipt.latest_receipt_info[0];
-                        
+                      if (
+                        validateReceipt.latest_receipt_info &&
+                        validateReceipt.latest_receipt_info.length > 0
+                      ) {
+                        const latestReceipt =
+                          validateReceipt.latest_receipt_info[0];
+
                         // Check if subscription is still valid (not expired)
-                        const expiresDateMs = Number(latestReceipt.expires_date_ms);
+                        const expiresDateMs = Number(
+                          latestReceipt.expires_date_ms
+                        );
                         const now = Date.now();
-                        
+
                         if (expiresDateMs > now) {
                           await handlePurchaseCompletion(purchase);
                         } else {
-                          console.log("Subscription expired:", new Date(expiresDateMs).toISOString());
-                          Alert.alert("Subscription Expired", "Your subscription has expired. Please renew to continue premium access.");
+                          console.log(
+                            "Subscription expired:",
+                            new Date(expiresDateMs).toISOString()
+                          );
+                          Alert.alert(
+                            "Subscription Expired",
+                            "Your subscription has expired. Please renew to continue premium access."
+                          );
                         }
                       } else {
                         await handlePurchaseCompletion(purchase);
                       }
                     } else {
                       console.error("Invalid receipt", validateReceipt);
-                      Alert.alert("Error", "Receipt validation failed. Please try again or contact support.");
+                      Alert.alert(
+                        "Error",
+                        "Receipt validation failed. Please try again or contact support."
+                      );
                     }
                   }
                 } else {
@@ -132,7 +240,7 @@ const PremiumScreen: FC = () => {
         purchaseErrorSubscription = RNIap.purchaseErrorListener(
           (error: RNIap.PurchaseError) => {
             console.error("Purchase error:", error);
-            if (error.code !== 'E_USER_CANCELLED') {
+            if (error.code !== "E_USER_CANCELLED") {
               Alert.alert("Error", "Purchase failed. Please try again.");
             }
           }
@@ -154,14 +262,66 @@ const PremiumScreen: FC = () => {
       }
       RNIap.endConnection();
     };
-  }, []);
+  }, [purchaseEnvironment]);
 
   const checkSubscriptionStatus = async () => {
     try {
       // Get available purchases
       const purchases = await RNIap.getAvailablePurchases();
       console.log("Available purchases:", purchases);
-      
+
+      // For StoreKit testing, we need a special handling if purchases array is empty
+      if (
+        purchases.length === 0 &&
+        purchaseEnvironment === PurchaseEnvironment.LOCAL_TESTING &&
+        Platform.OS === "ios"
+      ) {
+        console.log(
+          "🧪 Storekit testing: No purchases found, checking for pending purchases"
+        );
+
+        // In StoreKit testing mode, we can check if we have a pending transaction
+        try {
+          // For StoreKit testing, we can use a workaround to get the current status
+          // Check if there's any pending transaction
+          const pendingPurchases = await RNIap.getPendingPurchasesIOS();
+          console.log("Pending purchases:", pendingPurchases);
+
+          if (pendingPurchases && pendingPurchases.length > 0) {
+            console.log(
+              "🧪 Found pending purchases in test mode, may be active subscription"
+            );
+            // If we have pending transactions that match our product ID, assume premium is active
+            const hasSubscription = pendingPurchases.some(
+              (purchase) => purchase.productId === skus?.[0]
+            );
+
+            if (hasSubscription) {
+              console.log(
+                "🧪 StoreKit testing: Found matching subscription in pending purchases"
+              );
+              await updatePremium(true);
+              setIsPremiumActive(true);
+              return;
+            }
+          }
+
+          // If we're in StoreKit testing mode but haven't returned yet, let's check
+          // if the user has manually marked themselves premium through the Transaction Manager
+          const isTestingActive = await AsyncStorage.getItem(
+            "storekit_test_premium"
+          );
+          if (isTestingActive === "true") {
+            console.log("🧪 StoreKit testing: Manual override active");
+            await updatePremium(true);
+            setIsPremiumActive(true);
+            return;
+          }
+        } catch (pendingError) {
+          console.error("Error checking pending purchases:", pendingError);
+        }
+      }
+
       if (purchases.length === 0) {
         setIsPremiumActive(false);
         return;
@@ -169,38 +329,41 @@ const PremiumScreen: FC = () => {
 
       // Find the subscription purchase
       const subscription = purchases.find(
-        purchase => purchase.productId === skus?.[0]
+        (purchase) => purchase.productId === skus?.[0]
       );
 
       if (subscription) {
         console.log("Found subscription:", subscription);
         // For iOS, we need to validate the receipt
-        if (Platform.OS === 'ios') {
+        if (Platform.OS === "ios") {
           const receipt = subscription.transactionReceipt;
           if (receipt) {
             try {
-              if (isSandboxTesting) {
-                // For sandbox testing, assume the subscription is valid
-                console.log("Sandbox testing mode: Assuming subscription is valid");
+              if (purchaseEnvironment === PurchaseEnvironment.LOCAL_TESTING) {
+                // For StoreKit testing, assume the subscription is valid
+                console.log(
+                  "StoreKit testing mode: Assuming subscription is valid"
+                );
                 await updatePremium(true);
                 setIsPremiumActive(true);
               } else {
                 const validateReceipt = await RNIap.validateReceiptIos({
                   receiptBody: {
                     "receipt-data": receipt,
-                    password: Config.APP_STORE_SHARED_SECRET!, 
+                    password: Config.APP_STORE_SHARED_SECRET!,
                     "exclude-old-transactions": true,
                   },
                 });
 
-                if (validateReceipt.status === 0 && 
-                    validateReceipt.latest_receipt_info && 
-                    validateReceipt.latest_receipt_info.length > 0) {
-                      
+                if (
+                  validateReceipt.status === 0 &&
+                  validateReceipt.latest_receipt_info &&
+                  validateReceipt.latest_receipt_info.length > 0
+                ) {
                   const latestReceipt = validateReceipt.latest_receipt_info[0];
                   const expiresDateMs = Number(latestReceipt.expires_date_ms);
                   const now = Date.now();
-                  
+
                   if (expiresDateMs > now) {
                     // Subscription is active
                     await updatePremium(true);
@@ -239,7 +402,7 @@ const PremiumScreen: FC = () => {
       // Update subscription status in your app
       await updatePremium(true);
       setIsPremiumActive(true);
-      
+
       // Finish the transaction
       await RNIap.finishTransaction({ purchase, isConsumable: false });
       Alert.alert("Success", "Premium subscription activated!");
@@ -256,20 +419,126 @@ const PremiumScreen: FC = () => {
       setLoading(true);
       if (!skus?.[0]) throw new Error("No product ID available");
 
+      console.log(`🧪 Making purchase request in environment: ${purchaseEnvironment}`);
+      
+      // Double-check current environment before making the purchase
+      const currentEnv = purchaseEnvironment;
+      
       if (Platform.OS === "ios") {
-        // For iOS, use requestSubscription instead of requestPurchase
-        await RNIap.requestSubscription({
-          sku: skus[0],
-          andDangerouslyFinishTransactionAutomaticallyIOS: false, // Important for receipt validation
-        });
+        console.log(`Using environment settings: ${currentEnv === PurchaseEnvironment.PRODUCTION ? 'PRODUCTION' : currentEnv === PurchaseEnvironment.SANDBOX ? 'SANDBOX' : 'LOCAL_TESTING'}`);
+        
+        // iOS specific environment setup
+        if (currentEnv === PurchaseEnvironment.LOCAL_TESTING) {
+          console.log("🧪 Using StoreKit local testing configuration");
+          // For StoreKit local testing
+          await RNIap.requestSubscription({
+            sku: skus[0],
+            andDangerouslyFinishTransactionAutomaticallyIOS: false, // We want to control finishing
+          });
+        } else if (currentEnv === PurchaseEnvironment.SANDBOX) {
+          console.log("🧪 Using App Store Sandbox environment");
+          // For App Store Sandbox environment - force sandbox mode
+          await RNIap.clearTransactionIOS(); // Clear any pending transactions
+          await RNIap.requestSubscription({
+            sku: skus[0],
+            andDangerouslyFinishTransactionAutomaticallyIOS: false,
+          });
+        } else {
+          console.log("🧪 Using Production App Store environment");
+          // Production mode
+          await RNIap.requestSubscription({
+            sku: skus[0],
+            andDangerouslyFinishTransactionAutomaticallyIOS: true, // Auto-finish in production
+          });
+        }
       } else {
+        // Android purchase request remains the same regardless of environment
         await RNIap.requestSubscription({ sku: skus[0] });
       }
     } catch (error) {
       console.error("Purchase error:", error);
-      if ((error as any).code !== 'E_USER_CANCELLED') {
+      if ((error as any).code !== "E_USER_CANCELLED") {
         Alert.alert("Error", "Failed to initiate purchase.");
       }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // New function to handle unsubscribe action
+  const handleUnsubscribe = async () => {
+    if (loading) return;
+
+    try {
+      setLoading(true);
+
+      // For StoreKit testing, we can manage cancellation
+      if (purchaseEnvironment === PurchaseEnvironment.LOCAL_TESTING && Platform.OS === "ios") {
+        // In testing mode, we can just update the UI state and show alert
+        // Note: In StoreKit testing, the actual cancellation would be done through the StoreKit Transaction Manager
+        console.log("🧪 StoreKit: Simulating subscription cancellation");
+
+        Alert.alert(
+          "Subscription Cancelled",
+          "Your subscription has been cancelled. You will continue to have premium access until the current billing period ends.",
+          [
+            {
+              text: "OK",
+              onPress: async () => {
+                // Note: In a real app with a backend, you'd want to store that the subscription was canceled
+                // but is still active until expiration. Here we'll just log it.
+                console.log(
+                  "Subscription cancelled but still active until expiry date"
+                );
+
+                // We DON'T set updatePremium(false) here because the subscription is still valid until expiry
+                // Premium access should only be revoked when the subscription actually expires
+
+                // For testing purposes, you could modify the Transaction Manager's settings
+                // to disable auto-renewal and then force the expiration by changing the system date
+
+                // When Xcode StoreKit Transaction Manager shows it's expired,
+                // then checkSubscriptionStatus() would set isPremiumActive to false
+
+                // This will update the UI to reflect that the user has canceled but still has access
+                // Note: In a real app, you might want a separate state for "Canceled but Active"
+              },
+            },
+          ]
+        );
+      } else {
+        // Ask for confirmation before directing to manage subscriptions
+        Alert.alert(
+          "Manage Subscription",
+          "You'll be redirected to manage your subscription. Your premium benefits will continue until the end of your billing period.",
+          [
+            {
+              text: "Cancel",
+              style: "cancel",
+            },
+            {
+              text: "Continue",
+              onPress: () => {
+                // In production, we direct users to manage subscriptions in App/Play Store
+                if (Platform.OS === "ios") {
+                  // Open iOS subscription management
+                  Linking.openURL(
+                    "https://apps.apple.com/account/subscriptions"
+                  );
+                } else {
+                  // Open Google Play subscription management
+                  Linking.openURL(
+                    "https://play.google.com/store/account/subscriptions"
+                  );
+                }
+              },
+            },
+          ]
+        );
+      }
+    } catch (error) {
+      console.error("Unsubscribe error:", error);
+      Alert.alert("Error", "Failed to process your request.");
     } finally {
       setLoading(false);
     }
@@ -289,24 +558,28 @@ const PremiumScreen: FC = () => {
       }
 
       // For iOS, we need to validate the receipt
-      if (Platform.OS === 'ios') {
+      if (Platform.OS === "ios") {
         // Sort purchases by date (latest first)
-        const sortedPurchases = purchases.sort((a, b) => 
-          new Date(b.transactionDate).getTime() - new Date(a.transactionDate).getTime()
+        const sortedPurchases = purchases.sort(
+          (a, b) =>
+            new Date(b.transactionDate).getTime() -
+            new Date(a.transactionDate).getTime()
         );
-        
+
         // Find the subscription purchase
         const subscription = sortedPurchases.find(
-          purchase => purchase.productId === skus?.[0]
+          (purchase) => purchase.productId === skus?.[0]
         );
 
         if (subscription) {
           console.log("Found subscription to restore:", subscription);
           const receipt = subscription.transactionReceipt;
           if (receipt) {
-            if (isSandboxTesting) {
-              // For sandbox testing, assume the subscription is valid
-              console.log("Sandbox testing mode: Assuming restored subscription is valid");
+            if (purchaseEnvironment === PurchaseEnvironment.LOCAL_TESTING) {
+              // For StoreKit testing, assume the subscription is valid
+              console.log(
+                "StoreKit testing mode: Assuming restored subscription is valid"
+              );
               await handlePurchaseCompletion(subscription);
             } else {
               const validateReceipt = await RNIap.validateReceiptIos({
@@ -315,25 +588,34 @@ const PremiumScreen: FC = () => {
                   password: Config.APP_STORE_SHARED_SECRET!,
                   "exclude-old-transactions": true,
                 },
+                // Use sandbox environment if not in production
+                isTest: purchaseEnvironment !== PurchaseEnvironment.PRODUCTION,
               });
 
-              if (validateReceipt.status === 0 && 
-                  validateReceipt.latest_receipt_info && 
-                  validateReceipt.latest_receipt_info.length > 0) {
-                    
+              if (
+                validateReceipt.status === 0 &&
+                validateReceipt.latest_receipt_info &&
+                validateReceipt.latest_receipt_info.length > 0
+              ) {
                 const latestReceipt = validateReceipt.latest_receipt_info[0];
                 const expiresDateMs = Number(latestReceipt.expires_date_ms);
                 const now = Date.now();
-                
+
                 if (expiresDateMs > now) {
                   // Subscription is active
                   await handlePurchaseCompletion(subscription);
                 } else {
                   // Subscription has expired
-                  Alert.alert("Subscription Expired", "Your subscription has expired. Please renew to continue premium access.");
+                  Alert.alert(
+                    "Subscription Expired",
+                    "Your subscription has expired. Please renew to continue premium access."
+                  );
                 }
               } else {
-                Alert.alert("Restore Failed", "Unable to validate your subscription. Please contact support.");
+                Alert.alert(
+                  "Restore Failed",
+                  "Unable to validate your subscription. Please contact support."
+                );
               }
             }
           }
@@ -344,9 +626,9 @@ const PremiumScreen: FC = () => {
         // For Android, we would normally verify with Google Play
         // Since we're not using a backend, we'll directly process the purchase
         const subscription = purchases.find(
-          purchase => purchase.productId === skus?.[0]
+          (purchase) => purchase.productId === skus?.[0]
         );
-        
+
         if (subscription) {
           await handlePurchaseCompletion(subscription);
         } else {
@@ -360,6 +642,54 @@ const PremiumScreen: FC = () => {
       setLoading(false);
     }
   };
+
+  // Add a more sophisticated environment toggle function that rotates through all environments
+  const cycleEnvironment = async () => {
+    if (_dev) {
+      // Determine the next environment
+      let nextEnvironment: PurchaseEnvironment;
+      switch (purchaseEnvironment) {
+        case PurchaseEnvironment.LOCAL_TESTING:
+          nextEnvironment = PurchaseEnvironment.SANDBOX;
+          break;
+        case PurchaseEnvironment.SANDBOX:
+          nextEnvironment = PurchaseEnvironment.PRODUCTION;
+          break;
+        default:
+          nextEnvironment = PurchaseEnvironment.LOCAL_TESTING;
+      }
+      
+      // Show alert about the change
+      Alert.alert(
+        "Purchase Environment Changed",
+        `Switching to ${nextEnvironment}...`,
+        [
+          {
+            text: "OK",
+            onPress: async () => {
+              // Reconnect IAP with the new environment
+              await reconnectIAP(nextEnvironment);
+              
+              // Wait a moment then check subscription status
+              setTimeout(checkSubscriptionStatus, 500);
+            }
+          }
+        ]
+      );
+    }
+  };
+  
+  // Load saved environment preference
+  useEffect(() => {
+    if (_dev) {
+      AsyncStorage.getItem('purchase_environment').then(env => {
+        if (env && Object.values(PurchaseEnvironment).includes(env as PurchaseEnvironment)) {
+          setPurchaseEnvironment(env as PurchaseEnvironment);
+          console.log(`🧪 Loaded purchase environment: ${env}`);
+        }
+      });
+    }
+  }, []);
 
   const {
     container,
@@ -405,6 +735,20 @@ const PremiumScreen: FC = () => {
             <Text style={heading}>
               💘 Over 1000 matches ready to connect with you!
             </Text>
+            {/* Show environment toggle in dev mode */}
+            {_dev && (
+              <>
+                <TouchableOpacity onPress={cycleEnvironment} style={{ marginTop: 5 }}>
+                  <Text style={{ color: Colors.secondary000, fontSize: 12 }}>
+                    Environment: {purchaseEnvironment === PurchaseEnvironment.LOCAL_TESTING 
+                      ? 'LOCAL TESTING' 
+                      : purchaseEnvironment === PurchaseEnvironment.SANDBOX 
+                        ? 'SANDBOX' 
+                        : 'PRODUCTION'}
+                  </Text>
+                </TouchableOpacity>
+              </>
+            )}
           </View>
 
           <ScrollView
@@ -496,7 +840,11 @@ const PremiumScreen: FC = () => {
                         >
                           <Text style={iconText}>🌟</Text>
                           {/* <Text style={priceText}>{currency}</Text> */}
-                          <Text style={priceText}>$24.99</Text>
+                          <Text style={priceText}>
+                            {subscriptions && subscriptions.length > 0 
+                              ? (subscriptions[0] as any)?.localizedPrice || "$24.99"
+                              : "$24.99"}
+                          </Text>
                           <Text style={periodText}>Per Month</Text>
                         </View>
                         <View
@@ -515,9 +863,9 @@ const PremiumScreen: FC = () => {
                             >
                               By subscribing, you agree to{" "}
                               <Text
-                              style={{
-                               textDecorationLine: "underline",
-                              }}
+                                style={{
+                                  textDecorationLine: "underline",
+                                }}
                                 onPress={() => {
                                   Linking.openURL(
                                     "https://kumkum.ca/terms-page"
@@ -528,9 +876,9 @@ const PremiumScreen: FC = () => {
                               </Text>{" "}
                               and{" "}
                               <Text
-                              style={{
-                                textDecorationLine: "underline",
-                               }}
+                                style={{
+                                  textDecorationLine: "underline",
+                                }}
                                 onPress={() => {
                                   Linking.openURL(
                                     "https://kumkum.ca/privacy-policy"
@@ -543,20 +891,32 @@ const PremiumScreen: FC = () => {
                           </View>
 
                           <TouchableOpacity
-                            onPress={handlePurchase}
+                            onPress={
+                              isPremiumActive
+                                ? handleUnsubscribe
+                                : handlePurchase
+                            }
                             disabled={loading}
                             style={[premiumButton, loading && { opacity: 0.7 }]}
                           >
                             <Text style={buttonText}>
-                              {loading ? "Processing..." : "Subscribe"}
+                              {loading
+                                ? "Processing..."
+                                : isPremiumActive
+                                  ? "Unsubscribe"
+                                  : "Subscribe"}
+                              {purchaseEnvironment === PurchaseEnvironment.LOCAL_TESTING && _dev
+                                ? " (Test Mode)"
+                                : ""}
                             </Text>
                           </TouchableOpacity>
 
+                          {/* Restore Purchase for allowing users to restore their purchases if they reinstall the app. */}
                           {Platform.OS === "ios" && (
                             <TouchableOpacity
                               onPress={restorePurchases}
                               disabled={loading}
-                             
+                              style={{ marginTop: 10 }}
                             >
                               <Text style={{ color: Colors.secondary000 }}>
                                 Restore Purchases

@@ -50,7 +50,7 @@ export const LineHeight = {
   lineHeightXXXS: responsiveLineHeight(12), // for sizeExtraExtraExtraSmall
   lineHeightXXS: responsiveLineHeight(14), // for sizeXXS
   lineHeightXS: responsiveLineHeight(16), // for sizeXS
-  lineHeightSmall: responsiveLineHeight(20), // for sizeSmall
+  lineHeightSmall: responsiveLineHeight(21), // for sizeSmall
   lineHeightMedium: responsiveLineHeight(24), // for sizeMedium
   lineHeightMediumLarge: responsiveLineHeight(28), // for sizeMediumLarge
   lineHeightLarge: responsiveLineHeight(32), // for sizeLarge

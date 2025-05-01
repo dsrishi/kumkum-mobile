@@ -1,4 +1,12 @@
-import { Keyboard, Platform, Pressable, Text, TouchableOpacity, View } from "react-native";
+import {
+  Keyboard,
+  Platform,
+  Pressable,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 import { Colors } from "../../../../../globalStyles";
 import { FC, useState } from "react";
@@ -19,6 +27,8 @@ interface Props {
   handleAdd?: () => void;
   enableQuestion?: boolean;
   questionText?: string;
+  isToggle?: boolean;
+  toggleValue?: boolean;
 }
 
 const EditProfileCard: FC<Props> = ({
@@ -34,6 +44,8 @@ const EditProfileCard: FC<Props> = ({
   handleAdd,
   enableQuestion = false,
   questionText,
+  isToggle = false,
+  toggleValue = false,
 }) => {
   const {
     container,
@@ -50,12 +62,15 @@ const EditProfileCard: FC<Props> = ({
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(false);
 
   return (
-    <View style={{...container, 
-    position: 'relative',
-    top:0,
-    zIndex:isInfoVisible ? 1 : 0,
-    elevation:isInfoVisible ? 50 : 0,
-    }}>
+    <View
+      style={{
+        ...container,
+        position: "relative",
+        top: 0,
+        zIndex: isInfoVisible ? 1 : 0,
+        elevation: isInfoVisible ? 50 : 0,
+      }}
+    >
       <View>
         <Text style={titleText}>{title}</Text>
       </View>
@@ -107,14 +122,14 @@ const EditProfileCard: FC<Props> = ({
                       borderRadius: 12,
                       zIndex: 1,
                     }}
-                    onPress={()=>setIsInfoVisible(!isInfoVisible)}
+                    onPress={() => setIsInfoVisible(!isInfoVisible)}
                   >
                     <IconA
-                  style={{ padding: 10 }}
-                  name={"question"}
-                  size={18}
-                  color={Colors.primary000}
-                />
+                      style={{ padding: 10 }}
+                      name={"question"}
+                      size={18}
+                      color={Colors.primary000}
+                    />
                   </TouchableOpacity>
                   {isInfoVisible ? (
                     <View
@@ -122,7 +137,7 @@ const EditProfileCard: FC<Props> = ({
                         position: "absolute",
                         flexDirection: "row",
                         zIndex: 1,
-                        elevation: (Platform.OS === 'android') ? 50 : 0,
+                        elevation: Platform.OS === "android" ? 50 : 0,
                         backgroundColor: Colors.primary100,
                         padding: 5,
                         borderRadius: 12,
@@ -131,9 +146,7 @@ const EditProfileCard: FC<Props> = ({
                         width: 260,
                       }}
                     >
-                      <Text style={{color:'#000'}}>
-                        {questionText}
-                      </Text>
+                      <Text style={{ color: "#000" }}>{questionText}</Text>
                     </View>
                   ) : null}
                 </View>
@@ -160,14 +173,43 @@ const EditProfileCard: FC<Props> = ({
             </TouchableOpacity>
           ) : null}
           {enableEdit ? (
-            <TouchableOpacity style={primaryIconWrapper} onPress={handleEdit}>
-              <IconA
-                style={{ padding: 10 }}
-                name={"edit"}
-                size={18}
-                color={Colors.primary000}
-              />
-            </TouchableOpacity>
+            !isToggle ? (
+              <TouchableOpacity style={primaryIconWrapper} onPress={handleEdit}>
+                <IconA
+                  style={{ padding: 10 }}
+                  name={"edit"}
+                  size={18}
+                  color={Colors.primary000}
+                />
+              </TouchableOpacity>
+            ) : (
+              <View style={{
+                flexDirection: "row",
+                justifyContent: "center",
+                alignItems: "center",
+                paddingTop: 10,
+              }}>
+                <Switch
+                  value={toggleValue}
+                  onValueChange={handleEdit}
+                  thumbColor={"#575757"}
+                  trackColor={{
+                    false: Colors.primary600,
+                    true: Colors.primary1100,
+                  }}
+                  style={{
+                    transform: [
+                      { scaleX: Platform.OS === "ios" ? 0.6 : 1 },
+                      { scaleY: Platform.OS === "ios" ? 0.6 : 1 },
+                    ],
+                    borderColor: Colors.primary600,
+                    borderWidth: 1,
+                    borderRadius: 15,
+                 
+                  }}
+                />
+              </View>
+            )
           ) : null}
         </View>
       </View>

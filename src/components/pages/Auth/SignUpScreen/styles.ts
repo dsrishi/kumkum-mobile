@@ -94,7 +94,7 @@ export default (): Styles =>
     dontHaveAccountTextWrapper: {
       flexDirection: "row",
       justifyContent: "center",
-      marginTop: 10,
+      marginTop: 5,
     },
     signUpText: {
       fontFamily: FontFamily.interRegular,
