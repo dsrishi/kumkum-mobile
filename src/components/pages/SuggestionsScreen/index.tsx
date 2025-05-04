@@ -1,39 +1,26 @@
 import {
-  ActivityIndicator,
   BackHandler,
   Dimensions,
   FlatList,
-  Image,
   ImageBackground,
   ListRenderItem,
   Platform,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import {
-  BottomNavigationScreenProps,
-  ScreenNames,
-} from "../../../navigationTypes";
+import { AuthStackScreenProps, ScreenNames } from "../../../navigationTypes";
 import {
   FilteredValues,
   HoroscopePersonDetailsType,
   LocationType,
-  MainProfileType,
   MatchProfileDataType,
-  MatchProfileResponseType,
   ProfilePictureType,
-  ReportEnum,
   Screens,
 } from "../../../dataTypes";
 import React, { FC, useCallback, useEffect, useRef, useState } from "react";
 import {
-  addBlockReason,
-  addInteraction,
   getCurrentScreen,
   getFilteredValues,
-  getProfileData,
-  updateBlockReasonByUserId,
   updateFcmToken,
 } from "../../../services/ProfileServices/ProfileService";
 import {
@@ -41,12 +28,8 @@ import {
   getAddressFromCoordinates,
 } from "../../../helpers/LocationHelper/LocationHelper";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-
-import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
-import { BottomNavigationScreens, InteractionType } from "../../../constants";
 import { Colors } from "../../../../globalStyles";
 import { GET_MATCH_PROFILES } from "../../../graphQl/HoroscopeQueries/matchProfiles";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import IconF from "react-native-vector-icons/Feather";
 import MainProfilePreviewCard from "../../ui/organisms/MainProfilePreviewCard";
 import NoFoundModal from "../../ui/organisms/NoFoundModal";
@@ -54,18 +37,17 @@ import WarningModal from "../../ui/organisms/WarningModal";
 import styles from "./styles";
 import useGqlQuery from "../../../graphQl/useGqlQuery";
 import { useGlobalContext } from "../../../context/globalStore";
-import useGqlMutation from "../../../graphQl/useGqlMutations";
-import { CREATE_INTERACTION } from "../../../graphQl/MatchQueries/createInteraction";
 import { useToast } from "react-native-toast-notifications";
+import { ActivityIndicator } from "react-native-paper";
 
 const SuggestionsScreen: FC = () => {
   const navigation =
     useNavigation<
-      BottomNavigationScreenProps<ScreenNames.SuggestionsScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.SuggestionsScreen>["navigation"]
     >();
 
   const toast = useToast();
-  const { clear } = useGlobalContext();
+  const { clear, profileData } = useGlobalContext();
 
   useEffect(() => {
     const backAction = () => {
@@ -112,7 +94,6 @@ const SuggestionsScreen: FC = () => {
 
   const [currentProfileDetails, setCurrentProfileDetails] =
     React.useState<MatchProfileDataType>();
-  const [profileData, setProfileData] = useState<MainProfileType[]>([]);
   const [filterLocation, setFilterLocation] = useState<string>("");
   const [swipeCount, setSwipeCount] = useState<number>(0);
   const [freeSwipeLimitModalVisible, setFreeSwipeLimitModalVisible] =
@@ -239,7 +220,9 @@ const SuggestionsScreen: FC = () => {
         } else if (
           response.data[0].currentScreen === Screens.MainProfileScreen
         ) {
-          navigation.navigate(ScreenNames.SuggestionsScreen);
+          navigation.navigate(ScreenNames.HomeScreen, {
+            screen: ScreenNames.SuggestionsScreen,
+          });
         }
       }
     }
@@ -334,18 +317,7 @@ const SuggestionsScreen: FC = () => {
     ])
   );
 
-  const fetchProfileData = async () => {
-    await getProfileData().then((res) => {
-      if (res.error) {
-        console.log("Error profile", res.error);
-      } else {
-        setProfileData(res.data || []);
-      }
-    });
-  };
-
   useEffect(() => {
-    fetchProfileData();
     //profile percentage issue check
     if (MatchProfileResponseType?.matchProfile?.data) {
       setCurrentProfileDetails(
@@ -502,7 +474,7 @@ const SuggestionsScreen: FC = () => {
   const fetchGirlAndBoyDetails = () => {
     if (
       !profileData ||
-      profileData.length === 0 ||
+      !profileData?.id ||
       !currentProfileDetails?.profile
     ) {
       return { boyDetails: undefined, girlDetails: undefined };
@@ -521,27 +493,27 @@ const SuggestionsScreen: FC = () => {
       birthPlace: "",
     };
 
-    const userGender = profileData[0].gender;
+    const userGender = profileData.gender;
     const matchingGender = currentProfileDetails?.profile.gender;
 
     // if (userGender === "Male") {
-    //   boyDetails.latitude = profileData[0].latitude.toString();
-    //   boyDetails.longitude = profileData[0].longitude.toString();
-    //   boyDetails.birthDateTime = profileData[0].dateOfBirth;
-    //   boyDetails.birthPlace = profileData[0].birthPlace;
-    //   boyDetails.gender = profileData[0].gender;
+    //   boyDetails.latitude = profileData.latitude.toString();
+    //   boyDetails.longitude = profileData.longitude.toString();
+    //   boyDetails.birthDateTime = profileData.dateOfBirth;
+    //   boyDetails.birthPlace = profileData.birthPlace;
+    //   boyDetails.gender = profileData.gender;
     // } else {
-    //   girlDetails.latitude = profileData[0].latitude.toString();
-    //   girlDetails.longitude = profileData[0].longitude.toString();
-    //   girlDetails.birthDateTime = profileData[0].dateOfBirth;
-    //   girlDetails.birthPlace = profileData[0].birthPlace;
-    //   boyDetails.gender = profileData[0].gender;
+    //   girlDetails.latitude = profileData.latitude.toString();
+    //   girlDetails.longitude = profileData.longitude.toString();
+    //   girlDetails.birthDateTime = profileData.dateOfBirth;
+    //   girlDetails.birthPlace = profileData.birthPlace;
+    //   boyDetails.gender = profileData.gender;
     // }
-    boyDetails.latitude = profileData[0].latitude.toString();
-    boyDetails.longitude = profileData[0].longitude.toString();
-    boyDetails.birthDateTime = profileData[0].dateOfBirth;
-    boyDetails.birthPlace = profileData[0].birthPlace;
-    boyDetails.gender = profileData[0].gender;
+    boyDetails.latitude = profileData.latitude.toString();
+    boyDetails.longitude = profileData.longitude.toString();
+    boyDetails.birthDateTime = profileData.dateOfBirth;
+    boyDetails.birthPlace = profileData.birthPlace;
+    boyDetails.gender = profileData.gender;
 
     // if (matchingGender === "Male") {
     //   boyDetails.latitude =
@@ -659,7 +631,7 @@ const SuggestionsScreen: FC = () => {
                     flex: 8,
                   }}
                   size="large"
-                  color={Colors.primary1000}
+                  color={Colors.primary000}
                 />
               )}
             </>
@@ -684,7 +656,7 @@ const SuggestionsScreen: FC = () => {
                     flex: 8,
                   }}
                   size="large"
-                  color={Colors.primary1000}
+                  color={Colors.primary000}
                 />
               ) : MatchProfileResponseType?.matchProfile?.data.length !==
                   swipeCount &&
@@ -728,14 +700,14 @@ const SuggestionsScreen: FC = () => {
                     visible={noFoundModalVisible}
                     title={"We are Sorry!"}
                     descriptionText={
-                      profileData[0]?.profilePercentage > 70
+                      profileData?.profilePercentage! > 70
                         ? `No profiles match your current filters.Try expanding your search criteria.`
                         : `No profiles match your current filters. Update your percentage for better suggestions`
                     }
                     buttonTitle={"Got it"}
                     hideModal={() => {}}
                     onPressButton={
-                      profileData[0]?.profilePercentage > 70
+                      profileData?.profilePercentage! > 70
                         ? onClickFilters
                         : onClickMainProfile
                     }
@@ -745,9 +717,9 @@ const SuggestionsScreen: FC = () => {
             </>
           )}
 
-          <BottomNavigationBar
+          {/* <BottomNavigationBar
             screenName={BottomNavigationScreens.SUGGESTIONS}
-          />
+          /> */}
 
           <WarningModal
             visible={freeSwipeLimitModalVisible}

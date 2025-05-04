@@ -29,6 +29,7 @@ interface Props {
   questionText?: string;
   isToggle?: boolean;
   toggleValue?: boolean;
+  handleVerify?: () => void;
 }
 
 const EditProfileCard: FC<Props> = ({
@@ -46,6 +47,7 @@ const EditProfileCard: FC<Props> = ({
   questionText,
   isToggle = false,
   toggleValue = false,
+  handleVerify,
 }) => {
   const {
     container,
@@ -69,6 +71,7 @@ const EditProfileCard: FC<Props> = ({
         top: 0,
         zIndex: isInfoVisible ? 1 : 0,
         elevation: isInfoVisible ? 50 : 0,
+        flexDirection: 'column'
       }}
     >
       <View>
@@ -100,7 +103,7 @@ const EditProfileCard: FC<Props> = ({
             </View>
           ) : null}
           {enableVerify ? (
-            <TouchableOpacity style={primaryIconWrapper}>
+            <TouchableOpacity style={primaryIconWrapper} onPress={handleVerify}>
               <IconO
                 style={{ padding: 10 }}
                 name={"unverified"}
@@ -111,46 +114,42 @@ const EditProfileCard: FC<Props> = ({
           ) : null}
           {enableQuestion ? (
             questionText ? (
-              <TouchableOpacity style={{ flex: 5 }} onPress={Keyboard.dismiss}>
-                <View style={{ justifyContent: "center", paddingBottom: 20 }}>
-                  <TouchableOpacity
+              <View>
+                <TouchableOpacity
+                  style={primaryIconWrapper}
+                  onPress={() => {
+                    setIsInfoVisible(!isInfoVisible);
+                    Keyboard.dismiss();
+                  }}
+                >
+                  <IconA
+                    style={{ padding: 10 }}
+                    name={"question"}
+                    size={18}
+                    color={Colors.primary000}
+                  />
+                </TouchableOpacity>
+                {isInfoVisible ? (
+                  <View
                     style={{
                       position: "absolute",
-                      right: 15,
-                      top: 5,
-                      backgroundColor: Colors.primary400,
+                      flexDirection: "row",
+                      zIndex: 1000,
+                      elevation: Platform.OS === "android" ? 50 : 0,
+                      backgroundColor: Colors.secondary100,
+                      padding: 5,
                       borderRadius: 12,
-                      zIndex: 1,
+                      right: 5,
+                      top: 50,
+                      width: 260,
+                      borderWidth: 1,
+                      borderColor: Colors.primary600,
                     }}
-                    onPress={() => setIsInfoVisible(!isInfoVisible)}
                   >
-                    <IconA
-                      style={{ padding: 10 }}
-                      name={"question"}
-                      size={18}
-                      color={Colors.primary000}
-                    />
-                  </TouchableOpacity>
-                  {isInfoVisible ? (
-                    <View
-                      style={{
-                        position: "absolute",
-                        flexDirection: "row",
-                        zIndex: 1,
-                        elevation: Platform.OS === "android" ? 50 : 0,
-                        backgroundColor: Colors.primary100,
-                        padding: 5,
-                        borderRadius: 12,
-                        right: 15,
-                        top: 55,
-                        width: 260,
-                      }}
-                    >
-                      <Text style={{ color: "#000" }}>{questionText}</Text>
-                    </View>
-                  ) : null}
-                </View>
-              </TouchableOpacity>
+                    <Text style={{ color: Colors.primary100 }}>{questionText}</Text>
+                  </View>
+                ) : null}
+              </View>
             ) : (
               <TouchableOpacity style={primaryIconWrapper}>
                 <IconA
@@ -183,29 +182,30 @@ const EditProfileCard: FC<Props> = ({
                 />
               </TouchableOpacity>
             ) : (
-              <View style={{
-                flexDirection: "row",
-                justifyContent: "center",
-                alignItems: "center",
-                paddingTop: 10,
-              }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  paddingTop: 10,
+                }}
+              >
                 <Switch
                   value={toggleValue}
                   onValueChange={handleEdit}
                   thumbColor={"#575757"}
                   trackColor={{
                     false: Colors.primary600,
-                    true: Colors.primary1100,
+                    true: Colors.primary000,
                   }}
                   style={{
                     transform: [
-                      { scaleX: Platform.OS === "ios" ? 0.6 : 1 },
-                      { scaleY: Platform.OS === "ios" ? 0.6 : 1 },
+                      { scaleX: Platform.OS === "ios" ? 0.8 : 1 },
+                      { scaleY: Platform.OS === "ios" ? 0.8 : 1 },
                     ],
                     borderColor: Colors.primary600,
-                    borderWidth: 1,
+                    borderWidth: 0,
                     borderRadius: 15,
-                 
                   }}
                 />
               </View>

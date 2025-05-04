@@ -1,9 +1,4 @@
-import {
-  Colors,
-  FontFamily,
-  FontSize,
-  LineHeight,
-} from "../../../../globalStyles";
+
 import {
   ImageStyle,
   Platform,
@@ -11,6 +6,10 @@ import {
   TextStyle,
   ViewStyle,
 } from "react-native";
+import { Colors,
+  FontFamily,
+  FontSize,
+  LineHeight, } from "../../../../globalStyles";
 
 interface Styles {
   container: ViewStyle;

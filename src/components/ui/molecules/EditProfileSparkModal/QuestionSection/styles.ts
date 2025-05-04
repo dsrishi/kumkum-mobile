@@ -57,7 +57,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       color: Colors.primary300,
-      fontWeight: "300",
+      fontWeight: "400",
       lineHeight: LineHeight.lineHeightSmall,
       paddingVertical: 10,
       textAlign: "center",

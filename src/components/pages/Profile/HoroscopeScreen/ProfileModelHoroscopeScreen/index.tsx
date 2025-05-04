@@ -8,14 +8,13 @@ import {
   View,
 } from "react-native";
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
-import { FC, useCallback, useEffect, useState } from "react";
+import { FC, useCallback, useState } from "react";
 import {
   useFocusEffect,
   useNavigation,
-  useRoute,
 } from "@react-navigation/native";
 
 import {
@@ -34,57 +33,50 @@ import styles from "./styles";
 import { getProfileData } from "../../../../../services/ProfileServices/ProfileService";
 import useGqlMutation from "../../../../../graphQl/useGqlMutations";
 import IconF from "react-native-vector-icons/Feather";
+import { useGlobalContext } from "../../../../../context/globalStore";
 
 const ProfileModelHoroscopeScreen: FC = () => {
+  const { profileData } = useGlobalContext();
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.ProfileModelHoroscopeScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.ProfileModelHoroscopeScreen>["navigation"]
     >();
 
   const [result, setResult] = useState<GenerateHoroscopeDataType | null>();
-
-  const fetchProfileData = async () => {
-    await getProfileData().then(async (res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        const profileData = res.data || [];
-        if (
-          profileData[0]?.latitude &&
-          profileData[0]?.longitude &&
-          profileData[0]?.dateOfBirth &&
-          profileData[0]?.birthPlace
-        ) {
-          try {
-            if (!loading && !error) {
-              await horoscope({
-                variables: {
-                  latitude: profileData[0]?.latitude?.toString(),
-                  longitude: profileData[0]?.longitude?.toString(),
-                  birthDateTime: profileData[0]?.dateOfBirth,
-                  birthPlace: profileData[0]?.birthPlace,
-                },
-              }).then((res2) => {
-                setResult(res2.data.generateHoroscope.data);
-              });
-            }
-          } catch (e) {
-            console.error("Error fetching horoscope:", e);
-          }
-        } else {
-          setResult(null);
-        }
-      }
-    });
-  };
 
   const [horoscope, { loading, data, error, reset }] = useGqlMutation(
     GET_GENERATED_HOROSCOPE
   );
 
-  useEffect(() => {
-    fetchProfileData();
-  }, []);
+  const fetchProfileData = useCallback(async () => {
+    try {
+      const res = await horoscope({
+        variables: {
+          latitude: profileData?.latitude?.toString(),
+          longitude: profileData?.longitude?.toString(),
+          birthDateTime: profileData?.dateOfBirth,
+          birthPlace: profileData?.birthPlace,
+        },
+      });
+      
+      if (res?.data?.generateHoroscope?.data) {
+        setResult(res.data.generateHoroscope.data);
+      }
+    } catch (err) {
+      console.error("Error fetching horoscope data:", err);
+      setResult(null);
+    }
+  }, [profileData, horoscope]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchProfileData();
+      
+      return () => {
+        // Clean up if needed when screen loses focus
+      };
+    }, [fetchProfileData])
+  );
 
   const ConvertSvgToImage = ({ svgString }: { svgString: string }) => {
     return (

@@ -132,13 +132,19 @@ const SignUpScreen: FC = () => {
   };
 
   const navigateToSignUp = (
-    screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
+    screen: ScreenNames.SummaryScreen | ScreenNames.HomeScreen
   ) => {
     if (
       screen === ScreenNames.SummaryScreen ||
-      screen === ScreenNames.SuggestionsScreen
+      screen === ScreenNames.HomeScreen
     ) {
-      navigation.navigate(screen);
+      if (screen === ScreenNames.SummaryScreen) {
+        navigation.navigate(screen);
+      } else {
+        navigation.navigate(screen, {
+          screen: ScreenNames.SuggestionsScreen,
+        });
+      }
     }
   };
 
@@ -166,7 +172,7 @@ const SignUpScreen: FC = () => {
                   type: "danger",
                 });
               }
-              console.log(response.error);
+              console.log("Error", response.error);
             } else {
               AsyncStorage.setItem("user_token", response.user?.id as string);
               setEmail("");
@@ -222,7 +228,7 @@ const SignUpScreen: FC = () => {
                   type: "danger",
                 });
               }
-              console.log(response.error);
+              console.log("Error", response.error);
             } else {
               AsyncStorage.setItem("user_token", response.user?.id as string);
               setEmail("");
@@ -386,11 +392,18 @@ const SignUpScreen: FC = () => {
                 uncheckedColor={Colors.primary600}
               />
               <View style={{ flexDirection: "row", alignContent: "center" }}>
-                <Text style={{
-                  color: Colors.primary300,
-                }}>Agree to </Text>
                 <Text
-                  style={{ textDecorationLine: "underline",color: Colors.primary300, }}
+                  style={{
+                    color: Colors.primary300,
+                  }}
+                >
+                  Agree to{" "}
+                </Text>
+                <Text
+                  style={{
+                    textDecorationLine: "underline",
+                    color: Colors.primary300,
+                  }}
                   onPress={() => {
                     Linking.openURL("https://kumkum.ca/terms-page");
                   }}
@@ -419,20 +432,22 @@ const SignUpScreen: FC = () => {
             </View>
           </View>
 
-          <View style={{
-                    paddingBottom: 20,
-                  }}>
-                    <Text
-                      style={{
-                        color: "#fff",
-                        fontSize: FontSize.sizeXS,
-                        textAlign: "center",
-                        marginTop: 10,
-                      }}
-                    >
-                      Made In Jaffna
-                    </Text>
-                  </View>
+          <View
+            style={{
+              paddingBottom: 20,
+            }}
+          >
+            <Text
+              style={{
+                color: "#fff",
+                fontSize: FontSize.sizeXS,
+                textAlign: "center",
+                marginTop: 10,
+              }}
+            >
+              Made In Jaffna
+            </Text>
+          </View>
         </KeyboardAwareScrollView>
       </ScrollView>
     </View>

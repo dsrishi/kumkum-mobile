@@ -19,7 +19,7 @@ export default (): Styles =>
     modalContainer: {
       backgroundColor: Colors.secondary100,
       borderRadius: 10,
-      marginHorizontal: 50,
+      marginHorizontal: 15,
       borderWidth: 0.2,
       borderColor: Colors.primary300,
     },

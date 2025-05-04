@@ -1,5 +1,5 @@
 import {
-  BottomNavigationScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { ChatMessage, ChatRoom } from "../../../../dataTypes";
@@ -62,11 +62,11 @@ const ChatScreen: FC = () => {
 
   const navigation =
     useNavigation<
-      BottomNavigationScreenProps<ScreenNames.ChatScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.ChatScreen>["navigation"]
     >();
 
   const route =
-    useRoute<BottomNavigationScreenProps<ScreenNames.ChatScreen>["route"]>();
+    useRoute<AuthStackScreenProps<ScreenNames.ChatScreen>["route"]>();
 
   const { chatRoomDetails, userId } = route.params as {
     chatRoomDetails: ChatRoom;
@@ -131,7 +131,6 @@ const ChatScreen: FC = () => {
 
   const untrackPresence = async (channel: RealtimeChannel) => {
     const presenceTrackStatus = await channel.untrack();
-    console.log("SUBSCRIBED", presenceTrackStatus);
   };
 
   const [isPartnerOnline, setIsPartnerOnline] = useState(false);
@@ -347,7 +346,7 @@ const ChatScreen: FC = () => {
   const goBackToChat = async () => {
     const channelsMessage = await subscribeToChatMessages();
     await untrackPresence(channelsMessage);
-    navigation.navigate(ScreenNames.ChatMainScreen);
+    navigation.goBack();
   };
 
   const navigateToChatSettings = () => {

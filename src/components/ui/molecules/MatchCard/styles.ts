@@ -69,14 +69,18 @@ export default (width: number, height: number): Styles =>
     cardTextWrapper: {
       position: "absolute",
       flexDirection: "row",
-      alignSelf: "flex-start",
-      bottom: 10,
+      alignSelf: "center",
+      bottom: 0,
       paddingLeft: 10,
+      height: 70,
+      width: "100%",
+      justifyContent: "space-between",
+      alignItems: "center",
     },
     percentageTextWrapper: {
       position: "absolute",
-      top: 12,
-      left: 10,
+      top: 14,
+      left: 16,
     },
     matchPercentageText: {
       fontFamily: FontFamily.interRegular,

@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useCallback, useEffect, useState } from "react";
@@ -43,7 +43,7 @@ const ProfileNameScreen: FC = () => {
   const { skipStep, setSkipStep } = useGlobalContext();
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.ProfileNameScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.ProfileNameScreen>["navigation"]
     >();
 
   const toast = useToast();

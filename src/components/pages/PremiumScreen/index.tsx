@@ -15,7 +15,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../constants";
-import { Colors } from "../../../../globalStyles";
+import { Colors, FontSize } from "../../../../globalStyles";
 import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
 import * as RNIap from "react-native-iap";
@@ -784,10 +784,23 @@ const PremiumScreen: FC = () => {
                 </View>
               </View>
               <View style={tabContentContainer}>
-                <View style={contentContainerView}>
+                <View style={[contentContainerView,{
+                  height: height > 800 ? height * 0.45 : height * 0.4,
+                }]}>
                   {selectedTab === "Premium" ? (
-                    <View>
-                      <View style={{ paddingTop: 20 }} />
+                    <View style={{
+                      flex: 1,
+                      justifyContent: "flex-end",
+                      alignItems: "flex-start",
+                    }}>
+                      <View style={
+                        {
+                          flex: 1,
+                          justifyContent: "center",
+                          alignItems: "flex-start",
+                        }
+                      }>
+                     
                       <View style={contentTextItemWrapper}>
                         <IconF
                           name={"check"}
@@ -826,20 +839,23 @@ const PremiumScreen: FC = () => {
                           Unlimited Chats with Mutual Matches
                         </Text>
                       </View>
+                      </View>
+                      
                       {/* <View style={contentTextItemWrapper}>
                   <IconF name={"check"} size={18} color={Colors.secondary000} />
                   <Text style={contentText}>Undo Last Swipe if accidental</Text>
                 </View> */}
                       <View style={subscribeContentWrapper}>
+                        {/* Price information section */}
                         <View
                           style={{
-                            alignSelf: "center",
+                            flex: 1,
                             justifyContent: "center",
-                            paddingLeft: 10,
+                            alignItems: "center",
+                            paddingVertical: 10,
                           }}
                         >
                           <Text style={iconText}>🌟</Text>
-                          {/* <Text style={priceText}>{currency}</Text> */}
                           <Text style={priceText}>
                             {subscriptions && subscriptions.length > 0 
                               ? (subscriptions[0] as any)?.localizedPrice || "$24.99"
@@ -847,24 +863,29 @@ const PremiumScreen: FC = () => {
                           </Text>
                           <Text style={periodText}>Per Month</Text>
                         </View>
+                        
+                        {/* Subscribe button section */}
                         <View
                           style={{
+                            flex: 2,
+                            justifyContent: "center",
                             alignItems: "center",
-                            paddingTop: 15,
-                            paddingRight: 10,
+                            paddingHorizontal: 10,
                           }}
                         >
-                          <View style={{ width: "90%", paddingBottom: 10 }}>
+                          <View style={{ width: "100%", marginBottom: 15 }}>
                             <Text
                               style={{
                                 color: Colors.primary300,
-                                flexShrink: 1,
+                                textAlign: "center",
+                                fontSize: FontSize.sizeXS,
                               }}
                             >
                               By subscribing, you agree to{" "}
                               <Text
                                 style={{
                                   textDecorationLine: "underline",
+                                  fontWeight: "500",
                                 }}
                                 onPress={() => {
                                   Linking.openURL(
@@ -878,6 +899,7 @@ const PremiumScreen: FC = () => {
                               <Text
                                 style={{
                                   textDecorationLine: "underline",
+                                  fontWeight: "500",
                                 }}
                                 onPress={() => {
                                   Linking.openURL(
@@ -897,9 +919,13 @@ const PremiumScreen: FC = () => {
                                 : handlePurchase
                             }
                             disabled={loading}
-                            style={[premiumButton, loading && { opacity: 0.7 }]}
+                            style={[
+                              premiumButton, 
+                              loading && { opacity: 0.7 },
+                              { width: "80%", paddingVertical: 12 }
+                            ]}
                           >
-                            <Text style={buttonText}>
+                            <Text style={[buttonText, { fontSize: FontSize.sizeSmall }]}>
                               {loading
                                 ? "Processing..."
                                 : isPremiumActive
@@ -911,14 +937,18 @@ const PremiumScreen: FC = () => {
                             </Text>
                           </TouchableOpacity>
 
-                          {/* Restore Purchase for allowing users to restore their purchases if they reinstall the app. */}
+                          {/* Restore Purchase button */}
                           {Platform.OS === "ios" && (
                             <TouchableOpacity
                               onPress={restorePurchases}
                               disabled={loading}
-                              style={{ marginTop: 10 }}
+                              style={{ justifyContent: "center", alignItems: "center" }}
                             >
-                              <Text style={{ color: Colors.secondary000 }}>
+                              <Text style={{ 
+                                color: Colors.secondary000,
+                                fontSize: FontSize.sizeXS,
+                                textDecorationLine: "underline",
+                              }}>
                                 Restore Purchases
                               </Text>
                             </TouchableOpacity>
@@ -985,7 +1015,7 @@ const PremiumScreen: FC = () => {
             </View>
           </ScrollView>
 
-          <BottomNavigationBar screenName={BottomNavigationScreens.PREMIUM} />
+          {/* <BottomNavigationBar screenName={BottomNavigationScreens.PREMIUM} /> */}
         </View>
       </ImageBackground>
     </>

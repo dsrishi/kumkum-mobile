@@ -14,153 +14,98 @@ import {
 } from "../../../../services/ProfileServices/ProfileService";
 import EditProfileSparkModal from "../../molecules/EditProfileSparkModal";
 import { useGlobalContext } from "../../../../context/globalStore";
+import { Question, QuickPickQuestionID } from "../../../../types/QuickPicks";
 
-interface Props {
-  setIsProfileUpdated: (isUpdated: boolean) => void;
-}
-const SparksSection: FC<Props> = ({ setIsProfileUpdated }) => {
+const SparksSection: FC = () => {
+  const { qutionsAndAnswers, setQutionsAndAnswers, profileData } =
+    useGlobalContext();
   const { heading, headingWrapper, subheading, whiteDivider } = styles();
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   const [editTitle, setEditTitle] = useState<string>("");
   const [add, setAdd] = useState<boolean>(false);
-  const [profileQuickPickData, setProfileQuickPickData] = useState<
-    ProfileQuickPickType[]
-  >([]);
+
   const [isMultipleSelection, setIsMultipleSelection] =
     useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const [profileData, setProfileData] = useState<ProfileQuickPickType[]>();
-  const [quickPickId, setQuickPickId] = useState<string>("");
-  const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
   const [isEnablePreferNotToSay, setIsEnablePreferNotToSay] =
     useState<boolean>(false);
-  const fetchProfileQuickPicks = async () => {
-    setIsLoading(true);
-    await getProfileQuickPicks()
-      .then(async (res) => {
-        if (res.data) {
-          setProfileQuickPickData(
-            res.data as unknown as ProfileQuickPickType[]
-          );
-        } else {
-          console.log("Error fetching profile data");
-        }
-      })
-      .catch((err) => {
-        console.log("Error fetching profile data");
-      })
-      .finally(() => {
-        setTimeout(() => {
-          setIsLoading(false);
-        }, 100);
-      });
-  };
 
-  useEffect(() => {
-    fetchProfileQuickPicks();
-  }, []);
-
-  useEffect(() => {
-    if (updateCompleted) {
-      fetchProfileQuickPicks();
-      setUpdateCompleted(false);
-    }
-  }, [updateCompleted]);
+  const [quetion, setQuestion] = useState<Question>();
 
   const hideInfoModal = () => {
     setModalVisible(false);
     setIsMultipleSelection(false);
   };
-  const handleEdit = async (question: string, property: string) => {
-    if (property === "Workout habit") {
-      setIsEnablePreferNotToSay(true);
-    }
-    if (property === "Body Shape") {
-      setIsEnablePreferNotToSay(true);
-    }
-    if (property === "Drink Habit") {
-      setIsEnablePreferNotToSay(true);
-    }
-    if (property === "Smoke Habit") {
-      setIsEnablePreferNotToSay(true);
-    }
-    if (property === "most passionate about?") {
-      setIsMultipleSelection(true);
-      setIsEnablePreferNotToSay(true);
-    }
-
-    if (property === "Favorite way to spend a weekend?") {
-      setIsMultipleSelection(true);
-      setIsEnablePreferNotToSay(true);
-    }
-    if (property === "Go-to method for relaxation?") {
-      setIsMultipleSelection(true);
-      setIsEnablePreferNotToSay(true);
-    }
-    if (property === "Outdoor activity do you enjoy the most?") {
-      setIsMultipleSelection(true);
-      setIsEnablePreferNotToSay(true);
-    }
-    if (property === "Favorite movie genre to watch on a cozy night in.") {
-      setIsMultipleSelection(true);
-      setIsEnablePreferNotToSay(true);
-    }
-    if (property === "Favorite cuisines?") {
-      setIsMultipleSelection(true);
-      setIsEnablePreferNotToSay(true);
-    }
-
+  const handleEdit = async (
+    question: Question,
+    id: QuickPickQuestionID,
+    property: string
+  ) => {
     setEditTitle(property);
-    const { data, error } = await getQuestionById(question);
-    setQuickPickId(data?.id || "");
-    const _profileQuickPick =
-      profileQuickPickData?.filter(
-        (item) =>
-          item.quick_picks?.question?.trim()?.toLowerCase() ===
-          question?.trim()?.toLowerCase()
-      ) || [];
-    setProfileData(_profileQuickPick);
+    setQuestion(question);
+
+    if (id === QuickPickQuestionID.WORKOUT) {
+      setIsEnablePreferNotToSay(true);
+    }
+    if (id === QuickPickQuestionID.BODY_SHAPE) {
+      setIsEnablePreferNotToSay(true);
+    }
+    if (id === QuickPickQuestionID.DRINKING) {
+      setIsEnablePreferNotToSay(true);
+    }
+    if (id === QuickPickQuestionID.SMOKING) {
+      setIsEnablePreferNotToSay(true);
+    }
+    if (id === QuickPickQuestionID.PASSIONATE_CAUSE) {
+      setIsMultipleSelection(true);
+      setIsEnablePreferNotToSay(true);
+    }
+
+    if (id === QuickPickQuestionID.WEEKEND_ACTIVITY) {
+      setIsMultipleSelection(true);
+      setIsEnablePreferNotToSay(true);
+    }
+    if (id === QuickPickQuestionID.RELAXATION_METHOD) {
+      setIsMultipleSelection(true);
+      setIsEnablePreferNotToSay(true);
+    }
+    if (id === QuickPickQuestionID.OUTDOOR_ACTIVITY) {
+      setIsMultipleSelection(true);
+      setIsEnablePreferNotToSay(true);
+    }
+    if (id === QuickPickQuestionID.MOVIE_GENRE) {
+      setIsMultipleSelection(true);
+      setIsEnablePreferNotToSay(true);
+    }
+    if (id === QuickPickQuestionID.CUISINE) {
+      setIsMultipleSelection(true);
+      setIsEnablePreferNotToSay(true);
+    }
+
     setModalVisible(true);
   };
 
   const findProfileQuickPickByQuestion = (
-    question: string,
-    isMultiple: boolean
-  ): string[] => {
-    const _profileQuickPick =
-      profileQuickPickData?.filter(
-        (item) =>
-          item.quick_picks?.question?.trim()?.toLowerCase() ===
-          question?.trim()?.toLowerCase()
-      ) || [];
-    const answers = isMultiple
-      ? _profileQuickPick?.map((picks) => picks?.quick_pick_answers)
-      : null;
+    id: QuickPickQuestionID
+  ): Question | null => {
+    const question = qutionsAndAnswers?.find((item) => item?.id === id);
 
-    const data =
-      isMultiple && Array.isArray(answers)
-        ? answers
-            .flat()
-            .map((pick) => (pick as QuickPickAnswerType)?.answer)
-            .filter(Boolean)
-        : [
-            (_profileQuickPick[0]?.quick_pick_answers as QuickPickAnswerType)
-              ?.answer,
-          ].filter(Boolean);
-    return data || [];
+    return question ? question : null;
   };
 
-  const wrapperEditComponent = (title: string, question: string) => {
-    const data = findProfileQuickPickByQuestion(title, false)[0];
+  const wrapperEditComponent = (id: QuickPickQuestionID, question: string) => {
+    const data = findProfileQuickPickByQuestion(id);
+    if (!data) {
+      return null;
+    }
     return (
       <EditProfileCard
-        title={title}
-        option={data}
-        handleEdit={() => handleEdit(title, question)}
+        title={data?.question!}
+        option={data?.answers?.[0]?.answer?.answer!}
+        handleEdit={() => handleEdit(data, id, question)}
         handleAdd={() => {
           setAdd(true);
-          handleEdit(title, question);
+          handleEdit(data, id, question);
         }}
         isQuestion={data ? true : false}
         enableEdit={data ? true : false}
@@ -169,20 +114,23 @@ const SparksSection: FC<Props> = ({ setIsProfileUpdated }) => {
     );
   };
 
-  const wrapperEditMultipleComponent = (title: string, question: string) => {
-    const data = findProfileQuickPickByQuestion(title, true);
+  const wrapperEditMultipleComponent = (
+    id: QuickPickQuestionID,
+    question: string
+  ) => {
+    const data = findProfileQuickPickByQuestion(id)!;
     return (
       <EditProfileMultipleCard
-        title={title}
-        options={data}
-        handleEdit={() => handleEdit(title, question)}
+        title={data?.question}
+        options={data?.answers?.map((item) => item.answer.answer)!}
+        handleEdit={() => handleEdit(data, id, question)}
         handleAdd={() => {
           setAdd(true);
-          handleEdit(title, question);
+          handleEdit(data, id, question);
         }}
         isQuestion
-        enableEdit={data?.length > 0}
-        enableAdd={data?.length === 0}
+        enableEdit={data?.answers && data?.answers?.length! > 0}
+        enableAdd={data?.answers && data?.answers?.length! === 0}
       />
     );
     // const wrapperEditMultipleComponent = () => {
@@ -204,72 +152,70 @@ const SparksSection: FC<Props> = ({ setIsProfileUpdated }) => {
         </View>
       </View>
       {wrapperEditComponent(
-        "What type of relationship are you looking for?",
+        QuickPickQuestionID.RELATIONSHIP_TYPE,
         "the type of relationship looking for"
       )}
       <View style={whiteDivider}></View>
       {wrapperEditComponent(
-        "What is your Marital status?",
+        QuickPickQuestionID.MARITAL_STATUS,
         "the Marital Status"
       )}
       <View style={whiteDivider}></View>
       {wrapperEditComponent(
-        "What is your ideal partner's marital status?",
+        QuickPickQuestionID?.IDEAL_PARTNER_MARITAL_STATUS,
         "ideal Partner’s Marital Status"
       )}
       <View style={whiteDivider}></View>
-      {wrapperEditComponent("Do you workout?", "Workout habit")}
+      {wrapperEditComponent(QuickPickQuestionID?.WORKOUT, "Workout habit")}
       <View style={whiteDivider}></View>
-      {wrapperEditComponent("What is your body shape?", "Body Shape")}
+      {wrapperEditComponent(QuickPickQuestionID.BODY_SHAPE, "Body Shape")}
       <View style={whiteDivider}></View>
-      {wrapperEditComponent("Do you Drink?", "Drink Habit")}
+      {wrapperEditComponent(QuickPickQuestionID.DRINKING, "Drink Habit")}
       <View style={whiteDivider}></View>
-      {wrapperEditComponent("Do you Smoke?", "Smoke Habit")}
+      {wrapperEditComponent(QuickPickQuestionID.SMOKING, "Smoke Habit")}
       <View style={whiteDivider}></View>
       {wrapperEditMultipleComponent(
-        "What's Your favourite way to spend a Weekend?",
+        QuickPickQuestionID.WEEKEND_ACTIVITY,
         "Favorite way to spend a weekend?"
       )}
       <View style={whiteDivider}></View>
       {wrapperEditMultipleComponent(
-        "What's your go-to method for relaxation?",
+        QuickPickQuestionID.RELAXATION_METHOD,
         "Go-to method for relaxation?"
       )}
       <View style={whiteDivider}></View>
       {wrapperEditMultipleComponent(
-        "What Outdoor Activity do you enjoy the most?",
+        QuickPickQuestionID.OUTDOOR_ACTIVITY,
         "Outdoor activity do you enjoy the most?"
       )}
       <View style={whiteDivider}></View>
       {wrapperEditMultipleComponent(
-        "Pick Your favourite movie genre to watch on a cozy night in.",
+        QuickPickQuestionID.MOVIE_GENRE,
         "Favorite movie genre to watch on a cozy night in."
       )}
       <View style={whiteDivider}></View>
       {wrapperEditMultipleComponent(
-        "What is Your favourite Cuisines?",
+        QuickPickQuestionID.CUISINE,
         "Favorite cuisines?"
       )}
       <View style={whiteDivider}></View>
       {wrapperEditMultipleComponent(
-        "What cause are You passionate About?",
+        QuickPickQuestionID.PASSIONATE_CAUSE,
         "most passionate about?"
       )}
       <View style={whiteDivider}></View>
 
-      <EditProfileSparkModal
-        title={editTitle}
-        visible={modalVisible}
-        isAdd={add}
-        hideModal={hideInfoModal}
-        profileData={profileData!}
-        questionId={quickPickId}
-        setUpdateCompleted={setUpdateCompleted}
-        isEnablePreferNotToSay={isEnablePreferNotToSay}
-        isMultipleSelection={isMultipleSelection}
-        mainIsLoading={isLoading}
-        setIsProfileUpdated={setIsProfileUpdated}
-      />
+      {modalVisible && (
+        <EditProfileSparkModal
+          title={editTitle}
+          visible={modalVisible}
+          isAdd={add}
+          hideModal={hideInfoModal}
+          quetion={quetion!}
+          isEnablePreferNotToSay={isEnablePreferNotToSay}
+          isMultipleSelection={isMultipleSelection}
+        />
+      )}
     </View>
   );
 };

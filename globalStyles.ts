@@ -39,7 +39,7 @@ export const FontSize = {
   sizeXS: responsiveFontSize(12),
   sizeSmall: responsiveFontSize(14),
   sizeMedium: responsiveFontSize(16),
-  sizeMediumLarge: responsiveFontSize(20),
+  sizeMediumLarge: responsiveFontSize(18),
   sizeLarge: responsiveFontSize(24),
   size50XL: responsiveFontSize(62),
   size64XL: responsiveFontSize(64),

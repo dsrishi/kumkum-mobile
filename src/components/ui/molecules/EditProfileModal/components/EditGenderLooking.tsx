@@ -17,14 +17,16 @@ const EditGenderLooking: FC<Props> = ({ checked, setChecked }) => {
   } = styles();
   return (
     <View >
-      <View style={{ paddingBottom: 10 }}>
+      <View style={{ paddingBottom: 8 }}>
         <Text style={subHeading}>Preferences lead to better connections,</Text>
       </View>
-      <View style={radioButtonItemWrapper}>
+      <View style={[radioButtonItemWrapper,{
+        marginBottom: 0
+      }]}>
         <RadioButton.Android
-          value="Man"
-          status={checked === "Man" ? "checked" : "unchecked"}
-          onPress={() => setChecked("Man")}
+          value="Male"
+          status={checked === "Male" ? "checked" : "unchecked"}
+          onPress={() => setChecked("Male")}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
@@ -32,9 +34,9 @@ const EditGenderLooking: FC<Props> = ({ checked, setChecked }) => {
       </View>
       <View style={radioButtonItemWrapper}>
         <RadioButton.Android
-          value="Woman"
-          status={checked === "Woman" ? "checked" : "unchecked"}
-          onPress={() => setChecked("Woman")}
+          value="Female"
+          status={checked === "Female" ? "checked" : "unchecked"}
+          onPress={() => setChecked("Female")}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />

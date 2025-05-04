@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
@@ -34,7 +34,7 @@ const EducationScreen: FC = () => {
   const { setSkipStep } = useGlobalContext();
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.EducationScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.EducationScreen>["navigation"]
     >();
 
   // useEffect(() => {
@@ -73,7 +73,7 @@ const EducationScreen: FC = () => {
       const res = await updateEducation(checked);
 
       if (res.error) {
-        console.log(res.error);
+        console.log("Error",res.error);
         return;
       }
 

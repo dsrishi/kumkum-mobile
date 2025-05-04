@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 import {
-  BottomNavigationScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
@@ -31,12 +31,12 @@ import { formatDate, getAge } from "../../../utils/ageAndDOB";
 const ProfileHoroscopeScreen: FC = () => {
   const navigation =
     useNavigation<
-      BottomNavigationScreenProps<ScreenNames.ProfileHoroscopeScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.ProfileHoroscopeScreen>["navigation"]
     >();
 
   const route =
     useRoute<
-      BottomNavigationScreenProps<ScreenNames.ProfileHoroscopeScreen>["route"]
+      AuthStackScreenProps<ScreenNames.ProfileHoroscopeScreen>["route"]
     >();
 
   const { boyDetails, girlDetails } = route.params as {

@@ -2,7 +2,7 @@ import { Image, Keyboard, Pressable, Text, View } from "react-native";
 import React, { FC, useRef, useState } from "react";
 import {
   ScreenNames,
-  VerificationScreenProps,
+  AuthStackScreenProps,
 } from "../../../../../navigationTypes";
 import { useNavigation, useRoute } from "@react-navigation/native";
 
@@ -14,12 +14,12 @@ import styles from "./styles";
 const SelectNumberScreen: FC = () => {
   const navigation =
     useNavigation<
-      VerificationScreenProps<ScreenNames.SelectNumberScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.SelectNumberScreen>["navigation"]
     >();
 
   const route =
     useRoute<
-      VerificationScreenProps<ScreenNames.SelectNumberScreen>["route"]
+      AuthStackScreenProps<ScreenNames.SelectNumberScreen>["route"]
     >();
 
   const [value, setValue] = useState(route?.params?.enteredEmail || "");

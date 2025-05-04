@@ -104,6 +104,7 @@ export default (width: number): Styles =>
       lineHeight: LineHeight.lineHeightXS,
       paddingLeft: 10,
       paddingRight: 20,
+      flexShrink: 1,
     },
     detailRowWrapper: {
       flexDirection: "row",

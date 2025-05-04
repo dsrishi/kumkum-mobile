@@ -44,6 +44,7 @@ const MatchCard: FC<Props> = ({
     []
   );
 
+  
   useEffect(() => {
     const fetchUploadPictures = async () => {
       await getProfilePictureById(id).then((res) => {
@@ -65,25 +66,43 @@ const MatchCard: FC<Props> = ({
           style={cardImage}
           imageStyle={{ resizeMode: "cover", height: 350 }}
           source={{
-            uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+            uri: uploadPictures[uploadPictures.length - 1]?.blobUrl || require("../../../../assets/blankUser.png"),
           }}
         />
         <View style={cardTextWrapper}>
+          <View 
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: '100%',
+              backgroundColor: 'rgba(0, 0, 0, 0.3)',
+              borderBottomLeftRadius: 16,
+              borderBottomRightRadius: 16,
+            }}
+          />
           <View
             style={{
               flex: 0.8,
               flexDirection: "row",
-              alignSelf: "flex-end",
+              alignSelf: "center",
+              justifyContent: "flex-start",
+              alignItems: "center",
               marginBottom: 10,
             }}
           >
-            <Text style={cardNameText}>{displayName}</Text>
+            <Text style={cardNameText} numberOfLines={1}>{displayName}</Text>
             <Text style={cardYrsText}>{calculateAge(dateOfBirth)}yrs</Text>
           </View>
           <View style={{ flex: 0.2, marginRight: 10 }}>
             <View>
-              <IconI name={"heart"} size={50} color={Colors.primary000} />
-              <View style={percentageTextWrapper}>
+              <IconI name={"heart"} size={52} color={Colors.primary000} />
+              <View style={{
+                 position: "absolute",
+                 top: percentage >=100 ? 13 : 14,
+                 left: percentage >=100 ? 12 : 16,
+              }}>
                 <Text style={matchPercentageText}>{percentage}%</Text>
               </View>
             </View>

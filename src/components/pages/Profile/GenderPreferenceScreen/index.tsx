@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useCallback, useEffect, useState } from "react";
@@ -32,7 +32,7 @@ import { profilePercentage } from "../../../../utils/profilePercentage";
 const GenderPreferenceScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.GenderPreferenceScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.GenderPreferenceScreen>["navigation"]
     >();
 
   const [checked, setChecked] = useState("");
@@ -49,7 +49,7 @@ const GenderPreferenceScreen: FC = () => {
         console.log("Error", res.error);
       } else {
         if (res.data && res.data[0]) {
-          setChecked(res.data[0].gender === "Man" ? "Woman" : "Man");
+          setChecked(res.data[0].gender === "Male" ? "Female" : "Male");
         }
       }
     });
@@ -68,14 +68,14 @@ const GenderPreferenceScreen: FC = () => {
         .then((res) => {
           setButtonLoading(false);
           if (res.error) {
-            console.log(res.error);
+            console.log("Error",res.error);
           } else {
             navigateToBirthdayScreen();
           }
         })
         .catch((error) => {
           setButtonLoading(false);
-          console.log(error);
+          console.log("Error",error);
         });
     }
   };
@@ -142,9 +142,9 @@ const GenderPreferenceScreen: FC = () => {
       >
         <View style={radioButtonItemWrapper}>
           <RadioButton.Android
-            value="Man"
-            status={checked === "Man" ? "checked" : "unchecked"}
-            onPress={() => setChecked("Man")}
+            value="Male"
+            status={checked === "Male" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Male")}
             color={Colors.primary300}
             uncheckedColor={Colors.primary600}
           />
@@ -152,9 +152,9 @@ const GenderPreferenceScreen: FC = () => {
         </View>
         <View style={radioButtonItemWrapper}>
           <RadioButton.Android
-            value="Woman"
-            status={checked === "Woman" ? "checked" : "unchecked"}
-            onPress={() => setChecked("Woman")}
+            value="Female"
+            status={checked === "Female" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Female")}
             color={Colors.primary300}
             uncheckedColor={Colors.primary600}
           />

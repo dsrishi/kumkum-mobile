@@ -2,25 +2,26 @@ import {
   getProfileFullData,
   updateProfileCompletePercentage,
 } from "../services/ProfileServices/ProfileService";
+import { QuickPickQuestionID } from "../types/QuickPicks";
 
 interface QuickPick {
   quickPickId: string;
   quickPickAnswerId: string;
 }
 const quickPickMap = [
-  { id: "3d2bff22-e5f3-4129-9c53-c21070811a22", value: 4 },
-  { id: "03977c9f-f351-4407-9bba-905fd4cbd14b", value: 3 },
-  { id: "1d9e4eb5-acfb-47f8-923e-e2b38f0d6c41", value: 3 },
-  { id: "2393f869-824f-4d39-b88c-922c058a313f", value: 3 },
-  { id: "660d34f8-31f0-4a3c-bc88-78534d5820e6", value: 3 },
-  { id: "cc6d19e8-a936-41f4-a93e-041aabc563f7", value: 2 },
-  { id: "aea93db5-9c63-4f43-b5ae-7a11425edb68", value: 2 },
-  { id: "71545a88-8877-465f-82fa-52cf36e12dcf", value: 3 },
-  { id: "773127a2-5c8a-411b-ba5e-8223113e4b2a", value: 3 },
-  { id: "8e0fd0aa-1994-4486-ad25-1012f591e950", value: 3 },
-  { id: "b5c7a7b6-5ea1-4dd2-835d-df729acfd5f7", value: 3 },
-  { id: "286cff21-0c2f-4a05-bf01-1eaac5f149bf", value: 2 },
-  { id: "aee59931-1291-4043-a9aa-16bbd3d35d20", value: 2 },
+  { id: QuickPickQuestionID.RELATIONSHIP_TYPE, value: 4 },
+  { id: QuickPickQuestionID.MARITAL_STATUS, value: 3 },
+  { id: QuickPickQuestionID.IDEAL_PARTNER_MARITAL_STATUS, value: 3 },
+  { id: QuickPickQuestionID.WORKOUT, value: 3 },
+  { id: QuickPickQuestionID.BODY_SHAPE, value: 3 },
+  { id: QuickPickQuestionID.DRINKING, value: 2 },
+  { id: QuickPickQuestionID.SMOKING, value: 2 },
+  { id: QuickPickQuestionID.WEEKEND_ACTIVITY, value: 3 },
+  { id: QuickPickQuestionID.RELAXATION_METHOD, value: 3 },
+  { id: QuickPickQuestionID.OUTDOOR_ACTIVITY, value: 3 },
+  { id: QuickPickQuestionID.MOVIE_GENRE, value: 3 },
+  { id: QuickPickQuestionID.CUISINE, value: 2 },
+  { id: QuickPickQuestionID.PASSIONATE_CAUSE, value: 2 },
 ];
 
 // Helper function to safely add percentage points
@@ -35,13 +36,22 @@ export const profilePercentage = async () => {
 
   const profile = data[0];
   let percentage = 0;
-  console.log("Initial profile data:", profile);
   console.log("Starting percentage calculation");
 
   // Basic Information (Total: 20%)
-  if (profile?.firstName && profile?.lastName && profile?.displayName) {
-    percentage = addPercentage(percentage, 6);
-    console.log("Name fields added: +6%, Current total:", percentage);
+  if(profile?.firstName) {
+    percentage = addPercentage(percentage, 2);
+    console.log("First name added: +2%, Current total:", percentage);
+  }
+
+  if(profile?.lastName) {
+    percentage = addPercentage(percentage, 2);
+    console.log("Last name added: +2%, Current total:", percentage);
+  }
+
+  if(profile?.displayName) {
+    percentage = addPercentage(percentage, 2);
+    console.log("Display name added: +2%, Current total:", percentage);
   }
 
   if (profile?.dateOfBirth) {

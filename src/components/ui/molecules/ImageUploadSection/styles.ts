@@ -47,9 +47,11 @@ export default (): Styles =>
     },
     closeIconView: {
       position: "absolute",
-      top: 0,
-      right: 0,
-      padding: 10,
+      top: 5,
+      right: 5,
+      padding: 2,
+      backgroundColor: Colors.primary000,
+      borderRadius: 999,
     },
     editImageIconWrapper: {
       borderRadius: 999,

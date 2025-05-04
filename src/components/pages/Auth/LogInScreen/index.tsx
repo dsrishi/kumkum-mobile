@@ -71,10 +71,9 @@ const LogInScreen: FC = () => {
       _value = `${countryCode}${phoneNumber}`;
     } else if (isEmail(email)) {
       _value = email;
-    } else if(email === '' || email.length <= 0) {
-      _value = ""
-    }
-    else {
+    } else if (email === "" || email.length <= 0) {
+      _value = "";
+    } else {
       toast.show("Invalid Email or Phone Number!", {
         type: "danger",
       });
@@ -86,17 +85,19 @@ const LogInScreen: FC = () => {
   };
 
   const navigateToLogin = async (
-    screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
+    screen: ScreenNames.SummaryScreen | ScreenNames.HomeScreen
   ) => {
     if (
       screen === ScreenNames.SummaryScreen ||
-      screen === ScreenNames.SuggestionsScreen
+      screen === ScreenNames.HomeScreen
     ) {
       if (screen === ScreenNames.SummaryScreen) {
         handleFetchUserData();
         await signUpContinue();
       } else {
-        navigation.navigate(screen);
+        navigation.navigate(screen, {
+          screen: ScreenNames.SuggestionsScreen,
+        });
       }
     }
   };
@@ -178,7 +179,9 @@ const LogInScreen: FC = () => {
         } else if (
           response.data[0].currentScreen === Screens.MainProfileScreen
         ) {
-          navigation.navigate(ScreenNames.SuggestionsScreen);
+          navigation.navigate(ScreenNames.HomeScreen, {
+            screen: ScreenNames.SuggestionsScreen,
+          });
         }
       } else {
         navigation.navigate(ScreenNames.SummaryScreen);
@@ -221,7 +224,6 @@ const LogInScreen: FC = () => {
                 );
                 AsyncStorage.setItem("user_token", res.data.user?.id as string);
               }
-              //navigation.navigate(ScreenNames.SuggestionsScreen);
               await handleFetchUserData();
               await signUpContinue();
               setPassword("");
@@ -271,7 +273,6 @@ const LogInScreen: FC = () => {
                 );
                 AsyncStorage.setItem("user_token", res.data.user?.id as string);
               }
-              //navigation.navigate(ScreenNames.SuggestionsScreen);
 
               await signUpContinue();
               await handleFetchUserData();
@@ -410,20 +411,22 @@ const LogInScreen: FC = () => {
             </View>
           </View>
 
-          <View style={{
-          paddingBottom: 20,
-        }}>
-          <Text
+          <View
             style={{
-              color: "#fff",
-              fontSize: FontSize.sizeXS,
-              textAlign: "center",
-              marginTop: 10,
+              paddingBottom: 20,
             }}
           >
-            Made In Jaffna
-          </Text>
-        </View>
+            <Text
+              style={{
+                color: "#fff",
+                fontSize: FontSize.sizeXS,
+                textAlign: "center",
+                marginTop: 10,
+              }}
+            >
+              Made In Jaffna
+            </Text>
+          </View>
         </KeyboardAwareScrollView>
       </View>
     </View>

@@ -28,6 +28,7 @@ export default (): Styles =>
       flex: 1,
       flexDirection: "row",
       justifyContent: "space-between",
+      alignItems: "center",
     },
     titleText: {
       fontFamily: FontFamily.interRegular,
@@ -38,7 +39,7 @@ export default (): Styles =>
     },
     descriptionText: {
       fontFamily: FontFamily.interRegular,
-      fontWeight: "200",
+      fontWeight: "400",
       fontSize: FontSize.sizeXS,
       lineHeight: LineHeight.lineHeightXS,
       color: Colors.primary600,
@@ -54,7 +55,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
       color: Colors.primary300,
-      fontWeight: "300",
+      fontWeight: "400",
       lineHeight: LineHeight.lineHeightSmall,
       paddingVertical: 10,
       textAlign: "center",

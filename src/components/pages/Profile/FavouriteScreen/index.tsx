@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useCallback, useEffect, useState } from "react";
@@ -39,7 +39,7 @@ import { profilePercentage } from "../../../../utils/profilePercentage";
 const FavouriteScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.FavouriteScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.FavouriteScreen>["navigation"]
     >();
 
   useEffect(() => {
@@ -51,7 +51,7 @@ const FavouriteScreen: FC = () => {
   }, [navigation]);
 
   const route =
-    useRoute<CreateProfileScreenProps<ScreenNames.FavouriteScreen>["route"]>();
+    useRoute<AuthStackScreenProps<ScreenNames.FavouriteScreen>["route"]>();
 
   const [getfavoritesData, setFavoritesData] = useState<QuestionType[]>([]);
   const params = route.params as { favoritesData?: QuestionType[] } | undefined;

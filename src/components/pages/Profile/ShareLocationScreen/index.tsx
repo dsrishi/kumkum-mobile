@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
@@ -38,7 +38,7 @@ const ShareLocationScreen: FC = () => {
   const { setSkipStep } = useGlobalContext();
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.ShareLocationScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.ShareLocationScreen>["navigation"]
     >();
 
   const [infoModalVisible, setInfoModalVisible] = useState<boolean>(false);

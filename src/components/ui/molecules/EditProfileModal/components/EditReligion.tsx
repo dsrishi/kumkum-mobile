@@ -33,7 +33,7 @@ const EditReligion: FC<Props> = ({ value, setValue }) => {
     { label: "Doesn’t matter", value: "Doesn’t matter" },
   ];
   return (
-    <View>
+    <View style={{ marginBottom: 10 }}>
       <Dropdown
         style={dropdown}
         placeholderStyle={placeholderStyle}

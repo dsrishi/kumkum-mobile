@@ -1,5 +1,5 @@
 import {
-  BottomNavigationScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { ChatRoom, MainProfileType, ReportEnum } from "../../../../dataTypes";
@@ -50,11 +50,11 @@ import UnmatchedUserModal from "../../../ui/organisms/UnmatchedUserModal";
 const ChatSettingsScreen: FC = () => {
   const navigation =
     useNavigation<
-      BottomNavigationScreenProps<ScreenNames.ChatSettingsScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.ChatSettingsScreen>["navigation"]
     >();
   const route =
     useRoute<
-      BottomNavigationScreenProps<ScreenNames.ChatSettingsScreen>["route"]
+      AuthStackScreenProps<ScreenNames.ChatSettingsScreen>["route"]
     >();
 
   const toast = useToast();

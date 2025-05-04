@@ -9,22 +9,35 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ScreenNames } from "../navigationTypes";
 import { supabase } from "../api/Supabase";
 import { AppState } from "react-native";
+import { LocationType, MainProfileType } from "../dataTypes";
 import {
-  LocationType,
-  MainProfileType,
-  ProfilePictureType,
-} from "../dataTypes";
-import { checkAuthMethod } from "../services/supabase/SupabaseAuth";
-import {
-  getMarital,
-  getProfileData,
-  getUploadedPictures,
-} from "../services/ProfileServices/ProfileService";
+  checkAuthMethod,
+  getAuthorization,
+} from "../services/supabase/SupabaseAuth";
+import { getMarital } from "../services/ProfileServices/ProfileService";
 import {
   fetchLocation,
   getAddressFromCoordinates,
 } from "../helpers/LocationHelper/LocationHelper";
 import { getFormattedPrice } from "../utils/currency";
+import { userInfo } from "../services/Auth/authServices";
+import { Question } from "../types/QuickPicks";
+
+// AsyncStorage Keys
+const STORED_SKIP_STEP = "STORED_SKIP_STEP";
+const PROFILE_LOADING_KEY = "PROFILE_LOADING_KEY";
+const PROFILE_DATA_KEY = "PROFILE_DATA_KEY";
+const AUTHORIZATION_KEY = "AUTHORIZATION_KEY";
+const QUESTIONS_ANSWERS_KEY = "QUESTIONS_ANSWERS_KEY";
+
+export interface Authorization {
+  email: string;
+  phone: string;
+  isPhoneVerified: boolean;
+  isEmailVerified: boolean;
+  primaryProvider?: string;
+  providers?: string[];
+}
 
 interface GlobalContextType {
   skipStep: boolean;
@@ -33,12 +46,10 @@ interface GlobalContextType {
   profileLoading: boolean;
   setProfileLoading: (val: boolean) => void;
   isUnreadNotifications: boolean;
-  profileData: MainProfileType[];
-  setProfileData: React.Dispatch<React.SetStateAction<MainProfileType[]>>;
-  uploadPictures: ProfilePictureType[];
-  setUploadPictures: React.Dispatch<React.SetStateAction<ProfilePictureType[]>>;
-  phone: string;
-  setPhone: React.Dispatch<React.SetStateAction<string>>;
+  profileData: MainProfileType | undefined;
+  setProfileData: React.Dispatch<
+    React.SetStateAction<MainProfileType | undefined>
+  >;
   maritalStatus: string;
   setMaritalStatus: React.Dispatch<React.SetStateAction<string>>;
   location: string;
@@ -47,6 +58,14 @@ interface GlobalContextType {
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>;
   handleFetchUserData: () => void;
   currency: string;
+  authorization: Authorization | undefined;
+  setAuthorization: React.Dispatch<
+    React.SetStateAction<Authorization | undefined>
+  >;
+  setQutionsAndAnswers: React.Dispatch<
+    React.SetStateAction<Question[]>
+  >;
+  qutionsAndAnswers: Question[];
 }
 
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
@@ -54,29 +73,28 @@ const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
 export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const STORED_SKIP_STEP = "STORED_SKIP_STEP";
-  const PROFILE_LOADING_KEY = "PROFILE_LOADING_KEY";
   const [skipStep, setSkipStep] = useState<boolean>(false);
   const [profileLoading, setIsProfileLoading] = useState<boolean>(false);
   const [isUnreadNotifications, setIsUnreadNotifications] =
     useState<boolean>(false);
 
-  const [profileData, setProfileData] = useState<MainProfileType[]>([]);
-  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
-    []
+  const [profileData, setProfileData] = useState<MainProfileType | undefined>(
+    undefined
   );
-  const [phone, setPhone] = useState("");
   const [maritalStatus, setMaritalStatus] = useState("");
   const [location, setLocation] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [currency, setCurrency] = useState("$24.99");
-
-  async function fetchCheckAuthMethod() {
-    const method = await checkAuthMethod();
-    if (method) {
-      setPhone(method?.phone ? method?.phone : "");
+  const [authorization, setAuthorization] = useState<Authorization | undefined>(
+    {
+      email: "",
+      phone: "",
+      isPhoneVerified: false,
+      isEmailVerified: false,
     }
-  }
+  );
+  const [qutionsAndAnswers, setQutionsAndAnswers] =
+    useState<Question[]>([]);
 
   async function getMaritalStatus() {
     const data = await getMarital();
@@ -101,22 +119,22 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
     });
   };
 
-  const fetchProfileData = async () => {
-    await getProfileData().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        setProfileData(res.data || []);
-      }
-    });
+  const fetchAutherization = async () => {
+    const res = await getAuthorization();
+    if (!res) {
+      console.log("Error in fetching authorization");
+      setAuthorization(undefined);
+    } else {
+      setAuthorization(res);
+    }
   };
 
-  const fetchUploadPictures = async () => {
-    await getUploadedPictures().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
+  const fetchProfileData = async () => {
+    await userInfo().then((res) => {
+      if (res.success === false) {
+        console.log("Error", res.message);
       } else {
-        setUploadPictures(res.data || []);
+        setProfileData(res?.data!);
       }
     });
   };
@@ -132,8 +150,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
     try {
       const results = await Promise.allSettled([
         await fetchProfileData(),
-        await fetchUploadPictures(),
-        await fetchCheckAuthMethod(),
+        await fetchAutherization(),
         await getMaritalStatus(),
         await fetchCurrentLocation(),
       ]);
@@ -172,10 +189,40 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
     await getProfileLoading();
   };
 
+  const getStoredProfileData = async () => {
+    const val = await AsyncStorage.getItem(PROFILE_DATA_KEY);
+    setProfileData(val ? JSON.parse(val) : undefined);
+  };
+
+  const setStoredProfileData = async (data: MainProfileType | undefined) => {
+    await AsyncStorage.setItem(PROFILE_DATA_KEY, JSON.stringify(data));
+    await getStoredProfileData();
+  };
+
+  const getStoredAuthorization = async () => {
+    const val = await AsyncStorage.getItem(AUTHORIZATION_KEY);
+    setAuthorization(val ? JSON.parse(val) : undefined);
+  };
+
+  const setStoredAuthorization = async (data: Authorization | undefined) => {
+    await AsyncStorage.setItem(AUTHORIZATION_KEY, JSON.stringify(data));
+    await getStoredAuthorization();
+  };
+
+  const getStoredQuestionsAndAnswers = async () => {
+    const val = await AsyncStorage.getItem(QUESTIONS_ANSWERS_KEY);
+    setQutionsAndAnswers(val ? JSON.parse(val) : []);
+  };
+
+  const setStoredQuestionsAndAnswers = async (data: Question[]) => {
+    await AsyncStorage.setItem(QUESTIONS_ANSWERS_KEY, JSON.stringify(data));
+    await getStoredQuestionsAndAnswers();
+  };
+
   const checkUserToken = async () => {
     const token = await AsyncStorage.getItem("user_token");
     if (token) {
-      if (!profileData.length) {
+      if (!profileData) {
         handleFetchUserData();
         setProfileLoading(false);
       }
@@ -184,13 +231,14 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
 
   const clear = async () => {
     await AsyncStorage.clear();
-    setPhone("");
     setMaritalStatus("");
     setLocation("");
-    setProfileData([]);
-    setUploadPictures([]);
+    setProfileData(undefined);
     setProfileLoading(false);
     setSkipStep(false);
+    setAuthorization(undefined);
+    setQutionsAndAnswers([]);
+    
   };
   const setupOnlineStatus = async () => {
     const getUserToken = await AsyncStorage.getItem("user_token");
@@ -208,7 +256,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
           .eq("id", getUserToken);
 
         if (error) {
-         // console.error("Error updating online status:", error);
+          // console.error("Error updating online status:", error);
         }
       } catch (error) {
         console.error("Failed to update online status:", error);
@@ -243,6 +291,9 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
   useEffect(() => {
     getStoredSkipStep();
     getProfileLoading();
+    getStoredProfileData();
+    getStoredAuthorization();
+    getStoredQuestionsAndAnswers();
     // handleCurrency();
     handleFetchUserData();
     setupOnlineStatus();
@@ -294,7 +345,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
 
   useEffect(() => {
     checkUserToken();
-  }, [profileData, uploadPictures]);
+  }, [profileData]);
 
   const handleCurrency = async () => {
     const currency = await getFormattedPrice(24.99);
@@ -311,11 +362,20 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
         setProfileLoading,
         isUnreadNotifications,
         profileData,
-        setProfileData,
-        uploadPictures,
-        setUploadPictures,
-        phone,
-        setPhone,
+        setProfileData: (value) => {
+          if (typeof value === 'function') {
+            // Handle function updater pattern
+            setProfileData((prev) => {
+              const newValue = value(prev);
+              setStoredProfileData(newValue);
+              return newValue;
+            });
+          } else {
+            // Handle direct value update
+            setProfileData(value);
+            setStoredProfileData(value);
+          }
+        },
         maritalStatus,
         setMaritalStatus,
         location,
@@ -324,6 +384,36 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
         setIsLoading,
         handleFetchUserData,
         currency,
+        authorization,
+        setAuthorization: (value) => {
+          if (typeof value === 'function') {
+            // Handle function updater pattern
+            setAuthorization((prev) => {
+              const newValue = value(prev);
+              setStoredAuthorization(newValue);
+              return newValue;
+            });
+          } else {
+            // Handle direct value update
+            setAuthorization(value);
+            setStoredAuthorization(value);
+          }
+        },
+        setQutionsAndAnswers: (value) => {
+          if (typeof value === 'function') {
+            // Handle function updater pattern
+            setQutionsAndAnswers((prev) => {
+              const newValue = value(prev);
+              setStoredQuestionsAndAnswers(newValue);
+              return newValue;
+            });
+          } else {
+            // Handle direct value update
+            setQutionsAndAnswers(value);
+            setStoredQuestionsAndAnswers(value);
+          }
+        },
+        qutionsAndAnswers,
       }}
     >
       {children}

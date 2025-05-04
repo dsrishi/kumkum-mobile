@@ -1,6 +1,7 @@
 import React, { FC, useEffect, useState } from "react";
 import DTextInput from "../../../atoms/DTextInput";
 import { Colors } from "../../../../../../globalStyles";
+import { View } from "react-native";
 
 
 interface Props {
@@ -28,7 +29,7 @@ const EditName: FC<Props> = ({
   },[firstName]);
  
   return (
-    <>
+    <View style={{ marginBottom: 10 }}>
       <DTextInput
         placeholder="First Name"
         placeholderTextColor={Colors.primary600}
@@ -45,7 +46,7 @@ const EditName: FC<Props> = ({
         onChangeText={setLastName}
         textContentType="familyName"
       />
-    </>
+    </View>
   );
 };
 

@@ -14,7 +14,7 @@ import { useGlobalContext } from "../../../../context/globalStore";
 interface Props {
   isSignUp: boolean;
   navigationFunction: (
-    screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
+    screen: ScreenNames.SummaryScreen | ScreenNames.HomeScreen
   ) => void;
 }
 
@@ -56,7 +56,7 @@ const SocialLoginSection: FC<Props> = ({ isSignUp, navigationFunction }) => {
       }
       if (
         res?.screen === ScreenNames.SummaryScreen ||
-        res?.screen === ScreenNames.SuggestionsScreen
+        res?.screen === ScreenNames.HomeScreen
       ) {
         await handleFetchUserData();
         navigationFunction(res.screen);

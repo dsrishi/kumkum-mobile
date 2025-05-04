@@ -76,7 +76,7 @@ export default (): Styles =>
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXXS,
       lineHeight: LineHeight.lineHeightXS,
-      fontWeight: "200",
+      fontWeight: "400",
       paddingLeft: 5,
     },
   });

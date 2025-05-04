@@ -12,7 +12,9 @@ interface Props {
 }
 
 const EditBirthTime: FC<Props> = ({ dateOfBirth, setValue }) => {
+
   const { datePickerView } = styles();
+
   const setTime = (date: Date) => {
     const birthDate = dayjs(dateOfBirth).format("YYYY-MM-DD HH:mm:ss");
     const time = dayjs(date).format("HH:mm:ss");
@@ -20,10 +22,6 @@ const EditBirthTime: FC<Props> = ({ dateOfBirth, setValue }) => {
     const newDate = `${splitDate[0]} ${time}`;
     setValue(newDate);
   };
-
-  const fixedTime = dayjs(dateOfBirth)
-    .subtract(30, "minute")
-    .toDate()
 
   return (
     <View style={{
@@ -35,7 +33,7 @@ const EditBirthTime: FC<Props> = ({ dateOfBirth, setValue }) => {
         style={datePickerView}
         mode={"time"}
         theme={"dark"}
-        date={fixedTime}
+        date={dayjs(dateOfBirth).toDate()}
         onDateChange={setTime}
         is24hourSource={"locale"}
       />

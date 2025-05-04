@@ -7,9 +7,8 @@ import {
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 import {
-  CreateProfileScreenProps,
   ScreenNames,
-  VerificationScreenProps,
+  AuthStackScreenProps,
 } from "../../../../../navigationTypes";
 import {
   updateUserPhone,
@@ -28,12 +27,12 @@ const VerifyEditPhoneScreen: FC = () => {
   const toast = useToast();
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.VerifyEditPhoneScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.VerifyEditPhoneScreen>["navigation"]
     >();
 
   const route =
     useRoute<
-      CreateProfileScreenProps<ScreenNames.VerifyEditPhoneScreen>["route"]
+      AuthStackScreenProps<ScreenNames.VerifyEditPhoneScreen>["route"]
     >();
   const CELL_COUNT = 6;
 

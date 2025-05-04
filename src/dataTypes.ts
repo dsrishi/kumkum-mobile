@@ -258,12 +258,13 @@ export type MainProfileType = {
   premium?: boolean;
   swipeLimit?: number;
   deleted?: boolean;
+  profilePictures?: ProfilePictureType[];
 };
 
 export type ProfilePictureType = {
   id: string;
   blobUrl: string;
-  ProfileId: boolean;
+
 };
 
 export enum NotificationType {

@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useState } from "react";
@@ -30,12 +30,12 @@ const ProfilePictureUploadScreen: FC = () => {
   const toast = useToast();
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.ProfilePictureUploadScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.ProfilePictureUploadScreen>["navigation"]
     >();
 
   const route =
     useRoute<
-      CreateProfileScreenProps<ScreenNames.ProfilePictureUploadScreen>["route"]
+      AuthStackScreenProps<ScreenNames.ProfilePictureUploadScreen>["route"]
     >();
 
   const { imageUri, imageName, imageType, imageData } = route.params as {

@@ -15,6 +15,8 @@ import {
 } from "../../../../../services/supabase/SupabaseAuth";
 import styles from "./styles";
 import { useToast } from "react-native-toast-notifications";
+import { VerificationEnum } from "../../../../../types/EditProfile";
+import { handlePhoneNumberforSignUp } from "../../../../../helpers/Utils/Utils";
 
 const RequestCodeScreen: FC = () => {
   const toast = useToast();
@@ -46,9 +48,13 @@ const RequestCodeScreen: FC = () => {
     navigation.navigate(ScreenNames.LogInScreen);
   };
 
-  const navigateToOtpScreen = () => {
-    navigation.navigate(ScreenNames.EnterOtpScreen, {
-      requestedEmail: requestingEmail,
+  const navigateToOtpScreen = (isEmail: boolean, value: string) => {
+    navigation.navigate(ScreenNames.OTPVerificationScreen, {
+      isEmail: isEmail,
+      value: value,
+      type: isEmail
+        ? VerificationEnum.forgotEmail
+        : VerificationEnum.forgotPhone,
     });
   };
 
@@ -59,9 +65,13 @@ const RequestCodeScreen: FC = () => {
       setIsEmailFieldEmpty(false);
       const _isEmail = isEmail(requestingEmail);
 
+      const countryCode = "+94";
+      const phoneNumber = handlePhoneNumberforSignUp(requestingEmail);
+      const fullPhoneNumber = `${countryCode}${phoneNumber}`;
+
       const apiCall = _isEmail
         ? await sendPasswordResetEmail(requestingEmail)
-        : await sendPasswordResetPhone(requestingEmail);
+        : await sendPasswordResetPhone(fullPhoneNumber);
 
       if (apiCall?.error) {
         console.log("forgot password error", apiCall.error);
@@ -69,7 +79,7 @@ const RequestCodeScreen: FC = () => {
           type: "danger",
         });
       } else {
-        navigateToOtpScreen();
+        navigateToOtpScreen(_isEmail, _isEmail ? requestingEmail : fullPhoneNumber);
       }
     } else {
       if (requestingEmail.length > 0) {

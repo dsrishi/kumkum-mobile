@@ -369,7 +369,7 @@ const ProfileDetailsSection: FC<Props> = ({
           </View> */}
 
           {isInProfileDetailsPage &&
-          profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes" ? (
+          profileData?.horoscopePref !== "IDontBelieveInHoroscopes" ? (
             <View style={detailRowWrapper}>
               <View
                 style={{

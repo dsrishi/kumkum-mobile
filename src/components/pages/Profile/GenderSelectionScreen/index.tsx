@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
@@ -32,7 +32,7 @@ import { profilePercentage } from "../../../../utils/profilePercentage";
 const GenderSelectionScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.GenderSelectionScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.GenderSelectionScreen>["navigation"]
     >();
 
   const [checked, setChecked] = useState("");
@@ -122,9 +122,9 @@ const GenderSelectionScreen: FC = () => {
         </View>
         <View style={radioButtonItemWrapper}>
           <RadioButton.Android
-            value="Man"
-            status={checked === "Man" ? "checked" : "unchecked"}
-            onPress={() => setChecked("Man")}
+            value="Male"
+            status={checked === "Male" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Male")}
             color={Colors.primary300}
             uncheckedColor={Colors.primary600}
           />
@@ -132,9 +132,9 @@ const GenderSelectionScreen: FC = () => {
         </View>
         <View style={radioButtonItemWrapper}>
           <RadioButton.Android
-            value="Woman"
-            status={checked === "Woman" ? "checked" : "unchecked"}
-            onPress={() => setChecked("Woman")}
+            value="Female"
+            status={checked === "Female" ? "checked" : "unchecked"}
+            onPress={() => setChecked("Female")}
             color={Colors.primary300}
             uncheckedColor={Colors.primary600}
           />

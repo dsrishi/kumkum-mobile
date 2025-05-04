@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
 import {
@@ -41,7 +41,7 @@ const NotificationScreen: FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.NotificationScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.NotificationScreen>["navigation"]
     >();
 
   const {

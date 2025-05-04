@@ -1,9 +1,8 @@
-import { FC, useEffect, useMemo, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { FlatList, Switch, Text, TouchableOpacity, View } from "react-native";
 import { OptionType, QuestionType } from "../../../../../dataTypes";
 import { Colors } from "../../../../../../globalStyles";
 import styles from "./styles";
-import { ActivityIndicator } from "react-native-paper";
 
 interface Props {
   data: QuestionType[];
@@ -50,14 +49,6 @@ const QuestionSection: FC<Props> = ({
   }>({});
 
   const _multiSelectLimit = multiSelectLimit ? multiSelectLimit : 2;
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 1000);
-  }, []);
 
   const handleOptionSelection = (
     questionId: string,
@@ -191,16 +182,7 @@ const QuestionSection: FC<Props> = ({
 
   return (
     <View style={container}>
-      {isLoading ? (
-        <View style={{ alignItems: "center", marginVertical: 40 }}>
-          <ActivityIndicator
-            animating={true}
-            size={"large"}
-            color={Colors.primary000}
-          />
-        </View>
-      ) : (
-        data?.map((questionItem, index) => (
+      {data?.map((questionItem, index) => (
           <View key={index} style={questionContainer}>
             <FlatList
               data={chunkArray(questionItem.options, 2)}
@@ -234,8 +216,7 @@ const QuestionSection: FC<Props> = ({
               </View>
             )}
           </View>
-        ))
-      )}
+        ))}
     </View>
   );
 };

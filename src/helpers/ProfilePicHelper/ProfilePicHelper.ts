@@ -5,9 +5,10 @@ import {
   RESULTS,
   check,
   request,
+  openSettings,
 } from "react-native-permissions";
 
-import { Platform } from "react-native";
+import { Platform, Alert } from "react-native";
 
 export enum PermissionTypes {
   GALLERY = "gallery",
@@ -50,67 +51,105 @@ const requestPermission = async (
   }
 };
 
+const navigateToAppSettings = async (permissionType: PermissionTypes): Promise<void> => {
+  const permissionName = permissionType === PermissionTypes.GALLERY ? "gallery" : "camera";
+  
+  Alert.alert(
+    "Permission Required",
+    `${permissionName} permission is required. Would you like to open settings to grant permission?`,
+    [
+      {
+        text: "Cancel",
+        style: "cancel"
+      },
+      {
+        text: "Open Settings",
+        onPress: async () => {
+          await openSettings();
+        }
+      }
+    ],
+    { cancelable: false }
+  );
+};
+
 export const getProfileImageFromGallery = async (): Promise<
   Image | undefined
 > => {
-  const permissionStatus = await checkPermission(PermissionTypes.GALLERY);
+  let permissionStatus = await checkPermission(PermissionTypes.GALLERY);
+
+  if (permissionStatus === RESULTS.DENIED) {
+    permissionStatus = await requestPermission(PermissionTypes.GALLERY);
+  }
 
   if (
     permissionStatus === RESULTS.GRANTED ||
     permissionStatus === RESULTS.UNAVAILABLE ||
     permissionStatus === RESULTS.LIMITED
   ) {
-    await requestPermission(PermissionTypes.GALLERY);
-    const result = await ImagePicker.openPicker({
-      mediaType: "photo",
-      includeBase64: true,
-      compressImageMaxHeight: 600,
-      compressImageMaxWidth: 600,
-      cropping: true,
-      compressImageQuality: 0.8,
-      forceJpg: false,
-      compressImageFileType: 'png',
-      cropperAspectRatioWidth: 1,
-      cropperAspectRatioHeight: 1,
-    });
-    return await Promise.resolve(result).then((response) => {
-      return response;
-    });
-  } else if (permissionStatus === RESULTS.DENIED) {
-    await requestPermission(PermissionTypes.GALLERY);
-  } else if (permissionStatus === RESULTS.BLOCKED) {
-    console.log("Permission is blocked");
+    try {
+      const result = await ImagePicker.openPicker({
+        mediaType: "photo",
+        includeBase64: true,
+        compressImageMaxHeight: 600,
+        compressImageMaxWidth: 600,
+        cropping: true,
+        compressImageQuality: 0.8,
+        forceJpg: false,
+        compressImageFileType: 'png',
+        cropperAspectRatioWidth: 1,
+        cropperAspectRatioHeight: 1,
+      });
+      return result;
+    } catch (error) {
+      console.error("Error opening gallery picker: ", error);
+      return undefined;
+    }
+  } else if (permissionStatus === RESULTS.BLOCKED || permissionStatus === RESULTS.DENIED) {
+    console.log("Permission is blocked or denied");
+    navigateToAppSettings(PermissionTypes.GALLERY);
+    return undefined;
   }
+  return undefined;
 };
 
-export const getProfileImageFromCamera = async () => {
-  const permissionStatus = await checkPermission(PermissionTypes.CAMERA);
+export const getProfileImageFromCamera = async (): Promise<
+  Image | undefined
+> => {
+  let permissionStatus = await checkPermission(PermissionTypes.CAMERA);
+
+  if (permissionStatus === RESULTS.DENIED) {
+    permissionStatus = await requestPermission(PermissionTypes.CAMERA);
+  }
 
   if (
     permissionStatus === RESULTS.GRANTED ||
     permissionStatus === RESULTS.UNAVAILABLE ||
     permissionStatus === RESULTS.LIMITED
   ) {
-    await requestPermission(PermissionTypes.CAMERA);
-    const result = await ImagePicker.openCamera({
-      mediaType: "photo",
-      includeBase64: true,
-      compressImageMaxHeight: 600,
-      compressImageMaxWidth: 600,
-      cropping: true,
-      compressImageQuality: 0.8,
-      useFrontCamera: true,
-      forceJpg: false,
-      compressImageFileType: 'png',
-      cropperAspectRatioWidth: 1,
-      cropperAspectRatioHeight: 1,
-    });
-    return await Promise.resolve(result).then((response) => {
-      return response;
-    });
-  } else if (permissionStatus === RESULTS.DENIED) {
-    await requestPermission(PermissionTypes.CAMERA);
-  } else if (permissionStatus === RESULTS.BLOCKED) {
-    console.log("Permission is blocked");
+    try {
+      const result = await ImagePicker.openCamera({
+        mediaType: "photo",
+        includeBase64: true,
+        compressImageMaxHeight: 600,
+        compressImageMaxWidth: 600,
+        cropping: true,
+        compressImageQuality: 0.8,
+        useFrontCamera: true,
+        forceJpg: false,
+        compressImageFileType: 'png',
+        cropperAspectRatioWidth: 1,
+        cropperAspectRatioHeight: 1,
+      });
+      return result;
+    } catch (error) {
+      console.error("Error opening camera: ", error);
+      return undefined;
+    }
+  } else if (permissionStatus === RESULTS.BLOCKED || permissionStatus === RESULTS.DENIED) {
+    console.log("Permission is blocked or denied");
+    navigateToAppSettings(PermissionTypes.CAMERA);
+    return undefined;
   }
+  return undefined;
 };

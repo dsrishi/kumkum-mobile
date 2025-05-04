@@ -8,19 +8,27 @@ import styles from "./styles";
 import { ActivityIndicator } from "react-native-paper";
 
 interface Props {
-  key: number;
+  idx: number;
   image: ProfilePictureType;
   onPressAddMore?: () => void;
   onPressRemove?: (index: number) => void;
-  onPressEdit?: () => void;
+  onPressEdit?: (image: ProfilePictureType) => void;
+  loading?: {
+    value: boolean;
+    index: number;
+  };
 }
 
 const ImageUploadSection: FC<Props> = ({
-  key,
+  idx,
   image,
   onPressAddMore,
   onPressRemove,
   onPressEdit,
+  loading = {
+    value: false,
+    index: -1,
+  },
 }) => {
   const {
     addImageWrapper,
@@ -33,10 +41,9 @@ const ImageUploadSection: FC<Props> = ({
     viewImageInnerWrapper,
   } = styles();
 
-  const [loading, setLoading] = useState(true);
   return (
     <View>
-      <View key={key}>
+      <View>
         {image ? (
           <View style={addImageWrapper}>
             <View style={viewImageInnerWrapper}>
@@ -46,31 +53,34 @@ const ImageUploadSection: FC<Props> = ({
                   source={{
                     uri: image?.blobUrl,
                   }}
-                  onLoadStart={() => { setLoading(true) }}
-                  onLoadEnd={() => { setLoading(false) }}
-                >
-                </Image>
-                {loading && <ActivityIndicator
-                  style={{
-                    position: "absolute",
-                    alignSelf: "center",
-                    justifyContent: "center",
-                  }}
-                  size="large"
-                  animating={true}
-                  color={Colors.primary000}
-                />}
-
+                  // onLoadStart={() => { setLoading(true) }}
+                  // onLoadEnd={() => { setLoading(false) }}
+                ></Image>
+                {loading?.value && idx === loading?.index && (
+                  <ActivityIndicator
+                    style={{
+                      position: "absolute",
+                      alignSelf: "center",
+                      justifyContent: "center",
+                    }}
+                    size="large"
+                    animating={true}
+                    color={Colors.primary000}
+                  />
+                )}
               </View>
               <TouchableOpacity
                 style={closeIconView}
                 onPress={() => {
-                  onPressRemove && onPressRemove(key);
+                  onPressRemove && onPressRemove(idx);
                 }}
               >
-                <IconA name={"close"} size={12} color={Colors.primary300} />
+                <IconA name={"close"} size={18} color={Colors.primary300} />
               </TouchableOpacity>
-              <TouchableOpacity style={editImageIconWrapper} onPress={onPressEdit}>
+              <TouchableOpacity
+                style={editImageIconWrapper}
+                onPress={() => onPressEdit && onPressEdit(image)}
+              >
                 <IconA
                   style={{ padding: 5 }}
                   name={"edit"}
@@ -87,12 +97,25 @@ const ImageUploadSection: FC<Props> = ({
               onPress={onPressAddMore}
             >
               <View style={addImageIconWrapper}>
-                <IconA
-                  style={addImageIconView}
-                  name={"plus"}
-                  size={18}
-                  color={Colors.primary300}
-                />
+                {loading?.value && idx === loading?.index ? (
+                  <ActivityIndicator
+                    style={{
+                      position: "absolute",
+                      alignSelf: "center",
+                      justifyContent: "center",
+                    }}
+                    size="large"
+                    animating={true}
+                    color={Colors.primary000}
+                  />
+                ) : (
+                  <IconA
+                    style={addImageIconView}
+                    name={"plus"}
+                    size={18}
+                    color={Colors.primary300}
+                  />
+                )}
               </View>
             </TouchableOpacity>
           </View>

@@ -1,10 +1,8 @@
 import { Modal, Portal } from "react-native-paper";
 import {
-  Image,
   Text,
   View,
   TouchableOpacity,
-  Pressable,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -14,12 +12,8 @@ import React, { FC, useCallback, useEffect, useMemo, useState } from "react";
 import styles from "./styles";
 import EditName from "./components/EditName";
 import IconI from "react-native-vector-icons/Ionicons";
-import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
 import {
-  deleteProfilePictures,
   findEmailIsExistOrNot,
-  getImageUrl,
-  getProfileImagesCount,
   updateBio,
   updateBirthDate,
   updateBirthDateVisibility,
@@ -34,8 +28,6 @@ import {
   updateHoroscopePref,
   updateReligion,
   updateReligionPref,
-  uploadAndGetImageUrls,
-  uploadProfilePicture,
 } from "../../../../services/ProfileServices/ProfileService";
 import dayjs from "dayjs";
 import { useToast } from "react-native-toast-notifications";
@@ -51,7 +43,7 @@ import EditBirthTime from "./components/EditBirthTime";
 import EditEmail from "./components/EditEmail";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import EditPhoneNo from "./components/EditPhoneNo";
@@ -59,7 +51,6 @@ import EditBio from "./components/EditBio";
 import EditHeight from "./components/EditHeight";
 import EditBirthDateVisibility from "./components/EditBirthDateVisibility";
 import EditHoroscopePref from "./components/EditHoroscopePref";
-import EditPhotos from "./components/EditPhotos";
 import {
   Colors,
   FontFamily,
@@ -68,101 +59,92 @@ import {
 } from "../../../../../globalStyles";
 import useGqlQuery from "../../../../graphQl/useGqlQuery";
 import { GET_AI_GENERATED_BIO } from "../../../../graphQl/AiBioQueries/generateBio";
-import {
-  checkAuthMethod,
-  sendOTPForPhoneVerification,
-  updateUserPhone,
-} from "../../../../services/supabase/SupabaseAuth";
-import { updateProfilePercentageOnEdit } from "../../../../helpers/Utils/Utils";
+import { updateUserPhone } from "../../../../services/supabase/SupabaseAuth";
 import { useKeyboard } from "@react-native-community/hooks";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { profilePercentage } from "../../../../utils/profilePercentage";
 import { validateInputs } from "../../../../utils/wordcheck";
-import { educations } from "../../../../constants";
+import { EditProfileEnum } from "../../../../types/EditProfile";
 
 interface Props {
   title?: string;
   visible: boolean;
   hideModal: () => void;
-  profileData: MainProfileType;
-  imageUrls?: ProfilePictureType[];
-  setUpdateCompleted: React.Dispatch<React.SetStateAction<boolean>>;
-  setIsProfileUpdated: (isUpdated: boolean) => void;
+  type: EditProfileEnum;
 }
 
-const EditProfileModal: FC<Props> = ({
-  title,
-  visible,
-  hideModal,
-  profileData,
-  setUpdateCompleted,
-  imageUrls,
-  setIsProfileUpdated,
-}) => {
+interface FormDataState {
+  bio: string;
+  firstName: string;
+  lastName: string | undefined;
+  displayName: string;
+  genderChecked: string;
+  genderLookingChecked: string;
+  educationChecked: string;
+  career: string;
+  careerInput: string;
+  religion: string;
+  religionLookingChecked: string;
+  birthLocation: string;
+  birthTime: string;
+  birthDateVisible: boolean;
+  horoscopePref: string;
+  email: string;
+  phone: string;
+  height: string;
+}
+
+const EditProfileModal: FC<Props> = ({ title, visible, hideModal, type }) => {
   const { modalContainer, headingText, headingBioText, cancel } = styles();
 
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.EditProfileScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.EditProfileScreen>["navigation"]
     >();
 
   const [generatedBio, setGeneratedBio] = useState<string>("");
-  const {
-    setProfileData: setContextProfileData,
-    profileData: contextProfileData,
-  } = useGlobalContext();
-  const [bio, setBio] = useState<string>("");
-  const [firstName, setFirstName] = useState<string>("");
-  const [lastName, setLastName] = useState<string | undefined>("");
-  const [displayName, setDisplayName] = useState<string>("");
+  const { setProfileData, profileData, authorization } = useGlobalContext();
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [genderChecked, setGenderChecked] = useState<string>("");
-  const [genderLookingChecked, setGenderLookingChecked] = useState<string>("");
-  const [educationChecked, setEducationChecked] = useState<string>("");
-  const [career, setCareer] = useState<string>("");
-  const [careerInput, setCareerInput] = useState<string>("");
-  const [religion, setReligion] = useState<string>("");
-  const [religionLookingChecked, setReligionLookingChecked] =
-    useState<string>("");
-  const [birthLocation, setBirthLocation] = useState<string>("");
-  const [birthTime, setBirthTime] = useState<string>("");
-  const [birthDateVisible, setBirthDateVisible] = useState<boolean>(false);
-  const [horoscopePref, setHoroscopePref] = useState<string>("");
-  const [email, setEmail] = useState<string>("");
-  const [phone, setPhone] = useState<string>("");
-  const [height, setHeight] = useState<string>("");
-  const [urls, setUrls] = useState<ProfilePictureType[]>(imageUrls || []);
-  const [newImages, setNewImages] = useState<string[]>([]);
-  const [removedImages, setRemovedImages] = useState<string[]>([]);
   const [isAlreadyTaken, setIsAlreadyTaken] = useState<boolean>(false);
   const toast = useToast();
   const [isInfoVisible, setIsInfoVisible] = useState<boolean>(false);
-  const [verifiedPhone, setVerifiedPhone] = useState<string>("");
+  const [verifiedPhone, setVerifiedPhone] = useState<boolean>(false);
   const [isPercentageChange, setIsPercentageChange] = useState<boolean>(false);
 
-  async function fetchCheckAuthMethod() {
-    const method = await checkAuthMethod();
-    if (method) {
-      setPhone(method?.phone ? method?.phone : "");
-      setVerifiedPhone(method?.phone ? method?.phone : "");
-    }
-  }
+  const [formData, setFormData] = useState<FormDataState>({
+    bio: "",
+    firstName: "",
+    lastName: undefined,
+    displayName: "",
+    genderChecked: "",
+    genderLookingChecked: "",
+    educationChecked: "",
+    career: "",
+    careerInput: "",
+    religion: "",
+    religionLookingChecked: "",
+    birthLocation: "",
+    birthTime: "",
+    birthDateVisible: false,
+    horoscopePref: "",
+    email: "",
+    phone: "",
+    height: "",
+  });
 
-  useEffect(() => {
-    fetchCheckAuthMethod();
-  }, []);
+  const updateFormField = (field: keyof FormDataState, value: any) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
 
   useFocusEffect(
     useCallback(() => {
       const updatePercentage = async () => {
         if (isPercentageChange) {
           const percentage = await profilePercentage();
-          setContextProfileData([
-            {
-              ...contextProfileData[0],
-              profilePercentage: percentage!,
-            },
-          ]);
+          setProfileData({
+            ...profileData!,
+            profilePercentage: percentage!,
+          });
         }
       };
       updatePercentage();
@@ -170,93 +152,99 @@ const EditProfileModal: FC<Props> = ({
   );
 
   useMemo(() => {
-    setBio(profileData?.bio);
-    setFirstName(profileData?.firstName);
-    setLastName(profileData?.lastName ? profileData?.lastName : undefined);
-    setDisplayName(profileData?.displayName);
-    setGenderChecked(profileData?.gender);
-    setGenderLookingChecked(profileData?.genderPref);
-    setEducationChecked(profileData?.education);
-    if (profileData?.career === "not_listed") {
-      setCareerInput(profileData?.career);
-    } else {
-      setCareer(profileData?.career);
-    }
-    setReligion(profileData?.religion);
-    setReligionLookingChecked(profileData?.religionPref);
-    setBirthLocation(profileData?.birthPlace);
-    setBirthTime(dayjs(profileData?.birthPlace).format("YYYY-MM-DD HH:mm:ss"));
-    setEmail(profileData?.email);
-    setHeight(profileData?.height?.toString());
-    setBirthDateVisible(profileData?.dateOfBirthVisible);
-    setHoroscopePref(profileData?.horoscopePref);
-    setIsAlreadyTaken(false);
-  }, [profileData]);
+    if (!profileData) return;
 
-  useMemo(() => {
-    setUrls(imageUrls && imageUrls?.length > 0 ? imageUrls : []);
-  }, [imageUrls]);
+    setFormData({
+      bio: profileData?.bio || "",
+      firstName: profileData?.firstName || "",
+      lastName: profileData?.lastName || undefined,
+      displayName: profileData?.displayName || "",
+      genderChecked: profileData?.gender || "",
+      genderLookingChecked: profileData?.genderPref || "",
+      educationChecked: profileData?.education || "",
+      career:
+        profileData?.career !== "not_listed" ? profileData?.career || "" : "",
+      careerInput:
+        profileData?.career === "not_listed" ? profileData?.career : "",
+      religion: profileData?.religion || "",
+      religionLookingChecked: profileData?.religionPref || "",
+      birthLocation: profileData?.birthPlace || "",
+      birthTime: profileData?.birthPlace
+        ? dayjs(profileData?.birthPlace).format("YYYY-MM-DD HH:mm:ss")
+        : "",
+      birthDateVisible: profileData?.dateOfBirthVisible || false,
+      horoscopePref: profileData?.horoscopePref || "",
+      email: profileData?.email || "",
+      height: profileData?.height?.toString() || "",
+      phone: authorization?.phone || "",
+    });
+
+    setVerifiedPhone(authorization?.isPhoneVerified || false);
+    setIsAlreadyTaken(false);
+  }, [profileData, authorization]);
 
   const resetFields = async () => {
-    setBio(profileData?.bio);
-    setFirstName(profileData?.firstName);
-    setLastName(profileData?.lastName ? profileData?.lastName : undefined);
-    setDisplayName(profileData?.displayName);
-    setGenderChecked(profileData?.gender);
-    setGenderLookingChecked(profileData?.genderPref);
-    setEducationChecked(profileData?.education);
-    if (profileData?.career === "not_listed") {
-      setCareerInput(profileData?.career);
-    } else {
-      setCareer(profileData?.career);
-    }
-    setReligion(profileData?.religion);
-    setReligionLookingChecked(profileData?.religionPref);
-    setBirthLocation(profileData?.birthPlace);
-    setBirthTime(dayjs(profileData?.birthPlace).format("YYYY-MM-DD HH:mm:ss"));
-    setEmail(profileData?.email);
-    setHeight(profileData?.height?.toString());
-    setBirthDateVisible(profileData?.dateOfBirthVisible);
-    setHoroscopePref(profileData?.horoscopePref);
+    if (!profileData) return;
+
+    setFormData({
+      bio: profileData?.bio || "",
+      firstName: profileData?.firstName || "",
+      lastName: profileData?.lastName || undefined,
+      displayName: profileData?.displayName || "",
+      genderChecked: profileData?.gender || "",
+      genderLookingChecked: profileData?.genderPref || "",
+      educationChecked: profileData?.education || "",
+      career:
+        profileData?.career !== "not_listed" ? profileData?.career || "" : "",
+      careerInput:
+        profileData?.career === "not_listed" ? profileData?.career : "",
+      religion: profileData?.religion || "",
+      religionLookingChecked: profileData?.religionPref || "",
+      birthLocation: profileData?.birthPlace || "",
+      birthTime: profileData?.birthPlace
+        ? dayjs(profileData?.birthPlace).format("YYYY-MM-DD HH:mm:ss")
+        : "",
+      birthDateVisible: profileData?.dateOfBirthVisible || false,
+      horoscopePref: profileData?.horoscopePref || "",
+      email: profileData?.email || "",
+      height: profileData?.height?.toString() || "",
+      phone: authorization?.phone || "",
+    });
+
+    setVerifiedPhone(authorization?.isPhoneVerified || false);
     setIsAlreadyTaken(false);
     setGeneratedBio("");
-    await fetchCheckAuthMethod();
   };
+
   const handleUpdate = async () => {
-    if (title === "Name") {
+    if (type === EditProfileEnum.Name) {
       setIsLoading(true);
-      const validate = validateInputs([firstName, lastName || ""], toast);
+      const validate = validateInputs(
+        [formData.firstName, formData.lastName || ""],
+        toast
+      );
       if (!validate) {
         hideModal();
         setIsLoading(false);
         return;
       }
-      await updateFirstAndLastName(firstName, lastName || undefined)
+      await updateFirstAndLastName(
+        formData.firstName,
+        formData.lastName || undefined
+      )
         .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data);
+            setProfileData({
+              ...profileData!,
+              firstName: formData.firstName,
+              lastName: formData.lastName ? formData.lastName : "",
+            });
+
             setIsPercentageChange(true);
             hideModal();
-            // setUpdateCompleted(true);
-            const firstName_result = await updateProfilePercentageOnEdit(
-              profileData?.firstName ? true : false,
-              firstName ? true : false,
-              2
-            );
-            // firstName_result
-            //   ? setIsProfileUpdated(true)
-            //   : setIsProfileUpdated(false);
-            const lastName_result = await updateProfilePercentageOnEdit(
-              profileData?.lastName ? true : false,
-              lastName ? true : false,
-              2
-            );
-            // lastName_result
-            //   ? setIsProfileUpdated(true)
-            //   : setIsProfileUpdated(false);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -273,33 +261,27 @@ const EditProfileModal: FC<Props> = ({
           setIsPercentageChange(false);
         });
     }
-
-    if (title === "Display Name") {
+    if (type === EditProfileEnum.DisplayName) {
       setIsLoading(true);
-      const validate = validateInputs([displayName], toast);
+      const validate = validateInputs([formData.displayName], toast);
       if (!validate) {
         hideModal();
         setIsLoading(false);
         return;
       }
-      await updateDisplayNameWithValidate(displayName)
+      await updateDisplayNameWithValidate(formData.displayName)
         .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
             setIsPercentageChange(true);
-            setContextProfileData(res.data);
+            setProfileData({
+              ...profileData!,
+              displayName: formData.displayName,
+            });
             hideModal();
-            // setUpdateCompleted(true);
             setIsAlreadyTaken(false);
-            const result = await updateProfilePercentageOnEdit(
-              profileData?.displayName ? true : false,
-              displayName ? true : false,
-              2
-            );
-
-            // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
           } else {
             const errorMessage = res.error
               ? typeof res.error === "string"
@@ -324,10 +306,9 @@ const EditProfileModal: FC<Props> = ({
           setIsPercentageChange(false);
         });
     }
-
-    if (title === "Gender") {
+    if (type === EditProfileEnum.Gender) {
       setIsLoading(true);
-      await updateGender(genderChecked)
+      await updateGender(formData.genderChecked)
         .then((res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
@@ -335,9 +316,11 @@ const EditProfileModal: FC<Props> = ({
             });
 
             hideModal();
-            setContextProfileData(res.data);
+            setProfileData({
+              ...profileData!,
+              gender: formData.genderChecked,
+            });
             setIsPercentageChange(true);
-            // setUpdateCompleted(true);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -354,33 +337,27 @@ const EditProfileModal: FC<Props> = ({
           setIsPercentageChange(false);
         });
     }
-
-    if (title === "Bio") {
+    if (type === EditProfileEnum.Bio) {
       setIsLoading(true);
-      const validate = validateInputs([bio], toast);
+      const validate = validateInputs([formData.bio], toast);
       if (!validate) {
         hideModal();
         setIsLoading(false);
         return;
       }
-      await updateBio(bio)
+      await updateBio(formData.bio)
         .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data);
+            setProfileData({
+              ...profileData!,
+              bio: formData.bio,
+            });
             setIsPercentageChange(true);
-            hideModal();
 
-            // setUpdateCompleted(true);
-            const result = await updateProfilePercentageOnEdit(
-              profileData?.bio ? true : false,
-              bio ? true : false,
-              4
-            );
-            // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
-            setContextProfileData(res.data);
+            hideModal();
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -397,20 +374,20 @@ const EditProfileModal: FC<Props> = ({
           setIsPercentageChange(false);
         });
     }
-
-    if (title === "Gender Looking to connect with") {
+    if (type === EditProfileEnum.LookingToConnectWith) {
       setIsLoading(true);
-      await updateGenderPref(genderLookingChecked)
+      await updateGenderPref(formData.genderLookingChecked)
         .then((res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data);
+            setProfileData({
+              ...profileData!,
+              genderPref: formData.genderLookingChecked,
+            });
             setIsPercentageChange(true);
             hideModal();
-
-            // setUpdateCompleted(true);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -427,73 +404,91 @@ const EditProfileModal: FC<Props> = ({
           setIsPercentageChange(false);
         });
     }
-
-    if (title === "Education") {
+    if (type === EditProfileEnum.BirthDateVisible) {
       setIsLoading(true);
-      const validate = validateInputs([educationChecked], toast);
+      await updateBirthDateVisibility(formData.birthDateVisible)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            setProfileData({
+              ...profileData!,
+              dateOfBirthVisible: formData.birthDateVisible,
+            });
+            setIsPercentageChange(true);
+            hideModal();
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+          setIsPercentageChange(false);
+        });
+    }
+    if (type === EditProfileEnum.Education) {
+      setIsLoading(true);
+      await updateEducation(formData.educationChecked)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            setProfileData({
+              ...profileData!,
+              education: formData.educationChecked,
+            });
+            setIsPercentageChange(true);
+            hideModal();
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+          setIsPercentageChange(false);
+        });
+    }
+    if (type === EditProfileEnum.Career) {
+      setIsLoading(true);
+      const _career =
+        formData.career === "not_listed"
+          ? formData?.careerInput
+          : formData.career;
+      const validate = validateInputs([_career], toast);
       if (!validate) {
         hideModal();
         setIsLoading(false);
         return;
       }
-      await updateEducation(educationChecked)
+      await updateCareer(_career)
         .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data);
+            setProfileData({
+              ...profileData!,
+              career: _career,
+            });
             setIsPercentageChange(true);
-            hideModal();
-            // setUpdateCompleted(true);
 
-            const result = await updateProfilePercentageOnEdit(
-              profileData?.education ? true : false,
-              educationChecked ? true : false,
-              5
-            );
-            // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
-          } else {
-            toast.show("Something went wrong!", {
-              type: "danger",
-            });
-          }
-        })
-        .catch((err) => {
-          toast.show("Something went wrong!", {
-            type: "danger",
-          });
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setIsPercentageChange(false);
-        });
-    }
-
-    if (title === "Career") {
-      setIsLoading(true);
-      await updateCareer(career === "not_listed" ? careerInput : career)
-        .then(async (res) => {
-          if (res.data) {
-            toast.show("Changes have been done successfully!", {
-              type: "success",
-            });
-            setContextProfileData(res.data);
-            setIsPercentageChange(true);
             hideModal();
-            // setUpdateCompleted(true);
-            const result = await updateProfilePercentageOnEdit(
-              profileData?.career ? true : false,
-              career === "not_listed"
-                ? careerInput
-                  ? true
-                  : false
-                : career
-                  ? true
-                  : false,
-              5
-            );
-            // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -510,161 +505,27 @@ const EditProfileModal: FC<Props> = ({
           setIsPercentageChange(false);
         });
     }
-    if (title === "Religion") {
+    if (type === EditProfileEnum.MyReligion) {
       setIsLoading(true);
-      await updateReligion(religion)
-        .then(async (res) => {
-          if (res.data) {
-            toast.show("Changes have been done successfully!", {
-              type: "success",
-            });
-            setContextProfileData(res.data);
-            setIsPercentageChange(true);
-            hideModal();
-            // setUpdateCompleted(true);
-            const result = await updateProfilePercentageOnEdit(
-              profileData?.religion ? true : false,
-              religion ? true : false,
-              4
-            );
-            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
-          } else {
-            toast.show("Something went wrong!", {
-              type: "danger",
-            });
-          }
-        })
-        .catch((err) => {
-          toast.show("Something went wrong!", {
-            type: "danger",
-          });
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setIsPercentageChange(false);
-        });
-    }
-    if (title === "Interested religion to connect with") {
-      setIsLoading(true);
-      await updateReligionPref(religionLookingChecked)
-        .then(async (res) => {
-          if (res.data) {
-            toast.show("Changes have been done successfully!", {
-              type: "success",
-            });
-            setContextProfileData(res.data);
-            setIsPercentageChange(true);
-            hideModal();
-            // setUpdateCompleted(true);
-            const result = await updateProfilePercentageOnEdit(
-              profileData?.religionPref ? true : false,
-              religionLookingChecked ? true : false,
-              4
-            );
-            result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
-          } else {
-            toast.show("Something went wrong!", {
-              type: "danger",
-            });
-          }
-        })
-        .catch((err) => {
-          toast.show("Something went wrong!", {
-            type: "danger",
-          });
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setIsPercentageChange(false);
-        });
-    }
-    if (title === "Birth Location") {
-      setIsLoading(true);
-      const validate = validateInputs([birthLocation], toast);
+      const validate = validateInputs([formData.religion], toast);
       if (!validate) {
         hideModal();
         setIsLoading(false);
         return;
       }
-      await updateBirthPlace(birthLocation)
-        .then((res) => {
-          if (res.data) {
-            toast.show("Changes have been done successfully!", {
-              type: "success",
-            });
-            setContextProfileData(res.data);
-            setIsPercentageChange(true);
-            hideModal();
-            // setUpdateCompleted(true);
-          } else {
-            toast.show("Something went wrong!", {
-              type: "danger",
-            });
-          }
-        })
-        .catch((err) => {
-          toast.show("Something went wrong!", {
-            type: "danger",
-          });
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setIsPercentageChange(false);
-        });
-    }
-    if (title === "Birth Time") {
-      setIsLoading(true);
-      const adjustedBirthTime = dayjs(birthTime);
-      const newDate = adjustedBirthTime.add(30, "minute");
-      const stringDate = newDate.format("YYYY-MM-DD HH:mm:ss");
-
-      await updateBirthDate(stringDate)
-        .then((res) => {
-          if (res.data) {
-            toast.show("Changes have been done successfully!", {
-              type: "success",
-            });
-            setContextProfileData(res.data);
-            setIsPercentageChange(true);
-            hideModal();
-            // setUpdateCompleted(true);
-          } else {
-            toast.show("Something went wrong!", {
-              type: "danger",
-            });
-          }
-        })
-        .catch((err) => {
-          toast.show("Something went wrong!", {
-            type: "danger",
-          });
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setIsPercentageChange(false);
-        });
-    }
-
-    if (title === "Height") {
-      setIsLoading(true);
-      const _height = parseInt(height);
-      await updateHeight(_height)
+      await updateReligion(formData.religion)
         .then(async (res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data);
+            setProfileData({
+              ...profileData!,
+              religion: formData.religion,
+            });
             setIsPercentageChange(true);
-            hideModal();
 
-            // setUpdateCompleted(true);
-            const result = await updateProfilePercentageOnEdit(
-              profileData?.height ? true : false,
-              _height ? true : false,
-              4
-            );
-            // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
+            hideModal();
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -681,20 +542,20 @@ const EditProfileModal: FC<Props> = ({
           setIsPercentageChange(false);
         });
     }
-
-    if (title === "Birth Day Visibility") {
+    if (type === EditProfileEnum.InterestedReligionToConnectWith) {
       setIsLoading(true);
-      await updateBirthDateVisibility(birthDateVisible)
+      await updateReligionPref(formData.religionLookingChecked)
         .then((res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data);
+            setProfileData({
+              ...profileData!,
+              religionPref: formData.religionLookingChecked,
+            });
             setIsPercentageChange(true);
             hideModal();
-
-            // setUpdateCompleted(true);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -711,25 +572,27 @@ const EditProfileModal: FC<Props> = ({
           setIsPercentageChange(false);
         });
     }
-
-    if (title === "Horoscope belief") {
+    if (type === EditProfileEnum.BirthLocation) {
       setIsLoading(true);
-      await updateHoroscopePref(horoscopePref)
-        .then(async (res) => {
+      const validate = validateInputs([formData.birthLocation], toast);
+      if (!validate) {
+        hideModal();
+        setIsLoading(false);
+        return;
+      }
+
+      await updateBirthPlace(formData.birthLocation)
+        .then((res) => {
           if (res.data) {
             toast.show("Changes have been done successfully!", {
               type: "success",
             });
-            setContextProfileData(res.data);
+            setProfileData({
+              ...profileData!,
+              birthPlace: formData.birthLocation,
+            });
             setIsPercentageChange(true);
             hideModal();
-            // setUpdateCompleted(true);
-            const result = await updateProfilePercentageOnEdit(
-              profileData?.horoscopePref ? true : false,
-              horoscopePref ? true : false,
-              4
-            );
-            // result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
           } else {
             toast.show("Something went wrong!", {
               type: "danger",
@@ -746,260 +609,250 @@ const EditProfileModal: FC<Props> = ({
           setIsPercentageChange(false);
         });
     }
-
-    if (title === "Photos") {
+    if (type === EditProfileEnum.BirthTime) {
       setIsLoading(true);
-      try {
-        // Handle image removals first
-        if (removedImages && removedImages.length > 0) {
-          const _removedImages = removedImages.filter(image => image !== null);
-          if (_removedImages.length > 0) {
-            const deleteResult = await deleteProfilePictures(_removedImages);
-            if (deleteResult.error) {
-              console.log("Error deleting images:", deleteResult.error);
+      const validate = validateInputs([formData.birthTime], toast);
+      if (!validate) {
+        hideModal();
+        setIsLoading(false);
+        return;
+      }
+
+      await updateBirthDate(formData.birthTime)
+        .then((res) => {
+          if (dayjs(formData.birthTime).isValid()) {
+            if (res.data) {
+              toast.show("Changes have been done successfully!", {
+                type: "success",
+              });
+              setProfileData({
+                ...profileData!,
+                dateOfBirth: formData.birthTime,
+              });
+              setIsPercentageChange(true);
+              hideModal();
             } else {
-              await updateProfilePercentageOnEdit(true, false, _removedImages.length);
+              toast.show("Something went wrong!", {
+                type: "danger",
+              });
             }
+          } else {
+            hideModal();
           }
-        }
-    
-        // Handle new images with proper Promise handling
-        let uploadResults: boolean[] = [];
-        let skipMessage = false;
-        if (newImages && newImages.length > 0) {
-          // Create array of promises for all uploads
-          const uploadPromises = newImages.map(async (image) => {
-            try {
-              const uploadResult = await uploadAndGetImageUrls(image);
-              if (!uploadResult?.success) {
-                console.log("Error uploading:", uploadResult?.message);
-                toast.show(uploadResult?.message as string, { type: "danger" });
-                skipMessage = true
-                return false;
-              }
-              
-              if (uploadResult?.data) {
-                const urlResult = await getImageUrl(uploadResult.data.path);
-                const profileResult = await uploadProfilePicture(urlResult.publicUrl);
-                
-                if (profileResult.error) {
-                  console.log("Error saving profile picture:", profileResult.error);
-                  return false;
-                }
-                return true;
-              }
-              return false;
-            } catch (error) {
-              console.log("Upload error:", error);
-              return false;
-            }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
           });
-          
-          // Wait for all uploads to complete
-          uploadResults = await Promise.all(uploadPromises);
-        }
-    
-        // Check if all uploads succeeded
-        const allUploadsSucceeded = uploadResults.length > 0 ? 
-          uploadResults.every(result => result === true) : 
-          true;
-    
-        setIsLoading(false);
-        
-        if (newImages.length > 0 && !allUploadsSucceeded) {
-          if(!skipMessage){
-          toast.show("Some photos failed to upload", { type: "danger" });
-          }
-          skipMessage = false
-        } else {
-          toast.show("Changes have been done successfully!", { type: "success" });
-        }
-        
-        await updatePercantage();
-      } catch (error) {
-        setIsLoading(false);
-        console.log("Error in photo update:", error);
-        toast.show("Something went wrong with photo updates", { type: "danger" });
-        await updatePercantage();
-      }
+        })
+        .finally(() => {
+          setIsLoading(false);
+          setIsPercentageChange(false);
+        });
     }
-  };
-
-  const updatePercantage = async () => {
-    const result = await updateProfilePercentageOnEdit(
-      false,
-      true,
-      newImages?.length
-    );
-    result ? setIsProfileUpdated(true) : setIsProfileUpdated(false);
-    hideModal();
-    setUpdateCompleted(true);
+    if (type === EditProfileEnum.Height) {
+      setIsLoading(true);
+      const validate = validateInputs([formData.height], toast);
+      if (!validate) {
+        hideModal();
+        setIsLoading(false);
+        return;
+      }
+      const height = parseInt(formData.height);
+      await updateHeight(height)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            setProfileData({
+              ...profileData!,
+              height: height,
+            });
+            setIsPercentageChange(true);
+            hideModal();
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+          setIsPercentageChange(false);
+        });
+    }
+    if (type === EditProfileEnum.HoroscopeBelief) {
+      setIsLoading(true);
+      await updateHoroscopePref(formData.horoscopePref)
+        .then((res) => {
+          if (res.data) {
+            toast.show("Changes have been done successfully!", {
+              type: "success",
+            });
+            setProfileData({
+              ...profileData!,
+              horoscopePref: formData.horoscopePref,
+            });
+            setIsPercentageChange(true);
+            hideModal();
+          } else {
+            toast.show("Something went wrong!", {
+              type: "danger",
+            });
+          }
+        })
+        .catch((err) => {
+          toast.show("Something went wrong!", {
+            type: "danger",
+          });
+        })
+        .finally(() => {
+          setIsLoading(false);
+          setIsPercentageChange(false);
+        });
+    }
   };
 
   const setComponent = () => {
-    switch (title) {
-      case "Bio":
+    switch (type) {
+      case EditProfileEnum.Bio:
         return (
-          <EditBio value={bio} setValue={setBio} generatedBio={generatedBio} />
-        );
-      case "Name":
-        return (
-          <EditName
-            firstName={firstName}
-            lastName={lastName}
-            setFirstName={setFirstName}
-            setLastName={setLastName}
+          <EditBio
+            value={formData.bio}
+            setValue={(val) => updateFormField("bio", val)}
+            generatedBio={generatedBio}
           />
         );
-      case "Display Name":
+      case EditProfileEnum.Name:
+        return (
+          <EditName
+            firstName={formData.firstName}
+            lastName={formData.lastName}
+            setFirstName={(val) => updateFormField("firstName", val)}
+            setLastName={(val) => updateFormField("lastName", val)}
+          />
+        );
+      case EditProfileEnum.DisplayName:
         return (
           <EditDisplayName
-            displayName={displayName}
-            setDisplayName={setDisplayName}
+            displayName={formData.displayName}
+            setDisplayName={(val) => updateFormField("displayName", val)}
             isAlreadyTaken={isAlreadyTaken}
           />
         );
-      case "Gender":
+      case EditProfileEnum.Gender:
         return (
-          <EditGender checked={genderChecked} setChecked={setGenderChecked} />
+          <EditGender
+            checked={formData.genderChecked}
+            setChecked={(val) => updateFormField("genderChecked", val)}
+          />
         );
-      case "Gender Looking to connect with":
+      case EditProfileEnum.LookingToConnectWith:
         return (
           <EditGenderLooking
-            checked={genderLookingChecked}
-            setChecked={setGenderLookingChecked}
+            checked={formData.genderLookingChecked}
+            setChecked={(val) => updateFormField("genderLookingChecked", val)}
           />
         );
-      case "Education":
+      case EditProfileEnum.Education:
         return (
           <EditEducation
-            checked={educationChecked}
-            setChecked={setEducationChecked}
+            checked={formData.educationChecked}
+            setChecked={(val) => updateFormField("educationChecked", val)}
           />
         );
-      case "Career":
+      case EditProfileEnum.Career:
         return (
           <EditCareer
-            value={career}
-            setValue={setCareer}
-            inputValue={careerInput}
-            setInputValue={setCareerInput}
+            value={formData.career}
+            setValue={(val) => updateFormField("career", val)}
+            inputValue={formData.careerInput}
+            setInputValue={(val) => updateFormField("careerInput", val)}
           />
         );
-      case "Religion":
-        return <EditReligion value={religion} setValue={setReligion} />;
-      case "Interested religion to connect with":
+      case EditProfileEnum.MyReligion:
+        return (
+          <EditReligion
+            value={formData.religion}
+            setValue={(val) => updateFormField("religion", val)}
+          />
+        );
+      case EditProfileEnum.InterestedReligionToConnectWith:
         return (
           <EditReligionLooking
-            checked={religionLookingChecked}
-            setChecked={setReligionLookingChecked}
-            religion={profileData?.religion}
+            checked={formData.religionLookingChecked}
+            setChecked={(val) => updateFormField("religionLookingChecked", val)}
+            religion={profileData?.religion!}
           />
         );
-      case "Birth Location":
+      case EditProfileEnum.BirthLocation:
         return (
           <EditBirthLocation
-            value={birthLocation}
-            setValue={setBirthLocation}
+            value={formData.birthLocation}
+            setValue={(val) => updateFormField("birthLocation", val)}
           />
         );
-      case "Birth Time":
+      case EditProfileEnum.BirthTime:
         return (
           <EditBirthTime
-            dateOfBirth={profileData?.dateOfBirth}
-            setValue={setBirthTime}
+            dateOfBirth={profileData?.dateOfBirth!}
+            setValue={(val) => updateFormField("birthTime", val)}
           />
         );
-      case "Email Address":
-        return <EditEmail value={profileData?.email} setValue={setEmail} />;
-      case "Phone Number":
-        return <EditPhoneNo value={phone} setValue={setPhone} />;
-      case "Height":
-        return <EditHeight value={height} setValue={setHeight} />;
-      case "Birth Day Visibility":
+      case EditProfileEnum.Email:
+        return (
+          <EditEmail
+            value={formData.email}
+            setValue={(val) => updateFormField("email", val)}
+          />
+        );
+      case EditProfileEnum.Phone:
+        return (
+          <EditPhoneNo
+            value={formData.phone}
+            setValue={(val) => updateFormField("phone", val)}
+          />
+        );
+      case EditProfileEnum.Height:
+        return (
+          <EditHeight
+            value={formData.height}
+            setValue={(val) => updateFormField("height", val)}
+          />
+        );
+      case EditProfileEnum.BirthDateVisible:
         return (
           <EditBirthDateVisibility
-            dob={profileData?.dateOfBirth}
-            value={birthDateVisible}
-            setValue={setBirthDateVisible}
+            dob={profileData?.dateOfBirth!}
+            value={formData.birthDateVisible}
+            setValue={(val) => updateFormField("birthDateVisible", val)}
           />
         );
-      case "Horoscope belief":
+      case EditProfileEnum.HoroscopeBelief:
         return (
           <EditHoroscopePref
-            checked={horoscopePref}
-            setChecked={setHoroscopePref}
+            checked={formData.horoscopePref}
+            setChecked={(val) => updateFormField("horoscopePref", val)}
           />
         );
-
-      case "Photos":
-        return (
-          <EditPhotos
-            setNewUrls={setNewImages}
-            urls={urls}
-            setUrls={setUrls}
-            removedImages={removedImages}
-            setRemovedImages={setRemovedImages}
-          />
-        );
+      // case EditProfileEnum.ProfileImage:
+      //   return (
+      //     <EditPhotos
+      //       setNewUrls={setNewImages}
+      //       urls={urls}
+      //       setUrls={setUrls}
+      //       removedImages={removedImages}
+      //       setRemovedImages={setRemovedImages}
+      //     />
+      //   );
       default:
         break;
-    }
-  };
-
-  const navigateVerifyScreen = async () => {
-    if (title === "Email Address") {
-      setIsLoading(true);
-      await findEmailIsExistOrNot(email)
-        .then((res) => {
-          if (res) {
-            toast.show("The email address is already verified", {
-              type: "success",
-            });
-            hideModal();
-          } else {
-            navigation.navigate(ScreenNames.VerifyEditEmailScreen, {
-              selectedEmail: email,
-            });
-            resetFields();
-            hideModal();
-          }
-        })
-        .catch((err) => {
-          toast.show("Something went wrong!", {
-            type: "danger",
-          });
-        })
-        .finally(() => {
-          setIsLoading(false);
-        });
-    }
-
-    if (title === "Phone Number") {
-      setIsLoading(true);
-      if (verifiedPhone === phone) {
-        toast.show("This phone number is already verified", {
-          type: "success",
-        });
-        hideModal();
-      } else {
-        const response = await updateUserPhone(phone);
-        if (response?.data) {
-          toast.show("OTP sent successfully", {
-            type: "success",
-          });
-          navigation.navigate(ScreenNames.VerifyEditPhoneScreen, {
-            selectedNumber: phone,
-          });
-          resetFields();
-          hideModal();
-        } else {
-          toast.show("Something went wrong!", {
-            type: "danger",
-          });
-        }
-      }
-      setIsLoading(false);
     }
   };
 
@@ -1070,24 +923,6 @@ const EditProfileModal: FC<Props> = ({
                   }}
                 >
                   <Text style={headingBioText}>Edit {title}</Text>
-
-                  {/* <TouchableOpacity
-  onPress={openAlTool}
-  style={{
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: "#FFFFFF26",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  }}
->
-  <Image
-    source={require("../../../../assets/ai.png")}
-    style={{ width: 19, height: 19, alignSelf: "center" }}
-  />
-</TouchableOpacity> */}
                   <View style={{ position: "relative" }}>
                     <TouchableOpacity
                       style={{
@@ -1166,20 +1001,17 @@ const EditProfileModal: FC<Props> = ({
               <Text style={headingText}>Edit {title}</Text>
             )}
           </View>
-          <View style={{ paddingTop: isKeyboardVisible ? 0 : 10 }}>
+          <View
+            style={{ paddingTop: isKeyboardVisible?.keyboardShown ? 0 : 15 }}
+          >
             {setComponent()}
           </View>
           <View style={{ paddingHorizontal: 10, paddingVertical: 10 }}>
             <DButton
-              title={
-                title === "Email Address" || title === "Phone Number"
-                  ? "Next"
-                  : "Save & Go back"
+              title={"Save & Go back"
               }
               onPress={() => {
-                title === "Email Address" || title === "Phone Number"
-                  ? navigateVerifyScreen()
-                  : handleUpdate();
+                 handleUpdate();
               }}
               isLoading={isLoading}
               isPrimary

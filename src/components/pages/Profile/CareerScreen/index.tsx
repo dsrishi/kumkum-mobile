@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
@@ -37,7 +37,7 @@ const CareerScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.CareerScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.CareerScreen>["navigation"]
     >();
   const toast = useToast();
 
@@ -69,7 +69,7 @@ const CareerScreen: FC = () => {
 
       const res = await updateCareer(careerValue);
       if (res.error) {
-        console.log(res.error);
+        console.log("Error",res.error);
         return;
       }
 

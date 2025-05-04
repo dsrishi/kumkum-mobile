@@ -1,32 +1,25 @@
 import {
-  BottomNavigationScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import {
   ChatRoom,
   LastMessageDataType,
-  MainProfileType,
   UnreadCountsType,
 } from "../../../../dataTypes";
 import {
   Image,
   ScrollView,
   Text,
-  TouchableOpacity,
   View,
-  ActivityIndicator,
   ImageBackground,
   Dimensions,
   Platform,
 } from "react-native";
 import React, { FC, useCallback, useEffect, useState } from "react";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-
-import BottomNavigationBar from "../../../ui/molecules/BottomNavigationBar";
-import { BottomNavigationScreens } from "../../../../constants";
 import ChatMainItemList from "../../../ui/organisms/ChatMainItemList";
 import { getChatRooms } from "../../../../services/ChatServices/ChatService";
-import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import { supabase } from "../../../../api/Supabase";
 import DButton from "../../../ui/atoms/DButton";
@@ -37,6 +30,7 @@ import {
   LineHeight,
 } from "../../../../../globalStyles";
 import { useGlobalContext } from "../../../../context/globalStore";
+import { ActivityIndicator } from "react-native-paper";
 
 const ChatMainScreen: FC = () => {
   const {profileData} = useGlobalContext()
@@ -49,13 +43,13 @@ const ChatMainScreen: FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const navigation =
     useNavigation<
-      BottomNavigationScreenProps<ScreenNames.ChatMainScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.ChatMainScreen>["navigation"]
     >();
 
   const navigateToChat = (chatRoomDetails: ChatRoom) => {
     navigation.navigate(ScreenNames.ChatScreen, {
       chatRoomDetails: chatRoomDetails,
-      userId: profileData[0].id,
+      userId: profileData?.id,
     });
   };
 
@@ -94,8 +88,8 @@ const ChatMainScreen: FC = () => {
       //   setProfileData(res.data || []);
         
       // }
-      if (profileData && profileData?.length > 0 && profileData[0]?.id) {
-        const result = await getChatRooms(profileData[0]?.id);
+      if (profileData && profileData?.id) {
+        const result = await getChatRooms(profileData?.id);
         setChatList(result?.data || []);
 
         // Subscribe to real-time changes on chat_users table
@@ -107,11 +101,11 @@ const ChatMainScreen: FC = () => {
               event: "*", // Listen to all events (INSERT, UPDATE, DELETE)
               schema: "public",
               table: "chat_users",
-              filter: `profileId=eq.${profileData[0]?.id}`, // Filter for current user's chats
+              filter: `profileId=eq.${profileData?.id}`, // Filter for current user's chats
             },
             async () => {
               // Fetch updated chat rooms when changes occur
-              const updatedResult = await getChatRooms(profileData[0]?.id);
+              const updatedResult = await getChatRooms(profileData?.id);
               setChatList(updatedResult?.data || []);
             }
           )
@@ -131,12 +125,12 @@ const ChatMainScreen: FC = () => {
 
   const subscribeToChatRooms = async () => {
     const channel = supabase
-      .channel(profileData[0]?.id)
+      .channel(profileData?.id!)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "chat_users" },
         async (payload) => {
-          if (payload.new && payload.new.profileId === profileData[0].id) {
+          if (payload.new && payload.new.profileId === profileData?.id) {
             const chatId = payload.new.chatId;
             const { error: chatError, data: chatData } = await supabase
               .from("chats")
@@ -169,7 +163,7 @@ const ChatMainScreen: FC = () => {
   const realtimeCreatedChats = async () => {
     const chatIds = chatIdList;
     const channel = supabase
-      .channel(profileData[0]?.id)
+      .channel(profileData?.id!)
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "chats" },
@@ -192,7 +186,7 @@ const ChatMainScreen: FC = () => {
 
           const { data: unreadCount, error: unreadError } = await supabase.rpc(
             "get_unread_messages_count",
-            { profile_id: profileData[0]?.id }
+            { profile_id: profileData?.id }
           );
           setUnreadMessagesCount(unreadCount);
         }
@@ -203,7 +197,7 @@ const ChatMainScreen: FC = () => {
   };
 
   useEffect(() => {
-    if (profileData.length > 0) {
+    if (profileData && profileData?.id) {
       subscribeToChatRooms();
       realtimeCreatedChats();
     }
@@ -258,7 +252,7 @@ const ChatMainScreen: FC = () => {
                 flex: 30,
               }}
               size="large"
-              color={Colors.primary1000}
+              color={Colors.primary000}
             />
           ) : chatList?.length > 0 ? (
             <ScrollView
@@ -317,7 +311,7 @@ const ChatMainScreen: FC = () => {
             </View>
           )}
 
-          <BottomNavigationBar screenName={BottomNavigationScreens.MESSAGES} />
+          {/* <BottomNavigationBar screenName={BottomNavigationScreens.MESSAGES} /> */}
         </View>
       </ImageBackground>
     </>

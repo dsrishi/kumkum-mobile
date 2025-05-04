@@ -3,12 +3,10 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  withTiming,
 } from "react-native-reanimated";
 import {
   Dimensions,
   Image,
-  Platform,
   TouchableOpacity,
   View,
   useWindowDimensions,
@@ -18,7 +16,6 @@ import {
   Gesture,
   GestureDetector,
   GestureHandlerRootView,
-  ScrollView,
 } from "react-native-gesture-handler";
 import {
   LocationType,
@@ -32,11 +29,9 @@ import {
   Colors,
   FontFamily,
   FontSize,
-  LineHeight,
 } from "../../../../../globalStyles";
 import IconI from "react-native-vector-icons/Ionicons";
 import IconMC from "react-native-vector-icons/MaterialCommunityIcons";
-import IconO from "react-native-vector-icons/Octicons";
 import { InteractionType } from "../../../../constants";
 import React from "react";
 import { ActivityIndicator, RadioButton, Text } from "react-native-paper";
@@ -346,7 +341,7 @@ const MainProfilePreviewCard: FC<Props> = ({
     // Check if we should show horoscope option
     const showHoroscope =
       item?.profile?.horoscopePref !== "IDontBelieveInHoroscopes" &&
-      profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes";
+      profileData?.horoscopePref !== "IDontBelieveInHoroscopes";
 
     return (
       <>
@@ -405,6 +400,7 @@ const MainProfilePreviewCard: FC<Props> = ({
                     {
                       fontWeight: "bold",
                       color: Colors.primary300,
+                      paddingLeft: height > 800 ? 0 : 5,
                     },
                   ]}
                 >
