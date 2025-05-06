@@ -1,7 +1,6 @@
 import {
   Alert,
   Dimensions,
-  Image,
   ImageBackground,
   Linking,
   Platform,
@@ -33,7 +32,7 @@ const PremiumScreen: FC = () => {
   // Use the exact product ID as shown in App Store Connect and StoreKit Configuration
   const skus = Platform.select({
     android: ["20250107"],
-    ios: ["com.upview.upviewdatingapp.monthly"], // Matches both App Store Connect & StoreKit Configuration
+    ios: ["com.upview.upviewdatingapp.premium"], // Matches both App Store Connect & StoreKit Configuration
   });
 
   const [loading, setLoading] = useState(false);
@@ -785,7 +784,7 @@ const PremiumScreen: FC = () => {
               </View>
               <View style={tabContentContainer}>
                 <View style={[contentContainerView,{
-                  height: height > 800 ? height * 0.45 : height * 0.4,
+                  height: height > 800 ? height * 0.45 : height * 0.6,
                 }]}>
                   {selectedTab === "Premium" ? (
                     <View style={{
@@ -947,7 +946,6 @@ const PremiumScreen: FC = () => {
                               <Text style={{ 
                                 color: Colors.secondary000,
                                 fontSize: FontSize.sizeXS,
-                                textDecorationLine: "underline",
                               }}>
                                 Restore Purchases
                               </Text>

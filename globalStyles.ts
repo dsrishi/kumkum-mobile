@@ -34,7 +34,9 @@ export const FontFamily = {
 
 /* font sizes */
 export const FontSize = {
+  sizeMicro: responsiveFontSize(7),
   sizeExtraExtraExtraSmall: responsiveFontSize(8),
+  sizeXXXS: responsiveFontSize(9),
   sizeXXS: responsiveFontSize(10),
   sizeXS: responsiveFontSize(12),
   sizeSmall: responsiveFontSize(14),

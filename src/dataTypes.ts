@@ -259,6 +259,8 @@ export type MainProfileType = {
   swipeLimit?: number;
   deleted?: boolean;
   profilePictures?: ProfilePictureType[];
+  countryCode?: string;
+  phoneNumber?: string;
 };
 
 export type ProfilePictureType = {

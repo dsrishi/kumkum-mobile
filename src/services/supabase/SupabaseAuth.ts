@@ -163,7 +163,7 @@ export const verifyOTPForPhoneVerification = async (
 
 export const sendPasswordResetEmail = async (email: string) => {
   const { data, error } = await supabase.auth.resetPasswordForEmail(email?.toLowerCase()?.trim());
-
+console.log("sendPasswordResetEmail", data, error);
   return { data, error };
 };
 

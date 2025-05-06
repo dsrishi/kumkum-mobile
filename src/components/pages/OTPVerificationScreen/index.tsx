@@ -24,7 +24,11 @@ import {
 import { VerificationEnum } from "../../../types/EditProfile";
 import { useGlobalContext } from "../../../context/globalStore";
 import { useToast } from "react-native-toast-notifications";
-import { updateEmail } from "../../../services/ProfileServices/ProfileService";
+import {
+  updateEmail,
+  updatePhoneNumber,
+} from "../../../services/ProfileServices/ProfileService";
+import { handlePhoneNumberforSignUp } from "../../../helpers/Utils/Utils";
 
 const OTPVerificationScreen: FC = () => {
   const navigation =
@@ -151,7 +155,9 @@ const OTPVerificationScreen: FC = () => {
           if (isEmail) {
             if (type === VerificationEnum.changeEmail) {
               try {
-                const { error } = await updateEmail(_value?.toLowerCase()?.trim());
+                const { error } = await updateEmail(
+                  _value?.toLowerCase()?.trim()
+                );
                 if (error) {
                   console.log("Error", error);
                   toast.show(
@@ -171,12 +177,13 @@ const OTPVerificationScreen: FC = () => {
                   type: "danger",
                 });
               }
-              
             }
 
             if (type === VerificationEnum.verifiyEmail) {
               try {
-                const { error } = await updateEmail(_value?.toLowerCase()?.trim());
+                const { error } = await updateEmail(
+                  _value?.toLowerCase()?.trim()
+                );
                 if (error) {
                   console.log("Error", error);
                   toast.show(
@@ -217,13 +224,35 @@ const OTPVerificationScreen: FC = () => {
             }
 
             if (type === VerificationEnum.verifiyPhone) {
-              setAuthorization({
-                ...authorization!,
-                phone: _value,
-                isPhoneVerified: true,
-                providers: [...authorization?.providers!, "phone"],
-              });
-              navigation.navigate(ScreenNames.HomeScreen);
+              const phone = handlePhoneNumberforSignUp(_value);
+              const { error } = await updatePhoneNumber(
+                phone,
+                "+94"
+              );
+              if (error) {
+                console.log("Error", error);
+                toast.show(
+                  error.message ||
+                    "Failed to update phone number. Please try again later.",
+                  {
+                    type: "danger",
+                  }
+                );
+                return;
+              } else {
+                setProfileData({
+                  ...profileData!,
+                  countryCode: "+94",
+                  phoneNumber: phone,
+                });
+                setAuthorization({
+                  ...authorization!,
+                  phone: _value,
+                  isPhoneVerified: true,
+                  providers: [...authorization?.providers!, "phone"],
+                });
+                navigation.navigate(ScreenNames.HomeScreen);
+              }
             }
 
             if (type === VerificationEnum.forgotPhone) {

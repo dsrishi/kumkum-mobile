@@ -1,5 +1,5 @@
 import React, {FC, useEffect, useState} from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Dimensions, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {CommonActions, getFocusedRouteNameFromRoute, useRoute} from '@react-navigation/native';
 import {BottomTabBarProps} from '@react-navigation/bottom-tabs';
@@ -17,6 +17,7 @@ const CustombottomTabUI: FC<BottomTabBarProps> = ({
   navigation,
 }) => {
   const insets = useSafeAreaInsets();
+  const {height} = Dimensions.get('window');
   // Initialize activeNav based on the current state index from the navigation
   const [activeNav, setActiveNav] = useState<number>(state.index);
   const handleBottomActiveNavImage = (index: number) => {
@@ -66,7 +67,7 @@ const CustombottomTabUI: FC<BottomTabBarProps> = ({
   }, [routeHook, state]);
 
   return (
-    <View style={createStyles(insets).container}>
+    <View style={createStyles(insets,height).container}>
       <View style={styles.innerContainer}>
         {state.routes.map((route, index) => {
           const {options} = descriptors[route.key];
@@ -122,7 +123,9 @@ const CustombottomTabUI: FC<BottomTabBarProps> = ({
               }
             >
               {handleBottomActiveNavImage(index)}
-              <Text style={styles.menuText}>
+              <Text style={[styles.menuText,{
+                fontSize: height > 800 ? FontSize.sizeXXXS : FontSize.sizeMicro,
+              }]}>
                 {label as React.ReactNode}
               </Text>
             </TouchableOpacity>
@@ -133,11 +136,11 @@ const CustombottomTabUI: FC<BottomTabBarProps> = ({
   );
 };
 
-const createStyles = (insets: { bottom: number }) => StyleSheet.create({
+const createStyles = (insets: { bottom: number }, height: number) => StyleSheet.create({
   container: {
     backgroundColor: Colors.primary900,
     paddingHorizontal: 10,
-    paddingBottom: insets.bottom,
+    paddingBottom: insets.bottom + (height > 800 ? 0 : 10),
     paddingVertical: 10,
     width: "100%",
   },
@@ -170,7 +173,7 @@ const styles = StyleSheet.create({
   menuText: {
     color: Colors.primary100,
     fontFamily: FontFamily.interRegular,
-    fontSize: FontSize.sizeXXS,
+    
     fontWeight: "400",
     lineHeight: 12,
     width: "100%",

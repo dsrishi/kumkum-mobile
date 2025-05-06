@@ -90,6 +90,21 @@ export const updateEmail = async (email: string) => {
   return { data, error };
 };
 
+//update phoneNumber, and countryCode
+export const updatePhoneNumber = async (
+  phoneNumber: string,
+  countryCode: string
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ phoneNumber: phoneNumber, countryCode: countryCode })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
 export const getImageUrl = async (imagePath: string) => {
   const { data } = await supabase.storage
     .from("kumkum")
