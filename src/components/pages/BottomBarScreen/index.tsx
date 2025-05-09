@@ -42,7 +42,7 @@ const BottomBarScreen: FC = () => {
       <Tab.Screen name="ChatMainScreen" options={{title: 'Messages'}} component={ChatMainScreen} />
       <Tab.Screen name="SuggestionsScreen" options={{title: 'Suggestion'}} component={SuggestionsScreen} />
       <Tab.Screen name="MatchMainScreen" options={{title: 'Matches'}} component={MatchMainScreen} />
-      <Tab.Screen name="PremiumScreen" options={{title: 'Premium'}} component={PremiumScreen} />
+      {/* <Tab.Screen name="PremiumScreen" options={{title: 'Premium'}} component={PremiumScreen} /> */}
     </Tab.Navigator>
   );
 };

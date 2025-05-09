@@ -142,9 +142,11 @@ const ImageSectionList: FC<Props> = ({ images }) => {
       // Filter out null entries and update state
       const filteredGallery = newGallery.filter((image) => image !== null);
       setGallery(filteredGallery);
+      const percentage = await profilePercentage();
       setProfileData({
         ...profileData!,
         profilePictures: filteredGallery,
+        profilePercentage: percentage!,
       });
 
       toast.show("Profile picture updated successfully", { type: "success" });
@@ -152,11 +154,6 @@ const ImageSectionList: FC<Props> = ({ images }) => {
       console.error("Error updating image:", error);
       toast.show("Failed to update profile picture", { type: "danger" });
     } finally {
-      const percentage = await profilePercentage();
-      setProfileData({
-        ...profileData!,
-        profilePercentage: percentage!,
-      });
       setLoading({
         value: false,
         index: -1,
@@ -183,9 +180,11 @@ const ImageSectionList: FC<Props> = ({ images }) => {
       newGallery.splice(selectedIndex, 1);
       const filteredGallery = newGallery.filter((image) => image !== null);
       setGallery(filteredGallery);
+      const percentage = await profilePercentage();
       setProfileData({
         ...profileData!,
         profilePictures: filteredGallery,
+        profilePercentage: percentage!,
       });
 
       toast.show("Profile picture removed successfully", { type: "success" });
@@ -193,12 +192,6 @@ const ImageSectionList: FC<Props> = ({ images }) => {
       console.error("Error removing image:", error);
       toast.show("Failed to remove profile picture", { type: "danger" });
     } finally {
-      const percentage = await profilePercentage();
-      setProfileData({
-        ...profileData!,
-        profilePercentage: percentage!,
-      });
-
       setLoading({
         value: false,
         index: -1,

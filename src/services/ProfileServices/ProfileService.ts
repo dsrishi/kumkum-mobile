@@ -7,6 +7,77 @@ import { awsRekognition } from "../AWSRekognition/awsRekognition";
 import { findBucketFileNameQuery } from "../AWSRekognition/findBucketFileName";
 
 //-----------------Insert Functions-------------------//
+// export const uploadAndGetImageUrls = async (image: string) => {
+//   const base64Str = image.replace(/^data:image\/\w+;base64,/, "");
+
+//   const res = decode(base64Str);
+
+//   //const mimeType = image.substring(image.indexOf(":") + 1, image.indexOf(";"));
+//   const fileType = "png";
+//   const prefix = "kumkum";
+//   const fileName = `${prefix}-${Date.now()}.${fileType}`;
+//   if (!(res.byteLength > 0)) {
+//     console.error("[uploadToSupabase] ArrayBuffer is null");
+//     return {
+//       success: false,
+//       message: "ArrayBuffer is null",
+//       data: null,
+//     };
+//   }
+
+//   try {
+//     const { data, error } = await supabase.storage
+//       .from("kumkum")
+//       .upload(fileName, res, {
+//         contentType: "image/png",
+//         upsert: true,
+//       });
+
+//     if (error) {
+//       console.log("Upload Error:", error);
+//       return {
+//         success: false,
+//         message: error?.message || "Image validation failed.",
+//         data: null,
+//       };
+//     } else {
+//       const objectkey = "stub/" + data?.fullPath;
+//       const _res = await awsRekognition("dateapprecognition", objectkey);
+//       if (_res && _res?.success) {
+//         const publicUrlResponse = await getImageUrl(data?.path);
+//         return {
+//           success: true,
+//           message: _res?.message,
+//           data: {
+//             ...data,
+//             publicUrl: publicUrlResponse?.publicUrl,
+//           },
+//         };
+//       } else {
+//         const { error: deleteError } = await supabase.storage
+//           .from("kumkum")
+//           .remove([data.path]);
+//         if (deleteError) {
+//           console.error("Error deleting image:", deleteError);
+//         }
+
+//         return {
+//           success: false,
+//           message: _res?.message || "Image validation failed.",
+//           data: null,
+//         };
+//       }
+//     }
+//   } catch (err) {
+//     console.error("Exception during upload:", err);
+//     return {
+//       success: false,
+//       message: err || "Image validation failed.",
+//       data: null,
+//     };
+//   }
+// };
+
 export const uploadAndGetImageUrls = async (image: string) => {
   const base64Str = image.replace(/^data:image\/\w+;base64,/, "");
 
@@ -41,32 +112,32 @@ export const uploadAndGetImageUrls = async (image: string) => {
         data: null,
       };
     } else {
-      const objectkey = "stub/" + data?.fullPath;
-      const _res = await awsRekognition("dateapprecognition", objectkey);
-      if (_res && _res?.success) {
+     // const objectkey = "stub/" + data?.fullPath;
+    //  const _res = await awsRekognition("dateapprecognition", objectkey);
+     // if (_res && _res?.success) {
         const publicUrlResponse = await getImageUrl(data?.path);
         return {
           success: true,
-          message: _res?.message,
+          message: "Image uploaded successfully",
           data: {
             ...data,
             publicUrl: publicUrlResponse?.publicUrl,
           },
         };
-      } else {
-        const { error: deleteError } = await supabase.storage
-          .from("kumkum")
-          .remove([data.path]);
-        if (deleteError) {
-          console.error("Error deleting image:", deleteError);
-        }
+      // } else {
+      //   const { error: deleteError } = await supabase.storage
+      //     .from("kumkum")
+      //     .remove([data.path]);
+      //   if (deleteError) {
+      //     console.error("Error deleting image:", deleteError);
+      //   }
 
-        return {
-          success: false,
-          message: _res?.message || "Image validation failed.",
-          data: null,
-        };
-      }
+      //   return {
+      //     success: false,
+      //     message: _res?.message || "Image validation failed.",
+      //     data: null,
+      //   };
+      // }
     }
   } catch (err) {
     console.error("Exception during upload:", err);

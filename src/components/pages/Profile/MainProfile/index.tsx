@@ -116,6 +116,7 @@ const MainProfileScreen: FC = () => {
                     width: "100%",
                     flexDirection: "row",
                     justifyContent: "flex-end",
+                    zIndex: 1000
                   }}
                 >
                   <NotificationIcon
