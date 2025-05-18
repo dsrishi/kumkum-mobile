@@ -9,7 +9,7 @@ import { ActivityIndicator } from "react-native-paper";
 interface Props {
   progress: number;
   size: number;
-  imageSource: ImageSourcePropType;
+  imageSource: ImageSourcePropType | null;
   loading?: boolean;
 }
 
@@ -19,7 +19,6 @@ const CircularProgressBar: FC<Props> = ({
   imageSource,
   loading,
 }) => {
-
   const strokeWidth = 5;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -65,10 +64,10 @@ const CircularProgressBar: FC<Props> = ({
             <Circle cx={11} cy={11} r={11} fill={Colors.primary000} />
             <Text
               x={10.5}
-              y={14}
+              y={progress >= 100 ? 12 : 13}
               textAnchor="middle"
               fill="#fff"
-              fontSize="8"
+              fontSize={progress >= 100 ? '6' : '7'}
               fontWeight="bold"
             >
               {`${progress}%`}
@@ -94,7 +93,7 @@ const CircularProgressBar: FC<Props> = ({
         ) : (
           <Image
             source={
-              typeof imageSource === 'object' && 'uri' in imageSource && imageSource.uri !== undefined
+              imageSource
                 ? imageSource
                 : require("../../../../assets/blankUser.png")
             }

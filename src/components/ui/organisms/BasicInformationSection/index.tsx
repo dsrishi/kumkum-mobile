@@ -1,122 +1,79 @@
-import { Text, View, TouchableOpacity } from "react-native";
-
+import { Text, View } from "react-native";
 import EditProfileCard from "../../molecules/EditProfileCard";
-import EditProfileMultipleCard from "../../molecules/EditProfileMultipleCard";
-import { FC, useCallback, useEffect, useState } from "react";
+import { FC, useState } from "react";
 import ImageSectionList from "../ImageSectionList";
-import {
-  LocationType,
-  MainProfileType,
-  ProfilePictureType,
-} from "../../../../dataTypes";
+import { LocationType, ProfilePictureType } from "../../../../dataTypes";
 import styles from "./styles";
 import dayjs from "dayjs";
 import EditProfileModal from "../../molecules/EditProfileModal";
 import {
-  getProfileData,
-  getProfileImagesData,
   updateLatitude,
   updateLongitude,
 } from "../../../../services/ProfileServices/ProfileService";
-import { useFocusEffect } from "@react-navigation/native";
-import { checkAuthMethod } from "../../../../services/supabase/SupabaseAuth";
 import EditProfileDOBCard from "../../molecules/EditProfileDOBCard";
 import requestLocationPermission from "../../../../helpers/Utils/LocationPermission";
 import { fetchLocation } from "../../../../helpers/LocationHelper/LocationHelper";
 import { useToast } from "react-native-toast-notifications";
 import { useGlobalContext } from "../../../../context/globalStore";
+import { genderUtil } from "../../../../utils/helper";
+import { EditProfileEnum } from "../../../../types/EditProfile";
+import { useNavigation } from "@react-navigation/native";
+import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
 
-interface Props {
-  //images: ProfilePictureType[];
-  setIsProfileUpdated: (isUpdated: boolean) => void;
-}
-
-const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
-  // const [profileData, setProfileData] = useState<MainProfileType>();
-  const [profileImages, setProfileImages] = useState<ProfilePictureType[]>([]);
-  const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
-  const [provider, setProvider] = useState<string>("");
-  const { setProfileData, profileData } = useGlobalContext();
-
+const BasicInformationSection: FC = () => {
+   const navigation =
+      useNavigation<
+        AuthStackScreenProps<ScreenNames.EditProfileScreen>["navigation"]
+      >();
+  const { setProfileData, profileData, authorization } = useGlobalContext();
+  const profileImages: ProfilePictureType[] =
+    profileData?.profilePictures && profileData?.profilePictures.length > 0
+      ? profileData?.profilePictures
+      : [];
   const toast = useToast();
-
-  async function fetchCheckAuthMethod() {
-    const method = await checkAuthMethod();
-    if (method) {
-      setProvider(method?.provider ? method?.provider : "");
-    }
-  }
-
-  const fetchProfileData = async () => {
-    await getProfileData()
-      .then((res) => {
-        if (res.data) {
-          const data = { ...res.data[0] };
-          setProfileData(data);
-        } else {
-          console.log("Error fetching profile data");
-        }
-      })
-      .catch((err) => {
-        console.log("Error fetching profile data");
-      });
-  };
-
-  const fetchProfileImagesData = async () => {
-    await getProfileImagesData()
-      .then((res) => {
-        if (res.data) {
-          setProfileImages(res?.data);
-        } else {
-          console.log("Error fetching profile images data");
-        }
-      })
-      .catch((err) => {
-        console.log("Error fetching profile images data");
-      });
-  };
-  useFocusEffect(
-    useCallback(() => {
-      fetchProfileData();
-      fetchProfileImagesData();
-      fetchCheckAuthMethod();
-    }, [])
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      if (updateCompleted) {
-        fetchProfileImagesData();
-        fetchProfileData();
-        setUpdateCompleted(false);
-        setIsProfileUpdated(false);
-      }
-    }, [updateCompleted])
-  );
-
   const { heading, headingWrapper, subheading, whiteDivider } = styles();
   const [modalVisible, setModalVisible] = useState<boolean>(false);
-  const [editTitle, setEditTitle] = useState<string>("");
+  const [editInfo, setEditInfo] = useState<{
+    title: string;
+    type: EditProfileEnum;
+  }>();
 
   const hideInfoModal = () => {
     setModalVisible(false);
   };
-  const handleEdit = (property: string) => {
-    setEditTitle(property);
+  const handleEdit = (property: string, type: EditProfileEnum) => {
+    setEditInfo({
+      title: property,
+      type: type,
+    });
     setModalVisible(true);
   };
 
+  const [toggle, setToggle] = useState<boolean>(
+    profileData?.latitude && profileData?.longitude ? true : false
+  );
+
+  const updateLocationToStore = (lat: number | null, lng: number | null) => {
+    setProfileData({
+      ...profileData!,
+      latitude: lat,
+      longitude: lng,
+    });
+  };
+
   const updateLocation = async (isOn: boolean) => {
+    setToggle(isOn);
     if (!isOn) {
-      updateLatitude(0).then((res) => {
+      updateLatitude(null).then((res) => {
         if (res.data) {
-          updateLongitude(0).then(async (result) => {
+          updateLongitude(null).then(async (result) => {
             if (result.data) {
+              updateLocationToStore(null, null);
               toast.show("Location shared is off successfully", {
                 type: "success",
               });
-              setUpdateCompleted(true);
             } else {
+              setToggle(!isOn);
               toast.show("Error in updating longitude", {
                 type: "danger",
               });
@@ -124,6 +81,7 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
             }
           });
         } else {
+          setToggle(!isOn);
           toast.show("Error in updating latitude", {
             type: "danger",
           });
@@ -141,11 +99,15 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
               updateLongitude(location.coords.longitude).then(
                 async (result) => {
                   if (result.data) {
-                    toast.show("Location shared successfully", {
+                    updateLocationToStore(
+                      location.coords.latitude,
+                      location.coords.longitude
+                    );
+                    toast.show("Location shared is on successfully", {
                       type: "success",
                     });
-                    setUpdateCompleted(true);
                   } else {
+                    setToggle(!isOn);
                     toast.show("Error in updating longitude", {
                       type: "danger",
                     });
@@ -154,6 +116,7 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
                 }
               );
             } else {
+              setToggle(!isOn);
               toast.show("Error in updating latitude", {
                 type: "danger",
               });
@@ -168,6 +131,7 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       }
     }
   };
+
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1, marginTop: 10 }}>
@@ -175,55 +139,65 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
           <Text style={heading}>Basic Information</Text>
           <Text style={subheading}>Photos</Text>
         </View>
-        <TouchableOpacity
-          onPress={() => handleEdit("Photos")}
+        <View
           style={{ marginTop: 20 }}
         >
           <ImageSectionList
             images={profileImages}
-            onPressEdit={() => handleEdit("Photos")}
-            onPressAddMore={() => handleEdit("Photos")}
-            onPressRemove={() => handleEdit("Photos")}
           />
-        </TouchableOpacity>
+        </View>
       </View>
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Bio"
         description={
-          profileData[0]?.bio
-            ? profileData[0]?.bio
+          profileData?.bio
+            ? profileData?.bio
             : "Add a bio to tell your matches more about yourself."
         }
-        handleEdit={() => handleEdit("Bio")}
+        handleEdit={() => handleEdit("Bio", EditProfileEnum.Bio)}
         enableEdit
       />
-      <View style={whiteDivider}></View>
-      {provider !== "phone" ? (
-        <EditProfileCard
-          title="Email Address"
-          description="Verify your email to easily recover your account when needed."
-          // enableEdit
-          enableVerifySuccess
-          handleEdit={() => handleEdit("Email Address")}
-        />
-      ) : (
+
+      {(authorization?.primaryProvider === 'email' || authorization?.providers?.includes("email")) && (
+        <>
+          <View style={whiteDivider}></View>
+          <EditProfileCard
+            title="Email Address"
+            description="Verify your email to easily recover your account when needed."
+            // enableEdit
+            enableVerifySuccess={authorization?.isEmailVerified ? true : false}
+            enableVerify={!authorization?.isEmailVerified ? true : false}
+
+            handleVerify={() =>
+              navigation.navigate(ScreenNames.ChangeAccountScreen,{
+                isEmail: true,
+              })
+            }
+          />
+        </>
+      )}
+
+      <>
+        <View style={whiteDivider}></View>
         <EditProfileCard
           title="Phone number"
           description="Verify your phone to help us fight fake profiles and build trust."
           // enableEdit
-          enableVerify
-          handleEdit={() => handleEdit("Phone Number")}
+          enableVerifySuccess={authorization?.isPhoneVerified ? true : false}
+          enableVerify={!authorization?.isPhoneVerified ? true : false}
+          handleVerify={() => navigation.navigate(ScreenNames.ChangeAccountScreen,{
+            isEmail: false,
+          })}
         />
-      )}
-      {/* <View style={whiteDivider}></View> */}
+      </>
 
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="For whom are you looking for a match?"
         option={
-          profileData[0]?.matchPref
-            ? profileData[0]?.matchPref
+          profileData?.matchPref
+            ? profileData?.matchPref
             : "Add your match preference"
         }
         enableQuestion
@@ -234,15 +208,17 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       <EditProfileCard
         title="Share your location to find nearby matches!"
         option={
-          profileData[0]?.latitude && profileData[0]?.longitude
+          profileData?.latitude && profileData?.longitude
             ? "Shared"
             : "Precise (Off)"
         }
         enableEdit
+        isToggle
+        toggleValue={toggle}
         isQuestion
         handleEdit={() =>
           updateLocation(
-            profileData[0]?.latitude && profileData[0]?.longitude ? false : true
+            profileData?.latitude && profileData?.longitude ? false : true
           )
         }
       />
@@ -250,24 +226,26 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       <EditProfileCard
         title="Name"
         option={
-          profileData[0]?.firstName
-            ? profileData[0]?.firstName +
-              (profileData[0]?.lastName ? " " + profileData[0]?.lastName : "")
+          profileData?.firstName
+            ? profileData?.firstName +
+              (profileData?.lastName ? " " + profileData?.lastName : "")
             : "Add your name"
         }
         enableEdit
         isQuestion
-        handleEdit={() => handleEdit("Name")}
+        handleEdit={() => handleEdit("Name", EditProfileEnum.Name)}
       />
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Display Name"
         option={
-          profileData[0]?.displayName
-            ? profileData[0]?.displayName
+          profileData?.displayName
+            ? profileData?.displayName
             : "Add a display name"
         }
-        handleEdit={() => handleEdit("Display Name")}
+        handleEdit={() =>
+          handleEdit("Display Name", EditProfileEnum.DisplayName)
+        }
         enableEdit
         isQuestion
       />
@@ -275,11 +253,11 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       <EditProfileCard
         title="Gender"
         option={
-          profileData[0]?.gender
-            ? "I’m a " + profileData[0]?.gender
+          profileData?.gender
+            ? "I’m a " + genderUtil(profileData?.gender?.toString())
             : "Add your gender"
         }
-        handleEdit={() => handleEdit("Gender")}
+        handleEdit={() => handleEdit("Gender", EditProfileEnum.Gender)}
         enableEdit
         isQuestion
       />
@@ -287,11 +265,16 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       <EditProfileCard
         title="Looking to connect with a"
         option={
-          profileData[0]?.genderPref
-            ? profileData[0]?.genderPref
+          profileData?.genderPref
+            ? genderUtil(profileData?.genderPref?.toString())
             : "Add your prefer gender"
         }
-        handleEdit={() => handleEdit("Gender Looking to connect with")}
+        handleEdit={() =>
+          handleEdit(
+            "Gender Looking to connect with",
+            EditProfileEnum.LookingToConnectWith
+          )
+        }
         enableEdit
         isQuestion
       />
@@ -300,13 +283,15 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
         title1="Birth Day"
         title2="Birth Day Visibility"
         description1={
-          profileData[0]?.dateOfBirth
-            ? dayjs(profileData[0]?.dateOfBirth).format("MM/DD/YYYY")
+          profileData?.dateOfBirth
+            ? dayjs(profileData?.dateOfBirth).format("MM/DD/YYYY")
             : "Add your birth day"
         }
-        handleEdit={() => handleEdit("Birth Day Visibility")}
+        handleEdit={() =>
+          handleEdit("Birth Day Visibility", EditProfileEnum.BirthDateVisible)
+        }
         description2={
-          profileData[0]?.dateOfBirthVisible
+          profileData?.dateOfBirthVisible
             ? "Visible to the Public."
             : "Not visible to the Public."
         }
@@ -314,13 +299,10 @@ const BasicInformationSection: FC<Props> = ({ setIsProfileUpdated }) => {
       />
 
       <EditProfileModal
-        title={editTitle}
+        type={editInfo?.type!}
+        title={editInfo?.title}
         visible={modalVisible}
         hideModal={hideInfoModal}
-        profileData={profileData[0]!}
-        imageUrls={profileImages}
-        setUpdateCompleted={setUpdateCompleted}
-        setIsProfileUpdated={setIsProfileUpdated}
       />
     </View>
   );

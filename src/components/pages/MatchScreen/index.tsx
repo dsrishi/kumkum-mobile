@@ -1,5 +1,5 @@
 import {
-  BottomNavigationScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
@@ -19,22 +19,25 @@ import IconI from "react-native-vector-icons/Ionicons";
 import { calculateAge } from "../../../helpers/Utils/Utils";
 import { createChatRoom } from "../../../services/ChatServices/ChatService";
 import styles from "./styles";
+import { useGlobalContext } from "../../../context/globalStore";
+import { useToast } from "react-native-toast-notifications";
 
 const MatchScreen: FC = () => {
   const navigation =
     useNavigation<
-      BottomNavigationScreenProps<ScreenNames.MatchScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.MatchScreen>["navigation"]
     >();
 
   const route =
-    useRoute<BottomNavigationScreenProps<ScreenNames.MatchScreen>["route"]>();
+    useRoute<AuthStackScreenProps<ScreenNames.MatchScreen>["route"]>();
 
   const { partnerId, percentage } = route.params as {
     partnerId: string;
     percentage: number;
   };
+  const toast = useToast();
+  const {profileData} = useGlobalContext();
 
-  const [profileData, setProfileData] = useState<MainProfileType[]>([]);
   const [partnerProfileData, setPartnerProfileData] = useState<
     MainProfileType[]
   >([]);
@@ -44,16 +47,6 @@ const MatchScreen: FC = () => {
   const [partnerUploadPictures, setPartnerUploadPictures] = useState<
     ProfilePictureType[]
   >([]);
-
-  const fetchProfileData = async () => {
-    await getProfileData().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        setProfileData(res.data || []);
-      }
-    });
-  };
 
   const fetchPartnerProfileData = async () => {
     await getProfileDataById(partnerId).then((res) => {
@@ -87,24 +80,31 @@ const MatchScreen: FC = () => {
 
   //function for create room for chat
   const createMessageRoom = async () => {
-    const reqUserInfo = {
-      id: profileData[0].id,
-      firstName: profileData[0].firstName,
-      lastName: profileData[0].lastName,
-      email: profileData[0].email,
-    };
-    await createChatRoom(reqUserInfo, partnerId).then((result) => {
-      if (result && result.success) {
-        navigation.navigate(ScreenNames.ChatMainScreen);
-        console.log("Chat room created", result);
-      } else {
-        console.log("Failed to create chat room");
-      }
-    });
+    if(profileData?.id && profileData?.firstName && profileData?.lastName && profileData?.email) {
+      const reqUserInfo = {
+        id: profileData.id,
+        firstName: profileData.firstName,
+        lastName: profileData.lastName,
+        email: profileData.email,
+      };
+
+      await createChatRoom(reqUserInfo, partnerId).then((result) => {
+        if (result && result.success) {
+          navigation.navigate(ScreenNames.ChatMainScreen);
+        } else {
+          toast.show("Failed to create chat room. Please try again later.", {
+            type: "danger",
+          });
+        }
+      });
+    } else {
+      toast.show("Profile information is missing. Please try again later.", {
+        type: "danger",
+      });
+    }
   };
 
   useEffect(() => {
-    fetchProfileData();
     fetchPartnerProfileData();
     fetchUploadPictures();
     fetchPartnerUploadPictures();
@@ -182,9 +182,9 @@ const MatchScreen: FC = () => {
                   paddingLeft: 10,
                 }}
               >
-                <Text style={cardNameText}>{profileData[0]?.displayName}</Text>
+                <Text style={cardNameText}>{profileData?.displayName}</Text>
                 <Text style={cardYrsText}>
-                  {calculateAge(profileData[0]?.dateOfBirth)}yrs
+                  {calculateAge(profileData?.dateOfBirth!)}yrs
                 </Text>
               </View>
             </View>

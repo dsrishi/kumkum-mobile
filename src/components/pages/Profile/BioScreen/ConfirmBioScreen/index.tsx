@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useCallback, useEffect, useState } from "react";
@@ -46,13 +46,8 @@ LogBox.ignoreLogs(["Sending `onAnimatedValueUpdate`"]);
 const ConfirmBioScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.ConfirmBioScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.ConfirmBioScreen>["navigation"]
     >();
-
-  useEffect(() => {
-    console.log("Navigation mounted:", navigation);
-    return () => console.log("Navigation unmounted:", navigation);
-  }, []);
   // useEffect(() => {
   //   const unsubscribe = navigation.addListener("beforeRemove", (e) => {
   //     e.preventDefault(); // Prevent the default behavior
@@ -77,13 +72,7 @@ const ConfirmBioScreen: FC = () => {
 
   //   return () => backHandler.remove();
   // }, []);
-  useEffect(() => {
-    const unsubscribe = navigation.addListener("state", (e) => {
-      console.log("Navigation state changed:", e);
-    });
 
-    return unsubscribe;
-  }, [navigation]);
   const toast = useToast();
   const keyboard = useKeyboard();
   const [generatedBio, setGeneratedBio] = useState<string>("");

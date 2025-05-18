@@ -1,5 +1,5 @@
 import {
-  BottomNavigationScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
 import {
@@ -37,11 +37,11 @@ import DTextInput from "../../ui/atoms/DTextInput";
 const FiltersScreen: FC = () => {
   const navigation =
     useNavigation<
-      BottomNavigationScreenProps<ScreenNames.FiltersScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.FiltersScreen>["navigation"]
     >();
 
   const route =
-    useRoute<BottomNavigationScreenProps<ScreenNames.FiltersScreen>["route"]>();
+    useRoute<AuthStackScreenProps<ScreenNames.FiltersScreen>["route"]>();
 
   const { location, filteredValues } = route.params as {
     location: string;
@@ -116,7 +116,6 @@ const FiltersScreen: FC = () => {
       career
     ).then((res) => {
       if (res.data) {
-        console.log(res.data, "Filters updated successfully");
         navigation.navigate(ScreenNames.SuggestionsScreen);
       } else {
         console.log("Error in updating filters", res.error);

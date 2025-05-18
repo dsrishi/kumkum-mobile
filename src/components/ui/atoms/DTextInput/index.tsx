@@ -97,9 +97,13 @@ const DTextInput: FC<Props> = ({
             },
           }
         );
-        setPlaces(response?.data?.predictions || []);
-      } catch (error) {
-        console.error("Error fetching places:", error);
+        if (response?.data?.status === "OK") {
+          setPlaces(response?.data?.predictions || []);
+        } else {
+          console.error("Error fetching places: ", response?.data?.error_message || "Unknown error");
+        }
+      } catch (error: any) {
+        console.error("Network error fetching places:", error?.message);
       }
     } else {
       setPlaces([]);
@@ -196,7 +200,7 @@ const DTextInput: FC<Props> = ({
             onPress={onPressIcon}
           />
           <Text style={warningText}>
-            {emptyFieldText ? "" : "Fill out this field to continue!"}
+            {emptyFieldText ? emptyFieldText : "Fill out this field to continue!"}
           </Text>
         </View>
       ) : null}

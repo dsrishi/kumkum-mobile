@@ -17,12 +17,14 @@ const EditGender: FC<Props> = ({ checked, setChecked }) => {
   } = styles();
   return (
     <View >
-      <View style={{ paddingBottom: 20 }}>
+      <View style={{ paddingBottom: 8 }}>
         <Text style={subHeading}>I am a,</Text>
       </View>
-      <View style={radioButtonItemWrapper}>
+      <View style={[radioButtonItemWrapper,{
+        marginBottom: 0
+      }]}>
         <RadioButton.Android
-          value="man"
+          value="Male"
           status={checked === "Male" ? "checked" : "unchecked"}
           onPress={() => setChecked("Male")}
           color={Colors.primary300}
@@ -32,13 +34,13 @@ const EditGender: FC<Props> = ({ checked, setChecked }) => {
       </View>
       <View style={radioButtonItemWrapper}>
         <RadioButton.Android
-          value="women"
+          value="Female"
           status={checked === "Female" ? "checked" : "unchecked"}
           onPress={() => setChecked("Female")}
           color={Colors.primary300}
           uncheckedColor={Colors.primary600}
         />
-        <Text style={radioButtonText}>Women</Text>
+        <Text style={radioButtonText}>Woman</Text>
       </View>
     </View>
   );

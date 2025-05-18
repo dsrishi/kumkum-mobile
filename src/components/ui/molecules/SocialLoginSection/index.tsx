@@ -14,7 +14,7 @@ import { useGlobalContext } from "../../../../context/globalStore";
 interface Props {
   isSignUp: boolean;
   navigationFunction: (
-    screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
+    screen: ScreenNames.SummaryScreen | ScreenNames.HomeScreen
   ) => void;
 }
 
@@ -38,12 +38,8 @@ const SocialLoginSection: FC<Props> = ({ isSignUp, navigationFunction }) => {
     try {
       const res =
         type === SocialAuthTypes.Google
-          ? await signInWithGoogle(isSignUp)
-          : type === SocialAuthTypes.Apple
-            ? await signInWithApple(isSignUp)
-            : await signInWithFacebook(isSignUp);
+          ? await signInWithGoogle(isSignUp) : await signInWithApple(isSignUp)
 
-      console.log("res", res);
       if (
         isSignUp &&
         res &&
@@ -54,9 +50,21 @@ const SocialLoginSection: FC<Props> = ({ isSignUp, navigationFunction }) => {
         });
         return;
       }
+
+      if (
+        !isSignUp &&
+        res &&
+        res?.error?.message === "Account not found. Please sign up to create an account."
+      ) {
+        toast.show("Account not found. Please sign up to create an account.", {
+          type: "danger",
+        });
+        return;
+      }
+
       if (
         res?.screen === ScreenNames.SummaryScreen ||
-        res?.screen === ScreenNames.SuggestionsScreen
+        res?.screen === ScreenNames.HomeScreen
       ) {
         await handleFetchUserData();
         navigationFunction(res.screen);

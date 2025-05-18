@@ -73,8 +73,8 @@ export default (selectedTab: string): Styles =>
     heading: {
       fontFamily: FontFamily.interRegular,
       fontWeight: "700",
-      fontSize: FontSize.sizeLarge,
-      lineHeight: LineHeight.lineHeightMediumLarge,
+     
+      
       color: Colors.primary300,
       textAlign: "center",
     },
@@ -127,7 +127,7 @@ export default (selectedTab: string): Styles =>
       borderBottomRightRadius: 10,
       borderTopRightRadius: selectedTab === "Free" ? 10 : 0,
       borderTopLeftRadius: selectedTab === "Premium" ? 10 : 0,
-      marginTop: -4,
+      marginTop: 0,
       zIndex: 1,
     },
     contentContainerView: {
@@ -150,13 +150,13 @@ export default (selectedTab: string): Styles =>
       fontFamily: FontFamily.interRegular,
       color: Colors.primary300,
       fontSize: FontSize.sizeXS,
-      fontWeight: "200",
+      fontWeight: "300",
       lineHeight: LineHeight.lineHeightSmall,
       paddingLeft: 10,
     },
     premiumButton: {
-      paddingVertical: 8,
-      paddingHorizontal: 20,
+  
+      paddingHorizontal: 10,
       borderRadius: 10,
       alignSelf: "center",
       marginBottom: 20,
@@ -173,30 +173,33 @@ export default (selectedTab: string): Styles =>
     subscribeContentWrapper: {
       flexDirection: "row",
       justifyContent: "space-between",
-      alignItems: "center",
+      alignItems: "flex-start",
       padding: 20,
       backgroundColor: Colors.primary400,
       borderColor: Colors.primary600,
       borderWidth: 0.7,
       borderRadius: 10,
-      marginTop: 20,
+      marginTop: 0,
+      marginBottom: 0,
     },
     iconText: {
-      fontSize: 32,
+     
       textAlign: "center",
+      marginBottom: 5,
     },
     priceText: {
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeMediumLarge,
-      fontWeight: "200",
+      
+      fontWeight: "600",
       lineHeight: LineHeight.lineHeightMedium,
       color: Colors.primary300,
       textAlign: "center",
+      marginBottom: 2,
     },
     periodText: {
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeXS,
-      fontWeight: "200",
+     
+      fontWeight: "300",
       lineHeight: LineHeight.lineHeightSmall,
       color: Colors.primary300,
       textAlign: "center",

@@ -78,7 +78,7 @@ const ResetPasswordScreen: FC = () => {
     ) {
       updatePassword(password).then((response) => {
         if (response.error) {
-          console.log(response.error);
+          console.log("Error",response.error);
         } else {
           setPasswordFieldEmpty(false);
           setConfirmPasswordFieldEmpty(false);

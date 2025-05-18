@@ -21,21 +21,20 @@ import {
   getAddressFromCoordinates,
 } from "../../../../helpers/LocationHelper/LocationHelper";
 import { convertDateToLastSeen } from "../../../../utils/lastSeenText";
+import { useGlobalContext } from "../../../../context/globalStore";
 
 interface Props {
-  profileData: MainProfileType[];
-  uploadPictures: ProfilePictureType[];
   visible: boolean;
   hideModal: () => void;
   onPressViewHoroscope?: () => void;
+  profileData : MainProfileType;
 }
 
 const ProfilePreviewModal: FC<Props> = ({
-  profileData,
-  uploadPictures,
   visible,
   hideModal,
   onPressViewHoroscope,
+  profileData
 }) => {
   const navigation = useNavigation();
   const [phone, setPhone] = useState("");
@@ -113,7 +112,7 @@ const ProfilePreviewModal: FC<Props> = ({
         icon: (
           <IconI name="briefcase-outline" size={20} color={Colors.primary300} />
         ),
-        text: profileData[0]?.career && profileData[0]?.career,
+        text: profileData?.career && profileData?.career,
       },
       {
         icon: (
@@ -140,16 +139,16 @@ const ProfilePreviewModal: FC<Props> = ({
           />
         ),
         text:
-          profileData[0]?.dateOfBirth &&
-          `${calculateAge(profileData[0]?.dateOfBirth)}yrs`,
+          profileData?.dateOfBirth &&
+          `${calculateAge(profileData?.dateOfBirth)}yrs`,
       },
       {
         icon: (
           <IconMC name="arrow-up-down" size={20} color={Colors.primary300} />
         ),
         text:
-          profileData[0]?.height && profileData[0]?.height !== 1
-            ? `${profileData[0]?.height} cm`
+          profileData?.height && profileData?.height !== 1
+            ? `${profileData?.height} cm`
             : "",
       },
       {
@@ -157,7 +156,7 @@ const ProfilePreviewModal: FC<Props> = ({
           <IconI name="star-half-outline" size={18} color={Colors.primary600} />
         ),
         text:
-          profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes"
+          profileData?.horoscopePref !== "IDontBelieveInHoroscopes"
             ? "View Horoscope"
             : undefined,
       },
@@ -185,7 +184,17 @@ const ProfilePreviewModal: FC<Props> = ({
 
           {leftItem.text === "View Horoscope" ? (
             <TouchableOpacity style={textButton} onPress={navigateScreen}>
-              <Text style={detailsText}>View Horoscope</Text>
+              <Text
+                style={[
+                  detailsText,
+                  {
+                    fontWeight: "bold",
+                    color: Colors.primary300,
+                  },
+                ]}
+              >
+                View Horoscope
+              </Text>
             </TouchableOpacity>
           ) : (
             <Text style={detailsText}>{leftItem.text || "Not provided"}</Text>
@@ -199,7 +208,16 @@ const ProfilePreviewModal: FC<Props> = ({
             {rightDetails[index].icon}
             {rightDetails[index].text === "View Horoscope" ? (
               <TouchableOpacity style={textButton} onPress={navigateScreen}>
-                <Text style={detailsText}>View Horoscope</Text>
+                <Text
+                  style={[
+                    detailsText,
+                    {
+                      fontWeight: "bold",
+                    },
+                  ]}
+                >
+                  View Horoscope
+                </Text>
               </TouchableOpacity>
             ) : (
               <Text style={detailsText}>
@@ -221,19 +239,20 @@ const ProfilePreviewModal: FC<Props> = ({
       >
         <View style={modalWrapper}>
           <View>
-            <Image
+         <Image
               style={imageContainer}
               source={{
-                uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
+                uri: profileData?.profilePictures && profileData?.profilePictures?.length > 0 ? profileData?.profilePictures[0]?.blobUrl :
+                require("../../../../assets/blankUser.png"),
               }}
             />
             <View style={imageContentContainer}>
               <View style={{ flexDirection: "column" }}>
                 <Text style={contentTitleText}>
-                  {profileData[0]?.displayName}
+                  {profileData?.displayName}
                 </Text>
                 <View style={{ flexDirection: "row" }}>
-                  {profileData[0]?.onlineStatus ? (
+                  {profileData?.onlineStatus ? (
                     <View
                       style={{
                         flexDirection: "row",
@@ -246,11 +265,20 @@ const ProfilePreviewModal: FC<Props> = ({
                         size={20}
                         color={Colors.secondary000}
                       />
-                      <Text style={subContentText}>Online</Text>
+                      <Text
+                        style={[
+                          subContentText,
+                          {
+                            paddingLeft: 5,
+                          },
+                        ]}
+                      >
+                        Online
+                      </Text>
                     </View>
                   ) : (
                     <Text style={subContentText}>
-                      {convertDateToLastSeen(profileData[0]?.lastSeen)}
+                      {convertDateToLastSeen(profileData?.lastSeen)}
                     </Text>
                   )}
                 </View>
@@ -258,7 +286,7 @@ const ProfilePreviewModal: FC<Props> = ({
               <View>
                 <View style={percentageWrapper}>
                   <Text style={percentageText}>
-                    {profileData[0]?.profilePercentage}%
+                    {profileData?.profilePercentage}%
                   </Text>
                 </View>
               </View>
@@ -268,7 +296,7 @@ const ProfilePreviewModal: FC<Props> = ({
             <View style={{ flexDirection: "row" }}>
               <Text>👋</Text>
               <Text style={descriptionText} numberOfLines={4}>
-                {profileData[0]?.bio || "No bio available"}
+                {profileData?.bio || "No bio available"}
               </Text>
             </View>
           </View>
@@ -287,8 +315,8 @@ const ProfilePreviewModal: FC<Props> = ({
                 <Text style={detailsText}>
                   {(phone ? phone + ", " : "") + profileData &&
                   profileData?.length > 0
-                    ? profileData[0]?.email
-                      ? profileData[0]?.email
+                    ? profileData?.email
+                      ? profileData?.email
                       : "Not provided"
                     : "Not provided"}
                 </Text>
@@ -303,7 +331,7 @@ const ProfilePreviewModal: FC<Props> = ({
                   color={Colors.primary600}
                 />
                 <Text style={detailsText}>
-                  {profileData[0]?.career || "Not provided"}
+                  {profileData?.career || "Not provided"}
                 </Text>
               </View>
               <View style={detailRowInnerWrapperRight}>
@@ -333,7 +361,7 @@ const ProfilePreviewModal: FC<Props> = ({
                   color={Colors.primary600}
                 />
                 <Text style={detailsText}>
-                  {calculateAge(profileData[0]?.dateOfBirth)}yrs
+                  {calculateAge(profileData?.dateOfBirth)}yrs
                 </Text>
               </View>
             </View>
@@ -346,10 +374,10 @@ const ProfilePreviewModal: FC<Props> = ({
                   color={Colors.primary600}
                 />
                 <Text style={detailsText}>
-                  {profileData[0]?.height + "cm" || "Not provided"}
+                  {profileData?.height + "cm" || "Not provided"}
                 </Text>
               </View>
-              {profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes" && (
+              {profileData?.horoscopePref !== "IDontBelieveInHoroscopes" && (
                 <View style={detailRowInnerWrapperRight}>
                   <IconI
                     name="star-half-outline"

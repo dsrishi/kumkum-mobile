@@ -31,8 +31,9 @@ export default (): Styles =>
     modalContainer: {
       backgroundColor: Colors.secondary100,
       borderRadius: 10,
-      marginHorizontal: 50,
+      marginHorizontal: 20,
       paddingHorizontal: 20,
+      paddingVertical: 10,
       paddingTop: 26,
       borderWidth: 0.2,
       borderColor: Colors.primary300,
@@ -40,9 +41,10 @@ export default (): Styles =>
     headingText: {
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeMediumLarge,
+      textAlign: "center",
       color: Colors.primary300,
       fontWeight: "700",
-      lineHeight: LineHeight.lineHeightMediumLarge,
+      lineHeight: LineHeight.lineHeightMedium,
       alignSelf: "flex-start",
     },
     headingBioText: {
@@ -50,7 +52,7 @@ export default (): Styles =>
       fontSize: FontSize.sizeMediumLarge,
       color: Colors.primary300,
       fontWeight: "700",
-      lineHeight: LineHeight.lineHeightMediumLarge,
+      lineHeight: LineHeight.lineHeightMedium,
       alignSelf: "flex-end",
     },
     cancel: {

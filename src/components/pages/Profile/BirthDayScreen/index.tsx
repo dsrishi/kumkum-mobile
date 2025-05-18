@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useCallback, useEffect, useState } from "react";
@@ -35,7 +35,7 @@ import { profilePercentage } from "../../../../utils/profilePercentage";
 const BirthDayScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.BirthDayScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.BirthDayScreen>["navigation"]
     >();
 
   const [contentVisible, setContentVisible] = useState<boolean>(false);
@@ -102,13 +102,10 @@ const BirthDayScreen: FC = () => {
 
   useFocusEffect(
     useCallback(() => {
-      console.log("Fetching DOB from Google People API");
       AsyncStorage.getItem("access_token").then(async (accessToken) => {
         if (accessToken) {
-          console.log("Access Token", accessToken);
           const dob = await fetchDOBFromGooglePeopleAPI(accessToken);
           if (dob) {
-            console.log("DOB", dob);
             setDate(new Date(dob));
           }
         }
@@ -131,7 +128,7 @@ const BirthDayScreen: FC = () => {
           await updateSignUp(Screens.ProfilePictureMainScreen);
           navigation.navigate(ScreenNames.ProfilePictureMainScreen);
         } else {
-          console.log(res.error);
+          console.log("Error",res.error);
         }
       } else {
         setWarningModalVisible(true);

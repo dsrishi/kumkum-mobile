@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
 import {
@@ -42,24 +42,25 @@ import { useToast } from "react-native-toast-notifications";
 import ProfilePreviewModal from "../../ui/organisms/ProfilePreviewModal";
 import IconF from "react-native-vector-icons/Feather";
 import { updateChatBlocked } from "../../../services/ChatServices/ChatService";
+import { getProfileDeatils } from "../../../services/Auth/authServices";
 
 const AccountSettingsScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.AccountSettingsScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.AccountSettingsScreen>["navigation"]
     >();
 
   const toast = useToast();
 
   const route =
     useRoute<
-      CreateProfileScreenProps<ScreenNames.AccountSettingsScreen>["route"]
+      AuthStackScreenProps<ScreenNames.AccountSettingsScreen>["route"]
     >();
   const { isUnmatched, blocked } = route.params as {
     isUnmatched: boolean;
     blocked: boolean | undefined;
   };
-  const [userData, setUserDate] = useState<MainProfileType[]>([]);
+  const [userData, setUserDate] = useState<MainProfileType>();
   const [userPreviewVisible, setUserPreviewVisible] = useState<boolean>(false);
   const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
     []
@@ -74,12 +75,12 @@ const AccountSettingsScreen: FC = () => {
   const _response = isUnmatched ? response?.unMatches : response?.superDislikes;
 
   const fetchUserData = async (id: string) => {
-    await getProfileDataById(id).then(async (res) => {
-      if (res.error) {
-        console.log("Error", res.error);
+    await getProfileDeatils(id).then(async (res) => {
+      if (!res) {
+        console.log("Error", "Error fetching user data");
       } else {
         await fetchUserUploadPictures(id);
-        setUserDate(res.data || []);
+        setUserDate(res);
         setUserPreviewVisible(true);
       }
     });
@@ -109,7 +110,7 @@ const AccountSettingsScreen: FC = () => {
     setUserPreviewVisible(false);
   };
 
-  const onPress = async (partnerId: string,chatId: string) => {
+  const onPress = async (partnerId: string, chatId: string) => {
     if (isUnmatched) {
       const res = await updateUnmatched(chatId, false);
       if (res.error) {
@@ -131,7 +132,10 @@ const AccountSettingsScreen: FC = () => {
           });
         } else {
           if (blocked) {
-            const { success, message } = await updateChatBlocked(chatId!, false);
+            const { success, message } = await updateChatBlocked(
+              chatId!,
+              false
+            );
             if (success) {
               refetch();
               toast.show("Change is updated successfully", {
@@ -232,18 +236,16 @@ const AccountSettingsScreen: FC = () => {
           )}
           <View style={{ flex: 6 }}>
             {isLoading ? (
-              _response && (
-                <ActivityIndicator
-                  style={{
-                    alignSelf: "center",
-                    justifyContent: "center",
-                    flex: 8,
-                  }}
-                  size="large"
-                  animating={true}
-                  color={Colors.primary000}
-                />
-              )
+              <ActivityIndicator
+                style={{
+                  alignSelf: "center",
+                  justifyContent: "center",
+                  flex: 8,
+                }}
+                size="large"
+                animating={true}
+                color={Colors.primary000}
+              />
             ) : (
               <ScrollView
                 showsVerticalScrollIndicator={false}
@@ -279,8 +281,7 @@ const AccountSettingsScreen: FC = () => {
         <ProfilePreviewModal
           visible={userPreviewVisible}
           hideModal={hideProfilePreviewModal}
-          profileData={userData}
-          uploadPictures={uploadPictures}
+          profileData={userData!}
         />
       </ImageBackground>
     </>

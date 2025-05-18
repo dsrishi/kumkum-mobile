@@ -77,7 +77,9 @@ const WarningModal: FC<Props> = ({
           ) : null}
         </View>
 
-        {extra && <View>{extra}</View>}
+        {extra && <View style={{
+          paddingHorizontal: 10
+        }}>{extra}</View>}
 
         <View style={{ paddingHorizontal: 50, paddingBottom: 50 }}>
           <DButton

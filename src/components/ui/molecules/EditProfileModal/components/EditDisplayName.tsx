@@ -8,9 +8,9 @@ import {
 } from "../../../../../../globalStyles";
 import { Text, TextStyle, View, ViewStyle } from "react-native";
 import IconI from "react-native-vector-icons/Ionicons";
-import useGqlQuery from "../../../../../graphQl/useGqlQuery";
-import { getSuggestUserNameQuery } from "../../../../../graphQl/DisplayName/suggestUserName";
 import { RadioButton } from "react-native-paper";
+import { suggestUserName } from "../../../../../graphQl/DisplayName/suggestUserName";
+import { updateDisplayNameWithValidate } from "../../../../../services/ProfileServices/ProfileService";
 
 interface Props {
   displayName: string;
@@ -23,12 +23,6 @@ const EditDisplayName: FC<Props> = ({
   setDisplayName,
   isAlreadyTaken,
 }) => {
-  const {
-    data: result,
-    loading,
-    refetch,
-    error,
-  } = useGqlQuery(getSuggestUserNameQuery(displayName));
 
   const [isDisplayNameFieldEmpty, setIsDisplayNameFieldEmpty] =
     useState<boolean>(false);
@@ -36,20 +30,37 @@ const EditDisplayName: FC<Props> = ({
   const [isUse, CanUse] = useState<boolean>(true);
 
   useEffect(() => {
-    if (!result?.suggestUserName?.data?.canUse) {
-      CanUse(false);
-      setSuggestions(result ? result?.suggestUserName?.data?.suggestions : []);
-    } else {
-      CanUse(true);
-      setSuggestions([]);
-    }
-  }, [JSON.stringify(result?.suggestUserName?.data)]);
-
-  useEffect(() => {
-    if (!displayName && displayName?.length < 0) {
-      setIsDisplayNameFieldEmpty(true);
-    } else {
-      setIsDisplayNameFieldEmpty(false);
+    // Handle empty display name check
+    const isEmpty = !displayName || displayName.length === 0;
+    setIsDisplayNameFieldEmpty(isEmpty);
+    CanUse(true);
+    setSuggestions([]);
+    
+    // Only check username if not empty
+    if (!isEmpty) {
+      // Check username availability
+      const checkUsername = async () => {
+        try {
+          const response = await suggestUserName(displayName);
+          if (response && response.data) {
+            
+            if(!response.data.canUse && response.data.suggestions?.length > 0){
+              const {data,error} = await updateDisplayNameWithValidate(displayName);
+              if(data || !error){
+                CanUse(true);
+                setSuggestions([]);
+              }else{
+                CanUse(response.data.canUse);
+                setSuggestions(response.data.suggestions || []);
+              }
+            }
+          }
+        } catch (error) {
+          console.error("Error checking username:", error);
+        }
+      };
+  
+      checkUsername();
     }
   }, [displayName]);
 

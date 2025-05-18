@@ -41,7 +41,9 @@ export default (message: string): Styles =>
       borderRadius: 12,
       flexDirection: "row",
       alignItems: "center",
-      height: 50,
+      minHeight: 50,
+      paddingVertical: 5,
+      paddingRight: 12,
     },
     iconWrapper: {
       flex: 0.2,

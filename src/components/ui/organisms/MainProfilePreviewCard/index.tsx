@@ -3,21 +3,19 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
-  withTiming,
 } from "react-native-reanimated";
 import {
   Dimensions,
   Image,
-  Platform,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { FC, useEffect, useState } from "react";
 import {
   Gesture,
   GestureDetector,
   GestureHandlerRootView,
-  ScrollView,
 } from "react-native-gesture-handler";
 import {
   LocationType,
@@ -31,11 +29,9 @@ import {
   Colors,
   FontFamily,
   FontSize,
-  LineHeight,
 } from "../../../../../globalStyles";
 import IconI from "react-native-vector-icons/Ionicons";
 import IconMC from "react-native-vector-icons/MaterialCommunityIcons";
-import IconO from "react-native-vector-icons/Octicons";
 import { InteractionType } from "../../../../constants";
 import React from "react";
 import { ActivityIndicator, RadioButton, Text } from "react-native-paper";
@@ -83,6 +79,10 @@ const MainProfilePreviewCard: FC<Props> = ({
     []
   );
   const [blockModalVisible, setBlockModalVisible] = useState(false);
+
+  // Use window dimensions for responsive layout
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+
   useEffect(() => {
     const fetchUploadPictures = async () => {
       await getProfilePictureById(item.profile.id).then((res) => {
@@ -101,7 +101,8 @@ const MainProfilePreviewCard: FC<Props> = ({
     return Math.min(Math.max(val, min), max);
   };
 
-  const { width, height } = Dimensions.get("screen");
+  // Use responsive dimensions
+  const { width, height } = Dimensions.get("window");
 
   const ROTATION_FACTOR = 7;
   const SWIPE_VELOCITY = 800;
@@ -246,7 +247,7 @@ const MainProfilePreviewCard: FC<Props> = ({
     setReason(null);
     setReportDescription("");
     setChecked("");
-  }
+  };
 
   type DetailItem = {
     icon: JSX.Element;
@@ -255,8 +256,8 @@ const MainProfilePreviewCard: FC<Props> = ({
   const fetchCurrentLocation = async () => {
     const location: LocationType = (await fetchLocation()) as LocationType;
     await getAddressFromCoordinates(
-      item.profile.latitude,
-      item.profile.longitude
+      item.profile.latitude || 0,
+      item.profile.longitude || 0
     ).then((res) => {
       if (res) {
         setLocation(res);
@@ -275,8 +276,8 @@ const MainProfilePreviewCard: FC<Props> = ({
     }
   }
   const ProfileDetailRow = () => {
-    // Create initial data array with all possible items
-    const allDetails: DetailItem[] = [
+    // Create initial data array with regular details (excluding horoscope)
+    const regularDetails: DetailItem[] = [
       {
         icon: (
           <IconI name="briefcase-outline" size={18} color={Colors.primary600} />
@@ -320,24 +321,10 @@ const MainProfilePreviewCard: FC<Props> = ({
             ? `${item?.profile?.height.toString()} cm`
             : "",
       },
-      {
-        icon: (
-          <IconI
-            name="star-half-outline"
-            size={18}
-            style={{ paddingTop: 5 }}
-            color={Colors.primary600}
-          />
-        ),
-        text:
-          item?.profile?.horoscopePref !== "IDontBelieveInHoroscopes"
-            ? "View Horoscope"
-            : undefined,
-      },
     ];
 
     // Filter out invalid entries and create a single array of valid items
-    const validDetails = allDetails.filter((item) => item.text);
+    const validDetails = regularDetails.filter((item) => item.text);
 
     // Distribute details between left and right columns
     const leftDetails: DetailItem[] = [];
@@ -351,50 +338,84 @@ const MainProfilePreviewCard: FC<Props> = ({
       }
     });
 
-    return leftDetails.map((leftItem: DetailItem, index: number) => (
-      <View key={index} style={detailRowWrapper}>
-        <View key={leftItem.text} style={detailRowInnerWrapperLeft}>
-          {leftDetails[index].icon}
+    // Check if we should show horoscope option
+    const showHoroscope =
+      item?.profile?.horoscopePref !== "IDontBelieveInHoroscopes" &&
+      profileData?.horoscopePref !== "IDontBelieveInHoroscopes";
 
-          {leftItem.text === "View Horoscope" &&
-          profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes" ? (
-            <TouchableOpacity style={textButton} onPress={onPressHoroscope}>
-              <Text style={[detailsText,{
-                fontWeight: "bold",
-              }]}>Check Horoscope Match</Text>
-            </TouchableOpacity>
-          ) : (
-            <Text style={detailsText}>{leftItem.text || "Not provided"}</Text>
-          )}
-        </View>
-        {rightDetails[index] && (
-          <View
-            key={rightDetails[index].text}
-            style={detailRowInnerWrapperRight}
-          >
-            {profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes"
-              ? rightDetails[index].icon
-              : null}
-            {rightDetails[index].text === "View Horoscope" ? (
-              profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes" ? (
-                <TouchableOpacity style={textButton} onPress={onPressHoroscope}>
-                  <Text style={detailsText}>Check Horoscope Match</Text>
-                </TouchableOpacity>
-              ) : null
-            ) : (
-              <Text style={detailsText}>
-                {rightDetails[index].text || "Not provided"}
+    return (
+      <>
+        {leftDetails.map((leftItem: DetailItem, index: number) => (
+          <View key={index} style={detailRowWrapper}>
+            <View key={`left-${index}`} style={detailRowInnerWrapperLeft}>
+              {leftItem.icon}
+              <Text style={detailsText} numberOfLines={1} ellipsizeMode="tail">
+                {leftItem.text || "Not provided"}
               </Text>
+            </View>
+            {rightDetails[index] && (
+              <View key={`right-${index}`} style={detailRowInnerWrapperRight}>
+                {rightDetails[index].icon}
+                <Text
+                  style={detailsText}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
+                  {rightDetails[index].text || "Not provided"}
+                </Text>
+              </View>
             )}
           </View>
+        ))}
+
+        {/* Show horoscope as full width option if applicable */}
+        {showHoroscope && (
+          <View
+            style={[
+              detailRowWrapper,
+              { justifyContent: "flex-start", marginTop: 10 },
+            ]}
+          >
+            <View style={{
+              flexDirection: "row",
+              justifyContent: "flex-start",
+              alignItems: "center",
+            }}>
+              <IconI
+                name="star-half-outline"
+                size={18}
+                color={Colors.primary600}
+                style={{ marginRight: 0 }}
+              />
+              <TouchableOpacity
+                style={[
+                  textButton,
+                  { flexDirection: "row", alignItems: "center" },
+                ]}
+                onPress={onPressHoroscope}
+              >
+                <Text
+                  style={[
+                    detailsText,
+                    {
+                      fontWeight: "bold",
+                      color: Colors.primary300,
+                      paddingLeft: height > 800 ? 0 : 5,
+                    },
+                  ]}
+                >
+                  Check Horoscope Match
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         )}
-      </View>
-    ));
+      </>
+    );
   };
 
   const handleReportUser = async () => {
     try {
-
       if (!reason) {
         toast.show("Please select a reason to report", {
           type: "error",
@@ -409,7 +430,11 @@ const MainProfilePreviewCard: FC<Props> = ({
         return;
       }
 
-      const { error } = await addBlockReason(item?.profile?.id,reportDescription, reason!);
+      const { error } = await addBlockReason(
+        item?.profile?.id,
+        reportDescription,
+        reason!
+      );
       if (error) {
         console.log("Error in updating block reason", error);
       } else {
@@ -575,6 +600,13 @@ const MainProfilePreviewCard: FC<Props> = ({
       )}
     </View>
   );
+
+  // Choose the most appropriate image to display
+  const profileImage =
+    uploadPictures.length > 0
+      ? uploadPictures[uploadPictures.length - 1]?.blobUrl
+      : undefined;
+
   return (
     <>
       <GestureHandlerRootView>
@@ -605,7 +637,7 @@ const MainProfilePreviewCard: FC<Props> = ({
                     <Text style={likeActionEmoji}>🙃</Text>
                     <Text style={likeActionText}>Dislike</Text>
                   </Animated.View>
-                  <View>
+                  <View style={{ width: "100%", position: "relative" }}>
                     <TouchableOpacity
                       style={{
                         position: "absolute",
@@ -625,15 +657,22 @@ const MainProfilePreviewCard: FC<Props> = ({
                       />
                     </TouchableOpacity>
 
-                    <Image
-                      style={imageContainer}
-                      resizeMode="cover"
-                      source={{
-                        uri: uploadPictures[uploadPictures.length - 1]?.blobUrl,
-                      }}
-                    />
+                    {profileImage ? (
+                      <Image
+                        style={imageContainer}
+                        source={{ uri: profileImage }}
+                        resizeMode="cover"
+                      />
+                    ) : (
+                      <View
+                        style={[
+                          imageContainer,
+                          { backgroundColor: Colors.primary000 },
+                        ]}
+                      />
+                    )}
 
-                    {item?.profile?.isImageBlur && (
+                    {item?.profile?.isImageBlur && profileImage && (
                       <View
                         style={{
                           ...imageContainer,
@@ -654,9 +693,9 @@ const MainProfilePreviewCard: FC<Props> = ({
                         />
                       </View>
                     )}
-                    <View style={[imageContentContainer]}>
+                    <View style={imageContentContainer}>
                       <View style={{ flexDirection: "column" }}>
-                        <Text style={contentTitleText}>
+                        <Text style={contentTitleText} numberOfLines={1}>
                           {item.profile.displayName}
                         </Text>
                         <View>
@@ -683,13 +722,24 @@ const MainProfilePreviewCard: FC<Props> = ({
                     <Text
                       numberOfLines={2}
                       ellipsizeMode="tail"
-                      style={descriptionText}
+                      style={[
+                        descriptionText,
+                        {
+                          flexShrink: 1,
+                        },
+                      ]}
                     >
-                      {item.profile.bio}
+                      {item.profile.bio || "No bio available"}
                     </Text>
                   </View>
                 </View>
-                <View style={{ alignSelf: "center" }}>
+                <View
+                  style={{
+                    alignSelf: "center",
+                    width: "100%",
+                    paddingBottom: 5,
+                  }}
+                >
                   <ProfileDetailRow />
                 </View>
               </View>
@@ -701,8 +751,9 @@ const MainProfilePreviewCard: FC<Props> = ({
       {!hideEmoji && (
         <View
           style={{
-            marginTop: "5%",
+            marginTop: 8,
             alignSelf: "center",
+            width: "100%",
           }}
         >
           <View style={actionWrapper}>
@@ -716,9 +767,9 @@ const MainProfilePreviewCard: FC<Props> = ({
               <Text style={emojiText}>🥴</Text>
               <Text style={actionText}>Super Dislike</Text>
             </TouchableOpacity>
-            
+
             <TouchableOpacity
-              style={[actionContainer, { paddingHorizontal: 10 }]}
+              style={actionContainer}
               onPress={() => {
                 runOnJS(createInteraction)(InteractionType.DISLIKE);
                 runOnJS(onSwipe)();
@@ -727,9 +778,9 @@ const MainProfilePreviewCard: FC<Props> = ({
               <Text style={emojiText}>👎</Text>
               <Text style={actionText}>Dislike</Text>
             </TouchableOpacity>
-            
+
             <TouchableOpacity
-              style={[actionContainer, { paddingHorizontal: 10 }]}
+              style={actionContainer}
               onPress={() => {
                 runOnJS(createInteraction)(InteractionType.LIKE);
                 runOnJS(onSwipe)();
@@ -738,13 +789,13 @@ const MainProfilePreviewCard: FC<Props> = ({
               <Text style={emojiText}>👍</Text>
               <Text style={actionText}>Like</Text>
             </TouchableOpacity>
-            
+
             <TouchableOpacity
               onPress={() => {
                 runOnJS(createInteraction)(InteractionType.SUPER_LIKE);
                 runOnJS(onSwipe)();
               }}
-              style={[actionContainer, { paddingLeft: 20 }]}
+              style={actionContainer}
             >
               <Text style={emojiText}>😍</Text>
               <Text style={actionText}>Super Like</Text>

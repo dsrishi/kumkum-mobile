@@ -1,58 +1,30 @@
 import { Text, View } from "react-native";
-
 import EditProfileCard from "../../molecules/EditProfileCard";
-import EditProfileMultipleCard from "../../molecules/EditProfileMultipleCard";
-import { FC, useContext, useEffect, useState } from "react";
+import { FC, useState } from "react";
 import styles from "./styles";
 import EditProfileModal from "../../molecules/EditProfileModal";
-import { MainProfileType } from "../../../../dataTypes";
-import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
 import dayjs from "dayjs";
 import React from "react";
 import { useGlobalContext } from "../../../../context/globalStore";
+import { EditProfileEnum } from "../../../../types/EditProfile";
 
-interface Props {
-  setIsProfileUpdated: (isUpdated: boolean) => void;
-}
-
-const DeepDivesSection: FC<Props> = ({ setIsProfileUpdated }) => {
-  const { heading, headingWrapper, subheading, whiteDivider } = styles();
+const DeepDivesSection: FC = () => {
+  const { heading, headingWrapper, whiteDivider } = styles();
   const [modalVisible, setModalVisible] = useState<boolean>(false);
-  const [editTitle, setEditTitle] = useState<string>("");
-  // const [profileData, setProfileData] = useState<MainProfileType>();
-  const [updateCompleted, setUpdateCompleted] = useState<boolean>(false);
+  const [editInfo, setEditInfo] = useState<{
+    title: string;
+    type: EditProfileEnum;
+  }>();
   const { profileData } = useGlobalContext();
-  // const fetchProfileData = async () => {
-  //   await getProfileData()
-  //     .then((res) => {
-  //       if (res.data) {
-  //         const data = { ...res.data[0] };
-  //         setProfileData(data);
-  //       } else {
-  //         console.log("Error fetching profile data");
-  //       }
-  //     })
-  //     .catch((err) => {
-  //       console.log("Error fetching profile data");
-  //     });
-  // };
-
-  // useEffect(() => {
-  //   fetchProfileData();
-  // }, []);
-
-  // useEffect(() => {
-  //   if (updateCompleted) {
-  //     fetchProfileData();
-  //     setUpdateCompleted(false);
-  //   }
-  // }, [updateCompleted]);
 
   const hideInfoModal = () => {
     setModalVisible(false);
   };
-  const handleEdit = (property: string) => {
-    setEditTitle(property);
+  const handleEdit = (property: string, type: EditProfileEnum) => {
+    setEditInfo({
+      title: property,
+      type: type,
+    });
     setModalVisible(true);
   };
 
@@ -68,8 +40,7 @@ const DeepDivesSection: FC<Props> = ({ setIsProfileUpdated }) => {
     }
   };
 
-  const birthTime = dayjs(profileData[0]?.dateOfBirth).format("hh:mm A");
-  // console.log('birthTime', birthTime, profileData?.dateOfBirth);
+  const birthTime = dayjs(profileData?.dateOfBirth).format("hh:mm A");
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1, marginTop: 10 }}>
@@ -79,53 +50,63 @@ const DeepDivesSection: FC<Props> = ({ setIsProfileUpdated }) => {
       </View>
       <EditProfileCard
         title="Education"
-        option={profileData[0]?.education}
-        handleEdit={() => handleEdit("Education")}
+        option={profileData?.education}
+        handleEdit={() => handleEdit("Education", EditProfileEnum.Education)}
         isQuestion
         enableEdit
       />
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Career"
-        option={profileData[0]?.career}
-        handleEdit={() => handleEdit("Career")}
+        option={profileData?.career}
+        handleEdit={() => handleEdit("Career", EditProfileEnum.Career)}
         isQuestion
         enableEdit
       />
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="My Religion"
-        option={profileData[0]?.religion}
-        handleEdit={() => handleEdit("Religion")}
+        option={profileData?.religion}
+        handleEdit={() => handleEdit("Religion", EditProfileEnum.MyReligion)}
         isQuestion
         enableEdit
       />
+      <View style={whiteDivider}></View>
       <EditProfileCard
         title="Interested religion to connect with"
         option={
-          profileData[0]?.religionPref === "dosentMatter"
+          profileData?.religionPref === "dosentMatter"
             ? `Doesn't matter`
-            : profileData[0]?.religionPref
+            : profileData?.religionPref
         }
-        handleEdit={() => handleEdit("Interested religion to connect with")}
+        handleEdit={() =>
+          handleEdit(
+            "Interested religion to connect with",
+            EditProfileEnum.InterestedReligionToConnectWith
+          )
+        }
         isQuestion
         enableEdit
       />
       <View style={whiteDivider}></View>
       <EditProfileCard
         title="Believe in Horoscope"
-        option={setHoroscopeBelief(profileData[0]?.horoscopePref!)}
-        handleEdit={() => handleEdit("Horoscope belief")}
+        option={setHoroscopeBelief(profileData?.horoscopePref!)}
+        handleEdit={() =>
+          handleEdit("Horoscope belief", EditProfileEnum.HoroscopeBelief)
+        }
         isQuestion
         enableEdit
       />
       <View style={whiteDivider}></View>
-      {profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes" && (
+      {profileData?.horoscopePref !== "IDontBelieveInHoroscopes" && (
         <>
           <EditProfileCard
             title="Birth Location"
-            option={profileData[0]?.birthPlace}
-            handleEdit={() => handleEdit("Birth Location")}
+            option={profileData?.birthPlace}
+            handleEdit={() =>
+              handleEdit("Birth Location", EditProfileEnum.BirthLocation)
+            }
             isQuestion
             enableEdit
           />
@@ -133,7 +114,9 @@ const DeepDivesSection: FC<Props> = ({ setIsProfileUpdated }) => {
           <EditProfileCard
             title="Birth Time"
             option={birthTime}
-            handleEdit={() => handleEdit("Birth Time")}
+            handleEdit={() =>
+              handleEdit("Birth Time", EditProfileEnum.BirthTime)
+            }
             isQuestion
             enableEdit
           />
@@ -143,19 +126,17 @@ const DeepDivesSection: FC<Props> = ({ setIsProfileUpdated }) => {
 
       <EditProfileCard
         title="Height(cm)"
-        option={profileData[0]?.height?.toString()}
-        handleEdit={() => handleEdit("Height")}
+        option={profileData?.height?.toString()}
+        handleEdit={() => handleEdit("Height", EditProfileEnum.Height)}
         isQuestion
         enableEdit
       />
 
       <EditProfileModal
-        title={editTitle}
+        type={editInfo?.type!}
+        title={editInfo?.title}
         visible={modalVisible}
         hideModal={hideInfoModal}
-        profileData={profileData[0]!}
-        setUpdateCompleted={setUpdateCompleted}
-        setIsProfileUpdated={setIsProfileUpdated}
       />
     </View>
   );

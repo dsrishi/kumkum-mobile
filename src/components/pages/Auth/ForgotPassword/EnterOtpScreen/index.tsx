@@ -101,7 +101,7 @@ const EnterOtpScreen: FC = () => {
 
       apiCall.then((response) => {
         if (response.error) {
-          console.log(response.error);
+          console.log("Error",response.error);
         } else {
           navigateToResetScreen();
         }

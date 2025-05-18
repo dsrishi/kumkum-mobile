@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
@@ -33,7 +33,7 @@ import { Screens } from "../../../../../dataTypes";
 const ProfilePictureMainScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.ProfilePictureMainScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.ProfilePictureMainScreen>["navigation"]
     >();
 
   const [warningModalVisible, setWarningModalVisible] =

@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useCallback, useEffect, useState } from "react";
@@ -32,7 +32,7 @@ import { profilePercentage } from "../../../../utils/profilePercentage";
 const GenderPreferenceScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.GenderPreferenceScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.GenderPreferenceScreen>["navigation"]
     >();
 
   const [checked, setChecked] = useState("");
@@ -68,14 +68,14 @@ const GenderPreferenceScreen: FC = () => {
         .then((res) => {
           setButtonLoading(false);
           if (res.error) {
-            console.log(res.error);
+            console.log("Error",res.error);
           } else {
             navigateToBirthdayScreen();
           }
         })
         .catch((error) => {
           setButtonLoading(false);
-          console.log(error);
+          console.log("Error",error);
         });
     }
   };
@@ -158,7 +158,7 @@ const GenderPreferenceScreen: FC = () => {
             color={Colors.primary300}
             uncheckedColor={Colors.primary600}
           />
-          <Text style={radioButtonText}>Women</Text>
+          <Text style={radioButtonText}>Woman</Text>
         </View>
       </ScrollView>
       <View

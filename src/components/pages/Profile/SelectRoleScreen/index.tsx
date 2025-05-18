@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
@@ -30,7 +30,7 @@ import { profilePercentage } from "../../../../utils/profilePercentage";
 const SelectRoleScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.SelectRoleScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.SelectRoleScreen>["navigation"]
     >();
 
   // useEffect(() => {

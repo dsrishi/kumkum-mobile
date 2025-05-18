@@ -1,28 +1,19 @@
 import React, { FC, useEffect, useState } from "react";
 
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView } from "react-native";
 import QuestionSection from "../QuestionSection";
-import { ProfileQuickPickType, QuestionType } from "../../../../../dataTypes";
-import {
-  getQuickPicsAnswers,
-  getQuickPicsQuestionById,
-} from "../../../../../services/ProfileServices/ProfileService";
+import { QuestionType } from "../../../../../dataTypes";
+import { Question } from "../../../../../types/QuickPicks";
 
 interface Props {
-  data: ProfileQuickPickType[];
-  selectedValue: React.Dispatch<
-    React.SetStateAction<
-      | {
-          quickPickAnswerIds: string[];
-          preferred: boolean;
-        }
-      | undefined
-    >
-  >;
+  data: Question;
   isEnablePreferNotToSay?: boolean;
   isMultipleSelection?: boolean;
   multiSelectLimit?: number;
-  questionId: string;
+  selectedValue: (value: {
+    quickPickAnswerIds: string[];
+    preferred: boolean;
+  }) => void;
 }
 
 const EditQA: FC<Props> = ({
@@ -31,7 +22,6 @@ const EditQA: FC<Props> = ({
   isEnablePreferNotToSay,
   isMultipleSelection,
   multiSelectLimit,
-  questionId,
 }) => {
   const _multiSelectLimit = multiSelectLimit ? multiSelectLimit : 7;
   const [selectedOptions, setSelectedOptions] = useState<{
@@ -43,17 +33,7 @@ const EditQA: FC<Props> = ({
   }>({});
   const [quickPicksQuestions, setQuickPicksQuestions] = useState<any[]>([]);
   const [quickPicksAnswers, setQuickPicksAnswers] = useState<any[]>([]);
-  const fetchQuickPicksQuestions = async () => {
-    await getQuickPicsQuestionById(
-      data[0]?.quickPickId ? data[0]?.quickPickId : questionId
-    ).then((res) => {
-      if (res && res.error) {
-        console.log("Error", res.error);
-      } else {
-        setQuickPicksQuestions(res?.data || []);
-      }
-    });
-  };
+ 
 
   useEffect(() => {
     if (selectedOptions) {
@@ -64,35 +44,26 @@ const EditQA: FC<Props> = ({
     }
   }, [selectedOptions]);
 
-  const fetchQuickPicksAnswers = async () => {
-    await getQuickPicsAnswers().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        setQuickPicksAnswers(res.data || []);
-      }
-    });
-  };
-
-  useEffect(() => {
-    if (data) {
-      fetchQuickPicksQuestions();
-      fetchQuickPicksAnswers();
-    }
-  }, [data]);
-
   const getQuickPickQuestionsAndAnswersWithQuestionType = () => {
     let questionsAndAnswersWithQuestionType: QuestionType[] = [];
-    quickPicksQuestions.slice(0, 7).forEach((question, index) => {
-      let options = quickPicksAnswers.filter(
-        (answer) => answer.quickPickId === question.id
-      );
-      questionsAndAnswersWithQuestionType.push({
-        question: question,
-        options: options,
-        isEnablePreferNotToSay: isEnablePreferNotToSay ? true : false,
-        multipleSelection: isMultipleSelection ? true : false,
-      });
+    // data?.options?.slice(0, 7).forEach((option, index) => {
+    //   let options = data?.answers?.filter(
+    //     (answer) => answer.quickPickAnswerId === option.id
+    //   );
+      
+    // });
+    questionsAndAnswersWithQuestionType.push({
+      question: {
+        id: data.id,
+        question: data.question,
+      },
+      options: data?.options?.map((option) => ({
+        quickPickId: data.id,
+        id: option.id,
+        answer: option.answer?.toString(),
+      })),
+      isEnablePreferNotToSay: isEnablePreferNotToSay ? true : false,
+      multipleSelection: isMultipleSelection ? true : false,
     });
     return questionsAndAnswersWithQuestionType;
   };
@@ -102,13 +73,13 @@ const EditQA: FC<Props> = ({
       <QuestionSection
         data={getQuickPickQuestionsAndAnswersWithQuestionType()}
         setSelection={setSelectedOptions}
-        quickPickId={data[0]?.quickPickId ? data[0]?.quickPickId : questionId}
+        quickPickId={data?.id}
         defaultValue={
           isMultipleSelection
-            ? data?.map((ans) => ans?.quickPickAnswerId)
-            : [data[0]?.quickPickAnswerId]
+            ? data?.answers?.map((ans) => ans?.quickPickAnswerId)
+            : [data?.answers![0]?.quickPickAnswerId]
         }
-        defaultPreferNotToSay={data[0]?.preferred ? data[0]?.preferred : false}
+        defaultPreferNotToSay={data?.answers![0]?.preferred ? data?.answers![0]?.preferred : false}
         multiSelectLimit={_multiSelectLimit}
       />
     </ScrollView>

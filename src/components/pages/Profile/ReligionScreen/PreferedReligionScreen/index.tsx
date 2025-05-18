@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useCallback, useEffect, useState } from "react";
@@ -39,12 +39,12 @@ const PreferedReligionScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.PreferedReligionScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.PreferedReligionScreen>["navigation"]
     >();
 
   const route =
     useRoute<
-      CreateProfileScreenProps<ScreenNames.PreferedReligionScreen>["route"]
+      AuthStackScreenProps<ScreenNames.PreferedReligionScreen>["route"]
     >();
   const { selectedReligion } = route.params as { selectedReligion: string };
 

@@ -1,5 +1,5 @@
 import {
-  BottomNavigationScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { Text, TouchableOpacity, View } from "react-native";
@@ -21,7 +21,7 @@ interface Props {
 const BottomNavigationBar: FC<Props> = ({ screenName }) => {
   const navigation =
     useNavigation<
-      BottomNavigationScreenProps<ScreenNames.SuggestionsScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.SuggestionsScreen>["navigation"]
     >();
   const {
     container,

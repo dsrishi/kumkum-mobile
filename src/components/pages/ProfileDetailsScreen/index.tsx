@@ -1,5 +1,5 @@
 import {
-  BottomNavigationScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
 import {
@@ -55,12 +55,12 @@ import { convertDateToLastSeen } from "../../../utils/lastSeenText";
 const ProfileDetailsScreen: FC = () => {
   const navigation =
     useNavigation<
-      BottomNavigationScreenProps<ScreenNames.ProfileDetailsScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.ProfileDetailsScreen>["navigation"]
     >();
 
   const route =
     useRoute<
-      BottomNavigationScreenProps<ScreenNames.ProfileDetailsScreen>["route"]
+      AuthStackScreenProps<ScreenNames.ProfileDetailsScreen>["route"]
     >();
   const toast = useToast();
 
@@ -402,7 +402,9 @@ const ProfileDetailsScreen: FC = () => {
                     <Text>Online</Text>
                   </View>
                 ) : (
-                  <Text>{convertDateToLastSeen(profileData?.lastSeen)}</Text>
+                  <Text style={{
+                    color: Colors.primary300,
+                  }}>{convertDateToLastSeen(profileData?.lastSeen)}</Text>
                 )}
               </View>
             </View>
@@ -432,9 +434,9 @@ const ProfileDetailsScreen: FC = () => {
             paddingHorizontal: 20,
           }}
         >
-          <BottomNavigationBar
+          {/* <BottomNavigationBar
             screenName={BottomNavigationScreens.SUGGESTIONS}
-          />
+          /> */}
         </View>
       </ImageBackground>
 

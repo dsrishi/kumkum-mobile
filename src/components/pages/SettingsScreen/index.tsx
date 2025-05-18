@@ -1,7 +1,4 @@
-import {
-  CreateProfileScreenProps,
-  ScreenNames,
-} from "../../../navigationTypes";
+import { AuthStackScreenProps, ScreenNames } from "../../../navigationTypes";
 import {
   Dimensions,
   Image,
@@ -41,39 +38,31 @@ import {
   updateImageBlur,
 } from "../../../services/ProfileServices/ProfileService";
 import { useGlobalContext } from "../../../context/globalStore";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const SettingsScreen: FC = () => {
-  const { clear } = useGlobalContext();
+  const { clear, profileData, authorization, setProfileData } =
+    useGlobalContext();
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.SettingsScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.SettingsScreen>["navigation"]
     >();
 
-  const [isImageBlur, setIsImageBlur] = useState(false);
-  const [isPremium, setIsPremium] = useState(true);
-  const [openPremiumModal, setOpenPremiumModal] = useState(false);
-  const [email, setEmail] = useState<string | undefined>(undefined);
-  const [phone, setPhone] = useState<string | undefined>(undefined);
-  const provider = useRef<string | undefined>(undefined);
+    console.log("authorization", authorization);
 
-  const fetchProfileData = async () => {
-    const { data, error } = await getProfileData();
-    if (error) {
-      console.log("Error", error);
-      setIsImageBlur(false);
-    } else {
-      if (data) {
-        await fetchCheckAuthMethod();
-        setEmail(data[0]?.email || undefined);
-        setIsImageBlur(data[0]?.isImageBlur);
-        setIsPremium(true);
-        //setIsPremium(res?.data[0]?.premium ? true : false);
-      } else {
-        setIsImageBlur(false);
-      }
-    }
-  };
+  const changeEmailLabel =
+    authorization?.primaryProvider === 'email' || authorization?.providers?.includes("email")
+      ? authorization?.isEmailVerified
+        ? "Change Email"
+        : "Verify Email"
+      : "";
+
+  const changePhoneLabel = authorization?.isPhoneVerified
+    ? "Change Phone"
+    : "Verify Phone";
+
+  const [isImageBlur, setIsImageBlur] = useState(profileData?.isImageBlur);
+  const [isPremium, setIsPremium] = useState(true); //implements when subscription is done
+  const [openPremiumModal, setOpenPremiumModal] = useState(false);
 
   const [matchOnline, setMatchOnline] = useState<boolean>(true);
   const [newMessage, setNewMessage] = useState<boolean>(true);
@@ -84,7 +73,6 @@ const SettingsScreen: FC = () => {
   const [membershipOffer, setMembershipOffer] = useState<boolean>(true);
 
   const fetchProfileSetting = async () => {
-    await fetchProfileData();
     const { data, error } = await getProfileSettings();
     if (error) {
       console.log("fetch profile settings", error);
@@ -107,14 +95,6 @@ const SettingsScreen: FC = () => {
     }
   };
 
-  async function fetchCheckAuthMethod() {
-    const method = await checkAuthMethod();
-    if (method) {
-      setPhone(method?.phone ? method?.phone : undefined);
-      provider.current = method?.provider ? method?.provider : undefined;
-    }
-  }
-
   useFocusEffect(
     useCallback(() => {
       fetchProfileSetting();
@@ -122,18 +102,40 @@ const SettingsScreen: FC = () => {
   );
 
   const handleBlurImage = async (value: boolean) => {
-    const response = await updateImageBlur(value);
-    if (response?.error) {
+    try {
+      const response = await updateImageBlur(value);
+      if (response?.error) {
+        setIsImageBlur(!value);
+        setProfileData({
+          ...profileData!,
+          isImageBlur: !value,
+        });
+        toast.show("Cannot update right now, try again later", {
+          type: "danger",
+        });
+        return;
+      } else {
+        setIsImageBlur(value);
+        setProfileData({
+          ...profileData!,
+          isImageBlur: value,
+        });
+        toast.show("Change is updated successfully", {
+          type: "success",
+        });
+      }
+    } catch (error) {
+      console.error("Error updating image blur setting:", error);
       setIsImageBlur(!value);
-      toast.show("Cannot update right now, try again later", {
+      setProfileData({
+        ...profileData!,
+        isImageBlur: !value,
+      });
+      toast.show("An unexpected error occurred", {
         type: "danger",
       });
-      return;
-    } else {
-      setIsImageBlur(value);
-      toast.show("Change is updated successfully", {
-        type: "success",
-      });
+    } finally {
+      // Any cleanup code that should run regardless of success or failure
     }
   };
 
@@ -188,8 +190,8 @@ const SettingsScreen: FC = () => {
 
   const navigateChangePassword = () => {
     navigation.navigate(ScreenNames.ChangePasswordScreen, {
-      email: email,
-      phone: phone,
+      email: authorization?.email,
+      phone: authorization?.phone,
     });
   };
 
@@ -502,8 +504,63 @@ const SettingsScreen: FC = () => {
                   </View>
                 </View>
                 <View style={whiteBorder} />
-                {(provider.current === "email" ||
-                  provider.current === "phone") && (
+
+                {changeEmailLabel && (
+                  <View style={accountItemWrapper}>
+                    <View style={accountItemTitleWrapper}>
+                      <Text style={logOutText}>{changeEmailLabel}</Text>
+                    </View>
+                    <View style={accountItemIconWrapper}>
+                      <TouchableOpacity
+                        style={primaryIconWrapper}
+                        onPress={() => {
+                          navigation.navigate(ScreenNames.ChangeAccountScreen, {
+                            isEmail: true,
+                          });
+                        }}
+                      >
+                        <IconF
+                          style={{
+                            padding: 11,
+                            alignSelf: "center",
+                          }}
+                          name={"arrow-up-right"}
+                          size={23}
+                          color={Colors.primary000}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
+
+                <View style={accountItemWrapper}>
+                  <View style={accountItemTitleWrapper}>
+                    <Text style={logOutText}>{changePhoneLabel}</Text>
+                  </View>
+                  <View style={accountItemIconWrapper}>
+                    <TouchableOpacity
+                      style={primaryIconWrapper}
+                      onPress={() => {
+                        navigation.navigate(ScreenNames.ChangeAccountScreen, {
+                          isEmail: false,
+                        });
+                      }}
+                    >
+                      <IconF
+                        style={{
+                          padding: 11,
+                          alignSelf: "center",
+                        }}
+                        name={"arrow-up-right"}
+                        size={23}
+                        color={Colors.primary000}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+
+                {(authorization?.providers?.includes("email") ||
+                  authorization?.providers?.includes("phone")) && (
                   <View style={accountItemWrapper}>
                     <View style={accountItemTitleWrapper}>
                       <Text style={logOutText}>Change Password</Text>
@@ -534,9 +591,7 @@ const SettingsScreen: FC = () => {
                     <TouchableOpacity
                       style={primaryIconWrapper}
                       onPress={() => {
-                        Linking.openURL(
-                          "https://kumkum.ca/privacy-policy"
-                        );
+                        Linking.openURL("https://kumkum.ca/privacy-policy");
                       }}
                     >
                       <IconF
@@ -559,9 +614,7 @@ const SettingsScreen: FC = () => {
                     <TouchableOpacity
                       style={primaryIconWrapper}
                       onPress={() => {
-                        Linking.openURL(
-                          "https://kumkum.ca/terms-page"
-                        );
+                        Linking.openURL("https://kumkum.ca/terms-page");
                       }}
                     >
                       <IconF

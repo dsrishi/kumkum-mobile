@@ -28,8 +28,8 @@ export type LocationType = {
 };
 
 export type coordsType = {
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   altitude: number;
   accuracy: number;
   altitudeAccuracy: number;
@@ -53,8 +53,8 @@ export type MatchProfileDataType = {
 };
 
 export type CoordinateType = {
-  lat: number;
-  lng: number;
+  lat: number | null;
+  lng: number | null;
 };
 
 export type GooglePlaceDetail = {
@@ -84,8 +84,8 @@ export type GenerateHoroscopeDataType = {
   firstName: string;
   lastName: string;
   gender: string;
-  latitude: string;
-  longitude: string;
+  latitude: string | null;
+  longitude: string | null;
   lagnaChartSVG: string;
   navamsaChartSVG: string;
   ayanType: string;
@@ -154,8 +154,8 @@ export type CommonDetailsType = {
 };
 
 export type HoroscopePersonDetailsType = {
-  latitude: string;
-  longitude: string;
+  latitude: string | null;
+  longitude: string | null;
   birthDateTime: string;
   birthPlace: string;
   gender?: string;
@@ -239,8 +239,8 @@ export type MainProfileType = {
   career: string;
   religion: string;
   bio: string;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   height: number;
   genderPref: string;
   religionPref: string;
@@ -258,12 +258,15 @@ export type MainProfileType = {
   premium?: boolean;
   swipeLimit?: number;
   deleted?: boolean;
+  profilePictures?: ProfilePictureType[];
+  countryCode?: string;
+  phoneNumber?: string;
 };
 
 export type ProfilePictureType = {
   id: string;
   blobUrl: string;
-  ProfileId: boolean;
+
 };
 
 export enum NotificationType {

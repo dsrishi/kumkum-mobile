@@ -68,6 +68,9 @@ import ProfileModelHoroscopeScreen from "./src/components/pages/Profile/Horoscop
 import NotificationScreen from "./src/components/pages/NotificationScreen";
 import { enableScreens } from "react-native-screens";
 import MediaGalleryScreen from "./src/components/pages/MediaGalleryScreen";
+import BottomBarScreen from "./src/components/pages/BottomBarScreen";
+import OTPVerificationScreen from "./src/components/pages/OTPVerificationScreen";
+import ChangeAccountScreen from "./src/components/pages/ChangeAccountScreen";
 enableScreens();
 const Stack = createNativeStackNavigator();
 
@@ -93,8 +96,8 @@ const App: FC = () => {
                 <Stack.Navigator
                   screenOptions={{
                     headerShown: false,
-                    animation: "slide_from_right",
-                    animationDuration: 200,
+                    animation: "none",
+                    animationDuration: 3000,
                   }}
                   initialRouteName="SplashScreen"
                 >
@@ -263,6 +266,13 @@ const App: FC = () => {
                     component={BioShareDetailsScreen}
                     options={{ headerShown: false, gestureEnabled: false }}
                   />
+
+                  <Stack.Screen
+                    name="HomeScreen"
+                    component={BottomBarScreen}
+                    options={{ headerShown: false, gestureEnabled: false }}
+                  />
+
                   <Stack.Screen
                     name="MainProfileScreen"
                     component={MainProfileScreen}
@@ -357,6 +367,18 @@ const App: FC = () => {
                   <Stack.Screen
                     name="MediaGalleryScreen"
                     component={MediaGalleryScreen}
+                    options={{ headerShown: false }}
+                  />
+
+                  <Stack.Screen
+                    name="OTPVerificationScreen"
+                    component={OTPVerificationScreen}
+                    options={{ headerShown: false }}
+                  />
+
+                  <Stack.Screen
+                    name="ChangeAccountScreen"
+                    component={ChangeAccountScreen}
                     options={{ headerShown: false }}
                   />
                 </Stack.Navigator>

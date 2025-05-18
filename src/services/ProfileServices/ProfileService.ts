@@ -7,6 +7,77 @@ import { awsRekognition } from "../AWSRekognition/awsRekognition";
 import { findBucketFileNameQuery } from "../AWSRekognition/findBucketFileName";
 
 //-----------------Insert Functions-------------------//
+// export const uploadAndGetImageUrls = async (image: string) => {
+//   const base64Str = image.replace(/^data:image\/\w+;base64,/, "");
+
+//   const res = decode(base64Str);
+
+//   //const mimeType = image.substring(image.indexOf(":") + 1, image.indexOf(";"));
+//   const fileType = "png";
+//   const prefix = "kumkum";
+//   const fileName = `${prefix}-${Date.now()}.${fileType}`;
+//   if (!(res.byteLength > 0)) {
+//     console.error("[uploadToSupabase] ArrayBuffer is null");
+//     return {
+//       success: false,
+//       message: "ArrayBuffer is null",
+//       data: null,
+//     };
+//   }
+
+//   try {
+//     const { data, error } = await supabase.storage
+//       .from("kumkum")
+//       .upload(fileName, res, {
+//         contentType: "image/png",
+//         upsert: true,
+//       });
+
+//     if (error) {
+//       console.log("Upload Error:", error);
+//       return {
+//         success: false,
+//         message: error?.message || "Image validation failed.",
+//         data: null,
+//       };
+//     } else {
+//       const objectkey = "stub/" + data?.fullPath;
+//       const _res = await awsRekognition("dateapprecognition", objectkey);
+//       if (_res && _res?.success) {
+//         const publicUrlResponse = await getImageUrl(data?.path);
+//         return {
+//           success: true,
+//           message: _res?.message,
+//           data: {
+//             ...data,
+//             publicUrl: publicUrlResponse?.publicUrl,
+//           },
+//         };
+//       } else {
+//         const { error: deleteError } = await supabase.storage
+//           .from("kumkum")
+//           .remove([data.path]);
+//         if (deleteError) {
+//           console.error("Error deleting image:", deleteError);
+//         }
+
+//         return {
+//           success: false,
+//           message: _res?.message || "Image validation failed.",
+//           data: null,
+//         };
+//       }
+//     }
+//   } catch (err) {
+//     console.error("Exception during upload:", err);
+//     return {
+//       success: false,
+//       message: err || "Image validation failed.",
+//       data: null,
+//     };
+//   }
+// };
+
 export const uploadAndGetImageUrls = async (image: string) => {
   const base64Str = image.replace(/^data:image\/\w+;base64,/, "");
 
@@ -19,9 +90,9 @@ export const uploadAndGetImageUrls = async (image: string) => {
   if (!(res.byteLength > 0)) {
     console.error("[uploadToSupabase] ArrayBuffer is null");
     return {
-      success : false,
-      message : "ArrayBuffer is null",
-      data : null
+      success: false,
+      message: "ArrayBuffer is null",
+      data: null,
     };
   }
 
@@ -36,42 +107,73 @@ export const uploadAndGetImageUrls = async (image: string) => {
     if (error) {
       console.log("Upload Error:", error);
       return {
-        success : false,
-        message : error?.message || "Image validation failed.",
-        data : null
+        success: false,
+        message: error?.message || "Image validation failed.",
+        data: null,
       };
     } else {
-      const objectkey = "stub/" + data?.fullPath;
-      const _res = await awsRekognition("dateapprecognition", objectkey);
-      if (_res && _res?.success) {
+     // const objectkey = "stub/" + data?.fullPath;
+    //  const _res = await awsRekognition("dateapprecognition", objectkey);
+     // if (_res && _res?.success) {
+        const publicUrlResponse = await getImageUrl(data?.path);
         return {
-          success : true,
-          message : _res?.message,
-          data : data
+          success: true,
+          message: "Image uploaded successfully",
+          data: {
+            ...data,
+            publicUrl: publicUrlResponse?.publicUrl,
+          },
         };
-      } else {
-        const { error: deleteError } = await supabase.storage
-          .from("kumkum")
-          .remove([data.path]);
-        if (deleteError) {
-          console.error("Error deleting image:", deleteError);
-        }
+      // } else {
+      //   const { error: deleteError } = await supabase.storage
+      //     .from("kumkum")
+      //     .remove([data.path]);
+      //   if (deleteError) {
+      //     console.error("Error deleting image:", deleteError);
+      //   }
 
-        return {
-          success : false,
-          message : _res?.message || "Image validation failed.",
-          data : null
-        };
-      }
+      //   return {
+      //     success: false,
+      //     message: _res?.message || "Image validation failed.",
+      //     data: null,
+      //   };
+      // }
     }
   } catch (err) {
     console.error("Exception during upload:", err);
     return {
-      success : false,
-      message : err || "Image validation failed.",
-      data : null
+      success: false,
+      message: err || "Image validation failed.",
+      data: null,
     };
   }
+};
+
+//update email
+export const updateEmail = async (email: string) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ email: email })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+//update phoneNumber, and countryCode
+export const updatePhoneNumber = async (
+  phoneNumber: string,
+  countryCode: string
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ phoneNumber: phoneNumber, countryCode: countryCode })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
 };
 
 export const getImageUrl = async (imagePath: string) => {
@@ -93,6 +195,46 @@ export const getProfileImagesCount = async () => {
   const { data, error } = await supabase.from("profile_pictures").select();
 
   return { data, error };
+};
+
+export const addOrUpdateProfilePicture = async (
+  id: string | null,
+  image: string
+) => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+
+  // Check if a profile picture with the given ID exists
+  if (id) {
+    const { data: existingPicture, error: fetchError } = await supabase
+      .from("profile_pictures")
+      .select()
+      .eq("id", id)
+      .maybeSingle();
+
+    if (!fetchError && existingPicture) {
+      // Update existing picture
+      const { data, error } = await supabase
+        .from("profile_pictures")
+        .update({ blobUrl: image })
+        .eq("id", id)
+        .select("id, blobUrl")
+        .maybeSingle();
+
+      return { data, error };
+    }
+  } else {
+    // If ID doesn't exist or no matching record found, insert new picture
+    const { data, error } = await supabase
+      .from("profile_pictures")
+      .insert({
+        blobUrl: image,
+        profileId: getUserToken,
+      })
+      .select("id, blobUrl")
+      .maybeSingle();
+
+    return { data, error };
+  }
 };
 
 export const uploadProfilePicture = async (image: string) => {
@@ -350,6 +492,40 @@ export const addInteraction = async () => {
 };
 
 //-----------------Get Functions-------------------//
+
+//create a new profile with id, email
+export const createProfileWithEmail = async (
+  id: string,
+  email: string,
+) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .insert({
+      id: id,
+      email: email?.toLowerCase()?.trim(),
+    })
+    .select();
+
+  return { data, error };
+};
+
+// create new profile with id, phoneNumber, countryCode
+export const createProfileWithPhone = async (
+  id: string,
+  phoneNumber: string,
+  countryCode: string
+) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .insert({
+      id: id,
+      phoneNumber: phoneNumber,
+      countryCode: countryCode,
+    })
+    .select();
+
+  return { data, error };
+};
 
 export const getProfileData = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
@@ -672,6 +848,63 @@ export const findEmailIsExistOrNot = async (value: string) => {
   }
 };
 
+// Check if the email is already in use
+export const isEmailExistOrNot = async (
+  value: string,
+) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id,email")
+    .eq("email", value?.trim()?.toLowerCase())
+    .maybeSingle();
+
+  if (data) {
+    return true;
+  } else {
+    return false;
+  }
+};
+
+// export const isPhoneExistOrNot = async (
+//   value: string,
+// ) => {
+//   try {
+//     // Using auth.signInWithOtp to check if a phone exists in Supabase Auth
+//     // Note: This will send an OTP if the phone exists
+//     const { error } = await supabase.auth.signInWithOtp({
+//       phone: value?.trim(),
+//     });
+    
+//     // If there's an error about user not found, the phone is not registered
+//     if (error && error.message.toLowerCase().includes("user not found")) {
+//       return true;
+//     }
+    
+//     // If no error or different error, assume the phone might exist
+//     return false;
+//   } catch (err) {
+//     console.error("Error checking phone existence:", err);
+//     return false;
+//   }
+// };
+
+// Check if the phone number is already in use from authentication
+export const isPhoneExistOrNot = async (
+  value: string,
+) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("id,phoneNumber")
+    .eq("phoneNumber", value?.trim()?.toLowerCase())
+    .maybeSingle();
+
+  if (data) {
+    return true;
+  } else {
+    return false;
+  }
+};
+
 export const addBlockReason = async (
   reportedId: string,
   description: string,
@@ -743,10 +976,48 @@ export const updateBlockUser = async (partnerId: string, value: boolean) => {
   return { data, error };
 };
 
+export const editUsernameValidity = async (newUsername: string) => {
+  const userId = await AsyncStorage.getItem('user_token');
+  // First, get the user's current username
+  const {data: currentUser, error: userError} = await supabase
+    .from('profiles')
+    .select('id, displayName')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (userError) {
+    return false;
+  }
+
+  // If user already has this username (case-insensitive comparison), allow update
+  if (currentUser?.displayName?.toLowerCase() === newUsername.toLowerCase()) {
+    // User already has this username, no need to update
+    return true;
+  }
+
+  // Check if any user has this username
+  const {data, error} = await supabase
+    .from('profiles')
+    .select('id, displayName')
+    .ilike('displayName', newUsername);
+
+  if (error) {
+    return false;
+  }
+
+  // If username exists and belongs to another user
+  if (data && data.length > 0) {
+    return false;
+  }
+
+  // Username is available, update it
+  return true;
+};
+
 export const updateDisplayNameWithValidate = async (value: string) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
-  const findData = await findDisplayName(value);
-  if (findData?.data) {
+  const findData = await editUsernameValidity(value);
+  if (!findData) {
     return {
       data: null,
       error: "Sorry, that name's taken. Please try another",
@@ -816,7 +1087,7 @@ export const updateCareer = async (value: string) => {
   return { data, error };
 };
 
-export const updateLatitude = async (value: number) => {
+export const updateLatitude = async (value: number | null) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
     .from("profiles")
@@ -827,7 +1098,7 @@ export const updateLatitude = async (value: number) => {
   return { data, error };
 };
 
-export const updateLongitude = async (value: number) => {
+export const updateLongitude = async (value: number | null) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
     .from("profiles")
@@ -1057,7 +1328,20 @@ export const deleteProfilePictures = async (ids: string[]) => {
     .delete()
     .in("id", ids);
 
-  return { data, error };
+  // Delete the images from storage
+  if (data) {
+    const { error: storageError } = await supabase.storage
+      .from("kumkum")
+      .remove(ids.map((id) => `public/${id}`));
+    if (storageError) {
+      console.error("Error deleting images from storage:", storageError);
+      return { data: null, error: storageError };
+    }
+    return { data, error: null };
+  } else {
+    console.error("Error deleting profile pictures:", error);
+    return { data: null, error };
+  }
 };
 
 export const deleteInteractions = async (partnerId: string) => {

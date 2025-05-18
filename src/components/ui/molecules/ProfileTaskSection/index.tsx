@@ -6,22 +6,12 @@ import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
-import { MainProfileType, ProfilePictureType } from "../../../../dataTypes";
+import { useGlobalContext } from "../../../../context/globalStore";
 
-interface Props {
-  profileCompletion: number;
-  profileData: MainProfileType[];
-  uploadPictures: ProfilePictureType[];
-}
-
-const ProfileTaskSection: FC<Props> = ({
-  profileCompletion,
-  profileData,
-  uploadPictures,
-}) => {
+const ProfileTaskSection: FC = () => {
   const {
     container,
     profileTaskWrapper,
@@ -33,9 +23,11 @@ const ProfileTaskSection: FC<Props> = ({
     profileTaskIconWrapper,
   } = styles();
 
+  const { profileData } = useGlobalContext();
+
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.MainProfileScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.MainProfileScreen>["navigation"]
     >();
 
   const navigateEditProfile = () => {
@@ -43,12 +35,12 @@ const ProfileTaskSection: FC<Props> = ({
   };
   return (
     <View style={container}>
-      {profileCompletion !== 100 ? (
+      {profileData?.profilePercentage !== 100 ? (
         <View style={profileTaskWrapper}>
           <View style={profileTaskContentWrapper}>
             <Text style={profileTaskHeading}>Complete your Profile</Text>
             <Text style={profileTaskSubText}>
-              Profile Completion Status - {profileCompletion}%
+              Profile Completion Status - {profileData?.profilePercentage }%
             </Text>
             <Text style={profileTaskSubText}>
               Complete your profile to get noticed!

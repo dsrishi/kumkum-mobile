@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
@@ -33,7 +33,7 @@ const HoroscopeScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.HoroscopeScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.HoroscopeScreen>["navigation"]
     >();
   const navigateToHeightScreen = () => {
     navigation.navigate(ScreenNames.SelectHeightScreen);
@@ -42,7 +42,7 @@ const HoroscopeScreen: FC = () => {
   const [result, setResult] = useState<GenerateHoroscopeDataType>();
 
   const route =
-    useRoute<CreateProfileScreenProps<ScreenNames.HoroscopeScreen>["route"]>();
+    useRoute<AuthStackScreenProps<ScreenNames.HoroscopeScreen>["route"]>();
 
   const { coordinates, birthDateAndTime, location } = route.params || {};
 

@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
@@ -44,7 +44,7 @@ const QuickPicksScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.QuickPicksScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.QuickPicksScreen>["navigation"]
     >();
 
   // useEffect(() => {
@@ -231,7 +231,7 @@ const QuickPicksScreen: FC = () => {
       await navigateToFavouritesScreen();
     } else {
       Alert.alert(
-        "Anser all questions",
+        "Answer all questions",
         "Please select an option for all questions",
         [{ text: "Okay", style: "cancel", onPress: () => {} }]
       );

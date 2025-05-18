@@ -39,7 +39,7 @@ export default (): Styles =>
       color: Colors.primary600,
       fontFamily: FontFamily.interRegular,
       fontSize: FontSize.sizeXS,
-      fontWeight: "200",
+      fontWeight: "400",
       lineHeight: LineHeight.lineHeightSmall,
       paddingRight: 40,
     },

@@ -1,7 +1,4 @@
-import {
-  BottomNavigationScreenProps,
-  ScreenNames,
-} from "../../../../navigationTypes";
+import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
 import {
   Dimensions,
   Image,
@@ -24,14 +21,19 @@ import { getProfileData } from "../../../../services/ProfileServices/ProfileServ
 import styles from "./styles";
 import useGqlQuery from "../../../../graphQl/useGqlQuery";
 import DButton from "../../../ui/atoms/DButton";
+import { ActivityIndicator } from "react-native-paper";
+import { Colors } from "../../../../../globalStyles";
+import { useGlobalContext } from "../../../../context/globalStore";
+import { useToast } from "react-native-toast-notifications";
 
 const MatchMainScreen: FC = () => {
+  const { profileData } = useGlobalContext();
   const navigation =
     useNavigation<
-      BottomNavigationScreenProps<ScreenNames.MatchMainScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.MatchMainScreen>["navigation"]
     >();
 
-  const [profileData, setProfileData] = useState<MainProfileType[]>([]);
+  const toast = useToast();
 
   const {
     data: matchedProfiles,
@@ -39,39 +41,40 @@ const MatchMainScreen: FC = () => {
     refetch,
   } = useGqlQuery(GET_MATCHED_PROFILES);
 
-  const fetchProfileData = async () => {
-    await getProfileData().then((res) => {
-      if (res.error) {
-        console.log("Error", res.error);
-      } else {
-        setProfileData(res.data || []);
-      }
-    });
-  };
-
   useFocusEffect(
     useCallback(() => {
-      fetchProfileData();
       refetch();
     }, [])
   );
 
   //function for create room for chat
   const createMessageRoom = async (id: string) => {
+    if (!profileData?.id) {
+      console.log("Profile data is missing");
+      return;
+    }
+
     const reqUserInfo = {
-      id: profileData[0].id,
-      firstName: profileData[0].firstName,
-      lastName: profileData[0].lastName,
-      email: profileData[0].email,
+      id: profileData?.id,
+      firstName: profileData?.firstName || "",
+      lastName: profileData?.lastName || "",
+      email: profileData?.email || "",
     };
-    await createChatRoom(reqUserInfo, id).then((result) => {
-      if (result && result.success) {
-        navigation.navigate(ScreenNames.ChatMainScreen);
-        console.log("Chat room created", result);
-      } else {
-        console.log("Failed to create chat room");
-      }
-    });
+    if (reqUserInfo && reqUserInfo.id) {
+      await createChatRoom(reqUserInfo, id).then((result) => {
+        if (result && result.success) {
+          navigation.navigate(ScreenNames.ChatMainScreen);
+        } else {
+          toast.show("Failed to create chat room. Please try again later.", {
+            type: "danger",
+          });
+        }
+      });
+    } else {
+      toast.show("Profile information is missing. Please try again later.", {
+        type: "danger",
+      });
+    }
   };
 
   const onPress = () => {
@@ -159,26 +162,42 @@ const MatchMainScreen: FC = () => {
             </View>
           )}
           <View style={{ flex: 6 }}>
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              style={{ flexGrow: 1 }}
-            >
-              {matchedProfiles &&
-                matchedProfiles?.matches?.data.map((profile: any) => (
-                  <MatchCard
-                    key={profile.id}
-                    id={profile.id}
-                    displayName={profile.displayName}
-                    dateOfBirth={profile.dateOfBirth}
-                    bio={profile.bio}
-                    percentage={profile?.matchPercentage}
-                    onPressChat={createMessageRoom}
-                  />
-                ))}
-            </ScrollView>
+            {(matchedProfilesLoading && matchedProfiles?.matches?.data?.length > 0) ? (
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <ActivityIndicator
+                  animating={matchedProfilesLoading}
+                  color={Colors.primary000}
+                  size={48}
+                />
+              </View>
+            ) : (
+              <ScrollView
+                showsVerticalScrollIndicator={false}
+                style={{ flexGrow: 1 }}
+              >
+                {matchedProfiles &&
+                  matchedProfiles?.matches?.data.map((profile: any) => (
+                    <MatchCard
+                      key={profile.id}
+                      id={profile.id}
+                      displayName={profile.displayName}
+                      dateOfBirth={profile.dateOfBirth}
+                      bio={profile.bio}
+                      percentage={profile?.matchPercentage}
+                      onPressChat={createMessageRoom}
+                    />
+                  ))}
+              </ScrollView>
+            )}
           </View>
 
-          <BottomNavigationBar screenName={BottomNavigationScreens.MATCHES} />
+          {/* <BottomNavigationBar screenName={BottomNavigationScreens.MATCHES} /> */}
         </View>
       </ImageBackground>
     </>

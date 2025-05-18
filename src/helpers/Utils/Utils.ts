@@ -129,3 +129,13 @@ export const handlePhoneNumberforSignUp = (text: string) => {
     : filterText;
   return phoneNumber;
 };
+
+export const validateEmailOrNot = (email: string) => {
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailPattern.test(email);
+};
+
+export const validatePhoneOrNot = (number: string) => {
+  const phonePattern = /^(?:\+94|94|0)?7\d{8}$/; ///^\d{1,3}\d{7,14}$/
+  return phonePattern.test(number);
+};

@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
@@ -33,7 +33,7 @@ import { useNavigation } from "@react-navigation/native";
 const BioShareDetailsScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.BioShareDetailsScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.BioShareDetailsScreen>["navigation"]
     >();
 
   // useEffect(() => {

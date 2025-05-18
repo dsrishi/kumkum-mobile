@@ -1,7 +1,7 @@
-import { ImageBackground, Text, View } from "react-native";
+import { ImageBackground, Text, View, TouchableOpacity } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 
-import { Colors } from "../../../../../globalStyles";
+import { Colors, FontFamily } from "../../../../../globalStyles";
 import DButton from "../../atoms/DButton";
 import IconI from "react-native-vector-icons/Ionicons";
 import { ProfilePictureType } from "../../../../dataTypes";
@@ -77,11 +77,25 @@ const AccountSettingCard: FC<Props> = ({
           }}
         />
         <View style={cardTextWrapper}>
+          <View 
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: '100%',
+              backgroundColor: 'rgba(0, 0, 0, 0.3)',
+              borderBottomLeftRadius: 16,
+              borderBottomRightRadius: 16,
+            }}
+          />
           <View
             style={{
               flexBasis: "55%",
               flexDirection: "column",
               alignSelf: "flex-start",
+              padding: 10,
+              zIndex: 1,
             }}
           >
             <View
@@ -90,24 +104,39 @@ const AccountSettingCard: FC<Props> = ({
                 alignSelf: "flex-start",
               }}
             >
-              <Text style={cardNameText} numberOfLines={1} ellipsizeMode="tail">
+              <Text style={[cardNameText]} numberOfLines={1} ellipsizeMode="tail">
                 {displayName}
               </Text>
-              <Text style={cardYrsText}>{calculateAge(dateOfBirth)}yrs</Text>
+              <Text style={[cardYrsText]}>{calculateAge(dateOfBirth)}yrs</Text>
             </View>
-            <Text style={cardPercentageText}>
-              Profile Completion - {percentage}%
+            <Text style={[cardPercentageText]}>
+              Completion: {percentage}%
             </Text>
           </View>
-          <View style={{ flexBasis: "35%" }}>
-            <DButton
-              title="View More"
-              size="small"
-              isPrimary
+          <View style={{ flexBasis: "35%", zIndex: 1, paddingRight: 10 }}>
+            <TouchableOpacity
+              style={{
+                backgroundColor: Colors.primary000,
+                paddingVertical: 6,
+                paddingHorizontal: 8,
+                borderRadius: 16,
+              }}
               onPress={() => {
                 onViewMore(id);
               }}
-            />
+            >
+              <Text
+                style={{
+                  fontFamily: FontFamily.interRegular,
+                  fontSize: 14,
+                  color: Colors.primary100,
+                  textAlign: "center",
+                  fontWeight: "600",
+                }}
+              >
+                View More
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
       </View>

@@ -8,7 +8,7 @@ import { Image, Text, TouchableOpacity, View } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 import {
   ScreenNames,
-  VerificationScreenProps,
+  AuthStackScreenProps,
 } from "../../../../../navigationTypes";
 import {
   sendOTPForEmailVerification,
@@ -27,11 +27,11 @@ import styles from "./styles";
 const VerifyEmailScreen: FC = () => {
   const navigation =
     useNavigation<
-      VerificationScreenProps<ScreenNames.VerifyEmailScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.VerifyEmailScreen>["navigation"]
     >();
 
   const route =
-    useRoute<VerificationScreenProps<ScreenNames.VerifyEmailScreen>["route"]>();
+    useRoute<AuthStackScreenProps<ScreenNames.VerifyEmailScreen>["route"]>();
   const CELL_COUNT = 6;
 
   const [secondsLeft, setSecondsLeft] = useState(60);

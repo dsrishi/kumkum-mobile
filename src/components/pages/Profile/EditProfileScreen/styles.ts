@@ -58,7 +58,7 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
       paddingHorizontal: 20,
     },
     headingWrapper: {
-      flex: 2,
+      flex: 1.5,
     },
     heading: {
       fontFamily: FontFamily.interRegular,
@@ -95,8 +95,9 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
     optionItemWrapper: {
       flexDirection: "column",
       alignItems: "center",
+      justifyContent: "center",
       backgroundColor: Colors.primary400,
-      borderRadius: 12,
+      borderRadius: 10,
       padding: 5,
     },
     optionText: {
@@ -124,7 +125,7 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
     progressBar: {
       height: 20,
       borderRadius: 4,
-      width: progressBarWidth,
+      width: '100%',
       backgroundColor: Colors.primary400,
     },
     progressTextContainer: {

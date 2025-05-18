@@ -13,7 +13,12 @@ interface Props {
   setInputValue: React.Dispatch<React.SetStateAction<string>>;
 }
 
-const EditCareer: FC<Props> = ({ value, setValue, inputValue, setInputValue }) => {
+const EditCareer: FC<Props> = ({
+  value,
+  setValue,
+  inputValue,
+  setInputValue,
+}) => {
   const {
     dropdown,
     placeholderStyle,
@@ -41,38 +46,51 @@ const EditCareer: FC<Props> = ({ value, setValue, inputValue, setInputValue }) =
     { label: "Project Manager", value: "Project Manager" },
     { label: "My career is not listed", value: "not_listed" },
   ];
+
+  const isCareerIncludes = careerSuggestions.some((career) => {
+    return career.value === value;
+  });
   return (
-    <View >
-       <Dropdown
-           style={dropdown}
-           placeholderStyle={placeholderStyle}
-           selectedTextStyle={selectedTextStyle}
-           inputSearchStyle={inputSearchStyle}
-           containerStyle={dropDownContainer}
-           itemTextStyle={dropDownText}
-           iconStyle={iconStyle}
-           activeColor={Colors.primary600}
-           data={careerSuggestions}
-           search
-           maxHeight={300}
-           labelField="label"
-           valueField="value"
-           placeholder={"Select your career"}
-           searchPlaceholder="Search..."
-           value={value}
-           onChange={(item) => {
-             setValue(item.value);
-           }}
-          />
-          {value && value === "not_listed" ? (
-            <View style={inputWrapper}>
-              <DTextInput
-                placeholder="Type your career"
-                placeholderTextColor={Colors.primary600}
-                onChangeText={(text) => setInputValue(text)}
-              />
-            </View>
-          ) : null}
+    <View style={{ marginBottom: 10 }}>
+      <Dropdown
+        style={dropdown}
+        placeholderStyle={placeholderStyle}
+        selectedTextStyle={selectedTextStyle}
+        inputSearchStyle={inputSearchStyle}
+        containerStyle={dropDownContainer}
+        itemTextStyle={dropDownText}
+        iconStyle={iconStyle}
+        activeColor={Colors.primary600}
+        data={careerSuggestions}
+        search
+        maxHeight={300}
+        labelField="label"
+        valueField="value"
+        placeholder={"Select your career"}
+        searchPlaceholder="Search..."
+        value={value}
+        onChange={(item) => {
+          setValue(item.value);
+        }}
+      />
+      {value && (value === "not_listed" || !isCareerIncludes) ? (
+        <View style={inputWrapper}>
+          {!isCareerIncludes ? (
+            <DTextInput
+              placeholder="Type your career"
+              value={value}
+              placeholderTextColor={Colors.primary600}
+              onChangeText={(text) => setInputValue(text)}
+            />
+          ) : (
+            <DTextInput
+              placeholder="Type your career"
+              placeholderTextColor={Colors.primary600}
+              onChangeText={(text) => setInputValue(text)}
+            />
+          )}
+        </View>
+      ) : null}
     </View>
   );
 };

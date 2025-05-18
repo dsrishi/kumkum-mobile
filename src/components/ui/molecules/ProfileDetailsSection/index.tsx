@@ -11,6 +11,7 @@ import styles from "./styles";
 import { getQuestionAnswer } from "../../../../services/ProfileServices/ProfileService";
 import { ActivityIndicator } from "react-native-paper";
 import { useGlobalContext } from "../../../../context/globalStore";
+import { QuickPickQuestionID } from "../../../../types/QuickPicks";
 
 interface Props {
   profileDetails: MainProfileType;
@@ -57,34 +58,34 @@ const ProfileDetailsSection: FC<Props> = ({
     if (data?.error) {
       console.log("fetchQuetionAnswer error", data?.error);
     } else {
-      if (quickPickId === "1d9e4eb5-acfb-47f8-923e-e2b38f0d6c41") {
+      if (quickPickId === QuickPickQuestionID.IDEAL_PARTNER_MARITAL_STATUS) {
         setRelationshipStatus(data?.data?.answer);
       }
-      if (quickPickId === "2393f869-824f-4d39-b88c-922c058a313f") {
+      if (quickPickId === QuickPickQuestionID.WORKOUT) {
         setWorkout(data?.data?.answer);
       }
-      if (quickPickId === "660d34f8-31f0-4a3c-bc88-78534d5820e6") {
+      if (quickPickId === QuickPickQuestionID.BODY_SHAPE) {
         setBodyShape(data?.data?.answer);
       }
-      if (quickPickId === "cc6d19e8-a936-41f4-a93e-041aabc563f7") {
+      if (quickPickId === QuickPickQuestionID.DRINKING) {
         setDrink(data?.data?.answer);
       }
-      if (quickPickId === "aea93db5-9c63-4f43-b5ae-7a11425edb68") {
+      if (quickPickId === QuickPickQuestionID.SMOKING) {
         setSmoke(data?.data?.answer);
       }
-      if (quickPickId === "3d2bff22-e5f3-4129-9c53-c21070811a22") {
+      if (quickPickId === QuickPickQuestionID.RELATIONSHIP_TYPE) {
         setCasual(data?.data?.answer);
       }
     }
   }
 
   useEffect(() => {
-    fetchQuetionAnswer("1d9e4eb5-acfb-47f8-923e-e2b38f0d6c41");
-    fetchQuetionAnswer("2393f869-824f-4d39-b88c-922c058a313f");
-    fetchQuetionAnswer("660d34f8-31f0-4a3c-bc88-78534d5820e6");
-    fetchQuetionAnswer("cc6d19e8-a936-41f4-a93e-041aabc563f7");
-    fetchQuetionAnswer("aea93db5-9c63-4f43-b5ae-7a11425edb68");
-    fetchQuetionAnswer("3d2bff22-e5f3-4129-9c53-c21070811a22");
+    fetchQuetionAnswer(QuickPickQuestionID.IDEAL_PARTNER_MARITAL_STATUS);
+    fetchQuetionAnswer(QuickPickQuestionID.WORKOUT);
+    fetchQuetionAnswer(QuickPickQuestionID.BODY_SHAPE);
+    fetchQuetionAnswer(QuickPickQuestionID.DRINKING);
+    fetchQuetionAnswer(QuickPickQuestionID.SMOKING);
+    fetchQuetionAnswer(QuickPickQuestionID.RELATIONSHIP_TYPE);
   }, [JSON.stringify(profileData)]);
 
   type DetailItem = {
@@ -289,7 +290,7 @@ const ProfileDetailsSection: FC<Props> = ({
                 color={Colors.primary300}
               />
               <Text style={detailsText}>
-                Looking for a {relationshipStatus}
+              Preferred partner status - {relationshipStatus}
               </Text>
             </View>
           )}
@@ -302,7 +303,7 @@ const ProfileDetailsSection: FC<Props> = ({
                 color={Colors.primary300}
               />
               <Text style={detailsText}>
-                Workout,{" "}
+                Workout - {" "}
                 {Workout === "No, Never"
                   ? "never"
                   : Workout === "Yes, often"
@@ -323,7 +324,7 @@ const ProfileDetailsSection: FC<Props> = ({
                 size={20}
                 color={Colors.primary300}
               />
-              <Text style={detailsText}>{bodyShape} body shape</Text>
+              <Text style={detailsText}>Body shape - {bodyShape}</Text>
             </View>
           )}
 
@@ -335,7 +336,7 @@ const ProfileDetailsSection: FC<Props> = ({
                 color={Colors.primary300}
               />
               <Text style={detailsText}>
-                {drink === "Socially" ? "Drink Socially" : "No Drinking habit"}
+              Drinking habit - {drink === "Socially" ? "Socially" : "No habit"}
               </Text>
             </View>
           )}
@@ -347,7 +348,7 @@ const ProfileDetailsSection: FC<Props> = ({
                 size={20}
                 color={Colors.primary300}
               />
-              <Text style={detailsText}>Smoke, {smoke}</Text>
+              <Text style={detailsText}>Smoking habit - {smoke}</Text>
             </View>
           )}
 
@@ -358,7 +359,7 @@ const ProfileDetailsSection: FC<Props> = ({
                 size={20}
                 color={Colors.primary300}
               />
-              <Text style={detailsText}>Looking for {casual}</Text>
+              <Text style={detailsText}>Intent - {casual}</Text>
             </View>
           )}
 
@@ -369,7 +370,7 @@ const ProfileDetailsSection: FC<Props> = ({
           </View> */}
 
           {isInProfileDetailsPage &&
-          profileData[0]?.horoscopePref !== "IDontBelieveInHoroscopes" ? (
+          profileData?.horoscopePref !== "IDontBelieveInHoroscopes" ? (
             <View style={detailRowWrapper}>
               <View
                 style={{

@@ -59,14 +59,12 @@ export const requestUserPermission = async () => {
 
 export const getFcmToken = async () => {
   let fcmToken = await AsyncStorage.getItem("fcmToken");
-  console.log("Old FCM token", fcmToken);
   if (!fcmToken) {
     checkPermission();
     if (await requestUserPermission()) {
       try {
         fcmToken = await messaging().getToken();
         if (fcmToken) {
-          console.log("New FCM:", fcmToken);
           await AsyncStorage.setItem("fcmToken", fcmToken);
         }
       } catch (error) {

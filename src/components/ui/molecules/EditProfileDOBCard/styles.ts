@@ -37,7 +37,7 @@ export default (): Styles =>
     },
     descriptionText: {
       fontFamily: FontFamily.interRegular,
-      fontWeight: "200",
+      fontWeight: "400",
       fontSize: FontSize.sizeXS,
       lineHeight: LineHeight.lineHeightXS,
       color: Colors.primary600,

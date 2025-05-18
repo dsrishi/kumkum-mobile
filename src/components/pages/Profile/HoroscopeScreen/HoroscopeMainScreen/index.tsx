@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useState } from "react";
@@ -25,7 +25,7 @@ import { updateHoroscopePref } from "../../../../../services/ProfileServices/Pro
 const HoroscopeMainScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.HoroscopeMainScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.HoroscopeMainScreen>["navigation"]
     >();
   const [checked, setChecked] = useState("");
 

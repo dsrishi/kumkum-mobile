@@ -34,12 +34,14 @@ export const FontFamily = {
 
 /* font sizes */
 export const FontSize = {
+  sizeMicro: responsiveFontSize(7),
   sizeExtraExtraExtraSmall: responsiveFontSize(8),
+  sizeXXXS: responsiveFontSize(9),
   sizeXXS: responsiveFontSize(10),
   sizeXS: responsiveFontSize(12),
   sizeSmall: responsiveFontSize(14),
   sizeMedium: responsiveFontSize(16),
-  sizeMediumLarge: responsiveFontSize(20),
+  sizeMediumLarge: responsiveFontSize(18),
   sizeLarge: responsiveFontSize(24),
   size50XL: responsiveFontSize(62),
   size64XL: responsiveFontSize(64),
@@ -50,7 +52,7 @@ export const LineHeight = {
   lineHeightXXXS: responsiveLineHeight(12), // for sizeExtraExtraExtraSmall
   lineHeightXXS: responsiveLineHeight(14), // for sizeXXS
   lineHeightXS: responsiveLineHeight(16), // for sizeXS
-  lineHeightSmall: responsiveLineHeight(20), // for sizeSmall
+  lineHeightSmall: responsiveLineHeight(21), // for sizeSmall
   lineHeightMedium: responsiveLineHeight(24), // for sizeMedium
   lineHeightMediumLarge: responsiveLineHeight(28), // for sizeMediumLarge
   lineHeightLarge: responsiveLineHeight(32), // for sizeLarge

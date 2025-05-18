@@ -35,7 +35,7 @@ const SplashScreen: FC = () => {
           clear();
           navigation.navigate(ScreenNames.GetStartScreen);
         } else {
-          navigation.navigate(ScreenNames.SuggestionsScreen);
+          navigation.navigate(ScreenNames.HomeScreen);
         }
       } else {
         console.log("No session found");

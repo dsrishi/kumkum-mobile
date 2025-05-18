@@ -1,6 +1,5 @@
 import {
-  BottomNavigationScreenProps,
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
 import {
@@ -53,14 +52,14 @@ import ImagePreviewModal from "../../ui/organisms/ImagePreviewModal";
 const MediaGalleryScreen: FC = () => {
   const navigation =
     useNavigation<
-      BottomNavigationScreenProps<ScreenNames.MediaGalleryScreen>["navigation"]
+    AuthStackScreenProps<ScreenNames.MediaGalleryScreen>["navigation"]
     >();
 
   const toast = useToast();
 
   const route =
     useRoute<
-      BottomNavigationScreenProps<ScreenNames.MediaGalleryScreen>["route"]
+    AuthStackScreenProps<ScreenNames.MediaGalleryScreen>["route"]
     >();
 
   const { chatId, partnerId, patnerName } = route.params as {
@@ -326,7 +325,7 @@ const MediaGalleryScreen: FC = () => {
                   fontSize: FontSize.sizeSmall,
                 }}
               >
-                {profileData[0]?.displayName}(Me)
+                {profileData?.displayName}(Me)
               </Text>
             </TouchableOpacity>
             <TouchableOpacity

@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
 import React, { FC, useEffect, useState } from "react";
@@ -33,12 +33,12 @@ import IconF from "react-native-vector-icons/Feather";
 const ChangePasswordScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.ChangePasswordScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.ChangePasswordScreen>["navigation"]
     >();
 
   const route =
     useRoute<
-      CreateProfileScreenProps<ScreenNames.ChangePasswordScreen>["route"]
+      AuthStackScreenProps<ScreenNames.ChangePasswordScreen>["route"]
     >();
 
   const { email, phone } = route.params as {

@@ -1,5 +1,5 @@
 import {
-  CreateProfileScreenProps,
+  AuthStackScreenProps,
   ScreenNames,
 } from "../../../navigationTypes";
 import { Text, View } from "react-native";
@@ -15,7 +15,7 @@ import { Screens } from "../../../dataTypes";
 const SummaryScreen: FC = () => {
   const navigation =
     useNavigation<
-      CreateProfileScreenProps<ScreenNames.SummaryScreen>["navigation"]
+      AuthStackScreenProps<ScreenNames.SummaryScreen>["navigation"]
     >();
 
   const navigateToSelectRole = () => {
