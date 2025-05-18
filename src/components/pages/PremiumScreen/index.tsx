@@ -448,11 +448,33 @@ const PremiumScreen: FC = () => {
           await RNIap.requestSubscription({
             sku: skus[0],
             andDangerouslyFinishTransactionAutomaticallyIOS: true, // Auto-finish in production
-          });
-        }
+          });        }
       } else {
-        // Android purchase request remains the same regardless of environment
-        await RNIap.requestSubscription({ sku: skus[0] });
+        // Android purchase request needs subscriptionOffers for Google Play Billing v5+
+        if (subscriptions && subscriptions.length > 0) {
+          const subscription = subscriptions[0] as any; // Cast to any to access subscriptionOffers
+          // Make sure we have subscriptionOfferDetails (Google Play Billing v5 naming)
+          if (subscription.subscriptionOfferDetails && subscription.subscriptionOfferDetails.length > 0) {
+            console.log("🧪 Making Android purchase with subscriptionOfferDetails");
+            const offerToken = subscription.subscriptionOfferDetails[0].offerToken;
+            await RNIap.requestSubscription({
+              sku: skus[0],
+              subscriptionOffers: [{ sku: skus[0], offerToken }]
+            });          } else {
+            // If we can't find subscriptionOfferDetails, try to fall back to the legacy method
+            console.log("⚠️ No subscriptionOfferDetails found, trying legacy purchase method");
+            try {
+              // Try the legacy method as fallback
+              await RNIap.requestSubscription({ sku: skus[0] });
+            } catch (fallbackError) {
+              console.error("Legacy purchase method also failed:", fallbackError);
+              Alert.alert("Error", "Unable to initiate subscription purchase. Please try again later.");
+            }
+          }
+        } else {
+          console.error("Error: No subscription products loaded");
+          Alert.alert("Error", "Subscription products could not be loaded. Please try again later.");
+        }
       }
     } catch (error) {
       console.error("Purchase error:", error);
