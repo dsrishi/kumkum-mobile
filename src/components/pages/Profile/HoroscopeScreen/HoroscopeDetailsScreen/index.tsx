@@ -3,13 +3,7 @@ import {
   ScreenNames,
 } from "../../../../../navigationTypes";
 import { FC, useEffect, useState } from "react";
-import {
-  Image,
-  ImageBackground,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ImageBackground, Text, TouchableOpacity, View } from "react-native";
 
 import { Colors } from "../../../../../../globalStyles";
 import {
@@ -38,6 +32,7 @@ import { useToast } from "react-native-toast-notifications";
 import { useGlobalContext } from "../../../../../context/globalStore";
 import { profilePercentage } from "../../../../../utils/profilePercentage";
 import { ScrollView } from "react-native-gesture-handler";
+import dayjs from "dayjs";
 
 const HoroscopeDetailsScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
@@ -49,11 +44,16 @@ const HoroscopeDetailsScreen: FC = () => {
   const toast = useToast();
   // const [location, setLocation] = useState<string>("");
   const [date, setDate] = useState(new Date());
-  const [time, setTime] = useState(new Date());
+  const [time, setTime] = useState("");
   const [selectedPlace, setSelectedPlace] = useState<GooglePlaceDetail | null>(
     null
   );
   const [buttonLoading, setButtonLoading] = useState<boolean>(false);
+
+  const onChangeTime = (date: Date) => {
+    const formattedTime = date.toISOString()?.split("T")[1].split(".")[0];
+    setTime(formattedTime);
+  };
 
   useEffect(() => {
     getUserBirthDate().then((birthDate) => {
@@ -88,13 +88,12 @@ const HoroscopeDetailsScreen: FC = () => {
         const coordinates: CoordinateType =
           selectedPlace?.lat && selectedPlace?.lng
             ? { lat: selectedPlace.lat, lng: selectedPlace.lng }
-            : { lat: 0, lng: 0 };
+            : { lat: null, lng: null };
         const birthDateAndTime =
           moment(date).format("YYYY-MM-DD") +
           "T" +
-          moment(time).format("HH:mm:ss");
+          time;
         setSkipStep(false);
-        // updateProfilePercentage(4);
 
         await updateSignUp(Screens.HoroscopeMainScreen);
         navigateToHoroscopeScreen(
@@ -265,9 +264,10 @@ const HoroscopeDetailsScreen: FC = () => {
               style={datePickerView}
               mode={"time"}
               theme={"dark"}
-              date={date}
-              onDateChange={setTime}
+              date={dayjs(date).toDate()}
+              onDateChange={onChangeTime}
               is24hourSource={"locale"}
+              timeZoneOffsetInMinutes={0}
             />
           </View>
         </View>

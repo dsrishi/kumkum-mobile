@@ -1,5 +1,14 @@
 import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
-import { BackHandler, Image, Linking, Text, View } from "react-native";
+import {
+  BackHandler,
+  Dimensions,
+  Image,
+  ImageBackground,
+  Linking,
+  Platform,
+  Text,
+  View,
+} from "react-native";
 import React, { FC, useEffect, useState } from "react";
 import {
   signInWithEmail,
@@ -91,13 +100,20 @@ const LogInScreen: FC = () => {
       screen === ScreenNames.SummaryScreen ||
       screen === ScreenNames.HomeScreen
     ) {
-      if (screen === ScreenNames.SummaryScreen) {
-        handleFetchUserData();
-        await signUpContinue();
-      } else {
-        navigation.navigate(screen, {
-          screen: ScreenNames.SuggestionsScreen,
-        });
+      try {
+        setIsLoading(true);
+        if (screen === ScreenNames.SummaryScreen) {
+          handleFetchUserData();
+          await signUpContinue();
+        } else {
+          navigation.navigate(screen, {
+            screen: ScreenNames.SuggestionsScreen,
+          });
+        }
+      } catch (error) {
+        console.log("Error in navigate to login", error);
+      } finally {
+        setIsLoading(false);
       }
     }
   };
@@ -303,8 +319,6 @@ const LogInScreen: FC = () => {
 
   const {
     container,
-    gradientView,
-    innerGradientView,
     topGradientView,
     heading,
     socialLoginSection,
@@ -316,120 +330,125 @@ const LogInScreen: FC = () => {
     dontHaveAccountTextWrapper,
     signUpText,
   } = styles();
+
+  const { height } = Dimensions.get("screen");
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
-          source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <View style={topGradientView}>
-        <KeyboardAwareScrollView>
-          <View style={{ flex: 6 }}>
-            <Text style={heading}>Log In to KumKum</Text>
-            <KeyboardHiddenContent>
-              <View style={socialLoginSection}>
-                <SocialLoginSection
-                  isSignUp={false}
-                  navigationFunction={navigateToLogin}
+    <ImageBackground
+      source={require("../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View
+        style={[
+          topGradientView,
+          {
+            paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
+          },
+        ]}
+      >
+         <KeyboardAwareScrollView>
+            <View style={{ flex: 6 }}>
+              <Text style={heading}>Log In to KumKum</Text>
+              <KeyboardHiddenContent>
+                <View style={socialLoginSection}>
+                  <SocialLoginSection
+                    isSignUp={false}
+                    navigationFunction={navigateToLogin}
+                  />
+                </View>
+                <View style={dividerWrapper}>
+                  <View style={filterDivider} />
+                  <Text style={orText}>Or</Text>
+                  <View style={filterDivider} />
+                </View>
+              </KeyboardHiddenContent>
+            </View>
+            <View style={{ paddingTop: 60, flex: 4 }}>
+              <View style={inputWrapper}>
+                <DTextInput
+                  value={email}
+                  placeholder="Email or phone number"
+                  placeholderTextColor={Colors.primary600}
+                  onChangeText={(text) => {
+                    setEmail(text);
+                    setIsEmailFieldEmpty(false);
+                  }}
+                  isFieldEmpty={isEmailFieldEmpty}
+                  textContentType="emailAddress"
                 />
               </View>
-              <View style={dividerWrapper}>
-                <View style={filterDivider} />
-                <Text style={orText}>Or</Text>
-                <View style={filterDivider} />
+              <View style={inputWrapper}>
+                <DTextInput
+                  value={password}
+                  placeholder="Password"
+                  secureTextEntry={passwordVisibility}
+                  placeholderTextColor={Colors.primary600}
+                  enableIcon
+                  iconName={passwordVisibility ? "eye-off" : "eye"}
+                  onPressIcon={onPressVisibleIcon}
+                  onChangeText={(text) => {
+                    setPassword(text);
+                    setIsPasswordFieldEmpty(false);
+                  }}
+                  isFieldEmpty={isPasswordFieldEmpty}
+                  textContentType="password"
+                />
               </View>
-            </KeyboardHiddenContent>
-          </View>
-          <View style={{ paddingTop: 60, flex: 4 }}>
-            <View style={inputWrapper}>
-              <DTextInput
-                value={email}
-                placeholder="Email or phone number"
-                placeholderTextColor={Colors.primary600}
-                onChangeText={(text) => {
-                  setEmail(text);
-                  setIsEmailFieldEmpty(false);
-                }}
-                isFieldEmpty={isEmailFieldEmpty}
-                textContentType="emailAddress"
-              />
             </View>
-            <View style={inputWrapper}>
-              <DTextInput
-                value={password}
-                placeholder="Password"
-                secureTextEntry={passwordVisibility}
-                placeholderTextColor={Colors.primary600}
-                enableIcon
-                iconName={passwordVisibility ? "eye-off" : "eye"}
-                onPressIcon={onPressVisibleIcon}
-                onChangeText={(text) => {
-                  setPassword(text);
-                  setIsPasswordFieldEmpty(false);
-                }}
-                isFieldEmpty={isPasswordFieldEmpty}
-                textContentType="password"
-              />
+            <View style={{ marginTop: 40, flex: 2, bottom: 0 }}>
+              <View>
+                <DButton
+                  title="Log In"
+                  onPress={onPressLogIn}
+                  isPrimary
+                  isLoading={isLoading}
+                />
+              </View>
+              <View>
+                <Text
+                  style={forgotPasswordText}
+                  onPress={navigateToForgetPasswordSection}
+                >
+                  Forgot Password?
+                </Text>
+              </View>
+              <View style={dontHaveAccountTextWrapper}>
+                <Text style={forgotPasswordText}>Don't have an account?</Text>
+                <Text style={signUpText} onPress={navigateToSignUpScreen}>
+                  {" "}
+                  Sign Up
+                </Text>
+              </View>
+              <View>
+                <Text
+                  style={signUpText}
+                  onPress={() => {
+                    Linking.openURL("https://kumkum.ca/terms-page");
+                  }}
+                >
+                  Terms & Conditions
+                </Text>
+              </View>
             </View>
-          </View>
-          <View style={{ marginTop: 40, flex: 2, bottom: 0 }}>
-            <View>
-              <DButton
-                title="Log In"
-                onPress={onPressLogIn}
-                isPrimary
-                isLoading={isLoading}
-              />
-            </View>
-            <View>
-              <Text
-                style={forgotPasswordText}
-                onPress={navigateToForgetPasswordSection}
-              >
-                Forgot Password?
-              </Text>
-            </View>
-            <View style={dontHaveAccountTextWrapper}>
-              <Text style={forgotPasswordText}>Don't have an account?</Text>
-              <Text style={signUpText} onPress={navigateToSignUpScreen}>
-                {" "}
-                Sign Up
-              </Text>
-            </View>
-            <View>
-              <Text
-                style={signUpText}
-                onPress={() => {
-                  Linking.openURL("https://kumkum.ca/terms-page");
-                }}
-              >
-                Terms & Conditions
-              </Text>
-            </View>
-          </View>
 
-          <View
-            style={{
-              paddingBottom: 20,
-            }}
-          >
-            <Text
+            <View
               style={{
-                color: "#fff",
-                fontSize: FontSize.sizeXS,
-                textAlign: "center",
-                marginTop: 10,
+                paddingBottom: 20,
               }}
             >
-              Made In Jaffna
-            </Text>
-          </View>
-        </KeyboardAwareScrollView>
+              <Text
+                style={{
+                  color: "#fff",
+                  fontSize: FontSize.sizeXS,
+                  textAlign: "center",
+                  marginTop: 10,
+                }}
+              >
+                Made In Jaffna
+              </Text>
+            </View>
+          </KeyboardAwareScrollView>
       </View>
-    </View>
+    </ImageBackground>
   );
 };
 

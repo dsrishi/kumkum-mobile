@@ -87,10 +87,12 @@ const GetStartScreen: FC = () => {
       style={gradientView}
     >
       <View style={innerContainer}>
-        <View style={collageImageView}>
+        <View style={[collageImageView,{
+          paddingTop: height > 800 ? 30 : 5,
+        }]}>
           <Image
             style={collageImage}
-            resizeMode={height > 800 ? "cover" : "contain"}
+            resizeMode={height > 800 ? "contain" : "contain"}
             source={require("../../../assets/newBrand/get_start_collage.png")}
           />
         </View>

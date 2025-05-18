@@ -73,8 +73,8 @@ export default (selectedTab: string): Styles =>
     heading: {
       fontFamily: FontFamily.interRegular,
       fontWeight: "700",
-      fontSize: FontSize.sizeLarge,
-      lineHeight: LineHeight.lineHeightMediumLarge,
+     
+      
       color: Colors.primary300,
       textAlign: "center",
     },
@@ -155,8 +155,8 @@ export default (selectedTab: string): Styles =>
       paddingLeft: 10,
     },
     premiumButton: {
-      paddingVertical: 8,
-      paddingHorizontal: 20,
+  
+      paddingHorizontal: 10,
       borderRadius: 10,
       alignSelf: "center",
       marginBottom: 20,
@@ -183,13 +183,13 @@ export default (selectedTab: string): Styles =>
       marginBottom: 0,
     },
     iconText: {
-      fontSize: 32,
+     
       textAlign: "center",
       marginBottom: 5,
     },
     priceText: {
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeMediumLarge,
+      
       fontWeight: "600",
       lineHeight: LineHeight.lineHeightMedium,
       color: Colors.primary300,
@@ -198,7 +198,7 @@ export default (selectedTab: string): Styles =>
     },
     periodText: {
       fontFamily: FontFamily.interRegular,
-      fontSize: FontSize.sizeXS,
+     
       fontWeight: "300",
       lineHeight: LineHeight.lineHeightSmall,
       color: Colors.primary300,

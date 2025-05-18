@@ -88,7 +88,7 @@ const MainProfileScreen: FC = () => {
     warningText,
   } = styles();
 
-  const { width, height } = Dimensions.get("screen");
+  const { height } = Dimensions.get("screen");
 
   return (
     <>

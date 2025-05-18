@@ -5,6 +5,7 @@ import DatePicker from "react-native-date-picker";
 import styles from "../styles";
 import dayjs from "dayjs";
 import { View } from "react-native";
+import moment from "moment";
 
 interface Props {
   dateOfBirth: string;
@@ -12,15 +13,13 @@ interface Props {
 }
 
 const EditBirthTime: FC<Props> = ({ dateOfBirth, setValue }) => {
-
+  const __date = moment(dateOfBirth+".000Z").toDate();
   const { datePickerView } = styles();
 
   const setTime = (date: Date) => {
-    const birthDate = dayjs(dateOfBirth).format("YYYY-MM-DD HH:mm:ss");
-    const time = dayjs(date).format("HH:mm:ss");
-    const splitDate = birthDate.split(" ");
-    const newDate = `${splitDate[0]} ${time}`;
-    setValue(newDate);
+    const birthDate = dayjs(dateOfBirth).format("YYYY-MM-DD");
+    const formattedTime = date.toISOString()?.split("T")[1].split(".")[0];
+    setValue(birthDate+" "+formattedTime);
   };
 
   return (
@@ -33,9 +32,10 @@ const EditBirthTime: FC<Props> = ({ dateOfBirth, setValue }) => {
         style={datePickerView}
         mode={"time"}
         theme={"dark"}
-        date={dayjs(dateOfBirth).toDate()}
+        date={__date}
         onDateChange={setTime}
         is24hourSource={"locale"}
+        timeZoneOffsetInMinutes={0}
       />
     </View>
   );

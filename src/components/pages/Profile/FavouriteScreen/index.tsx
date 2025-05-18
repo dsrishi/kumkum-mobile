@@ -248,7 +248,7 @@ const FavouriteScreen: FC = () => {
       navigateToShareDetailsScreen();
     } else {
       Alert.alert(
-        "Anser all questions",
+        "Answer all questions",
         "Please select an option for all questions",
         [{ text: "Okay", style: "cancel", onPress: () => {} }]
       );

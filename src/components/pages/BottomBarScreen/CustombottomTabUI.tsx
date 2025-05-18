@@ -9,7 +9,6 @@ import IconM from "react-native-vector-icons/MaterialCommunityIcons";
 import HeartListIcon from '../../ui/molecules/BottomNavigationBar/HeartListIcon';
 import { ScreenNames } from '../../../navigationTypes';
 import { Colors, FontFamily, FontSize } from '../../../../globalStyles';
-import { responsiveLineHeight } from '../../../utils/tabSizing';
 
 const CustombottomTabUI: FC<BottomTabBarProps> = ({
   state,

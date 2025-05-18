@@ -53,7 +53,7 @@ const BasicInformationSection: FC = () => {
     profileData?.latitude && profileData?.longitude ? true : false
   );
 
-  const updateLocationToStore = (lat: number, lng: number) => {
+  const updateLocationToStore = (lat: number | null, lng: number | null) => {
     setProfileData({
       ...profileData!,
       latitude: lat,
@@ -64,11 +64,11 @@ const BasicInformationSection: FC = () => {
   const updateLocation = async (isOn: boolean) => {
     setToggle(isOn);
     if (!isOn) {
-      updateLatitude(0).then((res) => {
+      updateLatitude(null).then((res) => {
         if (res.data) {
-          updateLongitude(0).then(async (result) => {
+          updateLongitude(null).then(async (result) => {
             if (result.data) {
-              updateLocationToStore(0, 0);
+              updateLocationToStore(null, null);
               toast.show("Location shared is off successfully", {
                 type: "success",
               });

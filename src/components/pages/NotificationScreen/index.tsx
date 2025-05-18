@@ -35,7 +35,6 @@ import { NotificationDataType, NotificationType } from "../../../dataTypes";
 import { ActivityIndicator } from "react-native-paper";
 
 const NotificationScreen: FC = () => {
-  const { clear } = useGlobalContext();
   const [notification, setNotification] = useState<NotificationDataType[]>([]);
   const [page, setPage] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -46,23 +45,13 @@ const NotificationScreen: FC = () => {
 
   const {
     container,
-    gradientView,
-    innerGradientView,
     topGradientView,
     headingWrapper,
     heading,
     navigationWrapper,
     navigationText,
     iconView,
-    primaryIconWrapper,
-    logOutText,
     subHeading,
-    accountItemWrapper,
-    accountItemTitleWrapper,
-    accountItemIconWrapper,
-    whiteBorder,
-    itemDescription,
-    toggleView,
     readSubHeading,
   } = styles();
 

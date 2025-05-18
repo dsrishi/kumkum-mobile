@@ -14,7 +14,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
 import { BottomNavigationScreens } from "../../../constants";
-import { Colors, FontSize } from "../../../../globalStyles";
+import { Colors, FontSize, LineHeight } from "../../../../globalStyles";
 import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
 import * as RNIap from "react-native-iap";
@@ -731,7 +731,10 @@ const PremiumScreen: FC = () => {
           ]}
         >
           <View style={headingWrapper}>
-            <Text style={heading}>
+            <Text style={[heading,{
+               fontSize: height > 800 ? FontSize.sizeLarge : FontSize.sizeMedium,
+               lineHeight: height > 800 ? LineHeight.lineHeightMediumLarge : LineHeight.lineHeightSmall,
+            }]}>
               💘 Over 1000 matches ready to connect with you!
             </Text>
             {/* Show environment toggle in dev mode */}
@@ -854,13 +857,20 @@ const PremiumScreen: FC = () => {
                             paddingVertical: 10,
                           }}
                         >
-                          <Text style={iconText}>🌟</Text>
-                          <Text style={priceText}>
+                          <Text style={[iconText,{
+                             fontSize: height > 800 ? 32 : 28,
+                          }]}>🌟</Text>
+                          <Text style={[priceText,{
+                            fontSize: height > 800 ? FontSize.sizeMediumLarge : FontSize.sizeMedium,
+                          }]}>
                             {subscriptions && subscriptions.length > 0 
                               ? (subscriptions[0] as any)?.localizedPrice || "$24.99"
                               : "$24.99"}
                           </Text>
-                          <Text style={periodText}>Per Month</Text>
+                          <Text style={[periodText,{
+                             fontSize: FontSize.sizeXS,
+                             fontWeight: "400",
+                          }]}>Per Month</Text>
                         </View>
                         
                         {/* Subscribe button section */}
@@ -921,18 +931,16 @@ const PremiumScreen: FC = () => {
                             style={[
                               premiumButton, 
                               loading && { opacity: 0.7 },
-                              { width: "80%", paddingVertical: 12 }
+                              { width: "80%", paddingVertical: height > 800 ? 12 : 8 }
                             ]}
                           >
-                            <Text style={[buttonText, { fontSize: FontSize.sizeSmall }]}>
+                            <Text style={[buttonText, { fontSize: height > 800 ? FontSize.sizeSmall : FontSize.sizeXS }]}>
                               {loading
                                 ? "Processing..."
                                 : isPremiumActive
                                   ? "Unsubscribe"
                                   : "Subscribe"}
-                              {purchaseEnvironment === PurchaseEnvironment.LOCAL_TESTING && _dev
-                                ? " (Test Mode)"
-                                : ""}
+                              {purchaseEnvironment === PurchaseEnvironment.LOCAL_TESTING && _dev && " (Test Mode)"}
                             </Text>
                           </TouchableOpacity>
 

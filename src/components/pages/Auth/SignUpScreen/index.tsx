@@ -1,8 +1,11 @@
 import {
   Alert,
   BackHandler,
+  Dimensions,
   Image,
+  ImageBackground,
   Linking,
+  Platform,
   ScrollView,
   Text,
   View,
@@ -26,7 +29,11 @@ import { useNavigation } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";
 import { KeyboardHiddenContent } from "../../../../helpers/Utils/KeyboardHiddenWrapper";
 import { Screens } from "../../../../dataTypes";
-import { getCurrentScreen } from "../../../../services/ProfileServices/ProfileService";
+import {
+  createProfileWithEmail,
+  createProfileWithPhone,
+  getCurrentScreen,
+} from "../../../../services/ProfileServices/ProfileService";
 import { Checkbox } from "react-native-paper";
 import { handlePhoneNumberforSignUp } from "../../../../helpers/Utils/Utils";
 
@@ -160,7 +167,7 @@ const SignUpScreen: FC = () => {
           password === confirmPassword
         ) {
           setIsLoading(true);
-          signUpWithEmail(email, password).then((response) => {
+          signUpWithEmail(email, password).then(async (response) => {
             if (response.error) {
               setIsLoading(false);
               if (response.error.message === "User already registered") {
@@ -174,6 +181,7 @@ const SignUpScreen: FC = () => {
               }
               console.log("Error", response.error);
             } else {
+              await createProfileWithEmail(response.user?.id as string, email);
               AsyncStorage.setItem("user_token", response.user?.id as string);
               setEmail("");
               setPassword("");
@@ -216,7 +224,7 @@ const SignUpScreen: FC = () => {
           const phoneNumber = handlePhoneNumberforSignUp(email);
           const fullPhoneNumber = `${countryCode}${phoneNumber}`;
 
-          signUpWithPhone(fullPhoneNumber, password).then((response) => {
+          signUpWithPhone(fullPhoneNumber, password).then(async (response) => {
             if (response.error) {
               setIsLoading(false);
               if (response.error.message === "User already registered") {
@@ -231,6 +239,11 @@ const SignUpScreen: FC = () => {
               console.log("Error", response.error);
             } else {
               AsyncStorage.setItem("user_token", response.user?.id as string);
+              await createProfileWithPhone(
+                response.user?.id as string,
+                phoneNumber,
+                "+94"
+              );
               setEmail("");
               setPassword("");
               setConfirmPassword("");
@@ -289,16 +302,21 @@ const SignUpScreen: FC = () => {
     dontHaveAccountTextWrapper,
     signUpText,
   } = styles();
+  const { height } = Dimensions.get("screen");
   return (
-    <View style={container}>
-      <View style={gradientView}>
-        <Image
-          style={innerGradientView}
-          resizeMode="cover"
+    <ImageBackground
           source={require("../../../../assets/splash_gradient.png")}
-        />
-      </View>
-      <ScrollView style={topGradientView}>
+          style={container}
+        >
+
+     <View
+             style={[
+               topGradientView,
+               {
+                 paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
+               },
+             ]}
+           >
         <KeyboardAwareScrollView>
           <View style={{ flex: 8 }}>
             <Text style={heading}>Sign Up to KumKum</Text>
@@ -449,8 +467,9 @@ const SignUpScreen: FC = () => {
             </Text>
           </View>
         </KeyboardAwareScrollView>
-      </ScrollView>
-    </View>
+      </View>
+
+    </ImageBackground>
   );
 };
 

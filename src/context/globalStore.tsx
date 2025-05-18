@@ -108,8 +108,8 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
   const fetchCurrentLocation = async () => {
     const location: LocationType = (await fetchLocation()) as LocationType;
     await getAddressFromCoordinates(
-      location.coords.latitude,
-      location.coords.longitude
+      location?.coords?.latitude || 0,
+      location?.coords?.longitude || 0
     ).then((res) => {
       if (res) {
         setLocation(res);

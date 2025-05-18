@@ -162,7 +162,7 @@ const MatchMainScreen: FC = () => {
             </View>
           )}
           <View style={{ flex: 6 }}>
-            {matchedProfilesLoading ? (
+            {(matchedProfilesLoading && matchedProfiles?.matches?.data?.length > 0) ? (
               <View
                 style={{
                   flex: 1,

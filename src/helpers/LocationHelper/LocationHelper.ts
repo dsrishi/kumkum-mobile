@@ -78,7 +78,7 @@ export const getCoordinates = async (address: string) => {
 };
 
 export const getAddressFromCoordinates = async (
-  latitude: number,
+  latitude: number ,
   longitude: number
 ) => {
   const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${Config.GOOGLE_API_KEY}`;

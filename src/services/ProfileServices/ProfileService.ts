@@ -493,6 +493,40 @@ export const addInteraction = async () => {
 
 //-----------------Get Functions-------------------//
 
+//create a new profile with id, email
+export const createProfileWithEmail = async (
+  id: string,
+  email: string,
+) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .insert({
+      id: id,
+      email: email?.toLowerCase()?.trim(),
+    })
+    .select();
+
+  return { data, error };
+};
+
+// create new profile with id, phoneNumber, countryCode
+export const createProfileWithPhone = async (
+  id: string,
+  phoneNumber: string,
+  countryCode: string
+) => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .insert({
+      id: id,
+      phoneNumber: phoneNumber,
+      countryCode: countryCode,
+    })
+    .select();
+
+  return { data, error };
+};
+
 export const getProfileData = async () => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
@@ -1053,7 +1087,7 @@ export const updateCareer = async (value: string) => {
   return { data, error };
 };
 
-export const updateLatitude = async (value: number) => {
+export const updateLatitude = async (value: number | null) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
     .from("profiles")
@@ -1064,7 +1098,7 @@ export const updateLatitude = async (value: number) => {
   return { data, error };
 };
 
-export const updateLongitude = async (value: number) => {
+export const updateLongitude = async (value: number | null) => {
   const getUserToken = await AsyncStorage.getItem("user_token");
   const { data, error } = await supabase
     .from("profiles")

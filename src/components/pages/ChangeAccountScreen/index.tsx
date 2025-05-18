@@ -283,8 +283,12 @@ const ChangeAccountScreen: FC = () => {
           source={require("../../../assets/splash_gradient.png")}
         />
       </View>
-      <ScrollView style={topGradientView}>
-        <KeyboardAwareScrollView>
+      <ScrollView style={topGradientView} keyboardShouldPersistTaps="handled" 
+      keyboardDismissMode="on-drag"
+      showsVerticalScrollIndicator={false}
+      
+      >
+   
           <View>
             <TouchableOpacity
               style={navigationWrapper}
@@ -395,7 +399,7 @@ const ChangeAccountScreen: FC = () => {
               />
             </View>
           </View>
-        </KeyboardAwareScrollView>
+       
       </ScrollView>
     </View>
   );

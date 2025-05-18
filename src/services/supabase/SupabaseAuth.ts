@@ -18,6 +18,7 @@ import { ScreenNames } from "../../navigationTypes";
 
 import dayjs from "dayjs";
 import { Authorization } from "../../context/globalStore";
+import { createProfileWithEmail } from "../ProfileServices/ProfileService";
 
 //Authentication with email and password
 
@@ -285,6 +286,7 @@ const googleAuth = async (
   refresh_token: string,
   givenName: string | null,
   familyName: string | null,
+  email: string | undefined,
   isExist: boolean
 ) => {
   await AsyncStorage.setItem("user_token", id as string);
@@ -303,11 +305,14 @@ const googleAuth = async (
   if (!isExist) {
     // New user
     //navigationFunction(ScreenNames.SummaryScreen);
-    return { screen: ScreenNames.SummaryScreen, error: null };
+    await createProfileWithEmail(
+      id,
+      email!)
+    return { screen: ScreenNames.SummaryScreen, error: null , data: { id, email } };
   } else {
     // Existing user
     //navigationFunction(ScreenNames.SuggestionsScreen);
-    return { screen: ScreenNames.HomeScreen, error: null };
+    return { screen: ScreenNames.HomeScreen, error: null, data: { id, email }  };
   }
 };
 
@@ -360,28 +365,43 @@ export const signInWithGoogle = async (
             return {
               screen: null,
               error: { message: "User already registered" },
+              data: null,
             };
           } else {
+            
             const res = await googleAuth(
               data?.user?.id,
               data?.session?.access_token!,
               data?.session?.refresh_token!,
               userInfo?.user?.givenName,
               userInfo?.user?.familyName,
+              data?.user?.email,
               true
             );
+
+             
             return res;
           }
         } else {
+          if(isSignUp) {
           const res = await googleAuth(
             data?.user?.id,
             data?.session?.access_token!,
             data?.session?.refresh_token!,
             userInfo?.user?.givenName,
             userInfo?.user?.familyName,
+            data?.user?.email,
             false
           );
+          
           return res;
+        }else{
+          return {
+            screen: null,
+            error: { message: "Account not found. Please sign up to create an account." },
+            data: null,
+          };
+        }
         }
       }
     } else {
@@ -409,6 +429,7 @@ const iosAuth = async (
     givenName: string | null;
     familyName: string | null;
   },
+  email: string,
   isExist: boolean
 ) => {
   await AsyncStorage.setItem("user_token", id);
@@ -425,11 +446,14 @@ const iosAuth = async (
   if (!isExist) {
     // New user
     //navigationFunction(ScreenNames.SummaryScreen);
-    return { screen: ScreenNames.SummaryScreen, error: null };
+    await createProfileWithEmail(
+      id,
+      email!)
+    return { screen: ScreenNames.SummaryScreen, error: null ,data :{ id, email } };
   } else {
     // Existing user
     //navigationFunction(ScreenNames.SuggestionsScreen);
-    return { screen: ScreenNames.HomeScreen, error: null };
+    return { screen: ScreenNames.HomeScreen, error: null, data :{ id, email } };
   }
 };
 
@@ -491,8 +515,10 @@ export const signInWithApple = async (isSignUp: boolean) =>
               return {
                 screen: null,
                 error: { message: "User already registered" },
+                data: null,
               };
             } else {
+             
               const res = await iosAuth(
                 data?.user?.id,
                 data?.session?.access_token!,
@@ -501,11 +527,15 @@ export const signInWithApple = async (isSignUp: boolean) =>
                   givenName: fullName?.givenName || null,
                   familyName: fullName?.familyName || null,
                 },
+                data?.user?.email!,
                 true
               );
+              
               return res;
             }
           } else {
+            if(isSignUp) {
+              
             const res = await iosAuth(
               data?.user?.id,
               data?.session?.access_token!,
@@ -514,9 +544,19 @@ export const signInWithApple = async (isSignUp: boolean) =>
                 givenName: fullName?.givenName || null,
                 familyName: fullName?.familyName || null,
               },
+              data?.user?.email!,
               false
             );
+           
             return res;
+          }
+          else{
+            return {
+              screen: null,
+              error: { message: "Account not found. Please sign up to create an account." },
+              data: null,
+            };
+          }
           }
         }
       }

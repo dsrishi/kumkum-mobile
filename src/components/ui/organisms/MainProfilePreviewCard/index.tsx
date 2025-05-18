@@ -256,8 +256,8 @@ const MainProfilePreviewCard: FC<Props> = ({
   const fetchCurrentLocation = async () => {
     const location: LocationType = (await fetchLocation()) as LocationType;
     await getAddressFromCoordinates(
-      item.profile.latitude,
-      item.profile.longitude
+      item.profile.latitude || 0,
+      item.profile.longitude || 0
     ).then((res) => {
       if (res) {
         setLocation(res);

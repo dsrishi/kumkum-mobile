@@ -402,7 +402,9 @@ const ProfileDetailsScreen: FC = () => {
                     <Text>Online</Text>
                   </View>
                 ) : (
-                  <Text>{convertDateToLastSeen(profileData?.lastSeen)}</Text>
+                  <Text style={{
+                    color: Colors.primary300,
+                  }}>{convertDateToLastSeen(profileData?.lastSeen)}</Text>
                 )}
               </View>
             </View>
