@@ -121,7 +121,7 @@ const SignUpScreen: FC = () => {
     setEmail("");
     setPassword("");
     setConfirmPassword("");
-    navigation.navigate(ScreenNames.LogInScreen);
+    navigation.push(ScreenNames.LogInScreen);
   };
 
   const navigateToEmailVerificationScreen = () => {
