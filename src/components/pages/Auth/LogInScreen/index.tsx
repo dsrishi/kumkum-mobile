@@ -44,6 +44,7 @@ const LogInScreen: FC = () => {
   const [isPasswordFieldEmpty, setIsPasswordFieldEmpty] =
     useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isSocialLoading, setIsSocialLoading] = useState<boolean>(false);
   const { handleFetchUserData } = useGlobalContext();
 
   const onPressVisibleIcon = () => {
@@ -353,6 +354,8 @@ const LogInScreen: FC = () => {
                   <SocialLoginSection
                     isSignUp={false}
                     navigationFunction={navigateToLogin}
+                    isSocialLoading={isSocialLoading}
+                    setIsSocialLoading={setIsSocialLoading}
                   />
                 </View>
                 <View style={dividerWrapper}>
