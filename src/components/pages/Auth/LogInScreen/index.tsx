@@ -1,5 +1,6 @@
 import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
 import {
+  ActivityIndicator,
   BackHandler,
   Dimensions,
   Image,
@@ -330,6 +331,7 @@ const LogInScreen: FC = () => {
     forgotPasswordText,
     dontHaveAccountTextWrapper,
     signUpText,
+    activityIndicator,
   } = styles();
 
   const { height } = Dimensions.get("screen");
@@ -346,7 +348,15 @@ const LogInScreen: FC = () => {
           },
         ]}
       >
-         <KeyboardAwareScrollView>
+        {isLoading ? (
+          <ActivityIndicator
+            size="large"
+            animating={true}
+            color={Colors.primary000}
+            style={activityIndicator}
+          />
+        ) : (
+          <KeyboardAwareScrollView>
             <View style={{ flex: 6 }}>
               <Text style={heading}>Log In to KumKum</Text>
               <KeyboardHiddenContent>
@@ -403,7 +413,6 @@ const LogInScreen: FC = () => {
                   title="Log In"
                   onPress={onPressLogIn}
                   isPrimary
-                  isLoading={isLoading}
                 />
               </View>
               <View>
@@ -450,6 +459,7 @@ const LogInScreen: FC = () => {
               </Text>
             </View>
           </KeyboardAwareScrollView>
+        )}
       </View>
     </ImageBackground>
   );

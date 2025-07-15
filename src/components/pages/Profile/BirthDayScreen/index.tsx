@@ -1,7 +1,4 @@
-import {
-  AuthStackScreenProps,
-  ScreenNames,
-} from "../../../../navigationTypes";
+import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
 import { FC, useCallback, useEffect, useState } from "react";
 import {
   Image,
@@ -37,6 +34,8 @@ const BirthDayScreen: FC = () => {
     useNavigation<
       AuthStackScreenProps<ScreenNames.BirthDayScreen>["navigation"]
     >();
+
+  const timeZoneOffsetInMinutes = new Date().getTimezoneOffset();
 
   const [contentVisible, setContentVisible] = useState<boolean>(false);
   const [date, setDate] = useState(new Date());
@@ -128,7 +127,7 @@ const BirthDayScreen: FC = () => {
           await updateSignUp(Screens.ProfilePictureMainScreen);
           navigation.navigate(ScreenNames.ProfilePictureMainScreen);
         } else {
-          console.log("Error",res.error);
+          console.log("Error", res.error);
         }
       } else {
         setWarningModalVisible(true);
@@ -231,6 +230,7 @@ const BirthDayScreen: FC = () => {
         }}
       >
         <DatePicker
+          timeZoneOffsetInMinutes={timeZoneOffsetInMinutes}
           style={datePickerView}
           mode={"date"}
           theme={"dark"}

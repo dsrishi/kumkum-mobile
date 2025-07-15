@@ -40,7 +40,7 @@ const PremiumScreen: FC = () => {
   const [selectedTab, setSelectedTab] = useState("Premium");
   const [isPremiumActive, setIsPremiumActive] = useState(false);
   
-  const _dev = __DEV__;
+   const _dev = __DEV__;
   // Determine the current environment
   const [purchaseEnvironment, setPurchaseEnvironment] = useState<PurchaseEnvironment>(() => {
     // Try to load the saved environment first, otherwise use the default based on __DEV__
@@ -214,7 +214,49 @@ const PremiumScreen: FC = () => {
                       } else {
                         await handlePurchaseCompletion(purchase);
                       }
-                    } else {
+                    }else if (validateReceipt.status === 21007){
+                       const validateReceipt = await RNIap.validateReceiptIos({
+                        receiptBody: {
+                          "receipt-data": receipt,
+                          password: Config.APP_STORE_SHARED_SECRET!,
+                          "exclude-old-transactions": true,
+                        },
+                        isTest: true,
+                      });
+
+                      if (validateReceipt.status === 0) {
+                      // Check latest receipt info for subscription status and expiration date
+                      if (
+                        validateReceipt.latest_receipt_info &&
+                        validateReceipt.latest_receipt_info.length > 0
+                      ) {
+                        const latestReceipt =
+                          validateReceipt.latest_receipt_info[0];
+
+                        // Check if subscription is still valid (not expired)
+                        const expiresDateMs = Number(
+                          latestReceipt.expires_date_ms
+                        );
+                        const now = Date.now();
+
+                        if (expiresDateMs > now) {
+                          await handlePurchaseCompletion(purchase);
+                        } else {
+                          console.log(
+                            "Subscription expired:",
+                            new Date(expiresDateMs).toISOString()
+                          );
+                          Alert.alert(
+                            "Subscription Expired",
+                            "Your subscription has expired. Please renew to continue premium access."
+                          );
+                        }
+                      } else {
+                        await handlePurchaseCompletion(purchase);
+                      }
+                    }
+                  }
+                  else {
                       console.error("Invalid receipt", validateReceipt);
                       Alert.alert(
                         "Error",
@@ -372,6 +414,40 @@ const PremiumScreen: FC = () => {
                     await updatePremium(false);
                     setIsPremiumActive(false);
                   }
+                }else if (validateReceipt.status === 21007) {
+                  // If we get 21007, it means we need to validate in sandbox mode
+                  const validateReceipt = await RNIap.validateReceiptIos({
+                    receiptBody: {
+                      "receipt-data": receipt,
+                      password: Config.APP_STORE_SHARED_SECRET!,
+                      "exclude-old-transactions": true,
+                    },
+                    isTest: true,
+                  });
+
+                  if (
+                    validateReceipt.status === 0 &&
+                    validateReceipt.latest_receipt_info &&
+                    validateReceipt.latest_receipt_info.length > 0
+                  ) {
+                    const latestReceipt = validateReceipt.latest_receipt_info[0];
+                    const expiresDateMs = Number(latestReceipt.expires_date_ms);
+                    const now = Date.now();
+
+                    if (expiresDateMs > now) {
+                      // Subscription is active
+                      await updatePremium(true);
+                      setIsPremiumActive(true);
+                    } else {
+                      // Subscription has expired
+                      await updatePremium(false);
+                      setIsPremiumActive(false);
+                    }
+                  } else {
+                    console.error("Invalid receipt", validateReceipt);
+                    setIsPremiumActive(false);
+                  }
+
                 }
               }
             } catch (error) {
@@ -632,7 +708,43 @@ const PremiumScreen: FC = () => {
                     "Your subscription has expired. Please renew to continue premium access."
                   );
                 }
-              } else {
+              }else if (validateReceipt.status === 21007) {
+                const validateReceipt = await RNIap.validateReceiptIos({
+                  receiptBody: {
+                    "receipt-data": receipt,
+                    password: Config.APP_STORE_SHARED_SECRET!,
+                    "exclude-old-transactions": true,
+                  },
+                  isTest: true,
+                });
+
+                if (
+                validateReceipt.status === 0 &&
+                validateReceipt.latest_receipt_info &&
+                validateReceipt.latest_receipt_info.length > 0
+              ) {
+                const latestReceipt = validateReceipt.latest_receipt_info[0];
+                const expiresDateMs = Number(latestReceipt.expires_date_ms);
+                const now = Date.now();
+
+                if (expiresDateMs > now) {
+                  // Subscription is active
+                  await handlePurchaseCompletion(subscription);
+                } else {
+                  // Subscription has expired
+                  Alert.alert(
+                    "Subscription Expired",
+                    "Your subscription has expired. Please renew to continue premium access."
+                  );
+                }
+              }else{
+                Alert.alert(
+                  "Restore Failed",
+                  "Unable to validate your subscription. Please contact support."
+                );
+              }
+            }
+              else {
                 Alert.alert(
                   "Restore Failed",
                   "Unable to validate your subscription. Please contact support."

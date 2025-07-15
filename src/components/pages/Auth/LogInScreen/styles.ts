@@ -26,6 +26,7 @@ interface Styles {
   forgotPasswordText: TextStyle;
   dontHaveAccountTextWrapper: ViewStyle;
   signUpText: TextStyle;
+  activityIndicator: ViewStyle;
 }
 
 export default (): Styles =>
@@ -109,5 +110,10 @@ export default (): Styles =>
       marginTop: 15,
       lineHeight: LineHeight.lineHeightMedium,
       textDecorationLine: "underline",
+    },
+    activityIndicator: {
+      alignSelf: "center",
+      justifyContent: "center",
+      flex: 1,
     },
   });

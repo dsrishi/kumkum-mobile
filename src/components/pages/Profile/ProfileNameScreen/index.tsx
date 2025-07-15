@@ -6,6 +6,7 @@ import { FC, useCallback, useEffect, useState } from "react";
 import {
   Image,
   ImageBackground,
+  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -60,6 +61,7 @@ const ProfileNameScreen: FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isUse, CanUse] = useState<boolean>(true);
+  const [isFetchFromAppleAuth, setIsFetchFromAppleAuth] = useState<boolean>(false);
 
   const {
     data: result,
@@ -76,7 +78,10 @@ const ProfileNameScreen: FC = () => {
       CanUse(true);
       setSuggestions([]);
     }
+
+    
   }, [JSON.stringify(result?.suggestUserName?.data)]);
+
 
   const googleFetch = async () => {
     const firstName = await AsyncStorage.getItem("google_first_name");
@@ -88,9 +93,31 @@ const ProfileNameScreen: FC = () => {
     }
   };
 
+  const appleFetch = async () => {
+  try {
+    const firstName = await AsyncStorage.getItem("apple_first_name");
+    const lastName = await AsyncStorage.getItem("apple_last_name");
+
+    if (firstName !== null || lastName !== null) {
+      setFirstName(firstName ?? '');
+      setLastName(lastName ?? '');
+      setIsFetchFromAppleAuth(true);
+    } else {
+       setFirstName( '');
+       setLastName( '');
+    }
+  } catch (error) {
+    setFirstName( '');
+    setLastName( '');
+  }
+};
   useFocusEffect(
     useCallback(() => {
+      if(Platform.OS === "ios") {
+        appleFetch();
+      } else {      
       googleFetch();
+      }
     }, [])
   );
 
@@ -101,6 +128,7 @@ const ProfileNameScreen: FC = () => {
       setIsDisplayNameFieldEmpty(false);
     }
   }, [displayName]);
+
 
   const navigateToGenderSelection = async () => {
     setSkipStep(false);
@@ -235,6 +263,7 @@ const ProfileNameScreen: FC = () => {
             }}
             textContentType="name"
             isFieldEmpty={isFirstNameFieldEmpty}
+            editable={!isFetchFromAppleAuth}
           />
           <DTextInput
             placeholder="Last Name"
@@ -246,6 +275,7 @@ const ProfileNameScreen: FC = () => {
             }}
             textContentType="name"
             isFieldEmpty={isLastNameFieldEmpty}
+            editable={!isFetchFromAppleAuth}
           />
         </View>
         <View style={displayNameInputSection}>
