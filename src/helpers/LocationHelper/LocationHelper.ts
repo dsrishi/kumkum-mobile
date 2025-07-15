@@ -1,6 +1,6 @@
 import { PERMISSIONS, RESULTS, check, request } from "react-native-permissions";
 
-import Config from "react-native-config";
+import EnvConfig from "../../utils/EnvConfig";
 import Geolocation from "react-native-geolocation-service";
 import { Platform } from "react-native";
 import axios from "axios";
@@ -63,7 +63,7 @@ export const fetchLocation = async () => {
 export const getCoordinates = async (address: string) => {
   try {
     const response = await axios.get(
-      `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${Config.GOOGLE_API_KEY}`
+      `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${EnvConfig.GOOGLE_API_KEY}`
     );
 
     if (response.data.status === "OK") {
@@ -81,7 +81,7 @@ export const getAddressFromCoordinates = async (
   latitude: number ,
   longitude: number
 ) => {
-  const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${Config.GOOGLE_API_KEY}`;
+  const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${EnvConfig.GOOGLE_API_KEY}`;
 
   try {
     const response = await fetch(url);
