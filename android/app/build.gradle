@@ -74,20 +74,42 @@ def enableProguardInReleaseBuilds = true
  */
 def jscFlavor = 'org.webkit:android-jsc:+'
 
+// Load environment variables from properties file
+def envPropertiesFile = rootProject.file("env.properties")
+def envProperties = new Properties()
+if (envPropertiesFile.exists()) {
+    envProperties.load(new FileInputStream(envPropertiesFile))
+}
+
+// Helper function to get environment variable
+def getEnvVar = { varName ->
+    return System.getenv(varName) ?: envProperties.getProperty(varName) ?: ""
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
-
+    
     namespace "com.upview.upviewdatingapp"
+    
     defaultConfig {
         applicationId "com.upview.upviewdatingapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 19
-        versionName "1.0.19"
+        versionCode 25
+        versionName "1.0.3"
         vectorDrawables.useSupportLibrary = true
         missingDimensionStrategy "store", "play"
+        
+        // Add BuildConfig fields for environment variables (Android-specific fallback)
+        buildConfigField "String", "SUPABASE_URL", "\"${getEnvVar('SUPABASE_URL')}\""
+        buildConfigField "String", "SUPABASE_ANON_KEY", "\"${getEnvVar('SUPABASE_ANON_KEY')}\""
+        buildConfigField "String", "GRAPHQL_URL", "\"${getEnvVar('GRAPHQL_URL')}\""
+        buildConfigField "String", "WEB_CLIENT_ID", "\"${getEnvVar('WEB_CLIENT_ID')}\""
+        buildConfigField "String", "GOOGLE_API_KEY", "\"${getEnvVar('GOOGLE_API_KEY')}\""
+        buildConfigField "String", "REKOGNITION_API", "\"${getEnvVar('REKOGNITION_API')}\""
+        buildConfigField "String", "APP_STORE_SHARED_SECRET", "\"${getEnvVar('APP_STORE_SHARED_SECRET')}\""
     }
     signingConfigs {
         debug {

@@ -305,19 +305,21 @@ const SignUpScreen: FC = () => {
   const { height } = Dimensions.get("screen");
   return (
     <ImageBackground
-          source={require("../../../../assets/splash_gradient.png")}
-          style={container}
+      source={require("../../../../assets/splash_gradient.png")}
+      style={container}
+    >
+      <View
+        style={[
+          topGradientView,
+          {
+            paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
+          },
+        ]}
+      >
+        <KeyboardAwareScrollView
+          showsHorizontalScrollIndicator={false}
+          showsVerticalScrollIndicator={false}
         >
-
-     <View
-             style={[
-               topGradientView,
-               {
-                 paddingTop: height > 800 ? (Platform.OS === "ios" ? 20 : 10) : 0,
-               },
-             ]}
-           >
-        <KeyboardAwareScrollView>
           <View style={{ flex: 8 }}>
             <Text style={heading}>Sign Up to KumKum</Text>
             <KeyboardHiddenContent>
@@ -468,7 +470,6 @@ const SignUpScreen: FC = () => {
           </View>
         </KeyboardAwareScrollView>
       </View>
-
     </ImageBackground>
   );
 };

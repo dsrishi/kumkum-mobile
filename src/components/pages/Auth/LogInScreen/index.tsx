@@ -356,7 +356,10 @@ const LogInScreen: FC = () => {
             style={activityIndicator}
           />
         ) : (
-          <KeyboardAwareScrollView>
+          <KeyboardAwareScrollView
+          showsHorizontalScrollIndicator={false}
+          showsVerticalScrollIndicator={false}
+          >
             <View style={{ flex: 6 }}>
               <Text style={heading}>Log In to KumKum</Text>
               <KeyboardHiddenContent>

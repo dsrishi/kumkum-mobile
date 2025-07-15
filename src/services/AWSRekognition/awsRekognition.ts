@@ -1,7 +1,7 @@
 import axios from "axios";
-import Config from "react-native-config";
+import EnvConfig from "../../utils/EnvConfig";
 
-const api = Config.REKOGNITION_API!;
+const api = EnvConfig.REKOGNITION_API;
 export const awsRekognition = async (
   bucketName: string,
   objectKey: string
