@@ -15,10 +15,11 @@ import com.dieam.reactnativepushnotification.ReactNativePushNotificationPackage
 class MainApplication : Application(), ReactApplication {
 
   override val reactNativeHost: ReactNativeHost =
-      object : DefaultReactNativeHost(this) {
-        override fun getPackages(): List<ReactPackage> =
+      object : DefaultReactNativeHost(this) {        override fun getPackages(): List<ReactPackage> =
             PackageList(this).packages.apply {
               ReactNativePushNotificationPackage()
+              // Add our custom Android config package
+              add(AndroidConfigPackage())
               // Packages that cannot be autolinked yet can be added manually here, for example:
               // add(MyReactNativePackage())
             }

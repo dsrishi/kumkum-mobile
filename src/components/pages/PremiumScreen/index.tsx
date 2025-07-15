@@ -19,7 +19,7 @@ import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
 import * as RNIap from "react-native-iap";
 import { updatePremium } from "../../../services/ProfileServices/ProfileService";
-import Config from "react-native-config";
+import EnvConfig from "../../../utils/EnvConfig";
 
 // Define purchase environments
 enum PurchaseEnvironment {
@@ -174,7 +174,7 @@ const PremiumScreen: FC = () => {
                     const validateReceipt = await RNIap.validateReceiptIos({
                       receiptBody: {
                         "receipt-data": receipt,
-                        password: Config.APP_STORE_SHARED_SECRET!,
+                        password: EnvConfig.APP_STORE_SHARED_SECRET,
                         "exclude-old-transactions": true,
                       },
                       // Use sandbox environment if not in production
@@ -391,7 +391,7 @@ const PremiumScreen: FC = () => {
                 const validateReceipt = await RNIap.validateReceiptIos({
                   receiptBody: {
                     "receipt-data": receipt,
-                    password: Config.APP_STORE_SHARED_SECRET!,
+                    password: EnvConfig.APP_STORE_SHARED_SECRET,
                     "exclude-old-transactions": true,
                   },
                 });
@@ -682,7 +682,7 @@ const PremiumScreen: FC = () => {
               const validateReceipt = await RNIap.validateReceiptIos({
                 receiptBody: {
                   "receipt-data": receipt,
-                  password: Config.APP_STORE_SHARED_SECRET!,
+                  password: EnvConfig.APP_STORE_SHARED_SECRET,
                   "exclude-old-transactions": true,
                 },
                 // Use sandbox environment if not in production

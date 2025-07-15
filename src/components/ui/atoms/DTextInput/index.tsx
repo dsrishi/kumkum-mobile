@@ -7,10 +7,9 @@ import IconF from "react-native-vector-icons/Feather";
 import styles from "./styles";
 import {
   GooglePlaceData,
-  GooglePlaceDetail,
-  textContentType,
+  GooglePlaceDetail,  textContentType,
 } from "../../../../dataTypes";
-import Config from "react-native-config";
+import EnvConfig from "../../../../utils/EnvConfig";
 import axios from "axios";
 
 interface Props {
@@ -63,10 +62,9 @@ const DTextInput: FC<Props> = ({
     try {
       const response = await axios.get(
         "https://maps.googleapis.com/maps/api/place/details/json",
-        {
-          params: {
+        {          params: {
             place_id: placeId,
-            key: Config.GOOGLE_API_KEY,
+            key: EnvConfig.GOOGLE_API_KEY,
           },
         }
       );
@@ -90,10 +88,9 @@ const DTextInput: FC<Props> = ({
       try {
         const response = await axios.get(
           "https://maps.googleapis.com/maps/api/place/autocomplete/json",
-          {
-            params: {
+          {            params: {
               input: text,
-              key: Config.GOOGLE_API_KEY,
+              key: EnvConfig.GOOGLE_API_KEY,
             },
           }
         );

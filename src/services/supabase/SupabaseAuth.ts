@@ -7,7 +7,7 @@ import {
 } from "@react-native-google-signin/google-signin";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Config from "react-native-config";
+import EnvConfig from "../../utils/EnvConfig";
 import { Platform } from "react-native";
 import { UserIdentity } from "@supabase/supabase-js";
 import appleAuth from "@invertase/react-native-apple-authentication";
@@ -322,10 +322,9 @@ export const signInWithGoogle = async (
   // navigationFunction: (
   //   screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
   // ) => void
-) => {
-  GoogleSignin.configure({
+) => {  GoogleSignin.configure({
     offlineAccess: true,
-    webClientId: Config.WEB_CLIENT_ID,
+    webClientId: EnvConfig.WEB_CLIENT_ID,
     scopes: ["profile", "https://www.googleapis.com/auth/user.birthday.read"],
   });
 

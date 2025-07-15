@@ -67,3 +67,4 @@ yarn-error.log
 
 # local env
 .env
+android/env.properties
