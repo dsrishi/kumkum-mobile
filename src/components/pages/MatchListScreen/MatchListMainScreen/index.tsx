@@ -10,14 +10,9 @@ import {
 } from "react-native";
 import React, { FC, useCallback, useEffect, useState } from "react";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-
-import BottomNavigationBar from "../../../ui/molecules/BottomNavigationBar";
-import { BottomNavigationScreens } from "../../../../constants";
 import { GET_MATCHED_PROFILES } from "../../../../graphQl/MatchQueries/getMatchedProfiles";
-import { MainProfileType } from "../../../../dataTypes";
 import MatchCard from "../../../ui/molecules/MatchCard";
 import { createChatRoom } from "../../../../services/ChatServices/ChatService";
-import { getProfileData } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import useGqlQuery from "../../../../graphQl/useGqlQuery";
 import DButton from "../../../ui/atoms/DButton";
@@ -35,15 +30,46 @@ const MatchMainScreen: FC = () => {
 
   const toast = useToast();
 
-  const {
-    data: matchedProfiles,
-    loading: matchedProfilesLoading,
-    refetch,
-  } = useGqlQuery(GET_MATCHED_PROFILES);
+  //   const {
+  //   data: matchedProfiles,
+  //   loading: matchedProfilesLoading,
+  //   refetch,
+  // } = useGqlQuery(GET_MATCHED_PROFILES);
+
+
+  const [matchedProfiles, setMatchedProfiles] = useState<any>(null);
+  const [matchedProfilesLoading, setMatchedProfilesLoading] = useState<boolean>(true);
+  const [matchedProfilesError, setMatchedProfilesError] = useState<any>(null);
+  const { refetch } = useGqlQuery(GET_MATCHED_PROFILES, {
+    onCompleted: (data: any) => {
+      setMatchedProfiles(data);
+      setMatchedProfilesLoading(false);
+      setMatchedProfilesError(null);
+    },
+    onError: (error: any) => {
+      setMatchedProfilesError(error);
+      setMatchedProfilesLoading(false);
+      setMatchedProfiles(null);
+    },
+    fetchPolicy: 'network-only',
+  });
+
+  // fallback for initial fetch
+  useEffect(() => {
+    setMatchedProfilesLoading(true);
+    setMatchedProfilesError(null);
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
-      refetch();
+      setMatchedProfilesLoading(true);
+      setMatchedProfilesError(null);
+      try {
+        refetch();
+      } catch (err) {
+        setMatchedProfilesError(err);
+        setMatchedProfilesLoading(false);
+      }
     }, [])
   );
 
@@ -83,8 +109,6 @@ const MatchMainScreen: FC = () => {
 
   const {
     container,
-    gradientView,
-    innerGradientView,
     topGradientView,
     headingWrapper,
     heading,
@@ -106,7 +130,26 @@ const MatchMainScreen: FC = () => {
             },
           ]}
         >
-          {!matchedProfiles?.matches?.data?.length ? (
+          {matchedProfilesError ? (
+            <View style={[headingWrapper, { gap: 30 }]}> 
+              <Text style={heading}>Something went wrong!</Text>
+              <Text style={subHeading}>
+                We couldn't load your matches. Please check your internet connection and try again.
+              </Text>
+              <View style={{ width: "100%", alignSelf: "center", paddingTop: "5%", zIndex: 1 }}>
+                <DButton title="Retry" onPress={() => {
+                  setMatchedProfilesLoading(true);
+                  setMatchedProfilesError(null);
+                  try {
+                    refetch();
+                  } catch (err) {
+                    setMatchedProfilesError(err);
+                    setMatchedProfilesLoading(false);
+                  }
+                }} isPrimary />
+              </View>
+            </View>
+          ) : !matchedProfiles?.matches?.data?.length ? (
             <View
               style={[
                 headingWrapper,

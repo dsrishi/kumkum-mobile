@@ -218,7 +218,7 @@ const PremiumScreen: FC = () => {
                        const validateReceipt = await RNIap.validateReceiptIos({
                         receiptBody: {
                           "receipt-data": receipt,
-                          password: Config.APP_STORE_SHARED_SECRET!,
+                          password: EnvConfig.APP_STORE_SHARED_SECRET!,
                           "exclude-old-transactions": true,
                         },
                         isTest: true,
@@ -419,7 +419,7 @@ const PremiumScreen: FC = () => {
                   const validateReceipt = await RNIap.validateReceiptIos({
                     receiptBody: {
                       "receipt-data": receipt,
-                      password: Config.APP_STORE_SHARED_SECRET!,
+                      password: EnvConfig.APP_STORE_SHARED_SECRET!,
                       "exclude-old-transactions": true,
                     },
                     isTest: true,
@@ -712,7 +712,7 @@ const PremiumScreen: FC = () => {
                 const validateReceipt = await RNIap.validateReceiptIos({
                   receiptBody: {
                     "receipt-data": receipt,
-                    password: Config.APP_STORE_SHARED_SECRET!,
+                    password: EnvConfig.APP_STORE_SHARED_SECRET!,
                     "exclude-old-transactions": true,
                   },
                   isTest: true,

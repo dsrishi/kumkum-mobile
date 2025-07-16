@@ -95,7 +95,7 @@ const OTPVerificationScreen: FC = () => {
     const isSignedOut = await signOutUser();
     if (isSignedOut) {
       clear();
-      navigation.navigate(ScreenNames.LogInScreen);
+      navigation.push(ScreenNames.LogInScreen);
     } else {
       toast.show("Something went wrong!", {
         type: "danger",
@@ -205,7 +205,7 @@ const OTPVerificationScreen: FC = () => {
                     isEmailVerified: true,
                     providers: [...authorization?.providers!, "email"],
                   });
-                  navigation.navigate(ScreenNames.HomeScreen);
+                  navigation.push(ScreenNames.HomeScreen);
                 }
               } catch (emailUpdateError) {
                 console.log("Error updating email", emailUpdateError);
@@ -216,7 +216,7 @@ const OTPVerificationScreen: FC = () => {
             }
 
             if (type === VerificationEnum.forgotEmail) {
-              navigation.navigate(ScreenNames.LogInScreen);
+              navigation.push(ScreenNames.ResetPasswordScreen);
             }
           } else {
             if (type === VerificationEnum.changePhone) {
@@ -251,12 +251,12 @@ const OTPVerificationScreen: FC = () => {
                   isPhoneVerified: true,
                   providers: [...authorization?.providers!, "phone"],
                 });
-                navigation.navigate(ScreenNames.HomeScreen);
+                navigation.push(ScreenNames.HomeScreen);
               }
             }
 
             if (type === VerificationEnum.forgotPhone) {
-              navigation.navigate(ScreenNames.LogInScreen);
+              navigation.push(ScreenNames.ResetPasswordScreen);
             }
           }
         }
@@ -375,7 +375,7 @@ const OTPVerificationScreen: FC = () => {
               onPress={() =>
                 type === VerificationEnum.forgotEmail ||
                 type === VerificationEnum.forgotPhone
-                  ? navigation.navigate(ScreenNames.LogInScreen)
+                  ? navigation.push(ScreenNames.LogInScreen)
                   : navigation.goBack()
               }
             >

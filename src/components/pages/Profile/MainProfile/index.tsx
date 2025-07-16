@@ -13,9 +13,6 @@ import {
 } from "react-native";
 import React, { FC, useEffect, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
-
-import BottomNavigationBar from "../../../ui/molecules/BottomNavigationBar";
-import { BottomNavigationScreens } from "../../../../constants";
 import CircularProgressBar from "../../../ui/molecules/CircularProgressBar";
 import { Colors } from "../../../../../globalStyles";
 import IconI from "react-native-vector-icons/Ionicons";

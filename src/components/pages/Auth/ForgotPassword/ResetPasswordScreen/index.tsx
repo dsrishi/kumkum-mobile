@@ -12,6 +12,7 @@ import PasswordValidationSection from "../../../../ui/molecules/PasswordValidati
 import styles from "./styles";
 import { updatePassword } from "../../../../../services/supabase/SupabaseAuth";
 import { useNavigation } from "@react-navigation/native";
+import { useToast } from "react-native-toast-notifications";
 
 const ResetPasswordScreen: FC = () => {
   const navigation =
@@ -27,6 +28,8 @@ const ResetPasswordScreen: FC = () => {
   const [passwordFieldEmpty, setPasswordFieldEmpty] = useState<boolean>(false);
   const [confirmPasswordFieldEmpty, setConfirmPasswordFieldEmpty] =
     useState<boolean>(false);
+
+    const toast = useToast();
 
   const [passwordValidation, setPasswordValidation] = useState({
     lowercase: false,
@@ -78,11 +81,17 @@ const ResetPasswordScreen: FC = () => {
     ) {
       updatePassword(password).then((response) => {
         if (response.error) {
-          console.log("Error",response.error);
+          console.log("Error", response.error);
+          toast.show("Failed to reset password. Please try again later.", {
+            type: "danger",
+          });
         } else {
           setPasswordFieldEmpty(false);
           setConfirmPasswordFieldEmpty(false);
           navigation.navigate(ScreenNames.LogInScreen);
+          toast.show("Password reset successfully. Please log in.", {
+            type: "success",
+          });
         }
       });
     }
