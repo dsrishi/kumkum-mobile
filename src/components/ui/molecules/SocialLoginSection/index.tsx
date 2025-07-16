@@ -4,11 +4,11 @@ import {
   Text,
   TouchableOpacity,
   View,
+  ActivityIndicator
 } from "react-native";
-import React, { FC, useState } from "react";
+import React, { FC } from "react";
 import {
   signInWithApple,
-  signInWithFacebook,
   signInWithGoogle,
 } from "../../../../services/supabase/SupabaseAuth";
 
@@ -17,7 +17,6 @@ import { ScreenNames } from "../../../../navigationTypes";
 import { useToast } from "react-native-toast-notifications";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { Colors } from "../../../../../globalStyles";
-import { ActivityIndicator } from "react-native-paper";
 
 interface Props {
   isSignUp: boolean;
@@ -110,7 +109,9 @@ const SocialLoginSection: FC<Props> = ({
           }}
         >
           {isSocialLoading ? (
-            <ActivityIndicator size="small" color={Colors.primary000} />
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <ActivityIndicator size="small" color={Colors.primary000} />
+            </View>
           ) : (
             <>
               <Image
@@ -144,7 +145,7 @@ const SocialLoginSection: FC<Props> = ({
             }}
           >
             {isSocialLoading ? (
-              <ActivityIndicator size="small" color={Colors.primary000} />
+              <ActivityIndicator size="large" color={Colors.primary000} />
             ) : (
               <>
                 <Image

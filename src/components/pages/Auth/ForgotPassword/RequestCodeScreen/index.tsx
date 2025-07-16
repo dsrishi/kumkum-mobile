@@ -12,6 +12,7 @@ import DTextInput from "../../../../ui/atoms/DTextInput";
 import {
   sendPasswordResetEmail,
   sendPasswordResetPhone,
+  userProviderNotSocial,
 } from "../../../../../services/supabase/SupabaseAuth";
 import styles from "./styles";
 import { useToast } from "react-native-toast-notifications";
@@ -48,14 +49,33 @@ const RequestCodeScreen: FC = () => {
     navigation.navigate(ScreenNames.LogInScreen);
   };
 
-  const navigateToOtpScreen = (isEmail: boolean, value: string) => {
-    navigation.navigate(ScreenNames.OTPVerificationScreen, {
-      isEmail: isEmail,
-      value: value,
-      type: isEmail
-        ? VerificationEnum.forgotEmail
-        : VerificationEnum.forgotPhone,
-    });
+  const navigateToOtpScreen = async (isEmail: boolean, value: string) => {
+    if (isEmail) {
+      const { allowed } = await userProviderNotSocial(value);
+
+      if (!allowed) {
+        toast.show("This account is not registered email provider!", {
+          type: "danger",
+        });
+        return;
+      } else {
+        navigation.push(ScreenNames.OTPVerificationScreen, {
+          isEmail: isEmail,
+          value: value,
+          type: isEmail
+            ? VerificationEnum.forgotEmail
+            : VerificationEnum.forgotPhone,
+        });
+      }
+    } else {
+      navigation.push(ScreenNames.OTPVerificationScreen, {
+        isEmail: isEmail,
+        value: value,
+        type: isEmail
+          ? VerificationEnum.forgotEmail
+          : VerificationEnum.forgotPhone,
+      });
+    }
   };
 
   const inPressRequestCode = async () => {
@@ -79,7 +99,10 @@ const RequestCodeScreen: FC = () => {
           type: "danger",
         });
       } else {
-        navigateToOtpScreen(_isEmail, _isEmail ? requestingEmail : fullPhoneNumber);
+        await navigateToOtpScreen(
+          _isEmail,
+          _isEmail ? requestingEmail : fullPhoneNumber
+        );
       }
     } else {
       if (requestingEmail.length > 0) {

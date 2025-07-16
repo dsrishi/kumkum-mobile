@@ -141,17 +141,24 @@ const SignUpScreen: FC = () => {
   const navigateToSignUp = (
     screen: ScreenNames.SummaryScreen | ScreenNames.HomeScreen
   ) => {
-    if (
-      screen === ScreenNames.SummaryScreen ||
-      screen === ScreenNames.HomeScreen
-    ) {
-      if (screen === ScreenNames.SummaryScreen) {
-        navigation.navigate(screen);
-      } else {
-        navigation.navigate(screen, {
-          screen: ScreenNames.SuggestionsScreen,
-        });
+    setIsLoading(true);
+    try {
+      if (
+        screen === ScreenNames.SummaryScreen ||
+        screen === ScreenNames.HomeScreen
+      ) {
+        if (screen === ScreenNames.SummaryScreen) {
+          navigation.navigate(screen);
+        } else {
+          navigation.navigate(screen, {
+            screen: ScreenNames.SuggestionsScreen,
+          });
+        }
       }
+    } catch (error) {
+      console.error("Navigation error:", error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -289,8 +296,6 @@ const SignUpScreen: FC = () => {
 
   const {
     container,
-    gradientView,
-    innerGradientView,
     topGradientView,
     heading,
     socialLoginSection,
@@ -327,6 +332,8 @@ const SignUpScreen: FC = () => {
                 <SocialLoginSection
                   isSignUp={true}
                   navigationFunction={navigateToSignUp}
+                  isSocialLoading={isLoading}
+                  setIsSocialLoading={setIsLoading}
                 />
                 <View style={dontHaveAccountTextWrapper}>
                   <Text style={forgotPasswordText}>

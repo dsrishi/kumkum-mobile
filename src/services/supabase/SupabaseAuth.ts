@@ -9,9 +9,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import EnvConfig from "../../utils/EnvConfig";
 import { Platform } from "react-native";
-import { UserIdentity } from "@supabase/supabase-js";
 import appleAuth from "@invertase/react-native-apple-authentication";
-import { sha256 } from "react-native-sha256";
 import { supabase } from "../../api/Supabase";
 import { v4 as uuidv4 } from "uuid";
 import { ScreenNames } from "../../navigationTypes";
@@ -106,35 +104,31 @@ export const updateUserPhone = async (phone: string) => {
   return { data, error };
 };
 
-export const verifyOTPForPhoneUpdate =async (
-  phone: string,
-  token: string,
-) => {
-  const {data, error} = await supabase.auth.verifyOtp({
+export const verifyOTPForPhoneUpdate = async (phone: string, token: string) => {
+  const { data, error } = await supabase.auth.verifyOtp({
     phone: phone,
     token: token,
-    type: 'phone_change',
+    type: "phone_change",
   });
 
-  return {data, error};
-}
-
-export const updateUserEmail = async (email: string) => {
-  const { data, error } = await supabase.auth.updateUser({ email: email?.toLowerCase()?.trim() });
   return { data, error };
 };
 
-export const verifyOTPForEmailUpdate = async (
-  email: string,
-  token: string,
-) => {
-  const {data, error} = await supabase.auth.verifyOtp({
+export const updateUserEmail = async (email: string) => {
+  const { data, error } = await supabase.auth.updateUser({
+    email: email?.toLowerCase()?.trim(),
+  });
+  return { data, error };
+};
+
+export const verifyOTPForEmailUpdate = async (email: string, token: string) => {
+  const { data, error } = await supabase.auth.verifyOtp({
     email: email.trim()?.toLowerCase(),
     token: token,
-    type: 'email_change',
+    type: "email_change",
   });
-  return {data, error};
-}
+  return { data, error };
+};
 
 export const sendOTPForPhoneVerification = async (phone: string) => {
   const { data, error } = await supabase.auth.signInWithOtp({
@@ -163,21 +157,23 @@ export const verifyOTPForPhoneVerification = async (
 //Password Reset
 
 export const sendPasswordResetEmail = async (email: string) => {
-  const { data, error } = await supabase.auth.resetPasswordForEmail(email?.toLowerCase()?.trim());
-console.log("sendPasswordResetEmail", data, error);
+  const { data, error } = await supabase.auth.resetPasswordForEmail(
+    email?.toLowerCase()?.trim()
+  );
+  console.log("sendPasswordResetEmail", data, error);
   return { data, error };
 };
 
 export const sendPasswordResetPhone = async (phone: string) => {
   // Using signInWithOtp for phone-based password reset
-  const {data, error} = await supabase.auth.signInWithOtp({
+  const { data, error } = await supabase.auth.signInWithOtp({
     phone: phone,
     options: {
       shouldCreateUser: false,
     },
   });
-  return {data, error};
-}
+  return { data, error };
+};
 
 export const phoneVerifyCodeForPasswordRecover = async (
   phone: string,
@@ -305,14 +301,16 @@ const googleAuth = async (
   if (!isExist) {
     // New user
     //navigationFunction(ScreenNames.SummaryScreen);
-    await createProfileWithEmail(
-      id,
-      email!)
-    return { screen: ScreenNames.SummaryScreen, error: null , data: { id, email } };
+    await createProfileWithEmail(id, email!);
+    return {
+      screen: ScreenNames.SummaryScreen,
+      error: null,
+      data: { id, email },
+    };
   } else {
     // Existing user
     //navigationFunction(ScreenNames.SuggestionsScreen);
-    return { screen: ScreenNames.HomeScreen, error: null, data: { id, email }  };
+    return { screen: ScreenNames.HomeScreen, error: null, data: { id, email } };
   }
 };
 
@@ -322,8 +320,10 @@ export const signInWithGoogle = async (
   // navigationFunction: (
   //   screen: ScreenNames.SummaryScreen | ScreenNames.SuggestionsScreen
   // ) => void
-) => {  GoogleSignin.configure({
+) => {
+  GoogleSignin.configure({
     offlineAccess: true,
+    forceCodeForRefreshToken: true,
     webClientId: EnvConfig.WEB_CLIENT_ID,
     scopes: ["profile", "https://www.googleapis.com/auth/user.birthday.read"],
   });
@@ -367,7 +367,6 @@ export const signInWithGoogle = async (
               data: null,
             };
           } else {
-            
             const res = await googleAuth(
               data?.user?.id,
               data?.session?.access_token!,
@@ -378,29 +377,31 @@ export const signInWithGoogle = async (
               true
             );
 
-             
             return res;
           }
         } else {
-          if(isSignUp) {
-          const res = await googleAuth(
-            data?.user?.id,
-            data?.session?.access_token!,
-            data?.session?.refresh_token!,
-            userInfo?.user?.givenName,
-            userInfo?.user?.familyName,
-            data?.user?.email,
-            false
-          );
-          
-          return res;
-        }else{
-          return {
-            screen: null,
-            error: { message: "Account not found. Please sign up to create an account." },
-            data: null,
-          };
-        }
+          if (isSignUp) {
+            const res = await googleAuth(
+              data?.user?.id,
+              data?.session?.access_token!,
+              data?.session?.refresh_token!,
+              userInfo?.user?.givenName,
+              userInfo?.user?.familyName,
+              data?.user?.email,
+              false
+            );
+
+            return res;
+          } else {
+            return {
+              screen: null,
+              error: {
+                message:
+                  "Account not found. Please sign up to create an account.",
+              },
+              data: null,
+            };
+          }
         }
       }
     } else {
@@ -445,14 +446,16 @@ const iosAuth = async (
   if (!isExist) {
     // New user
     //navigationFunction(ScreenNames.SummaryScreen);
-    await createProfileWithEmail(
-      id,
-      email!)
-    return { screen: ScreenNames.SummaryScreen, error: null ,data :{ id, email } };
+    await createProfileWithEmail(id, email!);
+    return {
+      screen: ScreenNames.SummaryScreen,
+      error: null,
+      data: { id, email },
+    };
   } else {
     // Existing user
     //navigationFunction(ScreenNames.SuggestionsScreen);
-    return { screen: ScreenNames.HomeScreen, error: null, data :{ id, email } };
+    return { screen: ScreenNames.HomeScreen, error: null, data: { id, email } };
   }
 };
 
@@ -517,7 +520,6 @@ export const signInWithApple = async (isSignUp: boolean) =>
                 data: null,
               };
             } else {
-             
               const res = await iosAuth(
                 data?.user?.id,
                 data?.session?.access_token!,
@@ -529,33 +531,34 @@ export const signInWithApple = async (isSignUp: boolean) =>
                 data?.user?.email!,
                 true
               );
-              
+
               return res;
             }
           } else {
-            if(isSignUp) {
-              
-            const res = await iosAuth(
-              data?.user?.id,
-              data?.session?.access_token!,
-              data?.session?.refresh_token!,
-              {
-                givenName: fullName?.givenName || null,
-                familyName: fullName?.familyName || null,
-              },
-              data?.user?.email!,
-              false
-            );
-           
-            return res;
-          }
-          else{
-            return {
-              screen: null,
-              error: { message: "Account not found. Please sign up to create an account." },
-              data: null,
-            };
-          }
+            if (isSignUp) {
+              const res = await iosAuth(
+                data?.user?.id,
+                data?.session?.access_token!,
+                data?.session?.refresh_token!,
+                {
+                  givenName: fullName?.givenName || null,
+                  familyName: fullName?.familyName || null,
+                },
+                data?.user?.email!,
+                false
+              );
+
+              return res;
+            } else {
+              return {
+                screen: null,
+                error: {
+                  message:
+                    "Account not found. Please sign up to create an account.",
+                },
+                data: null,
+              };
+            }
           }
         }
       }
@@ -685,14 +688,84 @@ export const signInWithFacebook = async (isSignUp: boolean) =>
     }
   };
 
+export const getAllUserProviders = async (): Promise<string[]> => {
+  try {
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error || !user) {
+      console.error("Error fetching user:", error);
+      return [];
+    }
+
+    const providers: string[] = [];
+
+    // Extract providers from identities array
+    if (user.identities && user.identities.length > 0) {
+      user.identities.forEach((identity) => {
+        if (identity.provider && !providers.includes(identity.provider)) {
+          providers.push(identity.provider);
+        }
+      });
+    }
+
+    // Check app_metadata.providers as well
+    if (
+      user.app_metadata?.providers &&
+      Array.isArray(user.app_metadata.providers)
+    ) {
+      user.app_metadata.providers.forEach((provider: string) => {
+        if (!providers.includes(provider)) {
+          providers.push(provider);
+        }
+      });
+    }
+
+    return providers;
+  } catch (error) {
+    console.error("Error getting user providers:", error);
+    return [];
+  }
+};
 //Logout
 export const signOutUser = async () => {
+  // Get the current user and their providers
+  const providers = await getAllUserProviders();
+  const isGoogleProvider = providers.includes("google");
+  const isAppleProvider = providers.includes("apple");
+
+  // Google sign out
+  if (isGoogleProvider) {
+    try {
+      await GoogleSignin.signOut();
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // Apple sign out (no real signOut, but revoke credentials if possible)
+  if (isAppleProvider) {
+    try {
+      if (typeof appleAuth !== "undefined" && appleAuth.performRequest) {
+        // Optionally revoke credentials if needed (no-op for most apps)
+        await appleAuth.performRequest({
+          requestedOperation: appleAuth.Operation.LOGOUT,
+        });
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
   const { error } = await supabase.auth.signOut();
 
   if (!error) {
     await AsyncStorage.removeItem("user_token");
     await AsyncStorage.removeItem("access_token");
     await AsyncStorage.removeItem("refresh_token");
+    await AsyncStorage.clear();
 
     return true;
   }
@@ -737,11 +810,11 @@ const returnIdentity = (
   };
 };
 
-export const getAuthorization = async () : Promise<Authorization | null> => {
-  const {data, error} = await supabase.auth.getUser();
+export const getAuthorization = async (): Promise<Authorization | null> => {
+  const { data, error } = await supabase.auth.getUser();
 
   if (error) {
-    console.error('Error fetching user:', error);
+    console.error("Error fetching user:", error);
     return null;
   }
 
@@ -752,26 +825,26 @@ export const getAuthorization = async () : Promise<Authorization | null> => {
 
   const providers: string[] = [];
 
-    // Extract providers from identities array
-    if (user.identities && user.identities.length > 0) {
-      user.identities.forEach(identity => {
-        if (identity.provider && !providers.includes(identity.provider)) {
-          providers.push(identity.provider);
-        }
-      });
-    }
+  // Extract providers from identities array
+  if (user.identities && user.identities.length > 0) {
+    user.identities.forEach((identity) => {
+      if (identity.provider && !providers.includes(identity.provider)) {
+        providers.push(identity.provider);
+      }
+    });
+  }
 
-    // Check app_metadata.providers as well
-    if (
-      user.app_metadata?.providers &&
-      Array.isArray(user.app_metadata.providers)
-    ) {
-      user.app_metadata.providers.forEach((provider: string) => {
-        if (!providers.includes(provider)) {
-          providers.push(provider);
-        }
-      });
-    }
+  // Check app_metadata.providers as well
+  if (
+    user.app_metadata?.providers &&
+    Array.isArray(user.app_metadata.providers)
+  ) {
+    user.app_metadata.providers.forEach((provider: string) => {
+      if (!providers.includes(provider)) {
+        providers.push(provider);
+      }
+    });
+  }
 
   const primaryProvider = await getPrimaryProvider();
 
@@ -782,45 +855,44 @@ export const getAuthorization = async () : Promise<Authorization | null> => {
     isEmailVerified: isEmailVerified,
     primaryProvider: primaryProvider.provider!,
     providers: providers,
-  }
-
-}
+  };
+};
 
 export const getPhoneNumberUpdateVerifiedOrNot = async () => {
-  const {data, error} = await supabase.auth.getUser();
+  const { data, error } = await supabase.auth.getUser();
   if (error) {
-    console.error('Error fetching user:', error);
+    console.error("Error fetching user:", error);
     return false;
   }
 
   // Check if the phone number is verified
   const isPhoneVerified = data?.user?.phone_confirmed_at ? true : false;
   return isPhoneVerified;
-}
+};
 
-export const getEmailUpdateVerifiedOrNot = async() =>{
-  const {data, error} = await supabase.auth.getUser();
+export const getEmailUpdateVerifiedOrNot = async () => {
+  const { data, error } = await supabase.auth.getUser();
   if (error) {
-    console.error('Error fetching user:', error);
+    console.error("Error fetching user:", error);
     return false;
   }
 
   // Check if the email is verified
   const isEmailVerified = data?.user?.email_confirmed_at ? true : false;
   return isEmailVerified;
-}
+};
 
 export const getAllAuthProvidersByUser = async () => {
   try {
     const {
-      data: {user},
+      data: { user },
       error: providerError,
     } = await supabase.auth.getUser();
 
     if (providerError || !user) {
       return {
         success: !user && providerError?.message ? true : false,
-        message: providerError?.message || 'User not found',
+        message: providerError?.message || "User not found",
         data: [],
       };
     }
@@ -829,7 +901,7 @@ export const getAllAuthProvidersByUser = async () => {
 
     // Extract providers from identities array
     if (user.identities && user.identities.length > 0) {
-      user.identities.forEach(identity => {
+      user.identities.forEach((identity) => {
         if (identity.provider && !providers.includes(identity.provider)) {
           providers.push(identity.provider);
         }
@@ -850,13 +922,13 @@ export const getAllAuthProvidersByUser = async () => {
 
     return {
       success: true,
-      message: 'Auth providers retrieved successfully',
+      message: "Auth providers retrieved successfully",
       data: providers,
     };
   } catch (error: any) {
     return {
       success: false,
-      message: error.message || 'Failed to get auth providers',
+      message: error.message || "Failed to get auth providers",
       data: [],
     };
   }
@@ -1056,4 +1128,39 @@ export const deleteAccount = async () => {
     success: true,
     message: "User soft deleted successfully",
   };
+};
+
+export const userProviderNotSocial = async (email: string) => {
+  const { data: profileData, error: profileError } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("email", email?.trim()?.toLowerCase());
+
+  if (profileError) {
+    return { allowed: false, error: profileError };
+  }
+
+  if (profileData && profileData.length > 0 && profileData[0]?.id) {
+    const providers = await getAuthProviderByUser(profileData[0]?.id);
+
+    // Only allow if provider is strictly "email" or "phone"
+    const allowed =
+      providers === "email" ||
+      providers === "phone" ||
+      (Array.isArray(providers) &&
+        (providers.includes("email") || providers.includes("phone"))) &&
+      !(
+        (Array.isArray(providers) &&
+          (providers.includes("google") ||
+            providers.includes("apple") ||
+            providers.includes("facebook"))) ||
+        providers === "google" ||
+        providers === "apple" ||
+        providers === "facebook"
+      );
+
+    return { allowed, error: null };
+  }
+
+  return { allowed: false, error: null };
 };

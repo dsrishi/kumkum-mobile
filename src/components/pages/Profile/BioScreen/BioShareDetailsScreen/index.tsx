@@ -5,28 +5,20 @@ import {
 import { FC, useEffect, useState } from "react";
 import {
   BackHandler,
-  Image,
   ImageBackground,
-  Platform,
   ScrollView,
   Text,
-  TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
 import {
   getProfilePercentage,
-  getUploadedPictures,
   updateSignUp,
 } from "../../../../../services/ProfileServices/ProfileService";
 
 import { Colors } from "../../../../../../globalStyles";
 import DButton from "../../../../ui/atoms/DButton";
 import IconE from "react-native-vector-icons/Entypo";
-import IconF from "react-native-vector-icons/Feather";
 import { ProfilePictureType, Screens } from "../../../../../dataTypes";
-import ProfileProgressBarSection from "../../../../ui/molecules/ProfileProgressBarSection";
-import ProfileSuccessModal from "../../../../ui/organisms/ProfileSuccessModal";
 import styles from "./styles";
 import { useNavigation } from "@react-navigation/native";
 
@@ -57,23 +49,6 @@ const BioShareDetailsScreen: FC = () => {
     return () => backHandler.remove();
   }, []);
 
-  const [visibleSuccessModal, setVisibleSuccessModal] = useState(false);
-  const [profilePercentage, setProfilePercentage] = useState<number>(0);
-  const [uploadPictures, setUploadPictures] = useState<ProfilePictureType[]>(
-    []
-  );
-
-  const getProfilePercentageData = async () => {
-    await getProfilePercentage().then((res) => {
-      if (res.error) {
-        console.log("Error in getting profile percentage", res.error);
-      } else {
-        if (res.data) {
-          setProfilePercentage(res.data[0].profilePercentage || 0);
-        }
-      }
-    });
-  };
 
   const navigateToConfirmBioScreen = async () => {
     await updateSignUp(Screens.ConfirmBioScreen);
@@ -84,40 +59,10 @@ const BioShareDetailsScreen: FC = () => {
     navigateToConfirmBioScreen();
   };
 
-  const hideSuccessModal = () => {
-    setVisibleSuccessModal(false);
-  };
-
-  // const navigateToMainProfile = () => {
-  //   navigation.navigate(ScreenNames.MainProfileScreen);
-  // };
-
-  // const fetchUploadPictures = async () => {
-  //   await getUploadedPictures().then((res) => {
-  //     if (res.error) {
-  //       console.log("Error", res.error);
-  //     } else {
-  //       setUploadPictures(res.data || []);
-  //     }
-  //   });
-  // };
-
-  // useEffect(() => {
-  //   fetchUploadPictures();
-  //   getProfilePercentageData();
-  // }, []);
-
   const {
     container,
-    gradientView,
-    innerGradientView,
-    topGradientView,
     headingWrapper,
     heading,
-    navigationWrapper,
-    navigationText,
-    iconView,
-    skipText,
     infoText,
     bulletedInfoText,
   } = styles();

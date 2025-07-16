@@ -2,7 +2,7 @@ import {
   AuthStackScreenProps,
   ScreenNames,
 } from "../../../../../navigationTypes";
-import { FC, useCallback, useEffect, useState } from "react";
+import { FC, useCallback, useState } from "react";
 import {
   BackHandler,
   Image,
@@ -31,7 +31,6 @@ import {
   updateBio,
   updateSignUp,
 } from "../../../../../services/ProfileServices/ProfileService";
-import { updateProfilePercentage } from "../../../../../helpers/Utils/Utils";
 import useGqlQuery from "../../../../../graphQl/useGqlQuery";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { ProfilePictureType, Screens } from "../../../../../dataTypes";
@@ -92,7 +91,7 @@ const ConfirmBioScreen: FC = () => {
     try {
       setVisibleSuccessModal(false);
       handleFetchUserData();
-      navigation.push(ScreenNames.MainProfileScreen);
+      navigation.push(ScreenNames.SuggestionsScreen);
     } catch (e) {
       console.log("Navigation Error", e);
     }
