@@ -50,32 +50,13 @@ const RequestCodeScreen: FC = () => {
   };
 
   const navigateToOtpScreen = async (isEmail: boolean, value: string) => {
-    if (isEmail) {
-      const { allowed } = await userProviderNotSocial(value);
-
-      if (!allowed) {
-        toast.show("This account is not registered email provider!", {
-          type: "danger",
-        });
-        return;
-      } else {
-        navigation.push(ScreenNames.OTPVerificationScreen, {
-          isEmail: isEmail,
-          value: value,
-          type: isEmail
-            ? VerificationEnum.forgotEmail
-            : VerificationEnum.forgotPhone,
-        });
-      }
-    } else {
-      navigation.push(ScreenNames.OTPVerificationScreen, {
-        isEmail: isEmail,
-        value: value,
-        type: isEmail
-          ? VerificationEnum.forgotEmail
-          : VerificationEnum.forgotPhone,
-      });
-    }
+    navigation.push(ScreenNames.OTPVerificationScreen, {
+      isEmail: isEmail,
+      value: value,
+      type: isEmail
+        ? VerificationEnum.forgotEmail
+        : VerificationEnum.forgotPhone,
+    });
   };
 
   const inPressRequestCode = async () => {
@@ -84,6 +65,17 @@ const RequestCodeScreen: FC = () => {
     if (res) {
       setIsEmailFieldEmpty(false);
       const _isEmail = isEmail(requestingEmail);
+
+      if (_isEmail) {
+        const { allowed } = await userProviderNotSocial(requestingEmail);
+
+        if (!allowed) {
+          toast.show("This account is not registered with email provider!", {
+            type: "danger",
+          });
+          return;
+        }
+      }
 
       const countryCode = "+94";
       const phoneNumber = handlePhoneNumberforSignUp(requestingEmail);
@@ -95,9 +87,12 @@ const RequestCodeScreen: FC = () => {
 
       if (apiCall?.error) {
         console.log("forgot password error", apiCall.error);
-        toast.show(apiCall.error.message, {
-          type: "danger",
-        });
+        toast.show(
+          `User is not registered with this ${_isEmail ? "email" : "phone number"}`,
+          {
+            type: "danger",
+          }
+        );
       } else {
         await navigateToOtpScreen(
           _isEmail,
