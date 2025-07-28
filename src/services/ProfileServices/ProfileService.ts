@@ -1479,3 +1479,43 @@ export const checkAllNotificationsRead = async () => {
   // If there are no unread notifications (data is empty), all are read
   return !data || data.length === 0 ? true : false;
 };
+
+
+export const updateSwipeLimit = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+
+  // Fetch current swipeLimit
+  const { data: currentSettings, error: fetchError } = await supabase
+    .from("profiles")
+    .select("swipeLimit")
+    .eq("id", getUserToken)
+    .single();
+
+  if (fetchError) {
+    return { data: null, error: fetchError };
+  }
+
+  const currentLimit = currentSettings?.swipeLimit ?? 0;
+  const newLimit = currentLimit + 1;
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ swipeLimit: newLimit })
+    .eq("id", getUserToken)
+    .select();
+
+  return { data, error };
+};
+
+
+export const getSwipeLimit = async () => {
+  const getUserToken = await AsyncStorage.getItem("user_token");
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("swipeLimit")
+    .eq("id", getUserToken)
+    .single();
+
+  return { data, error };
+};
