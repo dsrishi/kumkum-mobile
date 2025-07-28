@@ -330,6 +330,9 @@ export const signInWithGoogle = async (
 
   try {
     await GoogleSignin.hasPlayServices();
+
+    await GoogleSignin.signOut();
+
     const userInfo = await GoogleSignin.signIn();
     if (userInfo.idToken) {
       const { data, error } = await supabase.auth.signInWithIdToken({

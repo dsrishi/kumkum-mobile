@@ -1,7 +1,4 @@
-import {
-  AuthStackScreenProps,
-  ScreenNames,
-} from "../../../../navigationTypes";
+import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
 import {
   Dimensions,
   ImageBackground,
@@ -39,9 +36,7 @@ const EditProfileScreen: FC = () => {
     >();
 
   const route =
-    useRoute<
-      AuthStackScreenProps<ScreenNames.EditProfileScreen>["route"]
-    >();
+    useRoute<AuthStackScreenProps<ScreenNames.EditProfileScreen>["route"]>();
 
   const [profilePreviewVisible, setProfilePreviewVisible] =
     useState<boolean>(false);
@@ -64,7 +59,7 @@ const EditProfileScreen: FC = () => {
     if (result) {
       setQutionsAndAnswers(result);
     }
-  }
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -79,7 +74,6 @@ const EditProfileScreen: FC = () => {
   const {
     container,
     topGradientView,
-    headingWrapper,
     heading,
     navigationWrapper,
     navigationText,
@@ -92,6 +86,7 @@ const EditProfileScreen: FC = () => {
     progressBar,
     progressTextContainer,
     redDivider,
+    headerRedDivider
   } = styles(progressBarWidth, progressPadding);
 
   const { height } = Dimensions.get("screen");
@@ -136,22 +131,26 @@ const EditProfileScreen: FC = () => {
         <View
           style={{
             flex: height > 800 ? 2 : 3,
+            justifyContent: "space-between"
           }}
         >
-          <Text style={heading}>Edit Profile</Text>
-          <Text style={subheading}>Profile Completion</Text>
-          <View style={{ paddingTop: 20 }}>
-            <ProgressBar
-              progress={progress / 100}
-              style={progressBar}
-              fillStyle={{ borderRadius: 4 }}
-              color={Colors.primary000}
-            />
-            <View style={progressTextContainer}>
-              <Text style={progressText}>{progress}%</Text>
+          <View>
+            <Text style={heading}>Edit Profile</Text>
+            <Text style={subheading}>Profile Completion</Text>
+            <View style={{ paddingTop: 20 }}>
+              <ProgressBar
+                progress={progress / 100}
+                style={progressBar}
+                fillStyle={{ borderRadius: 4 }}
+                color={Colors.primary000}
+              />
+              <View style={progressTextContainer}>
+                <Text style={progressText}>{progress}%</Text>
+              </View>
             </View>
           </View>
-          <View style={redDivider}></View>
+
+          <View style={headerRedDivider}></View>
         </View>
         <View style={{ flex: 8 }}>
           <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>

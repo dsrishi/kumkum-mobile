@@ -1,11 +1,9 @@
 import {
   ActivityIndicator,
   BackHandler,
-  Image,
   ImageBackground,
   ScrollView,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import {
@@ -15,12 +13,10 @@ import {
 import { FC, useEffect, useState } from "react";
 import {
   QuestionType,
-  QuickPickSelectionType,
   Screens,
 } from "../../../../dataTypes";
 import {
   addOrUpdateQuickPicksAndFavorites,
-  addQuickPicksAndFavorites,
   alreadyAddedQuickPicks,
   getQuickPicsAnswers,
   getQuickPicsQuestions,
@@ -30,15 +26,11 @@ import {
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
-import IconF from "react-native-vector-icons/Feather";
-import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import QuestionSection from "../../../ui/molecules/QuestionSection";
 import styles from "./styles";
-import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
 import { useNavigation } from "@react-navigation/native";
 import { useGlobalContext } from "../../../../context/globalStore";
 import { Alert } from "react-native";
-import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const QuickPicksScreen: FC = () => {
   const { setSkipStep, skipStep } = useGlobalContext();
@@ -249,15 +241,9 @@ const QuickPicksScreen: FC = () => {
 
   const {
     container,
-    gradientView,
-    innerGradientView,
-    topGradientView,
     headingWrapper,
     heading,
     subHeading,
-    navigationWrapper,
-    navigationText,
-    iconView,
   } = styles();
   return (
     <ImageBackground

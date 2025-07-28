@@ -21,7 +21,9 @@ import React, { FC, useCallback, useEffect, useRef, useState } from "react";
 import {
   getCurrentScreen,
   getFilteredValues,
+  getSwipeLimit,
   updateFcmToken,
+  updateSwipeLimit,
 } from "../../../services/ProfileServices/ProfileService";
 import {
   fetchLocation,
@@ -45,6 +47,8 @@ const SuggestionsScreen: FC = () => {
     useNavigation<
       AuthStackScreenProps<ScreenNames.SuggestionsScreen>["navigation"]
     >();
+
+  const SWIPE_LIMIT = 5; // Limit for non-premium users
 
   const toast = useToast();
   const { clear, profileData } = useGlobalContext();
@@ -110,7 +114,9 @@ const SuggestionsScreen: FC = () => {
     filterEducation: null,
     filterCareer: null,
   });
-  const [limitedProfiles, setLimitedProfiles] = useState<MatchProfileDataType[]>([]);
+  const [limitedProfiles, setLimitedProfiles] = useState<
+    MatchProfileDataType[]
+  >([]);
 
   const navigateToMatchScreen = (partnerId: string, percentage: number) => {
     navigation.navigate(ScreenNames.MatchScreen, {
@@ -127,20 +133,18 @@ const SuggestionsScreen: FC = () => {
         return;
       }
 
-      if(location?.coords?.latitude && location?.coords?.longitude) {
+      if (location?.coords?.latitude && location?.coords?.longitude) {
         const address = await getAddressFromCoordinates(
           location.coords.latitude,
           location.coords.longitude
         );
-  
+
         if (address) {
           setFilterLocation(address);
         } else {
           console.error("Error fetching address from coordinates");
         }
       }
-
-     
     } catch (error) {
       console.error("Error fetching location:", error);
     }
@@ -233,9 +237,24 @@ const SuggestionsScreen: FC = () => {
     }
   };
 
+  const initialSwipeCount = async () => {
+     const { data, error } = await getSwipeLimit();
+    if (error) {
+      console.error("Error fetching swipe limit:", error);
+      return;
+    }
+
+    if (data) {
+      setSwipeCount(data?.swipeLimit ? data.swipeLimit : 0);
+    } else {
+      setSwipeCount(0);
+    }
+  };
+
   useFocusEffect(
     useCallback(() => {
       //subscribe();
+      initialSwipeCount();
       currentIndex.current = 0;
       updateFcmToken();
       signUpContinue();
@@ -275,13 +294,15 @@ const SuggestionsScreen: FC = () => {
     if (MatchProfileResponseType?.matchProfile?.data) {
       // Check if user has premium
       const hasPremium = profileData?.premium === true;
-      
+
       // If user has premium, show all profiles, otherwise limit to 5
       if (hasPremium) {
         setLimitedProfiles(MatchProfileResponseType.matchProfile.data);
       } else {
         // Limit to 5 profiles for non-premium users
-        setLimitedProfiles(MatchProfileResponseType.matchProfile.data.slice(0, 5));
+        setLimitedProfiles(
+          MatchProfileResponseType.matchProfile.data.slice(0, SWIPE_LIMIT)
+        );
       }
     }
   }, [MatchProfileResponseType?.matchProfile?.data, profileData?.premium]);
@@ -315,10 +336,7 @@ const SuggestionsScreen: FC = () => {
       // if (error && !MatchProfileResponseType) {
       //   navigation.navigate(ScreenNames.LogInScreen);
       // }
-      if (
-        freeSwipeLimitModalVisible ||
-        swipeCount > limitedProfiles.length
-      ) {
+      if (freeSwipeLimitModalVisible || swipeCount > limitedProfiles.length) {
         setFreeSwipeLimitModalVisible(true);
       }
       if (
@@ -341,14 +359,13 @@ const SuggestionsScreen: FC = () => {
   useEffect(() => {
     //profile percentage issue check
     if (limitedProfiles && limitedProfiles.length > 0) {
-      setCurrentProfileDetails(
-        limitedProfiles[currentIndex.current]
-      );
+      setCurrentProfileDetails(limitedProfiles[currentIndex.current]);
     }
   }, [JSON.stringify(limitedProfiles)]);
 
   const handleSwipe = async (index: number) => {
     setSwipeCount(swipeCount + 1);
+    await updateSwipeLimit();
     if (swipeCount > limitedProfiles?.length) {
       setFreeSwipeLimitModalVisible(true);
       return;
@@ -366,9 +383,7 @@ const SuggestionsScreen: FC = () => {
       // nextItemIndex.current = index + 1;
 
       // Update current profile details
-      setCurrentProfileDetails(
-        limitedProfiles[nextIndex]
-      );
+      setCurrentProfileDetails(limitedProfiles[nextIndex]);
 
       // Scroll to next index with animation
       await new Promise((resolve) => {
@@ -493,16 +508,12 @@ const SuggestionsScreen: FC = () => {
   };
 
   const fetchGirlAndBoyDetails = () => {
-    if (
-      !profileData ||
-      !profileData?.id ||
-      !currentProfileDetails?.profile
-    ) {
+    if (!profileData || !profileData?.id || !currentProfileDetails?.profile) {
       return { boyDetails: undefined, girlDetails: undefined };
     }
 
     const boyDetails: HoroscopePersonDetailsType = {
-      latitude: "" ,
+      latitude: "",
       longitude: "",
       birthDateTime: "",
       birthPlace: "",
@@ -518,18 +529,25 @@ const SuggestionsScreen: FC = () => {
     const matchingGender = currentProfileDetails?.profile.gender;
 
     // Set boyDetails with safe string conversions
-    boyDetails.latitude = profileData?.latitude ? profileData.latitude.toString() : "";
-    boyDetails.longitude = profileData?.longitude ? profileData.longitude.toString() : "";
+    boyDetails.latitude = profileData?.latitude
+      ? profileData.latitude.toString()
+      : "";
+    boyDetails.longitude = profileData?.longitude
+      ? profileData.longitude.toString()
+      : "";
     boyDetails.birthDateTime = profileData.dateOfBirth || "";
     boyDetails.birthPlace = profileData.birthPlace || "";
     boyDetails.gender = profileData.gender || "";
 
     // Set girlDetails with safe string conversions
-    girlDetails.latitude = currentProfileDetails?.profile.latitude ? 
-      currentProfileDetails.profile.latitude.toString() : "";
-    girlDetails.longitude = currentProfileDetails?.profile.longitude ? 
-      currentProfileDetails.profile.longitude.toString() : "";
-    girlDetails.birthDateTime = currentProfileDetails?.profile.dateOfBirth || "";
+    girlDetails.latitude = currentProfileDetails?.profile.latitude
+      ? currentProfileDetails.profile.latitude.toString()
+      : "";
+    girlDetails.longitude = currentProfileDetails?.profile.longitude
+      ? currentProfileDetails.profile.longitude.toString()
+      : "";
+    girlDetails.birthDateTime =
+      currentProfileDetails?.profile.dateOfBirth || "";
     girlDetails.birthPlace = currentProfileDetails?.profile.birthPlace || "";
     girlDetails.gender = currentProfileDetails?.profile.gender || "";
 
@@ -546,16 +564,16 @@ const SuggestionsScreen: FC = () => {
 
   const navigateToProfileDetails = (profileImages: ProfilePictureType[]) => {
     const { boyDetails, girlDetails } = fetchGirlAndBoyDetails();
-    
+
     // Make sure all required values are properly defined and not null
     if (
-      boyDetails && 
-      girlDetails && 
+      boyDetails &&
+      girlDetails &&
       currentProfileDetails?.profile?.id &&
-      typeof boyDetails.latitude === 'string' && 
-      typeof boyDetails.longitude === 'string' &&
-      typeof girlDetails.latitude === 'string' && 
-      typeof girlDetails.longitude === 'string'
+      typeof boyDetails.latitude === "string" &&
+      typeof boyDetails.longitude === "string" &&
+      typeof girlDetails.latitude === "string" &&
+      typeof girlDetails.longitude === "string"
     ) {
       navigation.navigate(ScreenNames.ProfileDetailsScreen, {
         profileImages: profileImages,
@@ -565,8 +583,8 @@ const SuggestionsScreen: FC = () => {
       });
     } else {
       // Show a toast or handle the case where some data is missing
-      toast.show('Unable to view profile details', {
-        type: 'danger',
+      toast.show("Unable to view profile details", {
+        type: "danger",
         duration: 3000,
       });
     }
@@ -706,16 +724,18 @@ const SuggestionsScreen: FC = () => {
                     title={"We are Sorry!"}
                     descriptionText={
                       profileData?.profilePercentage! > 70
-                        ? (profileData?.premium 
-                           ? `No profiles match your current filters. Try expanding your search criteria.`
-                           : `You've reached your limit of 5 profiles. Upgrade to Premium for unlimited profiles.`)
+                        ? profileData?.premium
+                          ? `No profiles match your current filters. Try expanding your search criteria.`
+                          : `You've reached your limit of 5 profiles. Upgrade to Premium for unlimited profiles.`
                         : `No profiles match your current filters. Update your percentage for better suggestions`
                     }
                     buttonTitle={"Got it"}
                     hideModal={() => {}}
                     onPressButton={
                       profileData?.profilePercentage! > 70
-                        ? (profileData?.premium ? onClickFilters : navigateToPremiumScreen)
+                        ? profileData?.premium
+                          ? onClickFilters
+                          : navigateToPremiumScreen
                         : onClickMainProfile
                     }
                   />
@@ -734,9 +754,9 @@ const SuggestionsScreen: FC = () => {
             onPressButton={navigateToPremiumScreen}
             title={"You've reached your Profile view limit for today."}
             descriptionValue={
-              profileData?.premium 
-              ? "Check back tomorrow for new profiles." 
-              : "Check back tomorrow, or upgrade to Premium for more profiles."
+              profileData?.premium
+                ? "Check back tomorrow for new profiles."
+                : "Check back tomorrow, or upgrade to Premium for more profiles."
             }
             buttonTitle={"Upgrade to Premium"}
             skipTextEnabled={true}

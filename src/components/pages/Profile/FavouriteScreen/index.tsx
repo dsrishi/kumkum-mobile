@@ -1,11 +1,9 @@
 import {
   ActivityIndicator,
   Alert,
-  Image,
   ImageBackground,
   ScrollView,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import {
@@ -21,7 +19,6 @@ import {
 
 import { Colors } from "../../../../../globalStyles";
 import DButton from "../../../ui/atoms/DButton";
-import IconF from "react-native-vector-icons/Feather";
 import ProfileProgressBarSection from "../../../ui/molecules/ProfileProgressBarSection";
 import QuestionSection from "../../../ui/molecules/QuestionSection";
 import { QuestionType, Screens } from "../../../../dataTypes";
@@ -33,8 +30,6 @@ import {
   updateSignUp,
 } from "../../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
-import { updateProfilePercentage } from "../../../../helpers/Utils/Utils";
-import { profilePercentage } from "../../../../utils/profilePercentage";
 
 const FavouriteScreen: FC = () => {
   const navigation =
@@ -258,15 +253,9 @@ const FavouriteScreen: FC = () => {
 
   const {
     container,
-    gradientView,
-    innerGradientView,
-    topGradientView,
     headingWrapper,
     heading,
     subHeading,
-    navigationWrapper,
-    navigationText,
-    iconView,
   } = styles();
   return (
     <ImageBackground

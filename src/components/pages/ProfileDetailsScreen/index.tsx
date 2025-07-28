@@ -4,7 +4,6 @@ import {
 } from "../../../navigationTypes";
 import {
   Dimensions,
-  Image,
   ImageBackground,
   Platform,
   ScrollView,
@@ -12,27 +11,22 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { FC, useCallback, useEffect, useMemo, useState } from "react";
+import { FC, useState } from "react";
 import {
   HoroscopePersonDetailsType,
-  MainProfileType,
   MatchProfileDataType,
   ProfilePictureType,
   ReportEnum,
 } from "../../../dataTypes";
 import {
-  useFocusEffect,
   useNavigation,
   useRoute,
 } from "@react-navigation/native";
 
-import BottomNavigationBar from "../../ui/molecules/BottomNavigationBar";
-import { BottomNavigationScreens, InteractionType } from "../../../constants";
 import {
   Colors,
   FontFamily,
   FontSize,
-  LineHeight,
 } from "../../../../globalStyles";
 import IconF from "react-native-vector-icons/Feather";
 import IconO from "react-native-vector-icons/Octicons";
@@ -40,13 +34,9 @@ import ProfileDetailsSection from "../../ui/molecules/ProfileDetailsSection";
 import ProfileImageCarousel from "../../ui/molecules/ProfileImageCarosel";
 import {
   addBlockReason,
-  getProfilePictureById,
-  updateBlockReasonByUserId,
 } from "../../../services/ProfileServices/ProfileService";
 import styles from "./styles";
 import WarningModal from "../../ui/organisms/WarningModal";
-import useGqlMutation from "../../../graphQl/useGqlMutations";
-import { CREATE_INTERACTION } from "../../../graphQl/MatchQueries/createInteraction";
 import { useToast } from "react-native-toast-notifications";
 import DTextInput from "../../ui/atoms/DTextInput";
 import { RadioButton } from "react-native-paper";
@@ -81,21 +71,6 @@ const ProfileDetailsScreen: FC = () => {
 
   const [checked, setChecked] = useState("");
 
-  // useFocusEffect(
-  //   useCallback(() => {
-  //     const fetchUploadPictures = async () => {
-  //       await getProfilePictureById(profileData.profile.id).then((res) => {
-  //         if (res.error) {
-  //           console.log("Error", res.error);
-  //         } else {
-  //           setUploadPictures(res?.data || []);
-  //         }
-  //       });
-  //     };
-
-  //     fetchUploadPictures();
-  //   }, [])
-  // );
 
   const reasonInputText = (
     <View
@@ -285,8 +260,6 @@ const ProfileDetailsScreen: FC = () => {
     }
   };
 
-  const width = Dimensions.get("window").width;
-
   const navigateToProfileHoroscopeScreen = () => {
     try {
       navigation.navigate(ScreenNames.ProfileHoroscopeScreen, {
@@ -307,16 +280,11 @@ const ProfileDetailsScreen: FC = () => {
 
   const {
     container,
-    gradientView,
-    innerGradientView,
-    topGradientView,
     navigationWrapper,
     iconView,
-    navigationText,
     carouselContainer,
     imageContentContainer,
     contentTitleText,
-    subContentText,
     percentageWrapper,
     percentageText,
     descriptionWrapper,

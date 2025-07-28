@@ -5,7 +5,6 @@ import React, { FC, useState } from "react";
 import { Colors } from "../../../../globalStyles";
 import DButton from "../../ui/atoms/DButton";
 import DTextInput from "../../ui/atoms/DTextInput";
-import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import styles from "./styles";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useToast } from "react-native-toast-notifications";

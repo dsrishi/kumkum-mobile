@@ -31,6 +31,7 @@ interface Styles {
   progressTextContainer: ViewStyle;
   redDivider: ViewStyle;
   whiteDivider: ViewStyle;
+  headerRedDivider: ViewStyle;
 }
 
 export default (progressBarWidth: number, progressPadding: number): Styles =>
@@ -135,7 +136,11 @@ export default (progressBarWidth: number, progressPadding: number): Styles =>
       alignItems: "center",
     },
     redDivider: {
-      paddingTop: Platform.OS === "ios" ? 20 : 40,
+      paddingTop: Platform.OS === "ios" ? 20 : 20,
+      borderBottomWidth: 1,
+      borderBottomColor: Colors.primary000,
+    },
+    headerRedDivider: {
       borderBottomWidth: 1,
       borderBottomColor: Colors.primary000,
     },

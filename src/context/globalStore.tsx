@@ -62,9 +62,7 @@ interface GlobalContextType {
   setAuthorization: React.Dispatch<
     React.SetStateAction<Authorization | undefined>
   >;
-  setQutionsAndAnswers: React.Dispatch<
-    React.SetStateAction<Question[]>
-  >;
+  setQutionsAndAnswers: React.Dispatch<React.SetStateAction<Question[]>>;
   qutionsAndAnswers: Question[];
 }
 
@@ -93,8 +91,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
       isEmailVerified: false,
     }
   );
-  const [qutionsAndAnswers, setQutionsAndAnswers] =
-    useState<Question[]>([]);
+  const [qutionsAndAnswers, setQutionsAndAnswers] = useState<Question[]>([]);
 
   async function getMaritalStatus() {
     const data = await getMarital();
@@ -238,7 +235,6 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
     setSkipStep(false);
     setAuthorization(undefined);
     setQutionsAndAnswers([]);
-    
   };
   const setupOnlineStatus = async () => {
     const getUserToken = await AsyncStorage.getItem("user_token");
@@ -301,7 +297,6 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
   }, []);
 
   useEffect(() => {
-    const getUserToken = async () => await AsyncStorage.getItem("user_token");
     const fetchUnreadNotifications = async (token: string) => {
       const { data, error } = await supabase
         .from("notifications")
@@ -318,7 +313,9 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
     };
 
     const setupNotificationListener = async () => {
-      const token = await getUserToken();
+      const token = await supabase.auth
+        .getUser()
+        .then((res) => res.data?.user?.id);
       if (!token) return;
 
       // Initial fetch
@@ -363,7 +360,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
         isUnreadNotifications,
         profileData,
         setProfileData: (value) => {
-          if (typeof value === 'function') {
+          if (typeof value === "function") {
             // Handle function updater pattern
             setProfileData((prev) => {
               const newValue = value(prev);
@@ -386,7 +383,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
         currency,
         authorization,
         setAuthorization: (value) => {
-          if (typeof value === 'function') {
+          if (typeof value === "function") {
             // Handle function updater pattern
             setAuthorization((prev) => {
               const newValue = value(prev);
@@ -400,7 +397,7 @@ export const GlobalProvider: React.FC<{ children: ReactNode }> = ({
           }
         },
         setQutionsAndAnswers: (value) => {
-          if (typeof value === 'function') {
+          if (typeof value === "function") {
             // Handle function updater pattern
             setQutionsAndAnswers((prev) => {
               const newValue = value(prev);
