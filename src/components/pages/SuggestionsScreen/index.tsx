@@ -21,9 +21,7 @@ import React, { FC, useCallback, useEffect, useRef, useState } from "react";
 import {
   getCurrentScreen,
   getFilteredValues,
-  getSwipeLimit,
   updateFcmToken,
-  updateSwipeLimit,
 } from "../../../services/ProfileServices/ProfileService";
 import {
   fetchLocation,
@@ -41,6 +39,10 @@ import useGqlQuery from "../../../graphQl/useGqlQuery";
 import { useGlobalContext } from "../../../context/globalStore";
 import { useToast } from "react-native-toast-notifications";
 import { ActivityIndicator } from "react-native-paper";
+import {
+  createProfileSwipeRecord,
+  getProfileSwipes,
+} from "../../../services/profile_swipes";
 
 const SuggestionsScreen: FC = () => {
   const navigation =
@@ -238,14 +240,15 @@ const SuggestionsScreen: FC = () => {
   };
 
   const initialSwipeCount = async () => {
-     const { data, error } = await getSwipeLimit();
+    const { data, error } = await getProfileSwipes();
+    
     if (error) {
       console.error("Error fetching swipe limit:", error);
       return;
     }
 
     if (data) {
-      setSwipeCount(data?.swipeLimit ? data.swipeLimit : 0);
+      setSwipeCount(data ? data : 0);
     } else {
       setSwipeCount(0);
     }
@@ -365,7 +368,7 @@ const SuggestionsScreen: FC = () => {
 
   const handleSwipe = async (index: number) => {
     setSwipeCount(swipeCount + 1);
-    await updateSwipeLimit();
+    await createProfileSwipeRecord(swipeCount + 1);
     if (swipeCount > limitedProfiles?.length) {
       setFreeSwipeLimitModalVisible(true);
       return;

@@ -1,5 +1,4 @@
 import "react-native-url-polyfill/auto";
-
 import { AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import EnvConfig from "../utils/EnvConfig";
