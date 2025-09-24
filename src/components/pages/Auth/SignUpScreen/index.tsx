@@ -13,6 +13,7 @@ import {
 import { AuthStackScreenProps, ScreenNames } from "../../../../navigationTypes";
 import React, { FC, useEffect, useState } from "react";
 import {
+  sendOTPForPhoneVerification, 
   signUpWithEmail,
   signUpWithPhone,
 } from "../../../../services/supabase/SupabaseAuth";
@@ -245,20 +246,28 @@ const SignUpScreen: FC = () => {
               }
               console.log("Error", response.error);
             } else {
-              AsyncStorage.setItem("user_token", response.user?.id as string);
-              await createProfileWithPhone(
-                response.user?.id as string,
-                phoneNumber,
-                "+94"
-              );
-              setEmail("");
-              setPassword("");
-              setConfirmPassword("");
-              setIsEmailFieldEmpty(false);
-              setIsPasswordFieldEmpty(false);
-              setIsConfirmPasswordFieldEmpty(false);
-              navigateToPhoneVerificationScreen(fullPhoneNumber);
-              setIsLoading(false);
+              sendOTPForPhoneVerification(fullPhoneNumber).then((otpResponse) => {
+                if (otpResponse.error) {
+                  setIsLoading(false);
+                  toast.show("Something went wrong!", {
+                    type: "danger",
+                  });
+                  console.log("OTP Error:", otpResponse.error);
+                } else {
+                  AsyncStorage.setItem(
+                    "user_token",
+                    response.user?.id as string
+                  );
+                  setEmail("");
+                  setPassword("");
+                  setConfirmPassword("");
+                  setIsEmailFieldEmpty(false);
+                  setIsPasswordFieldEmpty(false);
+                  setIsConfirmPasswordFieldEmpty(false);
+                  navigateToPhoneVerificationScreen(fullPhoneNumber);
+                  setIsLoading(false);
+                }
+              });
             }
           });
         } else if (
